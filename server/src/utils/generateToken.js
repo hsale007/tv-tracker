@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken";
-import "dotenv/config";
 
 export const generateToken = (userId, res) => {
   const token = jwt.sign({ sub: userId }, process.env.JWT_SECRET, {

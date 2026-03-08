@@ -4,8 +4,6 @@ import "dotenv/config";
 
 // ROUTERS
 import authRouter from "./routes/authRoutes.js";
-import { generateToken } from "./utils/generateToken.js";
-import bcrypt from "bcryptjs";
 
 const app = express();
 const PORT = process.env.PORT || 3001;

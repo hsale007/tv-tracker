@@ -4,7 +4,6 @@ import { generateToken } from "../utils/generateToken.js";
 
 async function register(req, res) {
   const { username, email, password } = req.body;
-  //   TODO: VALIDATE FIELDS
 
   try {
     const userExists = await prisma.user.findFirst({
@@ -87,7 +86,6 @@ async function login(req, res) {
 }
 
 async function logout(req, res) {
-  // console.log(req.cookies);
   res.cookie("token", "", {
     httpOnly: true,
     maxAge: 0,
