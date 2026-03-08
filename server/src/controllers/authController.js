@@ -54,7 +54,8 @@ async function register(req, res) {
       },
     });
   } catch (error) {
-    res.status(500).json({ message: error.message || "Internal Server Error" });
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 }
 
@@ -80,7 +81,8 @@ async function login(req, res) {
       },
     });
   } catch (error) {
-    res.status(500).json({ message: error.message || "Internal Server Error" });
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 }
 
@@ -94,4 +96,24 @@ async function logout(req, res) {
   res.status(200).json({ message: "Logged out succesfully" });
 }
 
-export { register, login, logout };
+async function whoami(req, res) {
+  if (!req.user) res.status(401).json({ message: "Unauthorized" });
+  const { id } = req.user;
+  try {
+    const findUser = await prisma.user.findUnique({ where: { id: id } });
+    if (!findUser) res.status(401).json({ message: "Unauthorized" });
+    return res.status(200).json({
+      message: "User is logged in",
+      data: {
+        id: findUser.id,
+        email: findUser.email,
+        username: findUser.username,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export { register, login, logout, whoami };
