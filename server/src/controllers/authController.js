@@ -84,4 +84,14 @@ async function login(req, res) {
   }
 }
 
-export { register, login };
+async function logout(req, res) {
+  // console.log(req.cookies);
+  res.cookie("token", "", {
+    httpOnly: true,
+    maxAge: 0,
+  });
+
+  res.status(200).json({ message: "Logged out succesfully" });
+}
+
+export { register, login, logout };
