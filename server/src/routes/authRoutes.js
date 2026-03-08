@@ -3,6 +3,7 @@ import * as authController from "../controllers/authController.js";
 const router = express.Router();
 
 router.get("/", (req, res) => res.send("Need to authenticate user"));
-router.post("/register", (req, res) => authController.register);
+router.post("/register", authController.register);
+router.post("/login", authController.login);
 
 export default router;
