@@ -2,6 +2,21 @@ import { prisma } from "../lib/prisma.js";
 import { getMediaItem as getMediaItemFromTMDB } from "../services/tmdbService.js";
 import { generateSlug } from "../utils/generateSlug.js";
 
+async function getNextRank(watchlistId) {
+  try {
+    const maxRank = await prisma.watchlistItems.aggregate({
+      _max: { rank: true },
+      where: {
+        watchlistId: watchlistId,
+      },
+    });
+    console.log(maxRank._max.rank + 1);
+    return maxRank._max.rank + 1;
+  } catch (error) {
+    throw error;
+  }
+}
+
 async function getMediaItem(tmdbId, type) {
   try {
     const foundMediaItem = await prisma.mediaItems.findUnique({
@@ -42,8 +57,6 @@ async function getMediaItem(tmdbId, type) {
   }
 }
 
-// createMedia(263115, "movie");
-
 async function getWatchlist(req, res) {
   if (!req.user) res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
@@ -79,10 +92,12 @@ async function addToWatchlist(req, res) {
       where: { userId: id },
     });
     const mediaItem = await getMediaItem(tmdbId, type);
+    const rank = await getNextRank(watchList.id);
     const watchListItem = await prisma.watchlistItems.create({
       data: {
         watchlistId: watchList.id,
         mediaId: mediaItem.id,
+        rank,
       },
     });
     res.status(201).json({
@@ -91,6 +106,10 @@ async function addToWatchlist(req, res) {
     });
   } catch (error) {
     console.error(error);
+    if (error.code)
+      return res
+        .status(409)
+        .json({ message: `Item already exists in watchlist` });
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -104,15 +123,17 @@ async function removeFromWatchlist(req, res) {
     const watchList = await prisma.watchlist.findUnique({
       where: { userId: id },
     });
-    const watchListItem = await prisma.watchlistItems.findUnique({
+    const watchListItem = await prisma.watchlistItems.delete({
       where: { id: parseInt(listItemId) },
     });
     res.status(201).json({
-      message: "Successfully removed watchlist item from id",
+      message: "Successfully removed item from watchlist",
       data: [{ watchListItem, watchList }],
     });
   } catch (error) {
     console.error(error);
+    if (error.code === "P2025")
+      res.status(404).json({ message: "Item does not exist in watchlist" });
     res.status(500).json({ message: "Internal Server Error" });
   }
 }

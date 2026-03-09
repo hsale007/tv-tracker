@@ -120,6 +120,7 @@ async function logout(req, res) {
 }
 
 async function whoami(req, res) {
+  const table = users;
   if (!req.user) res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   try {
