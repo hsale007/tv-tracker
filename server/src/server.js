@@ -5,6 +5,7 @@ import "dotenv/config";
 // ROUTERS
 import authRouter from "./routes/authRoutes.js";
 import listRouter from "./routes/listRoutes.js";
+import discoveryRouter from "./routes/discoveryRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -14,6 +15,8 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
 app.use("/api/lists", listRouter);
+app.use("/api/discovery", discoveryRouter);
+
 app.get("/api", (req, res) => res.send("App Running"));
 
 if (!process.env.JWT_SECRET) throw new Error("Need a jwt secret");
