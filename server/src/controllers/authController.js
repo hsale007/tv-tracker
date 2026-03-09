@@ -2,22 +2,6 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
 import { generateToken } from "../utils/generateToken.js";
 
-const createWatchList = async (userId) => {
-  try {
-    const watchList = await prisma.watchlist.create({
-      data: {
-        userId,
-      },
-      include: {
-        user: true,
-      },
-    });
-    return watchList;
-  } catch (error) {
-    throw error;
-  }
-};
-
 async function register(req, res) {
   const { username, email, password } = req.body;
 
@@ -52,13 +36,23 @@ async function register(req, res) {
         username: username,
         email: email,
         password: hashedPw,
+        lists: {
+          create: [
+            {
+              type: "watchlist",
+              slug: "watchlist",
+              name: "Watchlist",
+            },
+            {
+              type: "favorites",
+              slug: "favorites",
+              name: "Favorites",
+            },
+          ],
+        },
       },
       include: {
-        watchlist: {
-          include: {
-            user: false,
-          },
-        },
+        lists: true,
       },
     });
 
@@ -67,7 +61,6 @@ async function register(req, res) {
         .status(400)
         .json({ message: "Something went wrong while registering user" });
 
-    const watchList = await createWatchList(user.id);
     const token = generateToken(user.id, res);
     res.status(201).json({
       message: "User created successfully",
@@ -75,7 +68,7 @@ async function register(req, res) {
         id: user.id,
         email: user.email,
         username: user.username,
-        watchList,
+        lists: user.lists,
       },
     });
   } catch (error) {
@@ -120,12 +113,11 @@ async function logout(req, res) {
 }
 
 async function whoami(req, res) {
-  const table = users;
-  if (!req.user) res.status(401).json({ message: "Unauthorized" });
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   try {
     const findUser = await prisma.user.findUnique({ where: { id: id } });
-    if (!findUser) res.status(401).json({ message: "Unauthorized" });
+    if (!findUser) return res.status(401).json({ message: "Unauthorized" });
     return res.status(200).json({
       message: "User is logged in",
       data: {
@@ -141,7 +133,7 @@ async function whoami(req, res) {
 }
 
 async function deleteUser(req, res) {
-  if (!req.user) res.status(401).json({ message: "Unauthorized" });
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
 
   try {

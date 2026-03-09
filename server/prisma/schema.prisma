@@ -19,39 +19,42 @@ model User{
   username String @unique
   password String
   createdAt DateTime @default(now()) @map("created_at")
-  watchlist Watchlist?
+  lists Lists[]
 
   @@map("users")
 }
 
-model Watchlist {
+model Lists {
   id String @id @default(uuid())
-  userId String @unique 
+  userId String
+  name String
+  type ListType
+  slug String
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @default(now()) @map("updated_at")
-
-  
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  watchlistItems WatchlistItems[]
+  listItems ListItems[] 
 
-  @@map("watchlist")
+  @@map("lists")
+  @@unique([slug, userId])
 }
 
-model WatchlistItems {
+model ListItems {
   id Int @id @default(autoincrement())
-  watchlistId String 
+  listId String 
   mediaId String
   rank Int @default(1)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  watchlist Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  list Lists @relation(fields: [listId], references: [id], onDelete: Cascade)
   media MediaItems @relation(fields: [mediaId], references: [id])
 
-  @@unique([watchlistId, mediaId])
-  @@map("watchlist_items")
+  @@unique([listId, mediaId])
+  @@map("list_items")
 
 }
+
 
 model MediaItems {
   id String @id @default(uuid())
@@ -62,7 +65,7 @@ model MediaItems {
   slug String
   posterPath String?
 
-  watchlistItem WatchlistItems[]
+  listItems ListItems[]
 
   @@unique([type, slug])
   @@map("media_items")
@@ -71,4 +74,10 @@ model MediaItems {
 enum Type {
   show
   movie
+}
+
+enum ListType {
+  watchlist
+  favorites
+  custom
 }
