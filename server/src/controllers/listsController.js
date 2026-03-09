@@ -33,7 +33,7 @@ async function getList(req, res) {
         listItems: true,
       },
     });
-    if (!list) return res.status(404).json({ message: "Lists not found" });
+    if (!list) return res.status(404).json({ message: "List not found" });
     return res
       .status(200)
       .json({ message: "Successfully retrived list", data: list });
