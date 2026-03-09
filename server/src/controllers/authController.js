@@ -4,14 +4,16 @@ import { generateToken } from "../utils/generateToken.js";
 
 const createWatchList = async (userId) => {
   try {
-    const watchList = await prisma.watchlist.create({
+    const watchList = await prisma.lists.create({
       data: {
         userId,
+        type: "watchlist",
       },
       include: {
-        user: true,
+        user: false,
       },
     });
+    console.log(watchList);
     return watchList;
   } catch (error) {
     throw error;
@@ -52,13 +54,6 @@ async function register(req, res) {
         username: username,
         email: email,
         password: hashedPw,
-      },
-      include: {
-        watchlist: {
-          include: {
-            user: false,
-          },
-        },
       },
     });
 
@@ -120,7 +115,6 @@ async function logout(req, res) {
 }
 
 async function whoami(req, res) {
-  const table = users;
   if (!req.user) res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   try {

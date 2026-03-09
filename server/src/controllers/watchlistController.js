@@ -4,10 +4,10 @@ import { generateSlug } from "../utils/generateSlug.js";
 
 async function getNextRank(watchlistId) {
   try {
-    const maxRank = await prisma.watchlistItems.aggregate({
+    const maxRank = await prisma.listItems.aggregate({
       _max: { rank: true },
       where: {
-        watchlistId: watchlistId,
+        listId: watchlistId,
       },
     });
     console.log(maxRank._max.rank + 1);
@@ -62,19 +62,20 @@ async function getWatchlist(req, res) {
   const { id } = req.user;
 
   try {
-    const watchlist = await prisma.watchlist.findUnique({
+    const watchlist = await prisma.lists.findFirst({
       where: {
         userId: id,
+        type: "watchlist",
       },
       include: {
-        watchlistItems: true,
+        listItems: true,
       },
     });
     if (!watchlist)
       return res.status(404).json({ message: "Watchlist not found" });
     res.status(200).json({
       message: "Successfully retrived user watchlist",
-      data: watchlist.watchlistItems,
+      data: watchlist.listItems,
     });
   } catch (error) {
     console.error(error);
@@ -88,14 +89,17 @@ async function addToWatchlist(req, res) {
   const { id: tmdbId, type } = req.params;
 
   try {
-    const watchList = await prisma.watchlist.findUnique({
-      where: { userId: id },
+    const watchList = await prisma.lists.findFirst({
+      where: {
+        userId: id,
+        type: "watchlist",
+      },
     });
     const mediaItem = await getMediaItem(tmdbId, type);
     const rank = await getNextRank(watchList.id);
-    const watchListItem = await prisma.watchlistItems.create({
+    const watchListItem = await prisma.listItems.create({
       data: {
-        watchlistId: watchList.id,
+        listId: watchList.id,
         mediaId: mediaItem.id,
         rank,
       },
@@ -120,15 +124,12 @@ async function removeFromWatchlist(req, res) {
   const { id: listItemId } = req.params;
 
   try {
-    const watchList = await prisma.watchlist.findUnique({
-      where: { userId: id },
-    });
-    const watchListItem = await prisma.watchlistItems.delete({
+    const watchListItem = await prisma.listItems.delete({
       where: { id: parseInt(listItemId) },
     });
     res.status(201).json({
       message: "Successfully removed item from watchlist",
-      data: [{ watchListItem, watchList }],
+      data: [{ watchListItem }],
     });
   } catch (error) {
     console.error(error);
