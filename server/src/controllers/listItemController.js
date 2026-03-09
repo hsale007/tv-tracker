@@ -10,7 +10,6 @@ async function getNextRank(watchlistId) {
         listId: watchlistId,
       },
     });
-    console.log(maxRank._max.rank + 1);
     return maxRank._max.rank + 1;
   } catch (error) {
     throw error;
@@ -57,86 +56,68 @@ async function getMediaItem(tmdbId, type) {
   }
 }
 
-async function getWatchlist(req, res) {
-  if (!req.user) res.status(401).json({ message: "Unauthorized" });
+async function addListItem(req, res) {
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
+  const { slug, type, tmdbId } = req.params;
+  if (!slug || !type || !tmdbId)
+    return res.status(400).json({ message: "Incomplete data" });
 
   try {
-    const watchlist = await prisma.lists.findFirst({
+    const list = await prisma.lists.findUnique({
       where: {
-        userId: id,
-        type: "watchlist",
+        slug_userId: {
+          slug,
+          userId: id,
+        },
       },
-      include: {
-        listItems: true,
-      },
-    });
-    if (!watchlist)
-      return res.status(404).json({ message: "Watchlist not found" });
-    res.status(200).json({
-      message: "Successfully retrived user watchlist",
-      data: watchlist.listItems,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Sever Error" });
-  }
-}
-
-async function addToWatchlist(req, res) {
-  if (!req.user) res.status(401).json({ message: "Unauthorized" });
-  const { id } = req.user;
-  const { id: tmdbId, type } = req.params;
-
-  try {
-    const watchList = await prisma.lists.findFirst({
-      where: {
-        userId: id,
-        type: "watchlist",
+      select: {
+        id: true,
       },
     });
+    if (!list)
+      return res.status(400).json({ message: "Unable to get requested list" });
     const mediaItem = await getMediaItem(tmdbId, type);
-    const rank = await getNextRank(watchList.id);
-    const watchListItem = await prisma.listItems.create({
+    const rank = await getNextRank(list.id);
+    const listItem = await prisma.listItems.create({
       data: {
-        listId: watchList.id,
+        listId: list.id,
         mediaId: mediaItem.id,
         rank,
       },
     });
     res.status(201).json({
-      message: "Successfully added media item to watchlist",
-      data: [{ mediaItem, watchListItem, watchList }],
+      message: "Successfully added media item to list",
+      data: [{ mediaItem, listItem }],
     });
   } catch (error) {
     console.error(error);
-    if (error.code)
-      return res
-        .status(409)
-        .json({ message: `Item already exists in watchlist` });
-    res.status(500).json({ message: "Internal Server Error" });
+    if (error.code === "P2002")
+      return res.status(409).json({ message: `Item already exists in list` });
+    res.status(500).json({ message: "Internal Sever Error" });
   }
 }
 
-async function removeFromWatchlist(req, res) {
-  if (!req.user) res.status(401).json({ message: "Unauthorized" });
+async function removeFromList(req, res) {
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
-  const { id: listItemId } = req.params;
+  const { itemId } = req.params;
+  if (!itemId) return res.status(400).json({ message: "Incomplete data" });
 
   try {
-    const watchListItem = await prisma.listItems.delete({
-      where: { id: parseInt(listItemId) },
+    const listItem = await prisma.listItems.delete({
+      where: { id: parseInt(itemId) },
     });
     res.status(201).json({
-      message: "Successfully removed item from watchlist",
-      data: [{ watchListItem }],
+      message: "Successfully removed item from list",
+      data: [{ listItem }],
     });
   } catch (error) {
     console.error(error);
     if (error.code === "P2025")
-      res.status(404).json({ message: "Item does not exist in watchlist" });
+      res.status(404).json({ message: "Item does not exist in list" });
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
 
-export { getWatchlist, addToWatchlist, removeFromWatchlist };
+export { addListItem, removeFromList };

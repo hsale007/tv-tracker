@@ -8,6 +8,7 @@ const createWatchList = async (userId) => {
       data: {
         userId,
         type: "watchlist",
+        slug: "watchlist",
       },
       include: {
         user: false,

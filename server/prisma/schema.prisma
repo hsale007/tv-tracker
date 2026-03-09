@@ -26,14 +26,16 @@ model User{
 
 model Lists {
   id String @id @default(uuid())
+  userId String
   type ListType
+  slug String
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @default(now()) @map("updated_at")
-  userId String
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   listItems ListItems[] 
 
   @@map("lists")
+  @@unique([slug, userId])
 }
 
 model ListItems {
