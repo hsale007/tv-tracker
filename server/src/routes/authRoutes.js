@@ -16,6 +16,7 @@ router.post(
 router.post("/login", validateRequest(userLoginSchema), authController.login);
 router.post("/logout", authController.logout);
 router.post("/whoami", authMiddleware, authController.whoami);
+// router.post("/delete", authMiddleware, authController.deleteUser);
 
 // DELETE LATER
 router.post(
