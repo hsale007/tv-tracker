@@ -2,6 +2,22 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
 import { generateToken } from "../utils/generateToken.js";
 
+const createWatchList = async (userId) => {
+  try {
+    const watchList = await prisma.watchlist.create({
+      data: {
+        userId,
+      },
+      include: {
+        user: true,
+      },
+    });
+    return watchList;
+  } catch (error) {
+    throw error;
+  }
+};
+
 async function register(req, res) {
   const { username, email, password } = req.body;
 
@@ -33,8 +49,16 @@ async function register(req, res) {
 
     const user = await prisma.user.create({
       data: {
-        ...req.body,
+        username: username,
+        email: email,
         password: hashedPw,
+      },
+      include: {
+        watchlist: {
+          include: {
+            user: false,
+          },
+        },
       },
     });
 
@@ -43,6 +67,7 @@ async function register(req, res) {
         .status(400)
         .json({ message: "Something went wrong while registering user" });
 
+    const watchList = await createWatchList(user.id);
     const token = generateToken(user.id, res);
     res.status(201).json({
       message: "User created successfully",
@@ -50,10 +75,11 @@ async function register(req, res) {
         id: user.id,
         email: user.email,
         username: user.username,
+        watchList,
       },
     });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -70,7 +96,6 @@ async function login(req, res) {
       return res.status(401).json({ message: "Invalid email or password" });
 
     const token = generateToken(findUser.id, res);
-    console.log(token);
     res.status(200).json({
       message: "User logged in",
       data: {
@@ -80,7 +105,7 @@ async function login(req, res) {
       },
     });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -109,9 +134,24 @@ async function whoami(req, res) {
       },
     });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
 
-export { register, login, logout, whoami };
+async function deleteUser(req, res) {
+  if (!req.user) res.status(401).json({ message: "Unauthorized" });
+  const { id } = req.user;
+
+  try {
+    const findUser = await prisma.user.findUnique({ where: { id: id } });
+    if (!findUser) res.status(401).json({ message: "Unauthorized" });
+    await prisma.user.delete({ where: { id: id } });
+    res.status(200).json({ message: "User deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export { register, login, logout, whoami, deleteUser };

@@ -19,6 +19,56 @@ model User{
   username String @unique
   password String
   createdAt DateTime @default(now()) @map("created_at")
+  watchlist Watchlist?
 
   @@map("users")
+}
+
+model Watchlist {
+  id String @id @default(uuid())
+  userId String @unique 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @default(now()) @map("updated_at")
+
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  watchlistItems WatchlistItems[]
+
+  @@map("watchlist")
+}
+
+model WatchlistItems {
+  id Int @id @default(autoincrement())
+  watchlistId String 
+  mediaId String
+  rank Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  watchlist Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  media MediaItems @relation(fields: [mediaId], references: [id])
+
+  @@unique([watchlistId, mediaId])
+  @@map("watchlist_items")
+
+}
+
+model MediaItems {
+  id String @id @default(uuid())
+  type Type
+  tmdbId Int @unique
+  title String
+  releaseDate String @map("release_date")
+  slug String
+  posterPath String?
+
+  watchlistItem WatchlistItems[]
+
+  @@unique([type, slug])
+  @@map("media_items")
+}
+
+enum Type {
+  show
+  movie
 }
