@@ -115,7 +115,7 @@ async function removeFromList(req, res) {
   } catch (error) {
     console.error(error);
     if (error.code === "P2025")
-      res.status(404).json({ message: "Item does not exist in list" });
+      return res.status(404).json({ message: "Item does not exist in list" });
     res.status(500).json({ message: "Internal Server Error" });
   }
 }

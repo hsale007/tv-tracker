@@ -27,6 +27,7 @@ model User{
 model Lists {
   id String @id @default(uuid())
   userId String
+  name String
   type ListType
   slug String
   createdAt DateTime @default(now()) @map("created_at")
@@ -78,4 +79,5 @@ enum Type {
 enum ListType {
   watchlist
   favorites
+  custom
 }
