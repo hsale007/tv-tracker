@@ -1,6 +1,7 @@
 import express from "express";
+import * as searchController from "../controllers/searchController.js";
 const router = express.Router();
 
-router.get("/", (req, res) => res.send("Searching"));
+router.get("/", searchController.search);
 
 export default router;
