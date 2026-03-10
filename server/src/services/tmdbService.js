@@ -34,8 +34,6 @@ const endpoints = {
   },
 };
 
-console.log(Object.values(endpoints)[0].endpoint);
-
 async function search(query, type = "multi") {
   try {
     const response = await fetch(
@@ -50,9 +48,17 @@ async function search(query, type = "multi") {
       //   else res.status(502).json({ message: "Bad Gateway" });
     }
     const data = await response.json();
-    console.log(data);
+    return data.results
+      .toSpliced(data.total_results > 50 ? 50 : data.total_results)
+      .map((item) => ({
+        title: item.title || item.name,
+        id: item.id,
+        posterPath: item.poster_path,
+        releaseDate: item.release_date || item.first_air_date,
+        type: item.media_type || type === "tv" ? "show" : "movie",
+      }));
   } catch (error) {
-    res.status(500).json({ message: "Internal Server Error" });
+    throw error;
   }
 }
 
@@ -105,7 +111,6 @@ async function getLists() {
 }
 
 async function getList(key) {
-  console.log(key);
   try {
     if (!endpoints[key]) throw new Error({ status: 404 });
     const response = await fetch(
@@ -113,7 +118,7 @@ async function getList(key) {
       options,
     );
     const data = await response.json();
-    console.log(data.total_results);
+    console.log(data.tota_results);
     return {
       title: endpoints[key].title,
       data: data.results

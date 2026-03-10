@@ -26,7 +26,6 @@ async function getLists(req, res) {
 
 async function getList(req, res) {
   const { type, list } = req.params;
-  console.log(type, list);
   const key = list + "_" + type;
 
   try {
