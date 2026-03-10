@@ -31,13 +31,14 @@ async function getMediaItem(tmdbId, type) {
     const { title, release_date, air_date, poster_path } = mediaData;
     const slug = generateSlug(title, tmdbId);
 
-    console.log({
-      title,
-      release_date,
-      air_date,
-      slug,
-      poster_path,
-    });
+    // console.log({
+    //   title,
+    //   release_date,
+    //   air_date,
+    //   slug,
+    //   poster_path,
+    // });
+
     const data = {
       tmdbId: parseInt(tmdbId),
       title,
