@@ -7,6 +7,8 @@ import authRouter from "./routes/authRoutes.js";
 import listRouter from "./routes/listRoutes.js";
 import discoveryRouter from "./routes/discoveryRoutes.js";
 
+import "./services/tmdbService.js";
+
 const app = express();
 const PORT = process.env.PORT || 3001;
 
