@@ -1,9 +1,4 @@
-export default function SearchBar({
-  searchQuery,
-  setSearchQuery,
-  searchParams,
-  setSearchParams,
-}) {
+export default function SearchBar({ searchParams, setSearchParams }) {
   return (
     <div>
       <input

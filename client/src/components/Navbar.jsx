@@ -10,7 +10,7 @@ export default function Navbar() {
           </div>
         </Link>
         <div className="flex gap-3 text-xl">
-          <Link to={"/search?type=multi&query="}>Search</Link>
+          <Link to={"/search?type=multi"}>Search</Link>
           <p>Dashboard</p>
           <p>Lists</p>
           <p>Profile</p>
