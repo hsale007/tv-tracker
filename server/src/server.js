@@ -1,6 +1,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
+import { prisma } from "./lib/prisma.js";
 import "dotenv/config";
 
 // ROUTERS
@@ -21,8 +22,16 @@ app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
 
 app.get("/api", (req, res) => res.status(200).json({ message: "App running" }));
-
-if (!process.env.JWT_SECRET) throw new Error("Need a jwt secret");
+app.get("/api/media-items", async (req, res) => {
+  try {
+    const items = await prisma.mediaItems.findMany();
+    console.log(items);
+    res.send(200);
+  } catch (error) {
+    console.error(error);
+    res.send(404);
+  }
+});
 
 app.listen(PORT, (err) => {
   if (err) console.error(err);

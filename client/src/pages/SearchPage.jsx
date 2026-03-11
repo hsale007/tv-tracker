@@ -10,14 +10,16 @@ export default function Search() {
   const { isLoading, error, data } = useQuery({
     queryKey: ["search", debouncedQuery],
     queryFn: async () => {
-      const response = await fetch(
-        `/api/search?type=${searchParams.get("type")}&query=${debouncedQuery}`,
-      );
+      // TODO: CHANGE BACK TO SEARCH QUERY
+      // const response = await fetch(
+      //   `/api/search?type=${searchParams.get("type")}&query=${debouncedQuery}`,
+      // );
+      const response = await fetch("/api/media-items");
       console.log(debouncedQuery);
       console.log(queryClient.getQueryCache().getAll());
       return await response.json();
     },
-    enabled: debouncedQuery.length > 3,
+    enabled: debouncedQuery !== null && debouncedQuery.length > 3,
   });
 
   data && console.log(`Search results for ${debouncedQuery} `, data);
