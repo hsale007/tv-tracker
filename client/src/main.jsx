@@ -6,6 +6,7 @@ import "./index.css";
 import App from "./App.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import DiscoverPage from "./pages/DiscoverPage.jsx";
+import DiscoverListPage from "./pages/DiscoverListPage.jsx";
 
 const router = createBrowserRouter([
   {
@@ -23,6 +24,10 @@ const router = createBrowserRouter([
       {
         path: "/search",
         element: <SearchPage />,
+      },
+      {
+        path: "/discover/:type/:listName",
+        element: <DiscoverListPage />,
       },
     ],
   },

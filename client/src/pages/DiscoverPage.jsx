@@ -5,10 +5,10 @@ export default function DiscoverPage() {
   const { data } = useQuery({
     queryKey: ["discover lists"],
     queryFn: async () => {
-      const response = await fetch("api/discovery");
+      const response = await fetch("/api/discovery");
       return await response.json();
     },
-    staleTime: Infinity,
+    staleTime: 0,
   });
 
   console.log(data);

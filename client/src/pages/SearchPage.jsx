@@ -27,7 +27,7 @@ export default function Search() {
   data && console.log(`Search results for ${debouncedQuery} `, data.data);
 
   return (
-    <div className="min-h-screen flex flex-col items-center max-w-[1800px] mx-auto">
+    <div className="min-h-screen flex flex-col items-center max-w-[1600px] mx-auto">
       <SearchBar
         searchParams={searchParams}
         setSearchParams={setSearchParams}

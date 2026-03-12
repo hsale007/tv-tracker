@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useRef } from "react";
 import MediaCard from "./MediaCard";
 import {
   FaChevronLeft,
@@ -6,6 +6,13 @@ import {
   FaChevronCircleRight,
 } from "react-icons/fa";
 import { Link } from "react-router";
+import { useEffect } from "react";
+import {
+  addToScrollMemory,
+  getScrollPosition,
+  scrollMemory,
+} from "../utils/scrollMemory.js";
+
 export default function DiscoverListRow({ list }) {
   const scrollContainer = useRef(null);
 
@@ -14,20 +21,26 @@ export default function DiscoverListRow({ list }) {
     const containerWidth = container.clientWidth;
     const cardWidth = container.children[0].offsetWidth;
     const scrollAmount = Math.floor(containerWidth / cardWidth) * cardWidth;
-    console.log(scrollAmount);
     return scrollAmount;
   }
 
   function handleScroll(scrollAmount) {
+    addToScrollMemory(list.slug, scrollAmount);
+    console.log(scrollMemory);
+
     scrollContainer.current.scrollBy({
       left: scrollAmount,
       behavior: "smooth",
     });
   }
 
+  useEffect(() => {
+    handleScroll(getScrollPosition(list.slug));
+  }, []);
+
   return (
     <div className="flex flex-col max-w-full gap-2 group/row">
-      <Link to={"/"}>
+      <Link to={`/discover/${list.slug}`}>
         <div className="flex gap-2 items-center hover:opacity-75">
           <h2 className="text-2xl text-white font-bold ml-23">{list.title}</h2>
           <FaChevronCircleRight color="white" size={20} />
@@ -35,7 +48,6 @@ export default function DiscoverListRow({ list }) {
       </Link>
 
       <div className="flex items-center">
-        <div></div>
         <button
           className="cursor-pointer opacity-65 group-hover/row:opacity-100 py-10 px-5"
           onClick={() => {
