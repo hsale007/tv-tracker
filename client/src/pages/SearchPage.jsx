@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import SearchBar from "../components/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
-import ListItems from "../components/ListItems.jsx";
+import SingleListResults from "../components/SingleListResults.jsx";
 
 export default function Search() {
   const queryClient = useQueryClient();
@@ -20,7 +20,7 @@ export default function Search() {
       return await response.json();
     },
     enabled: debouncedQuery !== null && debouncedQuery.length > 3,
-    staleTime: 1000 * 60 * 60,
+    staleTime: 1000 * 60 * 60 * 60,
   });
 
   console.log(queryClient.getQueryCache().getAll());
@@ -32,7 +32,7 @@ export default function Search() {
         searchParams={searchParams}
         setSearchParams={setSearchParams}
       />
-      {data && <ListItems lists={data.data} />}
+      {data && <SingleListResults list={data.data} />}
     </div>
   );
 }

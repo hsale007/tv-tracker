@@ -5,9 +5,7 @@ async function search(req, res) {
   if (!query) return res.status(422).json({ message: "Query is required" });
   try {
     const results = await searchTMDB(query, type === "show" ? "tv" : type);
-    res
-      .status(200)
-      .json({ message: "Search was successful.", data: [results] });
+    res.status(200).json({ message: "Search was successful.", data: results });
   } catch (error) {
     console.error(error);
     res.send(404);

@@ -5,12 +5,21 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import App from "./App.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
+import DiscoverPage from "./pages/DiscoverPage.jsx";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
     children: [
+      {
+        path: "/discover",
+        element: <DiscoverPage />,
+      },
+      {
+        path: "/",
+        element: <DiscoverPage />,
+      },
       {
         path: "/search",
         element: <SearchPage />,

@@ -93,15 +93,16 @@ async function getLists() {
       }),
     );
 
-    const listResults = Object.keys(endpoints).map((title, i) => ({
-      [title]: data[i].results
+    const listResults = Object.keys(endpoints).map((endpoint, i) => ({
+      title: endpoints[endpoint].title,
+      items: data[i].results
         .toSpliced(data[i].total_results > 50 ? 50 : data[i].total_results)
         .map((item) => ({
           title: item.title || item.name,
           id: item.id,
           posterPath: item.poster_path,
           releaseDate: item.release_date || item.first_air_date,
-          type: title.includes("movie") ? "movie" : "show",
+          type: endpoints[endpoint].title.includes("movie") ? "movie" : "show",
         })),
     }));
     return listResults;
