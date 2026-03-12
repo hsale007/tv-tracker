@@ -1,7 +1,6 @@
-export default function ListItem({ item }) {
+export default function MediaCard({ item }) {
   return (
-    <div className="group  rounded-2xl p-2 cursor-pointer max-w-200 items-center relative text-white">
-      <div className=""></div>
+    <div className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative text-white">
       <div>
         {item.posterPath ? (
           <figure className="aspect-2/3  bg-gray-950 rounded-2xl ">
@@ -21,11 +20,11 @@ export default function ListItem({ item }) {
       </div>
 
       <div className="text-center">
-        <h3 className="truncate">{item.title}</h3>
+        <h3 className="truncate group-hover:text-amber-900">{item.title}</h3>
         <p>{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
       </div>
 
-      <div className="absolute bg-black/75 bottom-full mt-1 px-2 rounded-2xl opacity-0 group-hover:opacity-100 left-[50%] translate-x-[-50%] w-max max-w-full">
+      <div className="absolute bg-black/75 bottom-79 mt-1 px-2 rounded-2xl opacity-0 group-hover/card:opacity-100 left-[50%] translate-x-[-50%] w-max max-w-full">
         <span className="text-white text-sm">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
       </div>
     </div>

@@ -26,8 +26,15 @@ async function getLists(req, res) {
 
 async function getList(req, res) {
   const { type, list } = req.params;
-  const key = list + "_" + type;
-
+  const key =
+    list +
+    "_" +
+    (type === "movie" || type === "film"
+      ? "movies"
+      : type === "show" || type === "tv"
+        ? "shows"
+        : type);
+  console.log(key);
   try {
     const list = await getListFromTMBD(key);
     if (!list) throw new Error();

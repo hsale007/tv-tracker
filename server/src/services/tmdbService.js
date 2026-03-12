@@ -11,26 +11,38 @@ const endpoints = {
   trending_movies: {
     endpoint: "trending/movie/week",
     title: "Trending Movies",
+    type: "movie",
+    slug: "movie/trending",
   },
   trending_shows: {
     endpoint: "trending/tv/week",
     title: "Trending Shows",
+    type: "tv",
+    slug: "show/trending",
   },
   popular_movies: {
     endpoint: "movie/popular",
     title: "Popular Movies",
+    type: "movie",
+    slug: "movie/popular",
   },
   popular_shows: {
     endpoint: "tv/popular",
     title: "Popular Shows",
+    type: "tv",
+    slug: "show/popular",
   },
   top_rated_shows: {
     endpoint: "tv/top_rated",
     title: "Top Rated Shows",
+    type: "tv",
+    slug: "show/top_rated",
   },
   now_playing_movies: {
     endpoint: "movie/now_playing",
     title: "Movies Playing Now",
+    type: "movie",
+    slug: "movie/now_playing",
   },
 };
 
@@ -93,15 +105,18 @@ async function getLists() {
       }),
     );
 
-    const listResults = Object.keys(endpoints).map((title, i) => ({
-      [title]: data[i].results
+    const listResults = Object.keys(endpoints).map((key, i) => ({
+      title: endpoints[key].title,
+      type: endpoints[key].type,
+      slug: endpoints[key].slug,
+      items: data[i].results
         .toSpliced(data[i].total_results > 50 ? 50 : data[i].total_results)
         .map((item) => ({
           title: item.title || item.name,
           id: item.id,
           posterPath: item.poster_path,
           releaseDate: item.release_date || item.first_air_date,
-          type: title.includes("movie") ? "movie" : "show",
+          type: endpoints[key].title.includes("movie") ? "movie" : "show",
         })),
     }));
     return listResults;
@@ -121,7 +136,9 @@ async function getList(key) {
     console.log(data.tota_results);
     return {
       title: endpoints[key].title,
-      data: data.results
+      type: endpoints[key].type,
+      slug: endpoints[key].slug,
+      items: data.results
         .toSpliced(data.total_results > 50 ? 50 : data.total_results)
         .map((item) => ({
           title: item.title || item.name,
