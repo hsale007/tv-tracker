@@ -5,7 +5,8 @@ export default function SearchBar({ searchParams, setSearchParams }) {
         onClick={() => {
           if (!searchParams.get("type")) setSearchParams({ type: "multi" });
         }}
-        className="w-[500px] bg-white py-3 px-5 rounded-2xl mt-5 outline-2 -outline-offset-2 outline-solid outline-red-500"
+        className="w-[500px] bg-white py-3 px-5 rounded-2xl mt-5 border-black border-2  
+        focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
         type="text"
         name="query"
         id="query"
