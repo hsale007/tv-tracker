@@ -21,13 +21,24 @@ export default function DiscoverListRow({ list }) {
     const containerWidth = container.clientWidth;
     const cardWidth = container.children[0].offsetWidth;
     const scrollAmount = Math.floor(containerWidth / cardWidth) * cardWidth;
+
     return scrollAmount;
   }
 
   function handleScroll(scrollAmount) {
-    addToScrollMemory(list.slug, scrollAmount);
+    const container = scrollContainer.current;
+    if (
+      scrollAmount + getScrollPosition(list.slug) > container.scrollWidth ||
+      scrollAmount + getScrollPosition(list.slug) < -2
+    ) {
+      return;
+    }
     console.log(scrollMemory);
+    addToScrollMemory(list.slug, scrollAmount);
+    scrollRow(scrollAmount);
+  }
 
+  function scrollRow(scrollAmount) {
     scrollContainer.current.scrollBy({
       left: scrollAmount,
       behavior: "smooth",
@@ -35,7 +46,9 @@ export default function DiscoverListRow({ list }) {
   }
 
   useEffect(() => {
-    handleScroll(getScrollPosition(list.slug));
+    setTimeout(() => {
+      scrollRow(getScrollPosition(list.slug));
+    }, 300);
   }, []);
 
   return (

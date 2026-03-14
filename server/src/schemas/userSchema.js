@@ -3,9 +3,9 @@ import * as z from "zod";
 const userRegistrationSchema = z
   .object({
     email: z
-      .email("Please enter a valid email")
+      .email("Please enter a valid email address")
       .toLowerCase()
-      .min(4, "Please enter a valid email")
+      .min(4)
       .max(254, "Email must not be between 4 and 254 characters"),
     username: z
       .string("Please enter a valid username")
@@ -24,11 +24,11 @@ const userRegistrationSchema = z
       .regex(/[A-Z]/, "Password must contain uppercase letter")
       .regex(/[0-9]/, "Password must contain a number")
       .regex(/[\W_]/, "Password must contain a special character"),
-    confirmPassword: z.string(),
+    passwordConfirmation: z.string(),
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .refine((data) => data.password === data.passwordConfirmation, {
     message: "Password and Password Confirmation must match",
-    path: ["confirmPassword"],
+    path: ["passwordConfirmation"],
   });
 
 const userLoginSchema = z.object({

@@ -34,6 +34,7 @@ async function getList(req, res) {
       : type === "show" || type === "tv"
         ? "shows"
         : type);
+
   console.log(key);
   try {
     const list = await getListFromTMBD(key);
