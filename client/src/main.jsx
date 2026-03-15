@@ -7,6 +7,11 @@ import App from "./App.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import DiscoverPage from "./pages/DiscoverPage.jsx";
 import DiscoverListPage from "./pages/DiscoverListPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+
+import { UserProvider } from "./contexts/UserContext.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 const router = createBrowserRouter([
   {
@@ -14,12 +19,24 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       {
+        path: "/login",
+        element: <LoginPage />,
+      },
+      {
+        path: "/register",
+        element: <RegisterPage />,
+      },
+      {
         path: "/discover",
         element: <DiscoverPage />,
       },
       {
         path: "/",
-        element: <DiscoverPage />,
+        element: (
+          <ProtectedRoute>
+            <DiscoverPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/search",
@@ -38,9 +55,11 @@ const queryClient = new QueryClient();
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router}>
-        <App />
-      </RouterProvider>
+      <UserProvider>
+        <RouterProvider router={router}>
+          <App />
+        </RouterProvider>
+      </UserProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -22,14 +22,8 @@ app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
 
 app.get("/api", (req, res) => res.status(200).json({ message: "App running" }));
-app.get("/api/media_items", async (req, res) => {
-  try {
-    const items = await prisma.mediaItems.findMany();
-    res.status(200).json({ data: [items] });
-  } catch (error) {
-    console.error(error);
-    res.send(404);
-  }
+app.post("/api/test", (req, res) => {
+  res.status(200).json({ message: "Received Messaged", data: req.body });
 });
 
 app.listen(PORT, (err) => {

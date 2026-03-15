@@ -31,6 +31,7 @@ export default function Search() {
       <SearchBar
         searchParams={searchParams}
         setSearchParams={setSearchParams}
+        isLoading={isLoading}
       />
       {data && <SingleListResults list={data.data} />}
     </div>

@@ -1,11 +1,19 @@
-export default function SearchBar({ searchParams, setSearchParams }) {
+import LoadingSpinner from "./LoadingSpinner";
+
+export default function SearchBar({
+  searchParams,
+  setSearchParams,
+  isLoading,
+}) {
   return (
-    <div>
+    <div className="flex items-center relative ">
+      <label htmlFor="query"></label>
       <input
         onClick={() => {
           if (!searchParams.get("type")) setSearchParams({ type: "multi" });
         }}
-        className="w-[500px] bg-white py-3 px-5 rounded-2xl mt-5 outline-2 -outline-offset-2 outline-solid outline-red-500"
+        className="w-[500px] bg-white py-3 px-5 rounded-2xl mt-5 border-black border-2  
+        focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500 "
         type="text"
         name="query"
         id="query"
@@ -19,6 +27,11 @@ export default function SearchBar({ searchParams, setSearchParams }) {
           })
         }
       />
+      {isLoading && (
+        <span className="absolute top-[50%] translate-y-[-50%] right-4 mt-2">
+          <LoadingSpinner color="black" size={32} />
+        </span>
+      )}
     </div>
   );
 }

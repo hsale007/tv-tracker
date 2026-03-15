@@ -19,10 +19,9 @@ async function register(req, res) {
       },
     });
     if (userExists) {
-      // Fix with validation
       return res.status(409).json({
         message:
-          userExists.username === username
+          userExists.email === email
             ? "Email has already been taken"
             : "Username has already been taken",
       });
