@@ -24,7 +24,7 @@ export default function DiscoverListPage() {
       <h2 className="text-2xl text-white font-bold ml-14">
         {data?.data.title}
       </h2>
-      {data && <SingleListResults list={data?.data.items} />}
+      {data && <SingleListResults list={data?.data.listItems} />}
     </div>
   );
 }

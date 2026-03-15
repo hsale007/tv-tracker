@@ -25,7 +25,7 @@ export default function RegisterPage() {
       const data = response.status !== 500 && (await response.json());
       if (!response.ok) {
         const error = new Error(
-          data.message || "Something went wrong. Please try again later",
+          data?.message || "Something went wrong. Please try again later",
         );
         error.status = response.status || 500;
         throw error;

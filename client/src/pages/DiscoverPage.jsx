@@ -12,7 +12,7 @@ export default function DiscoverPage() {
   });
 
   return (
-    <div className=" flex flex-col items-center max-w-[2000px] px-10 mx-auto mt-8 ">
+    <div className=" flex flex-col max-w-[2000px] px-10 mx-auto mt-8 ">
       {data?.data.map((list) => (
         <DiscoverListRow key={list.title} list={list} />
       ))}

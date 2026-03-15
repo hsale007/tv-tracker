@@ -12,6 +12,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 
 import { UserProvider } from "./contexts/UserContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
 
 const router = createBrowserRouter([
   {
@@ -32,11 +33,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/",
-        element: (
-          <ProtectedRoute>
-            <DiscoverPage />
-          </ProtectedRoute>
-        ),
+        element: <DiscoverPage />,
       },
       {
         path: "/search",
@@ -45,6 +42,14 @@ const router = createBrowserRouter([
       {
         path: "/discover/:type/:listName",
         element: <DiscoverListPage />,
+      },
+      {
+        path: "/dashboard",
+        element: (
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        ),
       },
     ],
   },

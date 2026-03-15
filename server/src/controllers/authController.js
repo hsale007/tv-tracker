@@ -40,12 +40,12 @@ async function register(req, res) {
             {
               type: "watchlist",
               slug: "watchlist",
-              name: "Watchlist",
+              title: "Watchlist",
             },
             {
               type: "favorites",
               slug: "favorites",
-              name: "Favorites",
+              title: "Favorites",
             },
           ],
         },
