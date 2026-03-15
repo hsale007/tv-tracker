@@ -2,18 +2,23 @@ import { useNavigate } from "react-router";
 import LoginForm from "../components/LoginForm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAuth from "../hooks/useAuth";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { UserContext } from "../contexts/UserContext";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import { useLocation } from "react-router";
 
 export default function LoginPage() {
+  const [serverError, setServerError] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const { isLoading } = useAuth();
   const { setUser } = useContext(UserContext);
-  const { mutate: loginUser, error } = useMutation({
+  const {
+    mutate: loginUser,
+    error,
+    isPending,
+  } = useMutation({
     mutationFn: async (formData) => {
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -22,23 +27,34 @@ export default function LoginPage() {
         },
         body: JSON.stringify(formData),
       });
-      const data = await response.json();
+      const data = response.status !== 500 && (await response.json());
       if (!response.ok) {
-        const error = new Error(data.message || "Something went wrong");
-        error.status = response.status;
+        const error = new Error(
+          data?.message || "Something went wrong. Please try again later",
+        );
+        error.status = response.status || 500;
         throw error;
       }
-      queryClient.setQueryData(["auth", "whoami"], data.data);
       return data;
     },
     onSuccess: (data) => {
+      queryClient.setQueryData(["auth", "whoami"], data.data);
       setUser(data.data);
-      navigate(location.state?.from?.pathname || "/");
+      console.log(queryClient.getQueryCache().getAll());
+      console.log(data.data);
+      // setUser(data.data);
+      // navigate(location.state?.from?.pathname || "/");
     },
 
     onError: (error) => {
+      if (error.status) setServerError(error);
+      else
+        setServerError(
+          new Error("Something went wrong. Please try again later"),
+        );
       console.error(error);
     },
+    retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
   });
 
   if (isLoading) return <LoadingSpinnerPage />;
@@ -47,7 +63,12 @@ export default function LoginPage() {
 
   return (
     <>
-      <LoginForm submitForm={(data) => loginUser(data)} />
+      <LoginForm
+        submitForm={(data) => loginUser(data)}
+        isPending={isPending}
+        serverError={serverError}
+        setServerError={setServerError}
+      />
     </>
   );
 }

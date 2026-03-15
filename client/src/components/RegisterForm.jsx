@@ -1,10 +1,16 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { MdOutlineMailOutline, MdOutlinePersonOutline } from "react-icons/md";
 import { CiLock } from "react-icons/ci";
 import { userRegistrationSchema } from "../schemas/userSchema.js";
 import validateFormData from "../utils/validateRequests";
+import LoadingSpinner from "./LoadingSpinner.jsx";
 
-export default function RegisterForm() {
+export default function RegisterForm({
+  registerUser,
+  serverError,
+  setServerError,
+  isPending,
+}) {
   const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     email: "",
@@ -15,9 +21,13 @@ export default function RegisterForm() {
 
   function handleFormSubmit(e) {
     e.preventDefault();
+    console.log(isPending);
+    setServerError(null);
+    setError(null);
     const results = validateFormData(userRegistrationSchema, formData);
-    if (results.success) submitForm(formData);
-    else {
+    if (results.success) {
+      registerUser(results.data);
+    } else {
       console.log(results.error.issues);
       setError(results.error);
     }
@@ -30,11 +40,22 @@ export default function RegisterForm() {
       </h2>
       <div className="flex flex-col rounded-2xl p-10 bg-white w-full max-w-[600px] mb-50">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
-          {error && (
+          {serverError && (
             <div className="bg-red-800/25 text-red-900 p-5 rounded-2xl ">
-              {error?.issues.map((err, index) => (
-                <p key={index}>{err.message}</p>
-              ))}
+              <p>{serverError.message}</p>
+            </div>
+          )}
+          {error && (
+            <div className="bg-red-800/25 text-red-900 py-5 px-8 rounded-2xl ">
+              {error?.issues.length === 1 ? (
+                <p> {error.issues[0].message}</p>
+              ) : (
+                <ul className="list-disc">
+                  {error?.issues.map((err, index) => (
+                    <li key={index}>{err.message}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
           <div className="flex flex-col gap-2">
@@ -142,11 +163,18 @@ export default function RegisterForm() {
               />
             </div>
           </div>
+
           <button
-            className="mt-4 w-full bg-rose-400 text-white rounded-lg text-xl font-bold cursor-pointer p-4 hover:opacity-70"
+            disabled={isPending}
+            className={`flex overflow-hidden justify-center gap-5 mt-4 w-full bg-rose-400 text-white rounded-lg text-xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"}`}
             type="submit"
           >
-            Create account
+            <span>Create account</span>
+            {isPending && (
+              <span>
+                <LoadingSpinner size={32} />
+              </span>
+            )}
           </button>
         </form>
       </div>

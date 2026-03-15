@@ -1,10 +1,32 @@
 @import "tailwindcss";
 
+@theme {
+  --animate-rotate: rotate 5s linear forwards infinite;
+
+  @keyframes rotate {
+    from {
+      transform: rotate(0);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 @layer utilities {
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
   .hide-scrollbar {
     scrollbar-width: none;
+  }
+  .animation-delay-250 {
+    animation-delay: 250ms;
+  }
+  .animation-delay-500 {
+    animation-delay: 500ms;
+  }
+  .animation-delay-750 {
+    animation-delay: 750ms;
   }
 }

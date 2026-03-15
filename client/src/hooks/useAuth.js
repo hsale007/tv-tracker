@@ -10,7 +10,9 @@ export default function useAuth() {
       const response = await fetch("/api/auth/whoami");
       const data = await response.json();
       if (!response.ok) {
-        const error = new Error(response);
+        const error = new Error(
+          response.message || "Something went wrong. Please try again.",
+        );
         error.status = response.status;
         throw error;
       }
