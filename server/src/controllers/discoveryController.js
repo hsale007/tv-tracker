@@ -35,7 +35,6 @@ async function getList(req, res) {
         ? "shows"
         : type);
 
-  console.log(key);
   try {
     const list = await getListFromTMBD(key);
     if (!list) throw new Error();
@@ -43,15 +42,11 @@ async function getList(req, res) {
       .status(200)
       .json({ message: "Successfully retrived list", data: list });
   } catch (error) {
-    console.error(error);
-    if (error.status === 401)
-      return res.status(401).json({ message: "TMDB API Access Not Allowed" });
-    else if (error.status === 404)
-      return res
-        .status(404)
-        .json({ message: "Can't find anything by that query" });
-    else if (error.status === 502)
-      return res.status(502).json({ message: "Bad Gateway" });
+    console.log(error.status);
+    if (error.status)
+      res
+        .status(error.status)
+        .json({ message: error.message || "Internal Server Error" });
     return res.status(500).json({ message: "Internal Server Error" });
   }
 }

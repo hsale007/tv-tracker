@@ -1,3 +1,9 @@
+import {
+  normalizeTMDBMedia,
+  normalizeTMDBType,
+  normalizeType,
+} from "../utils/normalizeMedia.js";
+
 const BASE_URL = process.env.TMDB_API_URL;
 const options = {
   method: "GET",
@@ -7,6 +13,7 @@ const options = {
   },
 };
 
+// DISCOVERY LISTS
 const endpoints = {
   trending_movies: {
     endpoint: "trending/movie/week",
@@ -46,6 +53,22 @@ const endpoints = {
   },
 };
 
+const errorStatus = (response) => {
+  if (response.status === 401) {
+    const error = new Error("TMDB API Access Not Allowed");
+    error.status = 401;
+    throw error;
+  } else if (response.status === 404) {
+    const error = new Error("Can't find anything by that query");
+    error.status = 404;
+    throw error;
+  } else {
+    const error = new Error("Bad Gateway");
+    error.status = 502;
+    throw error;
+  }
+};
+
 async function search(query, type = "multi") {
   try {
     const response = await fetch(
@@ -53,80 +76,44 @@ async function search(query, type = "multi") {
       options,
     );
     if (!response.ok) {
-      throw new Error(response.status);
-      //     throw new Error("TMDB API Access Not Allowed");
-      //   else if (response.status === 404)
-      //     res.status(404).json({ message: "Can't find anything by that query" });
-      //   else res.status(502).json({ message: "Bad Gateway" });
+      errorStatus(response);
     }
     const data = await response.json();
-    return data.results
-      .toSpliced(data.total_results > 50 ? 50 : data.total_results)
-      .map((item) => ({
-        title: item.title || item.name,
-        id: item.id,
-        posterPath: item.poster_path,
-        releaseDate: item.release_date || item.first_air_date,
-        type: item.media_type
-          ? item.media_type === "tv"
-            ? "show"
-            : item.media_type
-          : type === "tv"
-            ? "show"
-            : "movie",
-      }));
+    return normalizeTMDBMedia(data.results, normalizeType(type));
   } catch (error) {
     throw error;
   }
 }
 
 async function getMediaItem(id, type) {
-  let finalType = type;
-  if (type === "show" || type === "shows") finalType = "tv";
-  if (type === "movies" || type === "film") finalType = "movie";
+  let finalType = normalizeTMDBType(type);
   try {
     const response = await fetch(`${BASE_URL}/${finalType}/${id}`, options);
-    if (!response.ok) throw new Error(response.status);
+    if (!response.ok) {
+      errorStatus(response);
+    }
     const data = await response.json();
-    return data;
+    return normalizeTMDBMedia([data], normalizeType(finalType));
   } catch (error) {
     throw error;
   }
 }
 
 async function getLists() {
-  // get multiple lists from TMDB to display on homepage
-  // TRENDING - MOVIES/SHOWS WEEKLY
-  // POPULAR - MOVIES/SHOWS
-  // MOVIES NOW PLAY
-  // SERIES TOP RATED
-
   try {
-    const responses = await Promise.all(
+    const responses = await Promise.allSettled(
       Object.values(endpoints).map((list) =>
         fetch(`${BASE_URL}/${list.endpoint}`, options),
       ),
     );
-    const data = await Promise.all(
-      responses.map((res) => {
-        if (!res.ok) throw new Error({ status: res.status });
-        return res.json();
-      }),
-    );
-
+    const rows = responses.filter((res) => res.status === "fulfilled");
+    if (rows.length === 0) errorStatus(responses[0]);
+    const data = await Promise.all(rows.map((res) => res.value.json()));
     const listResults = Object.keys(endpoints).map((key, i) => ({
       title: endpoints[key].title,
       type: endpoints[key].type,
       slug: endpoints[key].slug,
-      listItems: data[i].results
-        .toSpliced(data[i].total_results > 50 ? 50 : data[i].total_results)
-        .map((item) => ({
-          title: item.title || item.name,
-          id: item.id,
-          posterPath: item.poster_path,
-          releaseDate: item.release_date || item.first_air_date,
-          type: key.includes("movie") ? "movie" : "show",
-        })),
+      listItems: normalizeTMDBMedia(data[i].results),
     }));
     return listResults;
   } catch (error) {
@@ -136,26 +123,24 @@ async function getLists() {
 
 async function getList(key) {
   try {
-    if (!endpoints[key]) throw new Error({ status: 404 });
+    if (!endpoints[key]) {
+      const error = new Error("Could not find this list");
+      error.status = 404;
+      throw error;
+    }
     const response = await fetch(
       `${BASE_URL}/${endpoints[key].endpoint}`,
       options,
     );
+    if (!response.ok) {
+      errorStatus(response);
+    }
     const data = await response.json();
-    console.log(data.tota_results);
     return {
       title: endpoints[key].title,
       type: endpoints[key].type,
       slug: endpoints[key].slug,
-      listItems: data.results
-        .toSpliced(data.total_results > 50 ? 50 : data.total_results)
-        .map((item) => ({
-          title: item.title || item.name,
-          id: item.id,
-          posterPath: item.poster_path,
-          releaseDate: item.release_date || item.first_air_date,
-          type: key.includes("movie") ? "movie" : "show",
-        })),
+      listItems: normalizeTMDBMedia(data.results),
     };
   } catch (error) {
     throw error;

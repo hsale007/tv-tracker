@@ -1,6 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { getMediaItem as getMediaItemFromTMDB } from "../services/tmdbService.js";
 import { generateSlug } from "../utils/generateSlug.js";
+import { normalizeType, normalizeUserLists } from "../utils/normalizeMedia.js";
 
 async function getNextRank(watchlistId) {
   try {
@@ -19,31 +20,39 @@ async function getNextRank(watchlistId) {
 async function getMediaItem(tmdbId, type) {
   try {
     const foundMediaItem = await prisma.mediaItems.findUnique({
-      where: { tmdbId: parseInt(tmdbId) },
+      where: {
+        tmdbId_type: {
+          tmdbId: parseInt(tmdbId),
+          type: normalizeType(type),
+        },
+      },
     });
     if (foundMediaItem) return foundMediaItem;
 
-    const mediaData = await getMediaItemFromTMDB(
-      tmdbId,
-      type === "movie" ? "movie" : "tv",
-    );
-    // console.log(mediaData);
-    const { title, release_date, first_air_date, poster_path, name } =
-      mediaData;
-    let finalTitle = title || name;
-    const slug = generateSlug(finalTitle, tmdbId);
+    const mediaData = await getMediaItemFromTMDB(tmdbId, type);
+    if (!mediaData || mediaData.length !== 1)
+      throw new Error("Something wrong with media data");
+    const {
+      id,
+      title,
+      type: finalType,
+      releaseDate,
+      posterPath,
+      backdropPath,
+    } = mediaData[0];
 
-    const data = {
-      tmdbId: parseInt(tmdbId),
-      title: finalTitle,
-      type,
-      releaseDate: release_date || first_air_date,
-      slug,
-      posterPath: poster_path,
-    };
+    const slug = generateSlug(title, tmdbId);
 
     const mediaItem = await prisma.mediaItems.create({
-      data: data,
+      data: {
+        tmdbId: id,
+        title,
+        type: finalType,
+        releaseDate,
+        slug,
+        posterPath,
+        backdropPath,
+      },
     });
     return mediaItem;
   } catch (error) {
@@ -86,7 +95,7 @@ async function addListItem(req, res) {
     });
     res.status(201).json({
       message: "Successfully added media item to list",
-      data: [{ listItem }],
+      data: normalizeUserLists([listItem]),
     });
   } catch (error) {
     console.error(error);
@@ -141,7 +150,6 @@ async function removeFromListMediaId(req, res) {
         },
       },
     });
-    console.log(foundList["listItems"][0]);
 
     if (!foundList)
       return res.status(400).json({ message: "Unable to get requested list" });
@@ -151,7 +159,6 @@ async function removeFromListMediaId(req, res) {
         item["media"].tmdbId === parseInt(tmdbId) &&
         item["media"].type === type,
     );
-    console.log(listItem.id);
     if (!listItem)
       return res.status(404).json({ message: "Item does not exist in list" });
     await prisma.listItems.delete({ where: { id: listItem.id } });

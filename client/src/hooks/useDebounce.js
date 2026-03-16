@@ -9,7 +9,6 @@ export default function useDebounce(query, delay = 300) {
     }, delay);
 
     return () => {
-      // console.log("Clearing timeout: ", timeout);
       clearTimeout(timeout);
     };
   }, [query, delay]);
