@@ -1,30 +1,20 @@
 import { FaBookmark, FaHeart } from "react-icons/fa";
-import useAuth from "../hooks/useAuth";
-import { useNavigate } from "react-router";
-import useToggleWatchlist from "../hooks/useToggleWatchlist";
 
-export default function MediaCardIcons({ id: mediaId, type }) {
-  const { data: user, error } = useAuth();
-  const navigate = useNavigate();
-  const { mutate } = useToggleWatchlist();
-
-  function handleAddWatchlistClick() {
-    console.log(user);
-    console.log(mediaId, type);
-    if (error || !user) navigate("/login");
-    mutate({ type, mediaId });
-  }
-
+export default function MediaCardIcons({ isWatched, handleToggleWatchlist }) {
   return (
-    <div className="absolute bottom-0 w-full py-2 bg-black/50 hidden justify-around  group-hover/card:flex">
-      <span>
-        <FaBookmark
-          size={16}
-          className="hover:fill-red-900"
-          onClick={handleAddWatchlistClick}
-        />
-      </span>
-      <span>
+    <div className="absolute bottom-0 w-full bg-black/50 hidden justify-center  group-hover/card:flex">
+      <button
+        className={`hover:${!isWatched && "bg-red-600"} hover:${isWatched && "bg-white"}  flex justify-center w-full h-full py-2 cursor-pointer`}
+        onClick={handleToggleWatchlist}
+        title={isWatched ? "Remove from watchlist" : "Add to watchlist"}
+      >
+        {isWatched ? (
+          <FaBookmark size={16} className="fill-red-900" />
+        ) : (
+          <FaBookmark size={16} fill="white" className="hover:fill-red-900" />
+        )}
+      </button>
+      <span className="w-full flex justify-center py-2">
         <FaHeart size={16} className="hover:fill-red-900" />
       </span>
     </div>

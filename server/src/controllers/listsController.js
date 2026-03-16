@@ -8,9 +8,10 @@ async function getLists(req, res) {
     const lists = await prisma.lists.findMany({
       where: { userId: id },
       include: {
-        listItems: true,
-        include: {
-          media: true,
+        listItems: {
+          include: {
+            media: true,
+          },
         },
       },
     });

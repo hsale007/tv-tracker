@@ -14,6 +14,13 @@ router.post(
   authMiddleware,
   listItemController.addListItem,
 );
+
+router.delete(
+  "/:slug/items/:type/:tmdbId",
+  authMiddleware,
+  listItemController.removeFromListMediaId,
+);
+
 router.delete(
   "/:slug/items/:itemId",
   authMiddleware,

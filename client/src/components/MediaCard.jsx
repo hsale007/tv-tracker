@@ -1,10 +1,65 @@
 import MediaCardIcons from "./MediaCardIcons";
+import isInList from "../utils/isInList";
+import { useContext, useState } from "react";
+import { UserListsContext } from "../contexts/UserListsContext";
+import useAuth from "../hooks/useAuth";
+import { useNavigate } from "react-router";
+import useToggleWatchlist from "../hooks/useToggleWatchlist";
+import useGetUserLists from "../hooks/useGetUserLists";
+import { toast } from "react-hot-toast";
 
 export default function MediaCard({ item }) {
-  console.log(item);
+  const [isWatched, setIsWatched] = useState(null);
+  useGetUserLists();
+  const { userLists } = useContext(UserListsContext);
+
+  const { data: user, error } = useAuth();
+  const navigate = useNavigate();
+  const { mutate } = useToggleWatchlist();
+
+  function handleToggleWatchlist() {
+    if (error || !user) {
+      navigate("/login");
+      return;
+    }
+    if (isWatched === null) setIsWatched(isInWatchList());
+    console.log("Watched status: ", isWatched);
+    mutate({ type: item.type, mediaId: item.id, isWatched });
+    if (!isWatched)
+      toast("Added to Watchlist", {
+        icon: "✔",
+        style: {
+          borderRadius: "10px",
+          background: "#333",
+          color: "#fff",
+        },
+      });
+    else
+      toast("Removed from Watchlist", {
+        icon: "🗑",
+        style: {
+          borderRadius: "10px",
+          background: "#333",
+          color: "red",
+        },
+      });
+    setIsWatched(!isWatched);
+  }
+
+  const isInWatchList = () =>
+    isInList(userLists, "watchlist", item.id, item.type);
   return (
     <>
-      <div className=" group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative text-white">
+      <div
+        tabIndex={0}
+        onMouseEnter={() => {
+          if (isWatched === null) {
+            console.log("Setting watched state for the first time");
+            setIsWatched(isInWatchList());
+          }
+        }}
+        className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative text-white"
+      >
         <div className="relative">
           {item.posterPath ? (
             <figure className="aspect-2/3  bg-gray-950 rounded-2xl ">
@@ -21,7 +76,10 @@ export default function MediaCard({ item }) {
               </div>
             </div>
           )}
-          <MediaCardIcons id={item.id} type={item.type} />
+          <MediaCardIcons
+            handleToggleWatchlist={handleToggleWatchlist}
+            isWatched={isWatched}
+          />
         </div>
 
         <div className="text-center">
