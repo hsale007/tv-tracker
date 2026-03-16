@@ -1,4 +1,5 @@
 export function generateSlug(title, tmdbId) {
+  console.log(title);
   return (
     title
       .toLowerCase()

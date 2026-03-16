@@ -1,7 +1,6 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
-import { prisma } from "./lib/prisma.js";
 import "dotenv/config";
 
 // ROUTERS
@@ -21,12 +20,6 @@ app.use("/api/lists", listRouter);
 app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
 
-app.get("/api", (req, res) => res.status(200).json({ message: "App running" }));
-app.post("/api/test", (req, res) => {
-  res.status(200).json({ message: "Received Messaged", data: req.body });
-});
-
 app.listen(PORT, (err) => {
   if (err) console.error(err);
-  console.log(`Server running on port ${PORT}`);
 });

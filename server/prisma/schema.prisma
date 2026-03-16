@@ -64,10 +64,12 @@ model MediaItems {
   releaseDate String @map("release_date")
   slug String
   posterPath String?
+  backdropPath String?
 
   listItems ListItems[]
 
   @@unique([type, slug])
+  @@unique([tmdbId, type])
   @@map("media_items")
 }
 

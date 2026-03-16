@@ -13,7 +13,6 @@ export default function DiscoverPage() {
   });
 
   const { userLists } = useGetUserLists();
-  console.log("User lists: ", userLists);
 
   return (
     <div className=" flex flex-col max-w-[2000px] px-10 mx-auto mt-8 ">

@@ -4,7 +4,6 @@ import useAuth from "./useAuth";
 
 export default function useGetUserLists() {
   const { user } = useAuth();
-  console.log("User: ", user);
   const {
     data: userLists,
     isError,

@@ -1,7 +1,6 @@
 export const scrollMemory = {};
 
 export function addToScrollMemory(key, scrollAmount) {
-  console.log("In scroll memory ", scrollAmount);
   if (!scrollMemory[key]) scrollMemory[key] = 0;
   scrollMemory[key] += scrollAmount;
 }

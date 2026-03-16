@@ -1,3 +1,4 @@
+import { normalizeType, normalizeUserLists } from "../utils/normalizeMedia.js";
 import { prisma } from "../lib/prisma.js";
 
 async function getLists(req, res) {
@@ -16,9 +17,13 @@ async function getLists(req, res) {
       },
     });
     if (!lists) return res.status(404).json({ message: "Lists not found" });
-    return res
-      .status(200)
-      .json({ message: "Successfully retrived lists", data: lists });
+    return res.status(200).json({
+      message: "Successfully retrived lists",
+      data: lists.map((list) => ({
+        ...list,
+        listItems: normalizeUserLists(list["listItems"]),
+      })),
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
@@ -43,9 +48,13 @@ async function getList(req, res) {
       },
     });
     if (!list) return res.status(404).json({ message: "List not found" });
-    return res
-      .status(200)
-      .json({ message: "Successfully retrived list", data: list });
+    return res.status(200).json({
+      message: "Successfully retrived list",
+      data: {
+        ...list,
+        listItems: normalizeUserLists(list["listItems"]),
+      },
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
