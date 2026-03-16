@@ -21,7 +21,6 @@ export default function RegisterPage() {
         },
         body: JSON.stringify(formData),
       });
-      console.log("Resoponse is: ", response);
       const data = response.status !== 500 && (await response.json());
       if (!response.ok) {
         const error = new Error(
@@ -34,11 +33,10 @@ export default function RegisterPage() {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["auth", "whoami"], data.data);
-      console.log(data);
       setUser(data.data);
-      //   navigate("/", {
-      //     replace: true,
-      //   });
+      navigate("/", {
+        replace: true,
+      });
     },
     onError: (error) => {
       if (error.status) setServerError(error);

@@ -13,7 +13,7 @@ import {
   scrollMemory,
 } from "../utils/scrollMemory.js";
 
-export default function DiscoverListRow({ list }) {
+export default function DiscoverListRow({ list, userLists }) {
   const scrollContainer = useRef(null);
 
   function calculateScroll() {
@@ -33,7 +33,6 @@ export default function DiscoverListRow({ list }) {
     ) {
       return;
     }
-    console.log(scrollMemory);
     addToScrollMemory(list.slug, scrollAmount);
     scrollRow(scrollAmount);
   }
@@ -74,7 +73,11 @@ export default function DiscoverListRow({ list }) {
           className="grid grid-flow-col auto-cols-[200px] overflow-x-hidden hide-scrollbar"
         >
           {list.listItems.map((item) => (
-            <MediaCard key={`${list.title}-${item.id}`} item={item} />
+            <MediaCard
+              key={`${list.title}-${item.id}`}
+              item={item}
+              userLists={userLists}
+            />
           ))}
         </div>
         <button

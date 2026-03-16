@@ -67,7 +67,13 @@ async function search(query, type = "multi") {
         id: item.id,
         posterPath: item.poster_path,
         releaseDate: item.release_date || item.first_air_date,
-        type: item.media_type || type === "tv" ? "show" : "movie",
+        type: item.media_type
+          ? item.media_type === "tv"
+            ? "show"
+            : item.media_type
+          : type === "tv"
+            ? "show"
+            : "movie",
       }));
   } catch (error) {
     throw error;

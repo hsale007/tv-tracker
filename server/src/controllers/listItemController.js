@@ -80,10 +80,13 @@ async function addListItem(req, res) {
         mediaId: mediaItem.id,
         rank,
       },
+      include: {
+        media: true,
+      },
     });
     res.status(201).json({
       message: "Successfully added media item to list",
-      data: [{ mediaItem, listItem }],
+      data: [{ listItem }],
     });
   } catch (error) {
     console.error(error);

@@ -40,10 +40,7 @@ export default function LoginPage() {
     onSuccess: (data) => {
       queryClient.setQueryData(["auth", "whoami"], data.data);
       setUser(data.data);
-      console.log(queryClient.getQueryCache().getAll());
-      console.log(data.data);
-      // setUser(data.data);
-      // navigate(location.state?.from?.pathname || "/");
+      navigate(location.state?.from?.pathname || "/");
     },
 
     onError: (error) => {
@@ -59,7 +56,7 @@ export default function LoginPage() {
 
   if (isLoading) return <LoadingSpinnerPage />;
 
-  if (error) console.log("Error Status: ", error?.status);
+  if (error) console.error("Error Status: ", error?.status);
 
   return (
     <>

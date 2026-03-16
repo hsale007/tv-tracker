@@ -4,7 +4,12 @@ import { UserContext } from "../contexts/UserContext";
 
 export default function useAuth() {
   const { setUser } = useContext(UserContext);
-  const { data, isLoading, isError, error } = useQuery({
+  const {
+    data: user,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ["auth", "whoami"],
     queryFn: async () => {
       const response = await fetch("/api/auth/whoami");
@@ -24,8 +29,8 @@ export default function useAuth() {
   });
 
   useEffect(() => {
-    if (!isLoading && !error && data) setUser(data.data);
-  }, [data]);
+    if (!isLoading && !error && user) setUser(user.data);
+  }, [user]);
 
-  return { isLoading, isError, data, error };
+  return { isLoading, isError, user, error };
 }

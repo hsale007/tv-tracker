@@ -1,32 +1,61 @@
 import MediaCardIcons from "./MediaCardIcons";
 import isInList from "../utils/isInList";
-import { useContext, useState } from "react";
-import { UserListsContext } from "../contexts/UserListsContext";
-import useAuth from "../hooks/useAuth";
-import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import useToggleWatchlist from "../hooks/useToggleWatchlist";
-import useGetUserLists from "../hooks/useGetUserLists";
 import { toast } from "react-hot-toast";
 
-export default function MediaCard({ item }) {
-  const [isWatched, setIsWatched] = useState(null);
-  useGetUserLists();
-  const { userLists } = useContext(UserListsContext);
+export default function MediaCard({ item, userLists }) {
+  const [listStatus, setListStatus] = useState({});
+  useEffect(() => {
+    if (userLists) {
+      userLists.map(({ slug }) =>
+        setListStatus((prev) => ({
+          ...prev,
+          [slug]: isInList(userLists, slug, item.id, item.type),
+        })),
+      );
+    }
+  }, [userLists]);
 
-  const { data: user, error } = useAuth();
-  const navigate = useNavigate();
   const { mutate } = useToggleWatchlist();
 
-  function handleToggleWatchlist() {
-    if (error || !user) {
-      navigate("/login");
+  function handleToggleList(slug) {
+    if (!userLists) {
+      toast.custom((t) => (
+        <div
+          className={`${
+            t.visible ? "animate-custom-enter" : "animate-custom-leave"
+          } max-w-max bg-[#333] shadow-lg rounded-lg`}
+        >
+          <div className="w-full flex p-3 gap-3 items-center">
+            <span>🚫</span>
+            <p className="text-md font-bold text-red-600">
+              Please{" "}
+              <Link className="underline italic font-extrabold" to={"/login"}>
+                login
+              </Link>{" "}
+              to perform this operation
+            </p>
+          </div>
+        </div>
+      ));
       return;
     }
-    if (isWatched === null) setIsWatched(isInWatchList());
-    console.log("Watched status: ", isWatched);
-    mutate({ type: item.type, mediaId: item.id, isWatched });
-    if (!isWatched)
-      toast("Added to Watchlist", {
+    if (listStatus[slug] === null)
+      setListStatus((prev) => ({
+        ...prev,
+        [slug]: isInList(userLists, slug, item.id, item.type),
+      }));
+    mutate({
+      type: item.type,
+      mediaId: item.id,
+      inList: listStatus[slug],
+      slug,
+    });
+    const { title } = userLists.find((list) => list.slug === slug);
+    if (!listStatus[slug])
+      toast(`Added to ${title}`, {
         icon: "✔",
         style: {
           borderRadius: "10px",
@@ -35,7 +64,7 @@ export default function MediaCard({ item }) {
         },
       });
     else
-      toast("Removed from Watchlist", {
+      toast(`Removed from ${title}`, {
         icon: "🗑",
         style: {
           borderRadius: "10px",
@@ -43,20 +72,25 @@ export default function MediaCard({ item }) {
           color: "red",
         },
       });
-    setIsWatched(!isWatched);
+    setListStatus((prev) => ({ ...prev, [slug]: !prev[slug] }));
   }
 
-  const isInWatchList = () =>
-    isInList(userLists, "watchlist", item.id, item.type);
   return (
     <>
       <div
         tabIndex={0}
         onMouseEnter={() => {
-          if (isWatched === null) {
-            console.log("Setting watched state for the first time");
-            setIsWatched(isInWatchList());
-          }
+          // if (Object.keys(listStatus).length === 0) {
+          //   console.log("updating for the very first time");
+          //   if (userLists) {
+          //     userLists.map(({ slug }) =>
+          //       setListStatus((prev) => ({
+          //         ...prev,
+          //         [slug]: isInList(userLists, slug, item.id, item.type),
+          //       })),
+          //     );
+          //   }
+          // }
         }}
         className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative text-white"
       >
@@ -77,8 +111,8 @@ export default function MediaCard({ item }) {
             </div>
           )}
           <MediaCardIcons
-            handleToggleWatchlist={handleToggleWatchlist}
-            isWatched={isWatched}
+            handleToggleList={handleToggleList}
+            listStatus={listStatus}
           />
         </div>
 
