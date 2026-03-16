@@ -21,11 +21,10 @@ export default function RegisterPage() {
         },
         body: JSON.stringify(formData),
       });
-      console.log("Resoponse is: ", response);
       const data = response.status !== 500 && (await response.json());
       if (!response.ok) {
         const error = new Error(
-          data.message || "Something went wrong. Please try again later",
+          data?.message || "Something went wrong. Please try again later",
         );
         error.status = response.status || 500;
         throw error;
@@ -34,11 +33,10 @@ export default function RegisterPage() {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["auth", "whoami"], data.data);
-      console.log(data);
       setUser(data.data);
-      //   navigate("/", {
-      //     replace: true,
-      //   });
+      navigate("/", {
+        replace: true,
+      });
     },
     onError: (error) => {
       if (error.status) setServerError(error);

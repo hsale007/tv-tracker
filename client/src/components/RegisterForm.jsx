@@ -21,14 +21,13 @@ export default function RegisterForm({
 
   function handleFormSubmit(e) {
     e.preventDefault();
-    console.log(isPending);
     setServerError(null);
     setError(null);
     const results = validateFormData(userRegistrationSchema, formData);
     if (results.success) {
       registerUser(results.data);
     } else {
-      console.log(results.error.issues);
+      console.error(results.error.issues);
       setError(results.error);
     }
   }

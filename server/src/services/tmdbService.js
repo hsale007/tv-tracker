@@ -67,7 +67,13 @@ async function search(query, type = "multi") {
         id: item.id,
         posterPath: item.poster_path,
         releaseDate: item.release_date || item.first_air_date,
-        type: item.media_type || type === "tv" ? "show" : "movie",
+        type: item.media_type
+          ? item.media_type === "tv"
+            ? "show"
+            : item.media_type
+          : type === "tv"
+            ? "show"
+            : "movie",
       }));
   } catch (error) {
     throw error;
@@ -75,8 +81,11 @@ async function search(query, type = "multi") {
 }
 
 async function getMediaItem(id, type) {
+  let finalType = type;
+  if (type === "show" || type === "shows") finalType = "tv";
+  if (type === "movies" || type === "film") finalType = "movie";
   try {
-    const response = await fetch(`${BASE_URL}/${type}/${id}`, options);
+    const response = await fetch(`${BASE_URL}/${finalType}/${id}`, options);
     if (!response.ok) throw new Error(response.status);
     const data = await response.json();
     return data;
@@ -109,14 +118,14 @@ async function getLists() {
       title: endpoints[key].title,
       type: endpoints[key].type,
       slug: endpoints[key].slug,
-      items: data[i].results
+      listItems: data[i].results
         .toSpliced(data[i].total_results > 50 ? 50 : data[i].total_results)
         .map((item) => ({
           title: item.title || item.name,
           id: item.id,
           posterPath: item.poster_path,
           releaseDate: item.release_date || item.first_air_date,
-          type: endpoints[key].title.includes("movie") ? "movie" : "show",
+          type: key.includes("movie") ? "movie" : "show",
         })),
     }));
     return listResults;
@@ -138,14 +147,14 @@ async function getList(key) {
       title: endpoints[key].title,
       type: endpoints[key].type,
       slug: endpoints[key].slug,
-      items: data.results
+      listItems: data.results
         .toSpliced(data.total_results > 50 ? 50 : data.total_results)
         .map((item) => ({
           title: item.title || item.name,
           id: item.id,
           posterPath: item.poster_path,
           releaseDate: item.release_date || item.first_air_date,
-          type: endpoints[key].title.includes("movie") ? "movie" : "show",
+          type: key.includes("movie") ? "movie" : "show",
         })),
     };
   } catch (error) {

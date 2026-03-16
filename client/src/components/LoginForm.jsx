@@ -24,7 +24,7 @@ export default function LoginForm({
     const results = validateFormData(userLoginSchema, formData);
     if (results.success) submitForm(formData);
     else {
-      console.log(results.error);
+      console.error(results.error);
       setError(results.error);
     }
   }

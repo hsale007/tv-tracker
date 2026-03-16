@@ -11,7 +11,9 @@ export default function Navbar() {
         </Link>
         <div className="flex gap-3 text-xl">
           <Link to={"/search?type=multi"}>Search</Link>
-          <p>Dashboard</p>
+          <Link to={"/dashboard"}>
+            <p>Dashboard</p>
+          </Link>
           <p>Lists</p>
           <p>Profile</p>
         </div>

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import DiscoverListRow from "../components/DiscoverListRow";
+import useGetUserLists from "../hooks/useGetUserLists";
 
 export default function DiscoverPage() {
   const { data } = useQuery({
@@ -11,10 +12,13 @@ export default function DiscoverPage() {
     staleTime: 0,
   });
 
+  const { userLists } = useGetUserLists();
+  console.log("User lists: ", userLists);
+
   return (
-    <div className=" flex flex-col items-center max-w-[2000px] px-10 mx-auto mt-8 ">
+    <div className=" flex flex-col max-w-[2000px] px-10 mx-auto mt-8 ">
       {data?.data.map((list) => (
-        <DiscoverListRow key={list.title} list={list} />
+        <DiscoverListRow key={list.title} list={list} userLists={userLists} />
       ))}
     </div>
   );

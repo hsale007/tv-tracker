@@ -28,22 +28,16 @@ async function getMediaItem(tmdbId, type) {
       type === "movie" ? "movie" : "tv",
     );
     // console.log(mediaData);
-    const { title, release_date, air_date, poster_path } = mediaData;
-    const slug = generateSlug(title, tmdbId);
-
-    // console.log({
-    //   title,
-    //   release_date,
-    //   air_date,
-    //   slug,
-    //   poster_path,
-    // });
+    const { title, release_date, first_air_date, poster_path, name } =
+      mediaData;
+    let finalTitle = title || name;
+    const slug = generateSlug(finalTitle, tmdbId);
 
     const data = {
       tmdbId: parseInt(tmdbId),
-      title,
+      title: finalTitle,
       type,
-      releaseDate: release_date || air_date,
+      releaseDate: release_date || first_air_date,
       slug,
       posterPath: poster_path,
     };
@@ -86,10 +80,13 @@ async function addListItem(req, res) {
         mediaId: mediaItem.id,
         rank,
       },
+      include: {
+        media: true,
+      },
     });
     res.status(201).json({
       message: "Successfully added media item to list",
-      data: [{ mediaItem, listItem }],
+      data: [{ listItem }],
     });
   } catch (error) {
     console.error(error);
@@ -121,4 +118,49 @@ async function removeFromList(req, res) {
   }
 }
 
-export { addListItem, removeFromList };
+async function removeFromListMediaId(req, res) {
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
+  const { id } = req.user;
+  const { slug, type, tmdbId } = req.params;
+  if (!slug || !type || !tmdbId)
+    return res.status(400).json({ message: "Incomplete data" });
+
+  try {
+    const foundList = await prisma.lists.findUnique({
+      where: {
+        slug_userId: {
+          slug: slug,
+          userId: id,
+        },
+      },
+      include: {
+        listItems: {
+          include: {
+            media: true,
+          },
+        },
+      },
+    });
+    console.log(foundList["listItems"][0]);
+
+    if (!foundList)
+      return res.status(400).json({ message: "Unable to get requested list" });
+
+    const listItem = foundList["listItems"].find(
+      (item) =>
+        item["media"].tmdbId === parseInt(tmdbId) &&
+        item["media"].type === type,
+    );
+    console.log(listItem.id);
+    if (!listItem)
+      return res.status(404).json({ message: "Item does not exist in list" });
+    await prisma.listItems.delete({ where: { id: listItem.id } });
+    return res
+      .status(200)
+      .json({ message: "Item removed from list", data: listItem });
+  } catch (error) {
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export { addListItem, removeFromList, removeFromListMediaId };

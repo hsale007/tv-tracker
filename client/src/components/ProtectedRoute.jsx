@@ -3,13 +3,13 @@ import { useLocation, useNavigate } from "react-router";
 import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
 
 export default function ProtectedRoute({ children }) {
-  const { isLoading, isError, data, error } = useAuth();
+  const { isLoading, isError, user, error } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   if (isLoading) return <LoadingSpinnerPage />;
 
-  console.log(error);
+  console.error(error);
   if (error || isError) {
     navigate("/login", {
       replace: true,

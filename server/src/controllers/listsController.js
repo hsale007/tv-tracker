@@ -5,7 +5,16 @@ async function getLists(req, res) {
   const { id } = req.user;
 
   try {
-    const lists = await prisma.lists.findMany({ where: { userId: id } });
+    const lists = await prisma.lists.findMany({
+      where: { userId: id },
+      include: {
+        listItems: {
+          include: {
+            media: true,
+          },
+        },
+      },
+    });
     if (!lists) return res.status(404).json({ message: "Lists not found" });
     return res
       .status(200)
