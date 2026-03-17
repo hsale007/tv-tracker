@@ -38,7 +38,7 @@ export default function SearchBar({
       />
       {isLoading && (
         <span className="absolute top-[50%] translate-y-[-50%] right-4 mt-2">
-          <LoadingSpinner color="black" size={32} />
+          <LoadingSpinner color="black" size={24} />
         </span>
       )}
     </div>
