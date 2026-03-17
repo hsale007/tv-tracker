@@ -1,8 +1,8 @@
-import getUserLists from "../api/getUserLists";
+import getUserLists from "../api/userLists";
 import { useQuery } from "@tanstack/react-query";
 import useAuth from "./useAuth";
 
-export default function useGetUserLists() {
+export default function useUserLists() {
   const { data: user } = useAuth();
   const {
     data: userLists,
@@ -16,5 +16,5 @@ export default function useGetUserLists() {
     enabled: user !== null,
   });
 
-  return { userLists: userLists?.data, isError, error, isLoading };
+  return { data: userLists?.data, isError, error, isLoading };
 }

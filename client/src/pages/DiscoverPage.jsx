@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import DiscoverListRow from "../components/DiscoverListRow";
-import useGetUserLists from "../hooks/useGetUserLists";
+import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 
 export default function DiscoverPage() {
@@ -12,7 +12,7 @@ export default function DiscoverPage() {
     },
     staleTime: 0,
   });
-  const { userLists } = useGetUserLists();
+  const { data: userLists } = useUserLists();
   if (isLoading) return <LoadingSpinnerPage />;
 
   return (

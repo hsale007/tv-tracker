@@ -3,7 +3,7 @@ import SearchBar from "../components/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
 import SingleListResults from "../components/SingleListResults.jsx";
-import useGetUserLists from "../hooks/useGetUserLists.js";
+import useUserLists from "../hooks/useUserLists.js";
 import { useEffect } from "react";
 import { toast } from "react-hot-toast";
 
@@ -11,7 +11,7 @@ export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams({});
   // const [isSearched, setIsSearched] = useState(false);
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
-  const { userLists } = useGetUserLists();
+  const { data: userLists } = useUserLists();
 
   useEffect(() => {
     setSearchParams(

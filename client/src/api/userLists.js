@@ -11,7 +11,6 @@ export default async function getUserLists() {
     }
     return data;
   } catch (error) {
-    console.error("In api/getUserLists: ", error);
     throw error;
   }
 }

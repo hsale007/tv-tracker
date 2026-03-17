@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import SingleListResults from "../components/SingleListResults";
-import useGetUserLists from "../hooks/useGetUserLists";
+import useUserLists from "../hooks/useUserLists";
 
 export default function DiscoverListPage() {
   const { type, listName } = useParams();
-  const { userLists } = useGetUserLists();
+  const { data: userLists } = useUserLists();
   const { error, data } = useQuery({
     queryKey: ["discover", `${type}`, `${listName}`],
     queryFn: async () => {

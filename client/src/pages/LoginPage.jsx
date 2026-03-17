@@ -15,12 +15,10 @@ export default function LoginPage() {
   const queryClient = useQueryClient();
   const userQuery = useAuth();
   const { setUser } = useContext(UserContext);
-  console.log(location);
 
   useEffect(() => {
-    console.log(userQuery);
     if (userQuery.data) {
-      navigate(location.state?.pathname || "/", { replace: true });
+      navigate(location.state?.from?.pathname || "/", { replace: true });
       toast(`You are already logged in`, {
         style: {
           borderRadius: "10px",
@@ -57,16 +55,16 @@ export default function LoginPage() {
     onSuccess: (data) => {
       queryClient.setQueryData(["auth", "whoami"], data.data);
       setUser(data.data);
-      navigate(location.state?.pathname || "/");
+      navigate(location.state?.from?.pathname || "/");
     },
 
     onError: (error) => {
-      // if (error.status) setServerError(error);
-      // else
-      //   setServerError(
-      //     new Error("Something went wrong. Please try again later"),
-      //   );
-      // console.error(error);
+      if (error.status) setServerError(error);
+      else
+        setServerError(
+          new Error("Something went wrong. Please try again later"),
+        );
+      console.error(error);
     },
     retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
   });
