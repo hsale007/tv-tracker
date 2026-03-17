@@ -1,12 +1,15 @@
 import MediaCardIcons from "./MediaCardIcons";
 import isInList from "../utils/isInList";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router";
 import useToggleWatchlist from "../hooks/useToggleWatchlist";
 import { toast } from "react-hot-toast";
+import MediaCardTooltip from "./MediaCardTooltip";
 
 export default function MediaCard({ item, userLists }) {
   const [listStatus, setListStatus] = useState({});
+  const [showTooltip, setShowTooltip] = useState(false);
+  const card = useRef(null);
   const tmdbId = item.tmdbId || item.id;
   useEffect(() => {
     if (userLists) {
@@ -79,8 +82,10 @@ export default function MediaCard({ item, userLists }) {
   return (
     <>
       <div
+        ref={card}
         tabIndex={0}
         onMouseEnter={() => {
+          setShowTooltip(true);
           // if (Object.keys(listStatus).length === 0) {
           //   console.log("updating for the very first time");
           //   if (userLists) {
@@ -93,6 +98,7 @@ export default function MediaCard({ item, userLists }) {
           //   }
           // }
         }}
+        onMouseLeave={() => setShowTooltip(false)}
         className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative text-white"
       >
         <div className="relative">
@@ -121,9 +127,12 @@ export default function MediaCard({ item, userLists }) {
           <h3 className="truncate group-hover:text-amber-900">{item.title}</h3>
           <p>{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
         </div>
-        <div className="absolute bg-black/75 bottom-79 mt-1 px-2 rounded-2xl opacity-0 group-hover/card:opacity-100 left-[50%] translate-x-[-50%] w-max max-w-full">
-          <span className="text-white text-sm">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
-        </div>
+
+        {showTooltip && (
+          <MediaCardTooltip target={card}>
+            <span className="text-white text-sm text-center">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+          </MediaCardTooltip>
+        )}
       </div>
     </>
   );
