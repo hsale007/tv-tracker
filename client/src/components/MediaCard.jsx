@@ -7,12 +7,13 @@ import { toast } from "react-hot-toast";
 
 export default function MediaCard({ item, userLists }) {
   const [listStatus, setListStatus] = useState({});
+  const tmdbId = item.tmdbId || item.id;
   useEffect(() => {
     if (userLists) {
       userLists.map(({ slug }) =>
         setListStatus((prev) => ({
           ...prev,
-          [slug]: isInList(userLists, slug, item.tmdbId || item.id, item.type),
+          [slug]: isInList(userLists, slug, tmdbId, item.type),
         })),
       );
     }
@@ -45,11 +46,11 @@ export default function MediaCard({ item, userLists }) {
     if (listStatus[slug] === null)
       setListStatus((prev) => ({
         ...prev,
-        [slug]: isInList(userLists, slug, item.id, item.type),
+        [slug]: isInList(userLists, slug, tmdbId, item.type),
       }));
     mutate({
       type: item.type,
-      mediaId: item.id,
+      mediaId: tmdbId,
       inList: listStatus[slug],
       slug,
     });
@@ -121,7 +122,7 @@ export default function MediaCard({ item, userLists }) {
           <p>{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
         </div>
 
-        <div className="absolute bg-black/75 bottom-79 mt-1 px-2 rounded-2xl opacity-0 group-hover/card:opacity-100 left-[50%] translate-x-[-50%] w-max max-w-full">
+        <div className="absolute z-10 bg-black/75 bottom-79 mt-1 px-2 rounded-2xl opacity-0 group-hover/card:opacity-100 left-[50%] translate-x-[-50%] w-max max-w-full">
           <span className="text-white text-sm">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
         </div>
       </div>

@@ -6,7 +6,6 @@ export default function SingleListResults({ list, userLists }) {
       {list.map((item) => (
         <MediaCard key={item.id} item={item} userLists={userLists} />
       ))}
-      )
     </div>
   );
 }
