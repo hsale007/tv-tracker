@@ -9,8 +9,8 @@ export default function ProtectedRoute({ children }) {
 
   if (isLoading) return <LoadingSpinnerPage />;
 
-  console.error(error);
   if (error || isError) {
+    console.error(error);
     navigate("/login", {
       replace: true,
       state: { from: location },

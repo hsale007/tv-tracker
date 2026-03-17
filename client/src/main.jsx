@@ -14,6 +14,7 @@ import { UserProvider } from "./contexts/UserContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import { UserListsProvider } from "./contexts/UserListsContext.jsx";
+import UserList from "./pages/UserList.jsx";
 
 const router = createBrowserRouter([
   {
@@ -57,6 +58,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/me/:listName",
+        element: (
+          <ProtectedRoute>
+            <UserList />
           </ProtectedRoute>
         ),
       },

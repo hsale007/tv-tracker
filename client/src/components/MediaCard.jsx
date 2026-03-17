@@ -12,7 +12,7 @@ export default function MediaCard({ item, userLists }) {
       userLists.map(({ slug }) =>
         setListStatus((prev) => ({
           ...prev,
-          [slug]: isInList(userLists, slug, item.id, item.type),
+          [slug]: isInList(userLists, slug, item.tmdbId || item.id, item.type),
         })),
       );
     }

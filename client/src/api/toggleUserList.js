@@ -1,4 +1,5 @@
 async function toggleUserList({ type, mediaId, inList, slug }) {
+  console.log(type, mediaId, inList, slug);
   let method;
   if (inList) method = "DELETE";
   else method = "POST";

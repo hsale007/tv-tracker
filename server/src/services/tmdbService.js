@@ -79,7 +79,7 @@ async function search(query, type = "multi") {
       errorStatus(response);
     }
     const data = await response.json();
-    return normalizeTMDBMedia(data.results, normalizeType(type));
+    return normalizeTMDBMedia(data.results, type);
   } catch (error) {
     throw error;
   }
@@ -113,7 +113,7 @@ async function getLists() {
       title: endpoints[key].title,
       type: endpoints[key].type,
       slug: endpoints[key].slug,
-      listItems: normalizeTMDBMedia(data[i].results),
+      listItems: normalizeTMDBMedia(data[i].results, endpoints[key].type),
     }));
     return listResults;
   } catch (error) {
@@ -140,7 +140,7 @@ async function getList(key) {
       title: endpoints[key].title,
       type: endpoints[key].type,
       slug: endpoints[key].slug,
-      listItems: normalizeTMDBMedia(data.results),
+      listItems: normalizeTMDBMedia(data.results, endpoints[key].type),
     };
   } catch (error) {
     throw error;

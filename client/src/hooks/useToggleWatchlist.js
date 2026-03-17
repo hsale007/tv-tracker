@@ -6,12 +6,12 @@ export default function useToggleWatchlist() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: toggleUserList,
     onSuccess: (data) => {
-      queryClient.setQueryData(["user", "lists"], (userLists) => {
-        const listItem = data.data[0]["listItem"];
-        const newLists = userLists.map((list) => {
-          if (list.id === listItem.listId)
+      queryClient.setQueryData(["user", "lists"], (prevLists) => {
+        const listItem = data.data[0];
+        const newLists = prevLists.data.map((list) => {
+          if (list.id === listItem.listId) {
             return { ...list, listItems: [...list["listItems"], listItem] };
-          else return list;
+          } else return list;
         });
         return { data: newLists };
       });
