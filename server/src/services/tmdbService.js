@@ -14,7 +14,7 @@ const options = {
 };
 
 // DISCOVERY LISTS
-const endpoints = {
+const discoveryEndpoints = {
   trending_movies: {
     endpoint: "trending/movie/week",
     title: "Trending Movies",
@@ -49,7 +49,16 @@ const endpoints = {
     endpoint: "movie/now_playing",
     title: "Movies Playing Now",
     type: "movie",
-    slug: "movie/now_playing",
+    slug: "trending/all/week",
+  },
+};
+
+const searchEndpoint = {
+  trending_search: {
+    endpoint: "trending/all/week",
+    title: "Trending Searches",
+    type: "multi",
+    slug: "search/trending",
   },
 };
 
@@ -102,18 +111,21 @@ async function getMediaItem(id, type) {
 async function getLists() {
   try {
     const responses = await Promise.allSettled(
-      Object.values(endpoints).map((list) =>
+      Object.values(discoveryEndpoints).map((list) =>
         fetch(`${BASE_URL}/${list.endpoint}`, options),
       ),
     );
     const rows = responses.filter((res) => res.status === "fulfilled");
     if (rows.length === 0) errorStatus(responses[0]);
     const data = await Promise.all(rows.map((res) => res.value.json()));
-    const listResults = Object.keys(endpoints).map((key, i) => ({
-      title: endpoints[key].title,
-      type: endpoints[key].type,
-      slug: endpoints[key].slug,
-      listItems: normalizeTMDBMedia(data[i].results, endpoints[key].type),
+    const listResults = Object.keys(discoveryEndpoints).map((key, i) => ({
+      title: discoveryEndpoints[key].title,
+      type: discoveryEndpoints[key].type,
+      slug: discoveryEndpoints[key].slug,
+      listItems: normalizeTMDBMedia(
+        data[i].results,
+        discoveryEndpoints[key].type,
+      ),
     }));
     return listResults;
   } catch (error) {
@@ -122,25 +134,27 @@ async function getLists() {
 }
 
 async function getList(key) {
+  console.log(key);
+  const endpoint = discoveryEndpoints[key] || searchEndpoint[key];
+  console.log(endpoint);
   try {
-    if (!endpoints[key]) {
+    if (!endpoint) {
       const error = new Error("Could not find this list");
       error.status = 404;
       throw error;
     }
-    const response = await fetch(
-      `${BASE_URL}/${endpoints[key].endpoint}`,
-      options,
-    );
+    const response = await fetch(`${BASE_URL}/${endpoint.endpoint}`, options);
     if (!response.ok) {
       errorStatus(response);
     }
     const data = await response.json();
     return {
-      title: endpoints[key].title,
-      type: endpoints[key].type,
-      slug: endpoints[key].slug,
-      listItems: normalizeTMDBMedia(data.results, endpoints[key].type),
+      title: endpoint.title,
+      type: endpoint.type,
+      slug: endpoint.slug,
+      listItems: normalizeTMDBMedia(data.results, endpoint.type).filter(
+        (mediaItem) => mediaItem.type === "show" || mediaItem.type === "movie",
+      ),
     };
   } catch (error) {
     throw error;

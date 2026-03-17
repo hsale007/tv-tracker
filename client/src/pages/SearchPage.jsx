@@ -10,7 +10,7 @@ import { toast } from "react-hot-toast";
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams({});
   // const [isSearched, setIsSearched] = useState(false);
-  const debouncedQuery = useDebounce(searchParams.get("query"), 1000);
+  const debouncedQuery = useDebounce(searchParams.get("query"), 300);
   const { userLists } = useGetUserLists();
 
   useEffect(() => {
