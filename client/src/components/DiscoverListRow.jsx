@@ -7,13 +7,9 @@ import {
 } from "react-icons/fa";
 import { Link } from "react-router";
 import { useEffect } from "react";
-import {
-  addToScrollMemory,
-  getScrollPosition,
-  scrollMemory,
-} from "../utils/scrollMemory.js";
+import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
 
-export default function DiscoverListRow({ list, userLists }) {
+export default function DiscoverListRow({ list, userLists, getLink }) {
   const scrollContainer = useRef(null);
 
   function calculateScroll() {
@@ -51,8 +47,8 @@ export default function DiscoverListRow({ list, userLists }) {
   }, []);
   return (
     <div className="flex flex-col max-w-full gap-2 group/row">
-      <Link to={`/discover/${list.slug}`}>
-        <div className="flex gap-2 items-center hover:opacity-75">
+      <Link to={getLink(list)}>
+        <div className="flex gap-3 items-center hover:opacity-75">
           <h2 className="text-2xl text-white font-bold ml-23">{list.title}</h2>
           <FaChevronCircleRight color="white" size={20} />
         </div>

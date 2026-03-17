@@ -117,7 +117,7 @@ async function removeFromList(req, res) {
     });
     res.status(201).json({
       message: "Successfully removed item from list",
-      data: [{ listItem }],
+      data: normalizeUserLists([listItem]),
     });
   } catch (error) {
     console.error(error);
@@ -162,9 +162,10 @@ async function removeFromListMediaId(req, res) {
     if (!listItem)
       return res.status(404).json({ message: "Item does not exist in list" });
     await prisma.listItems.delete({ where: { id: listItem.id } });
-    return res
-      .status(200)
-      .json({ message: "Item removed from list", data: listItem });
+    return res.status(200).json({
+      message: "Item removed from list",
+      data: normalizeUserLists([listItem]),
+    });
   } catch (error) {
     res.status(500).json({ message: "Internal Server Error" });
   }

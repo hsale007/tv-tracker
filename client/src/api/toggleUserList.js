@@ -1,4 +1,5 @@
 async function toggleUserList({ type, mediaId, inList, slug }) {
+  console.log(type, mediaId, inList, slug);
   let method;
   if (inList) method = "DELETE";
   else method = "POST";
@@ -11,7 +12,7 @@ async function toggleUserList({ type, mediaId, inList, slug }) {
     );
     const data = await response.json();
     if (!response.ok) throw new Error(data.message);
-    return data;
+    return { data, method };
   } catch (error) {
     console.error(error);
     throw error;

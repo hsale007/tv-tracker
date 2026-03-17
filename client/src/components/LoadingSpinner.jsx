@@ -1,7 +1,13 @@
 export default function LoadingSpinner({ size = 48, color = "white" }) {
   return (
     <div
-      className={`w-[${size}px] h-[${size}px] border-4 border-${color} border-t-transparent rounded-full animate-spin`}
+      style={{
+        height: `${size}px`,
+        width: `${size}px`,
+        borderColor: `${color}`,
+        borderTopColor: "transparent",
+      }}
+      className={`border-4 rounded-full animate-spin`}
     ></div>
   );
 }

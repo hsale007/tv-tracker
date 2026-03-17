@@ -23,21 +23,15 @@ function normalizeType(type) {
       : type;
 }
 
-function normalizeTMDBMedia(listItems, type) {
+function normalizeTMDBMedia(listItems, mediaType) {
   if (!listItems) return {};
   return listItems.map((item) => ({
     id: item.id,
     title: item.title || item.name,
     type:
-      type && type !== "multi"
-        ? type
-        : item.media_type
-          ? item.media_type === "tv"
-            ? "show"
-            : "movie"
-          : item.type === "tv"
-            ? "show"
-            : "movie",
+      mediaType === "multi"
+        ? normalizeType(item.media_type)
+        : normalizeType(mediaType),
     releaseDate: item.release_date || item.first_air_date,
     posterPath: item.poster_path,
     backdropPath: item.backdrop_path,
