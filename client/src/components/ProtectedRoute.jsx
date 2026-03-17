@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
 
 export default function ProtectedRoute({ children }) {
-  const { isLoading, isError, user, error } = useAuth();
+  const { isLoading, isError, data: user, error } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
