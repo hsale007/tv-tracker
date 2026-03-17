@@ -1,43 +1,44 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import SearchBar from "../components/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
 import SingleListResults from "../components/SingleListResults.jsx";
 import useGetUserLists from "../hooks/useGetUserLists.js";
 import { useEffect } from "react";
+import { toast } from "react-hot-toast";
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams({});
-  const debouncedQuery = useDebounce(searchParams.get("query"));
+  // const [isSearched, setIsSearched] = useState(false);
+  const debouncedQuery = useDebounce(searchParams.get("query"), 1000);
   const { userLists } = useGetUserLists();
 
   useEffect(() => {
-    if (!searchParams.get("query")) {
-      setSearchParams(
-        (prev) => {
-          prev.set("query", "");
-          return prev;
-        },
-        { replace: true },
-      );
-    }
+    setSearchParams(
+      (prevParams) => {
+        if (!searchParams.get("type")) prevParams.set("type", "multi");
+        if (!searchParams.get("query")) prevParams.set("query", "");
+        return prevParams;
+      },
+      { replace: true },
+    );
+  }, []);
 
-    if (debouncedQuery) {
-      console.log("in here: ", debouncedQuery);
-      setSearchParams(
-        (prev) => {
-          prev.set("query", debouncedQuery);
-          return prev;
+  useEffect(() => {
+    if (debouncedQuery && debouncedQuery.length < 4)
+      toast(`Please enter at least 4 characters`, {
+        icon: "🚫",
+        style: {
+          borderRadius: "10px",
+          background: "#333",
+          color: "red",
         },
-        { replace: true },
-      );
-    }
+      });
   }, [debouncedQuery]);
 
   const { isLoading, error, data } = useQuery({
     queryKey: ["search", debouncedQuery],
     queryFn: async () => {
-      // TODO: CHANGE BACK TO SEARCH QUERY
       const response = await fetch(
         `/api/search?type=${searchParams.get("type")}&query=${debouncedQuery}`,
       );

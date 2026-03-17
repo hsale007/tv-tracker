@@ -76,13 +76,13 @@ const router = createBrowserRouter([
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <UserProvider>
-        <RouterProvider router={router}>
-          <App />
-        </RouterProvider>
-      </UserProvider>
-    </QueryClientProvider>
-  </StrictMode>,
+  // <StrictMode> TODO: UNCOMMENT
+  <QueryClientProvider client={queryClient}>
+    <UserProvider>
+      <RouterProvider router={router}>
+        <App />
+      </RouterProvider>
+    </UserProvider>
+  </QueryClientProvider>,
+  // </StrictMode>,
 );
