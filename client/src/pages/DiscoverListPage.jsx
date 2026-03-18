@@ -16,8 +16,8 @@ export default function DiscoverListPage() {
   if (isLoading) return <LoadingSpinnerPage />;
 
   return (
-    <div className="min-h-screen flex flex-col max-w-[1600px] mx-auto gap-4 mt-7">
-      <h2 className="text-2xl text-white font-bold ml-14">
+    <div className="min-h-screen flex flex-col max-w-list-page mx-auto gap-4 mt-7">
+      <h2 className="text-2xl font-heading text-primary font-bold ml-14">
         {discoverList?.data.title}
       </h2>
       {discoverList && (

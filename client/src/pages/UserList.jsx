@@ -9,8 +9,10 @@ export default function UserList() {
   if (userLists) {
     const list = userLists.find((list) => list.slug === listName);
     return (
-      <div className="min-h-screen flex flex-col max-w-[1600px] mx-auto gap-4 mt-7 ">
-        <h2 className="text-2xl text-white font-bold ml-14">{list.title}</h2>
+      <div className="min-h-screen flex flex-col max-w-list-page mx-auto gap-4 mt-7 ">
+        <h2 className="text-2xl text-primary font-heading font-bold ml-14">
+          {list.title}
+        </h2>
         <SingleListResults list={list["listItems"]} userLists={userLists} />
       </div>
     );

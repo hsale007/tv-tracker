@@ -1,6 +1,9 @@
-import { useState, useRef, useEffect } from "react";
-import { MdOutlineMailOutline, MdOutlinePersonOutline } from "react-icons/md";
-import { CiLock } from "react-icons/ci";
+import { useState, useEffect } from "react";
+import {
+  MdOutlineMailOutline,
+  MdOutlinePersonOutline,
+  MdLockOutline,
+} from "react-icons/md";
 import { userRegistrationSchema } from "../schemas/userSchema.js";
 import validateFormData from "../utils/validateRequests";
 import LoadingSpinner from "./LoadingSpinner.jsx";
@@ -29,23 +32,23 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center gap-10">
-      <h2 className="text-3xl text-white font-bold">
+      <h2 className="text-4xl text-primary font-heading font-bold">
         Create your Tracker Account
       </h2>
-      <div className="flex flex-col rounded-2xl p-10 bg-white w-full max-w-[600px] mb-50">
+      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px] mb-50">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
           {error && <FormErrors error={error} />}
           <div className="flex flex-col gap-2">
-            <label className="text-lg" htmlFor="email">
+            <label className="text-xl font-content text-offset" htmlFor="email">
               Email Address
             </label>
             <div className="relative">
               <MdOutlineMailOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2"
+                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
                 size={30}
               />
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 border-black border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
                 type="text"
                 name="email"
                 id="email"
@@ -63,16 +66,19 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <label className="text-xl" htmlFor="username">
+            <label
+              className="text-xl font-content text-offset"
+              htmlFor="username"
+            >
               Username
             </label>
             <div className="relative">
               <MdOutlinePersonOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2"
+                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
                 size={30}
               />
               <input
-                className="w-full rounded-xl pb-2 pt-2 pl-11 border-black border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500 "
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
                 type="text"
                 id="username"
                 name="username"
@@ -89,16 +95,19 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="password" className=" text-xl">
+            <label
+              htmlFor="password"
+              className="text-xl font-content text-offset"
+            >
               Password
             </label>
             <div className="relative">
-              <CiLock
-                className="absolute top-[50%] translate-y-[-50%] left-2"
+              <MdLockOutline
+                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
                 size={30}
               />
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 border-black border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
                 type="password"
                 name="password"
                 id="password"
@@ -115,16 +124,19 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="passwordConfirmation" className=" text-xl">
+            <label
+              htmlFor="passwordConfirmation"
+              className="text-xl font-content text-offset"
+            >
               Password Confirmation
             </label>
             <div className="relative">
-              <CiLock
-                className="absolute top-[50%] translate-y-[-50%] left-2"
+              <MdLockOutline
+                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
                 size={30}
               />
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 border-black border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
                 type="password"
                 name="passwordConfirmation"
                 id="passwordConfirmation"
@@ -143,7 +155,7 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
 
           <button
             disabled={isPending}
-            className={`flex overflow-hidden justify-center gap-5 mt-4 w-full bg-rose-400 text-white rounded-lg text-xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"}`}
+            className={`flex overflow-hidden justify-center items-center gap-5 mt-4 w-full bg-primary font-heading tracking-wide text-content rounded-lg text-2xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
             type="submit"
           >
             <span>Create account</span>

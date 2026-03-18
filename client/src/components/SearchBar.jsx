@@ -26,7 +26,7 @@ export default function SearchBar({
     <div className="flex relative self-center ">
       <label htmlFor="query"></label>
       <input
-        className="w-[500px] bg-white py-3 px-5 rounded-2xl mt-5 border-black border-2  
+        className="w-[500px] bg-white py-3 px-5 rounded-2xl mt-5 text-secondary font-content text-xl border-black border-2  
         focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500 "
         type="text"
         name="query"

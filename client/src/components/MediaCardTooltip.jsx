@@ -26,7 +26,7 @@ export default function MediaCardTooltip({ children, target }) {
         width: "max-content",
         maxWidth: rect.width - 20,
       }}
-      className="absolute bg-black/75 mt-1 px-2 rounded-2xl transition-all duration-75 "
+      className="absolute bg-black/75 mt-1 px-2 rounded-2xl transition-all duration-75 text-content font-content"
     >
       {children}
     </div>,
