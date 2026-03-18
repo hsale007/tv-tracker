@@ -42,7 +42,6 @@ async function getList(req, res) {
       .status(200)
       .json({ message: "Successfully retrived list", data: list });
   } catch (error) {
-    console.log(error.status);
     if (error.status)
       res
         .status(error.status)

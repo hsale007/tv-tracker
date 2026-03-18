@@ -134,9 +134,7 @@ async function getLists() {
 }
 
 async function getList(key) {
-  console.log(key);
   const endpoint = discoveryEndpoints[key] || searchEndpoint[key];
-  console.log(endpoint);
   try {
     if (!endpoint) {
       const error = new Error("Could not find this list");

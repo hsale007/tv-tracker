@@ -1,11 +1,9 @@
 import DiscoverListRow from "../components/DiscoverListRow";
 import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import { useLocation } from "react-router";
 
 export default function DashboardPage() {
   const { data: userLists, isLoading } = useUserLists();
-  const location = useLocation();
 
   return (
     <>
@@ -18,7 +16,7 @@ export default function DashboardPage() {
               key={list.title}
               list={list}
               userLists={userLists}
-              getLink={(list) => `/me/${list.slug}`}
+              getLink={(list) => `/lists/me/${list.slug}`}
             />
           ))}
         </div>

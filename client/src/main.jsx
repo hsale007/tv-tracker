@@ -53,7 +53,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/me/:listName",
+        path: "/lists/me/:listName",
         element: (
           <ProtectedRoute>
             <UserList />

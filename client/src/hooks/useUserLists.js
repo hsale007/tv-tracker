@@ -14,6 +14,7 @@ export default function useUserLists() {
     queryFn: getUserLists,
     staleTime: 1000 * 60 * 5,
     enabled: user !== null,
+    retry: (failureCount, error) => !error.status && failureCount < 3,
   });
 
   return { data: userLists?.data, isError, error, isLoading };

@@ -33,9 +33,9 @@ const userRegistrationSchema = z
 
 const userLoginSchema = z.object({
   email: z
-    .email("Please enter a valid email")
+    .email("Please enter a valid email address")
     .toLowerCase()
-    .min(4, "Please enter a valid email")
+    .min(4, "Please enter a valid email address")
     .max(254, "Email must not be between 4 and 254 characters"),
   password: z.string().nonempty(),
 });

@@ -7,7 +7,6 @@ async function search(req, res) {
     const results = await searchTMDB(query, type === "show" ? "tv" : type);
     res.status(200).json({ message: "Search was successful.", data: results });
   } catch (error) {
-    console.log(error);
     res
       .status(error.status || 500)
       .json({ message: error.message || "Internal Server Error" });
