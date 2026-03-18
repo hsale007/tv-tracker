@@ -1,11 +1,11 @@
 import SingleListResults from "../components/SingleListResults";
-import useGetUserLists from "../hooks/useGetUserLists";
+import useUserLists from "../hooks/useUserLists";
 import { useParams } from "react-router";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 
 export default function UserList() {
   const { listName } = useParams();
-  const { userLists } = useGetUserLists();
+  const { data: userLists } = useUserLists();
   if (userLists) {
     const list = userLists.find((list) => list.slug === listName);
     return (

@@ -1,17 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
 import SearchBar from "../components/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
 import SingleListResults from "../components/SingleListResults.jsx";
-import useGetUserLists from "../hooks/useGetUserLists.js";
+import useUserLists from "../hooks/useUserLists.js";
 import { useEffect } from "react";
 import { toast } from "react-hot-toast";
+import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
+import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams({});
   // const [isSearched, setIsSearched] = useState(false);
-  const debouncedQuery = useDebounce(searchParams.get("query"), 300);
-  const { userLists } = useGetUserLists();
+  const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
+  const { data: userLists } = useUserLists();
+
+  const trendingSearches = useDiscoverList(
+    "search",
+    "trending",
+    searchParams.get("query") === "",
+  );
+  const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
 
   useEffect(() => {
     setSearchParams(
@@ -25,7 +33,8 @@ export default function Search() {
   }, []);
 
   useEffect(() => {
-    if (debouncedQuery && debouncedQuery.length < 4)
+    if (debouncedQuery && debouncedQuery.length < 4) {
+      toast.dismiss();
       toast(`Please enter at least 4 characters`, {
         icon: "🚫",
         style: {
@@ -34,52 +43,33 @@ export default function Search() {
           color: "red",
         },
       });
+    }
   }, [debouncedQuery]);
 
-  const { isLoading, error, data } = useQuery({
-    queryKey: ["search", debouncedQuery],
-    queryFn: async () => {
-      const response = await fetch(
-        `/api/search?type=${searchParams.get("type")}&query=${debouncedQuery}`,
-      );
-      return await response.json();
-    },
-    enabled: debouncedQuery.length > 3,
-    staleTime: 1000 * 60 * 60 * 60,
-  });
-
-  const { data: trendingSearches } = useQuery({
-    queryKey: ["trending", "searches"],
-    queryFn: getTrendingSearches,
-    enabled: searchParams.get("query") === "",
-    staleTime: 1000 * 60 * 60 * 60,
-  });
-
-  async function getTrendingSearches() {
-    try {
-      const response = await fetch("/api/discovery/search/trending");
-      return response.json();
-    } catch (error) {
-      console.error(error);
-      throw error;
-    }
-  }
   return (
-    <div className="min-h-screen flex flex-col gap-8 max-w-[1600px] mx-auto">
+    <div className="min-h-screen flex flex-col gap-8 max-w-[1600px] mx-auto mt-3">
       <SearchBar
         searchParams={searchParams}
         setSearchParams={setSearchParams}
-        isLoading={isLoading}
+        isLoading={searchResults.isLoading}
       />
-      {data && <SingleListResults userLists={userLists} list={data.data} />}
-      {trendingSearches && (
+      {searchResults.data?.data && (
+        <SingleListResults
+          userLists={userLists}
+          list={searchResults.data?.data}
+        />
+      )}
+      {trendingSearches.isLoading && searchParams.get("query") === "" && (
+        <LoadingSpinnerPage />
+      )}
+      {trendingSearches.data?.data && (
         <>
-          <h2 className="text-2xl text-white font-bold ml-14">
-            {trendingSearches?.data.title}
+          <h2 className="text-2xl text-white font-bold ml-14 -mb-5 mt-2">
+            {trendingSearches.data?.data?.title}
           </h2>
 
           <SingleListResults
-            list={trendingSearches?.data.listItems}
+            list={trendingSearches.data?.data?.listItems}
             userLists={userLists}
           />
         </>

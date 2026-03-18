@@ -1,0 +1,70 @@
+async function discoverLists() {
+  try {
+    const response = await fetch("/api/discovery");
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok || !data) {
+      const error = new Error(
+        data?.message || "Something went wrong. Please try again later",
+      );
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+async function discoverList(type, listName) {
+  try {
+    const response = await fetch(`/api/discovery/${type}/${listName}`);
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok || !data) {
+      const error = new Error(
+        data?.message || "Something went wrong. Please try again later",
+      );
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+async function search(type, query) {
+  try {
+    const response = await fetch(`/api/search?type=${type}&query=${query}`);
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok || !data) {
+      const error = new Error(
+        data?.message || "Something went wrong. Please try again later",
+      );
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export { discoverLists, discoverList, search };

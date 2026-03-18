@@ -19,11 +19,20 @@ async function register(req, res) {
       },
     });
     if (userExists) {
+      const errors = [];
+      if (userExists.email === email)
+        errors.push({
+          field: "email",
+          message: "Email has already been taken",
+        });
+      if (userExists.username === username)
+        errors.push({
+          field: "username",
+          message: "Username has already been taken",
+        });
       return res.status(409).json({
-        message:
-          userExists.email === email
-            ? "Email has already been taken"
-            : "Username has already been taken",
+        message: "Unable to register account",
+        errors,
       });
     }
 
@@ -81,11 +90,17 @@ async function login(req, res) {
   try {
     const findUser = await prisma.user.findUnique({ where: { email: email } });
     if (!findUser)
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res.status(401).json({
+        message: "Validation failed",
+        errors: [{ message: "Invalid credentials provided" }],
+      });
 
     const matched = await bcrypt.compare(password, findUser.password);
     if (!matched)
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res.status(401).json({
+        message: "Validation failed",
+        errors: [{ message: "Invalid credentials provided" }],
+      });
 
     const token = generateToken(findUser.id, res);
     res.status(200).json({

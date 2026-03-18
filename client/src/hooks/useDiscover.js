@@ -1,0 +1,38 @@
+import { useQuery } from "@tanstack/react-query";
+import { discoverLists, discoverList, search } from "../api/discover";
+
+function useDiscoverLists() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["discover lists"],
+    queryFn: discoverLists,
+    staleTime: 1000 * 60 * 60 * 60,
+    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+  });
+
+  return { data, isLoading, error };
+}
+
+function useDiscoverList(type, listName, enabled = true) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["discover", `${type}`, `${listName}`],
+    queryFn: () => discoverList(type, listName),
+    staleTime: 1000 * 60 * 60 * 60,
+    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    enabled: enabled,
+  });
+
+  return { data, isLoading, error };
+}
+
+function useSearch(type, query) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["search", query],
+    queryFn: () => search(type, query),
+    enabled: query !== "" && query.length > 3,
+    staleTime: 1000 * 60 * 60 * 60,
+  });
+
+  return { data, isLoading, error };
+}
+
+export { useDiscoverLists, useDiscoverList, useSearch };

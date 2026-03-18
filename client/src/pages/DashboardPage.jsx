@@ -1,19 +1,26 @@
 import DiscoverListRow from "../components/DiscoverListRow";
-import useGetUserLists from "../hooks/useGetUserLists";
+import useUserLists from "../hooks/useUserLists";
+import LoadingSpinnerPage from "./LoadingSpinnerPage";
 
 export default function DashboardPage() {
-  const { userLists } = useGetUserLists();
+  const { data: userLists, isLoading } = useUserLists();
 
   return (
-    <div className=" flex flex-col max-w-[2000px] px-10 mx-auto mt-8 ">
-      {userLists?.map((list) => (
-        <DiscoverListRow
-          key={list.title}
-          list={list}
-          userLists={userLists}
-          getLink={(list) => `/me/${list.slug}`}
-        />
-      ))}
-    </div>
+    <>
+      {isLoading || !userLists ? (
+        <LoadingSpinnerPage />
+      ) : (
+        <div className=" flex flex-col max-w-[2000px] px-10 mx-auto mt-8 ">
+          {userLists?.map((list) => (
+            <DiscoverListRow
+              key={list.title}
+              list={list}
+              userLists={userLists}
+              getLink={(list) => `/lists/me/${list.slug}`}
+            />
+          ))}
+        </div>
+      )}
+    </>
   );
 }

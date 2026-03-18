@@ -6,7 +6,6 @@ export default function useToggleWatchlist() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: toggleUserList,
     onSuccess: (data) => {
-      console.log(data);
       queryClient.setQueryData(["user", "lists"], (prevLists) => {
         const listItem = data?.data?.data[0];
         const method = data?.method;

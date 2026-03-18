@@ -1,32 +1,28 @@
-import { useState } from "react";
-import { userLoginSchema } from "../../../server/src/schemas/userSchema";
+import { useState, useEffect } from "react";
+import { userLoginSchema } from "../schemas/userSchema";
 import validateFormData from "../utils/validateRequests";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { CiLock } from "react-icons/ci";
 import LoadingSpinner from "./LoadingSpinner";
+import FormErrors from "./FormErrors";
 
-export default function LoginForm({
-  submitForm,
-  isPending,
-  serverError,
-  setServerError,
-}) {
+export default function LoginForm({ loginUser, isPending, serverError }) {
   const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
+  useEffect(() => {
+    if (serverError) setError(serverError);
+  }, [serverError]);
+
   function handleFormSubmit(e) {
     e.preventDefault();
-    setServerError(null);
     setError(null);
     const results = validateFormData(userLoginSchema, formData);
-    if (results.success) submitForm(formData);
-    else {
-      console.error(results.error);
-      setError(results.error);
-    }
+    if (results.success) loginUser(results.data);
+    else setError(results.error);
   }
 
   return (
@@ -36,24 +32,7 @@ export default function LoginForm({
       </h2>
       <div className="bg-white rounded-2xl p-10 w-full max-w-[600px] mb-50">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
-          {serverError && (
-            <div className="bg-red-800/25 text-red-900 p-5 rounded-2xl ">
-              <p>{serverError.message}</p>
-            </div>
-          )}
-          {error && (
-            <div className="bg-red-800/25 text-red-900 py-5 px-8 rounded-2xl ">
-              {error?.issues.length === 1 ? (
-                <p> {error.issues[0].message}</p>
-              ) : (
-                <ul className="list-disc">
-                  {error?.issues.map((err, index) => (
-                    <li key={index}>{err.message}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+          {error && <FormErrors error={error} />}
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-lg">
               Email Address
@@ -115,13 +94,13 @@ export default function LoginForm({
           </div> */}
           <button
             disabled={isPending}
-            className={`flex overflow-hidden justify-center gap-5 mt-4 w-full bg-rose-400 text-white rounded-lg text-xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
+            className={`flex overflow-hidden justify-center items-center gap-5 mt-4 w-full bg-rose-400 text-white rounded-lg text-xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
             type="submit"
           >
             <span>Sign In</span>
             {isPending && (
               <span>
-                <LoadingSpinner size={32} />
+                <LoadingSpinner size={28} />
               </span>
             )}
           </button>
