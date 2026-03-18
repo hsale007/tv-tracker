@@ -1,12 +1,18 @@
 export default async function getUserLists() {
   try {
     const response = await fetch("/api/lists");
-    const data = response.ok && (await response.json());
-    if (!response.ok) {
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (!response.ok || !data) {
       const error = new Error(
-        data.message || "Something went wrong. Please try again later",
+        data?.message || "Something went wrong. Please try again later",
       );
       error.status = response.status;
+      error.issues = data?.errors;
       throw error;
     }
     return data;

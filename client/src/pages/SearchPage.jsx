@@ -33,7 +33,8 @@ export default function Search() {
   }, []);
 
   useEffect(() => {
-    if (debouncedQuery && debouncedQuery.length < 4)
+    if (debouncedQuery && debouncedQuery.length < 4) {
+      toast.dismiss();
       toast(`Please enter at least 4 characters`, {
         icon: "🚫",
         style: {
@@ -42,10 +43,11 @@ export default function Search() {
           color: "red",
         },
       });
+    }
   }, [debouncedQuery]);
 
   return (
-    <div className="min-h-screen flex flex-col gap-8 max-w-[1600px] mx-auto">
+    <div className="min-h-screen flex flex-col gap-8 max-w-[1600px] mx-auto mt-3">
       <SearchBar
         searchParams={searchParams}
         setSearchParams={setSearchParams}
@@ -62,7 +64,7 @@ export default function Search() {
       )}
       {trendingSearches.data?.data && (
         <>
-          <h2 className="text-2xl text-white font-bold ml-14">
+          <h2 className="text-2xl text-white font-bold ml-14 -mb-5 mt-2">
             {trendingSearches.data?.data?.title}
           </h2>
 
