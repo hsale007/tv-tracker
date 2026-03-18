@@ -10,7 +10,7 @@ export default function useAuth() {
     queryFn: getUser,
     staleTime: 0,
     refetchOnMount: false,
-    retry: (failureCount, error) => !error.status && failureCount < 3,
+    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
   });
 
   useEffect(() => {
