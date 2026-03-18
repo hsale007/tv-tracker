@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { userLoginSchema } from "../schemas/userSchema";
 import validateFormData from "../utils/validateRequests";
-import { MdOutlineMailOutline } from "react-icons/md";
-import { CiLock } from "react-icons/ci";
+import { MdOutlineMailOutline, MdLockOutline } from "react-icons/md";
 import LoadingSpinner from "./LoadingSpinner";
 import FormErrors from "./FormErrors";
 
@@ -27,23 +26,23 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center gap-10">
-      <h2 className="text-3xl text-white font-bold">
+      <h2 className="text-4xl text-primary font-heading font-bold">
         Sign in to your Tracker account
       </h2>
-      <div className="bg-white rounded-2xl p-10 w-full max-w-[600px] mb-50">
+      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px] mb-50">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
           {error && <FormErrors error={error} />}
           <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-lg">
+            <label htmlFor="email" className="text-xl font-content text-offset">
               Email Address
             </label>
             <div className="relative">
               <MdOutlineMailOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2"
+                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
                 size={30}
               />
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 border-black border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
                 type="text"
                 name="email"
                 id="email"
@@ -61,16 +60,19 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="password" className=" text-xl">
+            <label
+              htmlFor="password"
+              className="text-xl font-content text-offset"
+            >
               Password
             </label>
             <div className="relative">
-              <CiLock
-                className="absolute top-[50%] translate-y-[-50%] left-2"
+              <MdLockOutline
+                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
                 size={30}
               />
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 border-black border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
                 type="password"
                 name="password"
                 id="password"
@@ -94,7 +96,7 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
           </div> */}
           <button
             disabled={isPending}
-            className={`flex overflow-hidden justify-center items-center gap-5 mt-4 w-full bg-rose-400 text-white rounded-lg text-xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
+            className={`flex overflow-hidden justify-center items-center gap-5 mt-4 w-full bg-primary font-heading tracking-wide text-content rounded-lg text-2xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
             type="submit"
           >
             <span>Sign In</span>

@@ -47,7 +47,7 @@ export default function Search() {
   }, [debouncedQuery]);
 
   return (
-    <div className="min-h-screen flex flex-col gap-8 max-w-[1600px] mx-auto mt-3">
+    <div className="min-h-screen flex flex-col gap-10 max-w-list-page mx-auto mt-3">
       <SearchBar
         searchParams={searchParams}
         setSearchParams={setSearchParams}
@@ -62,9 +62,9 @@ export default function Search() {
       {trendingSearches.isLoading && searchParams.get("query") === "" && (
         <LoadingSpinnerPage />
       )}
-      {trendingSearches.data?.data && (
+      {trendingSearches.data?.data && searchParams.get("query") === "" && (
         <>
-          <h2 className="text-2xl text-white font-bold ml-14 -mb-5 mt-2">
+          <h2 className="text-3xl text-primary font-heading font-bold ml-14 -mb-5">
             {trendingSearches.data?.data?.title}
           </h2>
 

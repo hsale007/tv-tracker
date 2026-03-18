@@ -49,7 +49,9 @@ export default function DiscoverListRow({ list, userLists, getLink }) {
     <div className="flex flex-col max-w-full gap-2 group/row">
       <Link to={getLink(list)}>
         <div className="flex gap-3 items-center hover:opacity-75">
-          <h2 className="text-2xl text-white font-bold ml-23">{list.title}</h2>
+          <h2 className="text-2xl text-primary font-heading font-bold ml-23">
+            {list.title}
+          </h2>
           <FaChevronCircleRight color="white" size={20} />
         </div>
       </Link>

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --animate-rotate: rotate 5s linear forwards infinite;
 
@@ -11,6 +13,36 @@
       transform: rotate(360deg);
     }
   }
+
+  --color-background: #ffffff;
+  --color-background-secondary: #090707;
+  --color-content: #0f172a;
+  --color-border: #dcdcdc;
+  --color-offset: #f8fafc;
+  --color-branding: #f74c6e;
+  --color-primary: #f74c6e;
+  --color-secondary: #070102;
+  --color-muted: #0f172acb;
+  --color-error: #470012;
+
+  --font-heading: "Poppins", sans-serif;
+  --font-content: "Inter", sans-serif;
+  --font-branding: "Monoton", sans-serif;
+
+  --max-width-list-page: 1700px;
+  --max-width-list-rows: 2000px;
+}
+
+.dark {
+  --color-background: #1a1a1a;
+  --color-background-secondary: #ffffffed;
+  --color-offset: #1a1a1a;
+  --color-border: #1a1a1a;
+  --color-content: #f1f5f9;
+  --color-primary: #f74c6e;
+  --color-secondary: #070102;
+  --color-muted: #969696;
+  --color-error: #c7082e;
 }
 
 @layer utilities {

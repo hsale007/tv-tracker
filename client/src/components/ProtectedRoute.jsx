@@ -12,12 +12,16 @@ export default function ProtectedRoute({ children }) {
   useEffect(() => {
     if (!isLoading && !user) {
       navigate("/login", { state: { from: location } });
+      toast.dismiss();
       toast(`You must be logged in to view this page`, {
         icon: "🚫",
         style: {
           borderRadius: "10px",
-          background: "#333",
-          color: "red",
+          background: "var(--color-background)",
+          color: "var(--color-error)",
+          fontFamily: "var(--font-content)",
+          fontSize: "1.1rem",
+          padding: "10px",
         },
       });
     }

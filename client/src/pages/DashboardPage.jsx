@@ -10,7 +10,7 @@ export default function DashboardPage() {
       {isLoading || !userLists ? (
         <LoadingSpinnerPage />
       ) : (
-        <div className=" flex flex-col max-w-[2000px] px-10 mx-auto mt-8 ">
+        <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 ">
           {userLists?.map((list) => (
             <DiscoverListRow
               key={list.title}

@@ -4,7 +4,7 @@ import { Toaster } from "react-hot-toast";
 
 function App() {
   return (
-    <div className="min-h-screen bg-mist-700">
+    <div className="min-h-screen bg-background dark">
       <Toaster position="bottom-right" reverseOrder={false} />
       <ScrollRestoration />
       <Navbar />

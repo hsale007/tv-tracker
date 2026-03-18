@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import useToggleWatchlist from "../hooks/useToggleWatchlist";
 import { toast } from "react-hot-toast";
 import MediaCardTooltip from "./MediaCardTooltip";
+import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 
 export default function MediaCard({ item, userLists }) {
   const [listStatus, setListStatus] = useState({});
@@ -63,8 +64,11 @@ export default function MediaCard({ item, userLists }) {
         icon: "✔",
         style: {
           borderRadius: "10px",
-          background: "#333",
-          color: "#fff",
+          background: "var(--color-background)",
+          color: "var(--color-content)",
+          fontFamily: "var(--font-content)",
+          fontSize: "1.1rem",
+          padding: "10px 20px",
         },
       });
     else
@@ -72,8 +76,11 @@ export default function MediaCard({ item, userLists }) {
         icon: "🗑",
         style: {
           borderRadius: "10px",
-          background: "#333",
-          color: "red",
+          background: "var(--color-background)",
+          color: "var(--color-error)",
+          fontFamily: "var(--font-content)",
+          fontSize: "1.1rem",
+          padding: "10px 20px",
         },
       });
     setListStatus((prev) => ({ ...prev, [slug]: !prev[slug] }));
@@ -99,11 +106,11 @@ export default function MediaCard({ item, userLists }) {
           // }
         }}
         onMouseLeave={() => setShowTooltip(false)}
-        className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative text-white"
+        className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative"
       >
         <div className="relative">
           {item.posterPath ? (
-            <figure className="aspect-2/3  bg-gray-950 rounded-2xl ">
+            <figure className="aspect-2/3 bg-gray-950 rounded-2xl ">
               <img
                 src={`https://image.tmdb.org/t/p/w300/${item.posterPath}`}
                 alt={`Poster for ${item.title}`}
@@ -112,8 +119,12 @@ export default function MediaCard({ item, userLists }) {
             </figure>
           ) : (
             <div className="bg-gray-950 aspect-2/3 rounded-2xl flex justify-center items-center">
-              <div className="text-white">
-                <h2>TRACKER</h2>
+              <div className="flex items-center justify-between gap-1 max-w-full overflow-hidden">
+                <PiTelevisionBold size={26} className="text-content" />
+                <h1 className="text-xl font-bold text-branding font-branding">
+                  Tracker
+                </h1>
+                <PiFilmReelFill size={26} className="text-content" />
               </div>
             </div>
           )}
@@ -123,14 +134,20 @@ export default function MediaCard({ item, userLists }) {
           />
         </div>
 
-        <div className="text-center">
-          <h3 className="truncate group-hover:text-amber-900">{item.title}</h3>
-          <p>{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
+        <div className="text-center mt-1">
+          <h3 className="truncate text-content font-heading text-sm">
+            {item.title}
+          </h3>
+          <div className="flex gap-1 items-center justify-center text-muted text-sm">
+            {item.type === "movie" && <PiFilmReelFill />}
+            {item.type === "show" && <PiTelevisionBold />}
+            <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
+          </div>
         </div>
 
         {showTooltip && (
           <MediaCardTooltip target={card}>
-            <span className="text-white text-sm text-center">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+            <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
           </MediaCardTooltip>
         )}
       </div>
