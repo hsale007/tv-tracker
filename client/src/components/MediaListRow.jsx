@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import MediaCard from "./MediaCard";
+import MediaCard from "./MediaCard.jsx";
 import {
   FaChevronLeft,
   FaChevronRight,
@@ -9,7 +9,7 @@ import { Link } from "react-router";
 import { useEffect } from "react";
 import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
 
-export default function DiscoverListRow({ list, userLists, getLink }) {
+export default function MediaListRow({ list, userLists, getLink }) {
   const scrollContainer = useRef(null);
 
   function calculateScroll() {
@@ -63,7 +63,7 @@ export default function DiscoverListRow({ list, userLists, getLink }) {
             handleScroll(-calculateScroll());
           }}
         >
-          <FaChevronLeft color="white" size={40} />
+          <FaChevronLeft color="white" size={40} className="mb-7" />
         </button>
 
         <div
@@ -84,7 +84,7 @@ export default function DiscoverListRow({ list, userLists, getLink }) {
             handleScroll(calculateScroll());
           }}
         >
-          <FaChevronRight color="white" size={40} />
+          <FaChevronRight color="white" size={40} className="mb-7" />
         </button>
       </div>
     </div>
