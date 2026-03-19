@@ -45,7 +45,7 @@ export default function Search() {
       });
     }
   }, [debouncedQuery]);
-
+  console.log(searchResults);
   return (
     <div className="min-h-screen flex flex-col gap-10 max-w-list-page mx-auto mt-3">
       <SearchBar
@@ -59,6 +59,15 @@ export default function Search() {
           list={searchResults.data?.data}
         />
       )}
+
+      {!searchResults.isLoading && searchResults.data?.data.length === 0 && (
+        <div className="flex justify-center">
+          <p className="text-content font-content text-xl">
+            No search results for query "{debouncedQuery}"
+          </p>
+        </div>
+      )}
+
       {trendingSearches.isLoading && searchParams.get("query") === "" && (
         <LoadingSpinnerPage />
       )}

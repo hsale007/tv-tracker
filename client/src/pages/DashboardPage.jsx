@@ -1,4 +1,4 @@
-import DiscoverListRow from "../components/DiscoverListRow";
+import MediaListRow from "../components/MediaListRow";
 import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 
@@ -12,7 +12,7 @@ export default function DashboardPage() {
       ) : (
         <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 ">
           {userLists?.map((list) => (
-            <DiscoverListRow
+            <MediaListRow
               key={list.title}
               list={list}
               userLists={userLists}
