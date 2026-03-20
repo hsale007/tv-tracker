@@ -5,12 +5,12 @@ import { useEffect } from "react";
 import { toast } from "react-hot-toast";
 
 export default function ProtectedRoute({ children }) {
-  const { isLoading, data: user, error, failureCount } = useAuth();
+  const userAuth = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!userAuth.isLoading && !userAuth.data?.data) {
       navigate("/login", { state: { from: location } });
       toast.dismiss();
       toast(`You must be logged in to view this page`, {
@@ -25,7 +25,7 @@ export default function ProtectedRoute({ children }) {
         },
       });
     }
-  }, [isLoading, user]);
+  }, [userAuth.isLoading]);
 
-  return <> {isLoading ? <LoadingSpinnerPage /> : children} </>;
+  return <> {userAuth.isLoading ? <LoadingSpinnerPage /> : children} </>;
 }

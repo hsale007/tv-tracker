@@ -17,7 +17,6 @@ export default function DiscoverPage() {
 
   if (userAuth.isLoading || discoverLists.isLoading || !localStorageKey)
     return <LoadingSpinnerPage />;
-  console.log(userAuth);
   return (
     <>
       {!userAuth.isLoading &&
@@ -28,6 +27,7 @@ export default function DiscoverPage() {
             localStorageKey={localStorageKey}
             lists={discoverLists.data}
             map={discoverLists.map}
+            getLink={(list) => `/discover/${list.slug}`}
           />
         )}
     </>

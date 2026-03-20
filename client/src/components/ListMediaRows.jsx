@@ -2,13 +2,17 @@ import { useState, useEffect } from "react";
 import useUserLists from "../hooks/useUserLists";
 import MediaListRow from "./MediaListRow";
 
-export default function ListMediaRows({ localStorageKey, lists, map }) {
+export default function ListMediaRows({
+  localStorageKey,
+  lists,
+  map,
+  getLink,
+}) {
   const [listOrder, setListOrder] = useState(null);
   const userLists = useUserLists();
-
   useEffect(() => {
     const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
-    console.log(storage);
+    console.log(storage, localStorageKey);
     if (storage.order) {
       setListOrder(storage.order);
       return;
@@ -49,15 +53,15 @@ export default function ListMediaRows({ localStorageKey, lists, map }) {
   }
 
   return (
-    <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 ">
+    <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 gap-3 ">
       {listOrder &&
         listOrder.map((slug, index) => (
           <MediaListRow
             key={map.get(slug).title}
             list={map.get(slug)}
             localStorageKey={localStorageKey}
-            userLists={userLists.data}
-            getLink={(list) => `/discover/${list.slug}`}
+            userLists={userLists.data?.data}
+            getLink={getLink}
             updateRowOrder={updateRowOrder}
             disabled={{
               up: index === 0,

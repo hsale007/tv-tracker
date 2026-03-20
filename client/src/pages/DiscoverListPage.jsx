@@ -25,7 +25,7 @@ export default function DiscoverListPage() {
       {discoverList && (
         <SingleListResults
           list={discoverList?.data.listItems}
-          userLists={userLists}
+          userLists={userLists.data?.data}
         />
       )}
     </div>

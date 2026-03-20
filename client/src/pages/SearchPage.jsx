@@ -12,7 +12,7 @@ export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams({});
   // const [isSearched, setIsSearched] = useState(false);
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
-  const { data: userLists } = useUserLists();
+  const userLists = useUserLists();
 
   const trendingSearches = useDiscoverList(
     "search",
@@ -54,7 +54,7 @@ export default function Search() {
       />
       {searchResults.data?.data && (
         <SingleListResults
-          userLists={userLists}
+          userLists={userLists.data?.data}
           list={searchResults.data?.data}
         />
       )}
@@ -78,7 +78,7 @@ export default function Search() {
 
           <SingleListResults
             list={trendingSearches.data?.data?.listItems}
-            userLists={userLists}
+            userLists={userLists.data?.data}
           />
         </>
       )}

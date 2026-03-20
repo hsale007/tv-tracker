@@ -4,18 +4,17 @@ import useAuth from "./useAuth";
 
 export default function useUserLists() {
   const { data: user } = useAuth();
-  const {
-    data: userLists,
-    isError,
-    error,
-    isLoading,
-  } = useQuery({
+  const { data, isError, error, isLoading } = useQuery({
     queryKey: ["user", "lists"],
     queryFn: getUserLists,
     staleTime: 1000 * 60 * 5,
     enabled: user !== null,
     retry: (failureCount, error) => !error.status && failureCount < 3,
   });
+  let map;
+  if (!isLoading && data) {
+    map = new Map(data.data?.map((list) => [list.slug, list]));
+  }
 
-  return { data: userLists?.data, isError, error, isLoading };
+  return { data, isError, error, isLoading, map };
 }

@@ -121,7 +121,7 @@ export default function MediaListRow({
       </div>
 
       <div
-        className={`flex items-center  overflow-hidden ease-in-out delay-150 ${isCollapsed ? "opacity-0 max-h-0 mb-10 transition-all" : "max-h-1000px opacity-100 transition-opacity"}`}
+        className={`flex items-center  overflow-hidden ease-in-out delay-150 ${isCollapsed ? "opacity-0 max-h-0 mb-6 transition-all" : "max-h-1000px opacity-100 transition-opacity"}`}
       >
         <button
           className="cursor-pointer opacity-65 group-hover/row:opacity-100 py-10 px-5"
