@@ -13,8 +13,8 @@ function handleSuccess() {
 
   return (data) => {
     queryClient.setQueryData(["auth", "whoami"], data.data);
-    navigate(location.state?.from?.pathname || "/");
     setUser(data.data);
+    navigate(location.state?.from?.pathname || "/");
   };
 }
 

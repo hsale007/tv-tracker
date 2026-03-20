@@ -45,7 +45,6 @@ export default function Search() {
       });
     }
   }, [debouncedQuery]);
-  console.log(searchResults);
   return (
     <div className="min-h-screen flex flex-col gap-10 max-w-list-page mx-auto mt-3">
       <SearchBar
