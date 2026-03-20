@@ -6,10 +6,10 @@ import { toast } from "react-hot-toast";
 export default function useAuthRedirect() {
   const location = useLocation();
   const navigate = useNavigate();
-  const userQuery = useAuth();
+  const userAuth = useAuth();
 
   useEffect(() => {
-    if (userQuery.data) {
+    if (userAuth.data?.data) {
       navigate(location.state?.from?.pathname || "/dashboard", {
         replace: true,
       });
@@ -21,7 +21,7 @@ export default function useAuthRedirect() {
         },
       });
     }
-  }, [userQuery.isLoading]);
+  }, [userAuth.isLoading]);
 
-  return { isLoading: userQuery.isLoading };
+  return { isLoading: userAuth.isLoading };
 }

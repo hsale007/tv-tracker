@@ -8,7 +8,7 @@ async function getUser() {
     }
     const data = await response.json();
     if (!response.ok) {
-      if (data) return null;
+      if (data) return { data: null };
     }
     return data;
   } catch (error) {

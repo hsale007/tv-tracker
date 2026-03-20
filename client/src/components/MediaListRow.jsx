@@ -11,7 +11,6 @@ import {
 import { Link } from "react-router";
 import { useEffect, useState } from "react";
 import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
-import useAuth from "../hooks/useAuth.js";
 
 export default function MediaListRow({
   list,
@@ -19,34 +18,27 @@ export default function MediaListRow({
   getLink,
   updateRowOrder,
   disabled,
+  localStorageKey,
 }) {
   const scrollContainer = useRef(null);
-  const userAuth = useAuth();
 
   const [isCollapsed, setIsCollapsed] = useState(null);
 
   useEffect(() => {
-    if (!userAuth.isLoading && isCollapsed === null) {
-      const storage =
-        JSON.parse(
-          localStorage.getItem(
-            `discoverRowPrefs_${userAuth.data?.id || "guest"}`,
-          ),
-        ) || {};
-      if (storage?.[list.slug]?.isCollapsed !== undefined) {
-        setIsCollapsed(storage?.[list.slug]?.isCollapsed);
-        return;
-      }
-      setIsCollapsed(false);
-      localStorage.setItem(
-        `discoverRowPrefs_${userAuth.data?.id || "guest"}`,
-        JSON.stringify({
-          ...storage,
-          [list.slug]: { isCollapsed: false },
-        }),
-      );
+    const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
+    if (storage?.[list.slug]?.isCollapsed !== undefined) {
+      setIsCollapsed(storage?.[list.slug]?.isCollapsed);
+      return;
     }
-  }, [userAuth.isLoading]);
+    setIsCollapsed(false);
+    localStorage.setItem(
+      localStorageKey,
+      JSON.stringify({
+        ...storage,
+        [list.slug]: { isCollapsed: false },
+      }),
+    );
+  }, []);
 
   function calculateScroll() {
     const container = scrollContainer.current;
@@ -90,13 +82,9 @@ export default function MediaListRow({
             onClick={() => {
               setIsCollapsed(!isCollapsed);
               localStorage.setItem(
-                `discoverRowPrefs_${userAuth.data?.id || "guest"}`,
+                localStorageKey,
                 JSON.stringify({
-                  ...JSON.parse(
-                    localStorage.getItem(
-                      `discoverRowPrefs_${userAuth.data?.id || "guest"}`,
-                    ),
-                  ),
+                  ...JSON.parse(localStorage.getItem(localStorageKey)),
                   [list.slug]: { isCollapsed: !isCollapsed },
                 }),
               );
