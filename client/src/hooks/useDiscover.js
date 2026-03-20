@@ -8,8 +8,11 @@ function useDiscoverLists() {
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
   });
-
-  return { data, isLoading, error };
+  let map;
+  if (!isLoading && data) {
+    map = new Map(data.data?.map((list) => [list.slug, list]));
+  }
+  return { data, isLoading, error, map };
 }
 
 function useDiscoverList(type, listName, enabled = true) {

@@ -8,7 +8,7 @@ export default function useAuth() {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["auth", "whoami"],
     queryFn: getUser,
-    staleTime: 0,
+    staleTime: 1000 * 60 * 10,
     refetchOnMount: false,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
   });

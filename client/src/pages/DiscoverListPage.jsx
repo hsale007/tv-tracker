@@ -1,10 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import SingleListResults from "../components/SingleListResults";
 import useUserLists from "../hooks/useUserLists";
 import { useDiscoverList } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import ErrorPage from "./ErrorPage";
 
 export default function DiscoverListPage() {
   const { type, listName } = useParams();
@@ -15,7 +13,6 @@ export default function DiscoverListPage() {
     error,
   } = useDiscoverList(type, listName);
   if (isLoading) return <LoadingSpinnerPage />;
-  console.log(error);
 
   if (!isLoading && error?.status === 404)
     throw new Response("Not Found", { status: 404 });
@@ -28,7 +25,7 @@ export default function DiscoverListPage() {
       {discoverList && (
         <SingleListResults
           list={discoverList?.data.listItems}
-          userLists={userLists}
+          userLists={userLists.data?.data}
         />
       )}
     </div>

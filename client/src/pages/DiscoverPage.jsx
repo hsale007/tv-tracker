@@ -1,23 +1,35 @@
-import MediaListRow from "../components/MediaListRow";
+import { useEffect, useState } from "react";
 import { useDiscoverLists } from "../hooks/useDiscover";
-import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
+import useAuth from "../hooks/useAuth";
+import ListMediaRows from "../components/ListMediaRows";
 
 export default function DiscoverPage() {
-  const { data: userLists } = useUserLists();
-  const { data: discoverLists, isLoading, error } = useDiscoverLists();
-  if (isLoading) return <LoadingSpinnerPage />;
+  const discoverLists = useDiscoverLists();
+  const userAuth = useAuth();
+  const [localStorageKey, setLocalStorageKey] = useState("");
+  useEffect(() => {
+    if (!userAuth.isLoading && localStorageKey === "")
+      setLocalStorageKey(
+        `discoverRowPrefs_${userAuth.data?.data?.id || "guest"}`,
+      );
+  }, [userAuth.isLoading]);
 
+  if (userAuth.isLoading || discoverLists.isLoading || !localStorageKey)
+    return <LoadingSpinnerPage />;
   return (
-    <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 ">
-      {discoverLists?.data.map((list) => (
-        <MediaListRow
-          key={list.title}
-          list={list}
-          userLists={userLists}
-          getLink={(list) => `/discover/${list.slug}`}
-        />
-      ))}
-    </div>
+    <>
+      {!userAuth.isLoading &&
+        !discoverLists.isLoading &&
+        discoverLists.data &&
+        localStorageKey && (
+          <ListMediaRows
+            localStorageKey={localStorageKey}
+            lists={discoverLists.data}
+            map={discoverLists.map}
+            getLink={(list) => `/discover/${list.slug}`}
+          />
+        )}
+    </>
   );
 }

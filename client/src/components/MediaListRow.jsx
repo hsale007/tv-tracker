@@ -4,13 +4,41 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaChevronCircleRight,
+  FaChevronCircleDown,
+  FaChevronDown,
+  FaChevronUp,
 } from "react-icons/fa";
 import { Link } from "react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
 
-export default function MediaListRow({ list, userLists, getLink }) {
+export default function MediaListRow({
+  list,
+  userLists,
+  getLink,
+  updateRowOrder,
+  disabled,
+  localStorageKey,
+}) {
   const scrollContainer = useRef(null);
+
+  const [isCollapsed, setIsCollapsed] = useState(null);
+
+  useEffect(() => {
+    const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
+    if (storage?.[list.slug]?.isCollapsed !== undefined) {
+      setIsCollapsed(storage?.[list.slug]?.isCollapsed);
+      return;
+    }
+    setIsCollapsed(false);
+    localStorage.setItem(
+      localStorageKey,
+      JSON.stringify({
+        ...storage,
+        [list.slug]: { isCollapsed: false },
+      }),
+    );
+  }, []);
 
   function calculateScroll() {
     const container = scrollContainer.current;
@@ -45,18 +73,56 @@ export default function MediaListRow({ list, userLists, getLink }) {
       scrollRow(getScrollPosition(list.slug));
     }, 300);
   }, []);
+
   return (
     <div className="flex flex-col max-w-full gap-2 group/row">
-      <Link to={getLink(list)}>
-        <div className="flex gap-3 items-center hover:opacity-75">
-          <h2 className="text-2xl text-primary font-heading font-bold ml-23">
-            {list.title}
-          </h2>
-          <FaChevronCircleRight color="white" size={20} />
+      <div className="flex gap-3 ml-23 mr-40 items-center justify-between">
+        <div className="flex gap-3">
+          <button
+            onClick={() => {
+              setIsCollapsed(!isCollapsed);
+              localStorage.setItem(
+                localStorageKey,
+                JSON.stringify({
+                  ...JSON.parse(localStorage.getItem(localStorageKey)),
+                  [list.slug]: { isCollapsed: !isCollapsed },
+                }),
+              );
+            }}
+            className={`text-content font-heading text-2xl transition-transform ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
+          >
+            <FaChevronCircleDown size={18} />
+          </button>
+          <Link to={getLink(list)}>
+            <div className="flex gap-3 items-center hover:opacity-75">
+              <h2 className="text-2xl text-primary font-heading font-bold">
+                {list.title}
+              </h2>
+              <FaChevronCircleRight color="white" size={18} />
+            </div>
+          </Link>
         </div>
-      </Link>
+        <div className="flex gap-2">
+          <button
+            disabled={disabled.down}
+            className={`${disabled.down ? "cursor-not-allowed opacity-20" : "cursor-pointer opacity-100"}`}
+            onClick={() => updateRowOrder("down", list.slug)}
+          >
+            <FaChevronDown size={18} className="text-content" />
+          </button>
+          <button
+            disabled={disabled.up}
+            className={`${disabled.up ? "cursor-not-allowed opacity-20" : "cursor-pointer opacity-100"}`}
+            onClick={() => updateRowOrder("up", list.slug)}
+          >
+            <FaChevronUp size={18} className="text-content" />
+          </button>
+        </div>
+      </div>
 
-      <div className="flex items-center">
+      <div
+        className={`flex items-center  overflow-hidden ease-in-out delay-150 ${isCollapsed ? "opacity-0 max-h-0 mb-6 transition-all" : "max-h-1000px opacity-100 transition-opacity"}`}
+      >
         <button
           className="cursor-pointer opacity-65 group-hover/row:opacity-100 py-10 px-5"
           onClick={() => {

@@ -12,9 +12,9 @@ function handleSuccess() {
   const navigate = useNavigate();
 
   return (data) => {
-    queryClient.setQueryData(["auth", "whoami"], data.data);
-    navigate(location.state?.from?.pathname || "/");
+    queryClient.setQueryData(["auth", "whoami"], data);
     setUser(data.data);
+    navigate(location.state?.from?.pathname || "/");
   };
 }
 
