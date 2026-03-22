@@ -15,6 +15,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import UserList from "./pages/UserList.jsx";
 import ErrorPage from "./pages/ErrorPage.jsx";
+import LoginSuccess from "./components/LoginSuccess.jsx";
 
 const router = createBrowserRouter([
   {
@@ -25,6 +26,10 @@ const router = createBrowserRouter([
       {
         path: "/login",
         element: <LoginPage />,
+      },
+      {
+        path: "/login/success",
+        element: <LoginSuccess />,
       },
       {
         path: "/register",

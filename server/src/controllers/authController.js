@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
 import { generateToken } from "../utils/generateToken.js";
+import passport from "passport";
+import "../strategies/google.js";
 
 async function register(req, res) {
   const { username, email, password } = req.body;
@@ -161,4 +163,11 @@ async function deleteUser(req, res) {
   }
 }
 
-export { register, login, logout, whoami, deleteUser };
+function oauthLogin(req, res) {
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
+  const { id } = req.user;
+  const token = generateToken(id, res);
+  res.redirect(`${process.env.CLIENT_URL}/login/success`);
+}
+
+export { register, login, logout, whoami, deleteUser, oauthLogin };

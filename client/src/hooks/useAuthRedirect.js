@@ -13,13 +13,14 @@ export default function useAuthRedirect() {
       navigate(location.state?.from?.pathname || "/dashboard", {
         replace: true,
       });
-      toast(`You are already logged in`, {
-        style: {
-          borderRadius: "10px",
-          background: "#333",
-          color: "#fff",
-        },
-      });
+      if (location.pathname !== "/login/success")
+        toast(`You are already logged in`, {
+          style: {
+            borderRadius: "10px",
+            background: "#333",
+            color: "#fff",
+          },
+        });
     }
   }, [userAuth.isLoading]);
 
