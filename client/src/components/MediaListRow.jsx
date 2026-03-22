@@ -21,23 +21,49 @@ export default function MediaListRow({
   localStorageKey,
 }) {
   const scrollContainer = useRef(null);
+  const [hasOverFlow, setHasOverFlow] = useState(null);
 
   const [isCollapsed, setIsCollapsed] = useState(null);
 
   useEffect(() => {
-    const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
-    if (storage?.[list.slug]?.isCollapsed !== undefined) {
-      setIsCollapsed(storage?.[list.slug]?.isCollapsed);
-      return;
+    function handleCollapsed() {
+      const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
+      if (storage?.[list.slug]?.isCollapsed !== undefined) {
+        setIsCollapsed(storage?.[list.slug]?.isCollapsed);
+        return;
+      }
+      setIsCollapsed(false);
+      localStorage.setItem(
+        localStorageKey,
+        JSON.stringify({
+          ...storage,
+          [list.slug]: { isCollapsed: false },
+        }),
+      );
     }
-    setIsCollapsed(false);
-    localStorage.setItem(
-      localStorageKey,
-      JSON.stringify({
-        ...storage,
-        [list.slug]: { isCollapsed: false },
-      }),
-    );
+
+    handleCollapsed();
+    if (!scrollContainer) return;
+    setTimeout(() => {
+      scrollRow(getScrollPosition(list.slug));
+    }, 300);
+    function handleOverFlow() {
+      // console.log(
+      //   scrollContainer.current.scrollWidth,
+      //   scrollContainer.current.clientWidth,
+      // );
+      setHasOverFlow(
+        scrollContainer.current.scrollWidth >
+          scrollContainer.current.clientWidth,
+      );
+    }
+    handleOverFlow();
+
+    window.addEventListener("resize", handleOverFlow);
+
+    return () => {
+      window.removeEventListener("resize", handleOverFlow);
+    };
   }, []);
 
   function calculateScroll() {
@@ -67,12 +93,6 @@ export default function MediaListRow({
       behavior: "smooth",
     });
   }
-
-  useEffect(() => {
-    setTimeout(() => {
-      scrollRow(getScrollPosition(list.slug));
-    }, 300);
-  }, []);
 
   return (
     <div className="flex flex-col max-w-full gap-2 group/row">
@@ -105,14 +125,14 @@ export default function MediaListRow({
         <div className="flex gap-2">
           <button
             disabled={disabled.down}
-            className={`${disabled.down ? "cursor-not-allowed opacity-20" : "cursor-pointer opacity-100"}`}
+            className={`${disabled.down ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"}`}
             onClick={() => updateRowOrder("down", list.slug)}
           >
             <FaChevronDown size={18} className="text-content" />
           </button>
           <button
             disabled={disabled.up}
-            className={`${disabled.up ? "cursor-not-allowed opacity-20" : "cursor-pointer opacity-100"}`}
+            className={`${disabled.up ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"}`}
             onClick={() => updateRowOrder("up", list.slug)}
           >
             <FaChevronUp size={18} className="text-content" />
@@ -124,7 +144,7 @@ export default function MediaListRow({
         className={`flex items-center  overflow-hidden ease-in-out delay-150 ${isCollapsed ? "opacity-0 max-h-0 mb-6 transition-all" : "max-h-1000px opacity-100 transition-opacity"}`}
       >
         <button
-          className="cursor-pointer opacity-65 group-hover/row:opacity-100 py-10 px-5"
+          className={`cursor-pointer opacity-65 group-hover/row:opacity-100 py-10 px-5 ${hasOverFlow ? "visible" : "invisible"}`}
           onClick={() => {
             handleScroll(-calculateScroll());
           }}
@@ -144,14 +164,16 @@ export default function MediaListRow({
             />
           ))}
         </div>
-        <button
-          className="cursor-pointer opacity-65 group-hover/row:opacity-100 p-10"
-          onClick={() => {
-            handleScroll(calculateScroll());
-          }}
-        >
-          <FaChevronRight color="white" size={40} className="mb-7" />
-        </button>
+        {hasOverFlow && (
+          <button
+            className="cursor-pointer opacity-65 group-hover/row:opacity-100 p-10"
+            onClick={() => {
+              handleScroll(calculateScroll());
+            }}
+          >
+            <FaChevronRight color="white" size={40} className="mb-7" />
+          </button>
+        )}
       </div>
     </div>
   );

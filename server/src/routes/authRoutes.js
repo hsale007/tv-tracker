@@ -6,6 +6,8 @@ import {
   userRegistrationSchema,
 } from "../schemas/userSchema.js";
 import { validateRequest } from "../middleware/validateRequests.js";
+import "../config/passport.js";
+import passport from "passport";
 const router = express.Router();
 
 router.post(
@@ -18,11 +20,20 @@ router.post("/logout", authController.logout);
 router.get("/whoami", authMiddleware, authController.whoami);
 // router.post("/delete", authMiddleware, authController.deleteUser);
 
-// DELETE LATER
-router.post(
-  "/testSchema",
-  validateRequest(userRegistrationSchema),
-  (req, res) => res.send(req.body),
+// Google Auth
+router.get(
+  "/google",
+  passport.authenticate("google", {
+    failureRedirect: `${process.env.CLIENT_URL}/login/error=google_denied`,
+  }),
+);
+router.get(
+  "/google/callback",
+  passport.authenticate("google", {
+    session: false,
+    failureRedirect: `${process.env.CLIENT_URL}/login/error=google_error`,
+  }),
+  authController.oauthLogin,
 );
 
 export default router;

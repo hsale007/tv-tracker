@@ -20,6 +20,11 @@ app.use("/api/lists", listRouter);
 app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
 
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ message: "Something went wrong" });
+});
+
 app.listen(PORT, (err) => {
   if (err) console.error(err);
 });
