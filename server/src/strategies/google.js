@@ -3,7 +3,6 @@ import "dotenv/config";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { prisma } from "../lib/prisma.js";
 import geneateDisplayName from "../utils/generateDisplayName.js";
-import { generateToken } from "../utils/generateToken.js";
 
 passport.use(
   new GoogleStrategy(
@@ -11,7 +10,6 @@ passport.use(
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       callbackURL: process.env.GOOGLE_CALLBACK_URL,
-      scope: ["profile", "email"],
     },
     async function verify(accessToken, refreshToken, profile, done) {
       const { provider, id: providerId, displayName } = profile;
@@ -79,7 +77,8 @@ passport.use(
           "You could not generate unique display name for some reason",
         );
       } catch (error) {
-        return done(error);
+        // console.error(error);
+        return done(null, false, { message: "server_error" });
       }
     },
   ),

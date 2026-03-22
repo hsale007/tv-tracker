@@ -5,13 +5,31 @@ import { MdOutlineMailOutline, MdLockOutline } from "react-icons/md";
 import LoadingSpinner from "./LoadingSpinner";
 import FormErrors from "./FormErrors";
 import { FaCheck } from "react-icons/fa";
+import { useSearchParams } from "react-router";
 
 export default function LoginForm({ loginUser, isPending, serverError }) {
   const [error, setError] = useState(null);
+  const [params, _] = useSearchParams({});
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
+
+  const errorMessages = {
+    sever_error: "Something went wrong. Please try again later",
+    google_denied: "Google sign-in was cancelled.",
+  };
+
+  useEffect(() => {
+    if (params.get("error"))
+      setError(
+        new Error(
+          errorMessages[params.get("error")] ||
+            "Something went wrong. Please try again later",
+        ),
+      );
+    else setError(null);
+  }, [params]);
 
   useEffect(() => {
     if (serverError) setError(serverError);
@@ -146,6 +164,8 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
               </svg>
               Continue with google
             </button>
+            {/*
+            TODO: APPLE ACCOUNT NOT WORKING FINISH LATER
             <button
               type="button"
               className=" bg-background-secondary flex justify-center items-center gap-3 w-full p-4 text-offset tracking-wide rounded-lg text-xl font-bold border hover:border-primary hover:shadow-md hover:shadow-primary cursor-pointer"
@@ -154,7 +174,7 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
                 <path d="M16.365 1.43c0 1.14-.47 2.23-1.23 3.02-.8.83-2.12 1.47-3.32 1.38-.15-1.11.42-2.29 1.2-3.08.8-.83 2.2-1.43 3.35-1.32zM21.73 17.21c-.57 1.31-.85 1.9-1.59 3.07-1.04 1.66-2.51 3.73-4.34 3.75-1.63.02-2.05-1.05-4.27-1.04-2.22.01-2.69 1.06-4.32 1.04-1.83-.02-3.22-1.87-4.26-3.53-2.9-4.64-3.2-10.08-1.41-12.84 1.28-1.98 3.3-3.14 5.2-3.14 1.95 0 3.17 1.07 4.78 1.07 1.56 0 2.52-1.08 4.76-1.08 1.7 0 3.5.93 4.77 2.54-4.19 2.3-3.51 8.35.68 10.16z" />
               </svg>
               Continue with Apple
-            </button>
+            </button> */}
           </div>
         </form>
       </div>

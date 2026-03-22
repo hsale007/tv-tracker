@@ -13,7 +13,6 @@ export default function useAuthRedirect() {
       navigate(location.state?.from?.pathname || "/dashboard", {
         replace: true,
       });
-      console.log(location);
       if (location.pathname !== "/login/success")
         toast(`You are already logged in`, {
           style: {
