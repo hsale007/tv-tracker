@@ -78,17 +78,22 @@ const errorStatus = (response) => {
   }
 };
 
-async function search(query, type = "multi") {
+async function search(query, page = 1, type = "multi") {
   try {
     const response = await fetch(
-      `${BASE_URL}/search/${type}?query=${query}`,
+      `${BASE_URL}/search/${type}?query=${query}&page=${page}`,
       options,
     );
     if (!response.ok) {
       errorStatus(response);
     }
     const data = await response.json();
-    return normalizeTMDBMedia(data.results, type);
+
+    console.log(data.total_pages);
+    return {
+      listItems: normalizeTMDBMedia(data.results, type),
+      hasMore: data.total_pages ? data.total_pages >= page : false,
+    };
   } catch (error) {
     throw error;
   }
@@ -133,7 +138,7 @@ async function getLists() {
   }
 }
 
-async function getList(key, page) {
+async function getList(key, page = 1) {
   const endpoint = discoveryEndpoints[key] || searchEndpoint[key];
   try {
     if (!endpoint) {

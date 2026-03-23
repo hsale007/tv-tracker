@@ -3,24 +3,35 @@ import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
 import SingleListResults from "../components/SingleListResults.jsx";
 import useUserLists from "../hooks/useUserLists.js";
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
 import { errorToast } from "../helpers/toast.js";
+import mergeAndDedupe from "../utils/mergeAndDedupe";
+import { sortByPopularity } from "../utils/filterLists.js";
 
 export default function Search() {
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [listItems, setListItems] = useState([]);
+  const loadingRef = useRef(false);
   const [searchParams, setSearchParams] = useSearchParams({});
-  // const [isSearched, setIsSearched] = useState(false);
+  const [isSearched, setIsSearched] = useState("");
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const userLists = useUserLists();
 
   const trendingSearches = useDiscoverList(
     "search",
     "trending",
+    page,
     searchParams.get("query") === "",
   );
-  const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
+  const searchResults = useSearch(
+    searchParams.get("type"),
+    debouncedQuery,
+    page,
+  );
 
   useEffect(() => {
     setSearchParams(
@@ -34,11 +45,45 @@ export default function Search() {
   }, []);
 
   useEffect(() => {
+    if (searchResults.isLoading || !searchResults.data) return;
+    setListItems((prevItems) =>
+      mergeAndDedupe(
+        prevItems,
+        sortByPopularity(searchResults.data?.data?.listItems),
+      ),
+    );
+    setHasMore(
+      searchResults.data?.data?.hasMore
+        ? searchResults.data?.data?.hasMore
+        : false,
+    );
+    loadingRef.current = false;
+  }, [searchResults.isLoading, searchResults.data]);
+
+  useEffect(() => {
     if (debouncedQuery && debouncedQuery.length < 4) {
       toast.dismiss();
       errorToast(`Please enter at least 4 characters`);
+    } else {
+      setIsSearched(debouncedQuery);
     }
   }, [debouncedQuery]);
+
+  useEffect(() => {
+    if (isSearched !== debouncedQuery) {
+      setListItems([]);
+      setPage(1);
+      setHasMore(true);
+    }
+  }, [debouncedQuery, isSearched]);
+
+  function fetchNextPage() {
+    if (!hasMore || searchResults.isLoading) return;
+    setPage((prevPage) => {
+      return prevPage + 1;
+    });
+  }
+
   return (
     <div className="min-h-screen flex flex-col gap-10 max-w-list-page mx-auto mt-3">
       <SearchBar
@@ -46,10 +91,14 @@ export default function Search() {
         setSearchParams={setSearchParams}
         isLoading={searchResults.isLoading}
       />
-      {searchResults.data?.data && (
+      {listItems.length !== 0 && (
         <SingleListResults
           userLists={userLists.data?.data}
-          list={searchResults.data?.data}
+          list={listItems}
+          fetchNextPage={
+            hasMore || searchResults.isLoading ? fetchNextPage : null
+          }
+          loadingRef={loadingRef}
         />
       )}
 

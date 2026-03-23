@@ -35,6 +35,7 @@ function normalizeTMDBMedia(listItems, mediaType) {
     releaseDate: item.release_date || item.first_air_date,
     posterPath: item.poster_path,
     backdropPath: item.backdrop_path,
+    popularity: item.popularity || null,
   }));
 }
 
