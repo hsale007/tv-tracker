@@ -6,6 +6,7 @@ import useToggleWatchlist from "../hooks/useToggleWatchlist";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { successToast } from "../helpers/toast";
+import { toast } from "react-hot-toast";
 
 export default function MediaCard({ item, userLists }) {
   const [listStatus, setListStatus] = useState({});
@@ -37,7 +38,11 @@ export default function MediaCard({ item, userLists }) {
             <span>🚫</span>
             <p className="text-md font-bold text-red-600">
               Please{" "}
-              <Link className="underline italic font-extrabold" to={"/login"}>
+              <Link
+                onClick={() => toast.dismiss(t.id)}
+                className="underline italic font-extrabold"
+                to={"/login"}
+              >
                 login
               </Link>{" "}
               to perform this operation

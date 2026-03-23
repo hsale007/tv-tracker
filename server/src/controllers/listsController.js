@@ -41,8 +41,8 @@ async function getList(req, res) {
       ? 50
       : parseInt(req.query.limit)
     : 20;
-  const cursor = req.query.cursor || "";
-  console.log(slug, limit, cursor);
+  const userCursor = req.query.cursor || "";
+  console.log(slug, limit, userCursor);
 
   try {
     const list = await prisma.lists.findUnique({
@@ -56,17 +56,20 @@ async function getList(req, res) {
         listItems: {
           orderBy: { createdAt: "asc" },
           take: limit,
-          skip: cursor ? 1 : 0,
-          cursor: cursor ? { id: parseInt(cursor) } : undefined,
+          skip: userCursor ? 1 : 0,
+          cursor: userCursor ? { id: parseInt(userCursor) } : undefined,
         },
       },
     });
     if (!list) return res.status(404).json({ message: "List not found" });
+    const listItems = normalizeUserLists(list["listItems"]);
     return res.status(200).json({
       message: "Successfully retrived list",
       data: {
         ...list,
-        listItems: normalizeUserLists(list["listItems"]),
+        listItems,
+        cursor: listItems[listItems.length - 1].id,
+        hasMore: listItems.length === limit,
       },
     });
   } catch (error) {
