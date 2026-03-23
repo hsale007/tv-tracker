@@ -6,6 +6,7 @@ import LoadingSpinner from "./LoadingSpinner";
 import FormErrors from "./FormErrors";
 import { FaCheck } from "react-icons/fa";
 import { useSearchParams } from "react-router";
+import { Link } from "react-router";
 
 export default function LoginForm({ loginUser, isPending, serverError }) {
   const [error, setError] = useState(null);
@@ -175,6 +176,14 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
               </svg>
               Continue with Apple
             </button> */}
+          </div>
+          <div className="flex justify-center">
+            <p className="font-content text-offset flex gap-2 tracking-wider">
+              Don't have an account?
+              <span className="text-primary font-content cursor-pointer">
+                <Link to={"/register"}>Sign up now</Link>
+              </span>
+            </p>
           </div>
         </form>
       </div>

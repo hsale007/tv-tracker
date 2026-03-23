@@ -8,6 +8,7 @@ import { userRegistrationSchema } from "../schemas/userSchema.js";
 import validateFormData from "../utils/validateRequests";
 import LoadingSpinner from "./LoadingSpinner.jsx";
 import FormErrors from "./FormErrors.jsx";
+import { Link } from "react-router";
 
 export default function RegisterForm({ registerUser, serverError, isPending }) {
   const [error, setError] = useState(null);
@@ -165,6 +166,14 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
               </span>
             )}
           </button>
+          <div className="flex justify-center mt-2">
+            <p className="font-content text-offset flex gap-2 tracking-wider">
+              Already have an account?
+              <span className="text-primary font-content cursor-pointer">
+                <Link to={"/login"}>Log in</Link>
+              </span>
+            </p>
+          </div>
         </form>
       </div>
     </div>
