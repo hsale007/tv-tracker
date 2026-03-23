@@ -21,9 +21,11 @@ async function discoverLists() {
   }
 }
 
-async function discoverList(type, listName) {
+async function discoverList(type, listName, page = 1) {
   try {
-    const response = await fetch(`/api/discovery/${type}/${listName}`);
+    const response = await fetch(
+      `/api/discovery/${type}/${listName}?page=${page}`,
+    );
     let data;
     try {
       data = await response.json();
@@ -44,9 +46,11 @@ async function discoverList(type, listName) {
   }
 }
 
-async function search(type, query) {
+async function search(type, query, page) {
   try {
-    const response = await fetch(`/api/search?type=${type}&query=${query}`);
+    const response = await fetch(
+      `/api/search?type=${type}&query=${query}&page=${page}`,
+    );
     let data;
     try {
       data = await response.json();

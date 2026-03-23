@@ -15,10 +15,10 @@ function useDiscoverLists() {
   return { data, isLoading, error, map };
 }
 
-function useDiscoverList(type, listName, enabled = true) {
+function useDiscoverList(type, listName, page = 1, enabled = true) {
   const { data, isLoading, error } = useQuery({
-    queryKey: ["discover", `${type}`, `${listName}`],
-    queryFn: () => discoverList(type, listName),
+    queryKey: ["discover", type, listName, page],
+    queryFn: () => discoverList(type, listName, page),
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
     enabled: enabled,
@@ -27,12 +27,13 @@ function useDiscoverList(type, listName, enabled = true) {
   return { data, isLoading, error };
 }
 
-function useSearch(type, query) {
+function useSearch(type, query, page) {
   const { data, isLoading, error } = useQuery({
-    queryKey: ["search", query],
-    queryFn: () => search(type, query),
+    queryKey: ["search", query, page],
+    queryFn: () => search(type, query, page),
     enabled: query !== "" && query.length > 3,
     staleTime: 1000 * 60 * 60 * 60,
+    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
   });
 
   return { data, isLoading, error };

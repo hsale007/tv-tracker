@@ -19,16 +19,19 @@ export default function ListMediaRows({
       if (isSameLists) setListOrder(storage.order);
       else {
         const tempMap = new Map(map);
+        const newStorage = [];
         storage.order.forEach((slug) => {
-          if (tempMap.get(slug)) tempMap.delete(slug);
+          if (tempMap.get(slug)) {
+            tempMap.delete(slug);
+            newStorage.push(slug);
+          }
         });
-
-        setListOrder([...storage.order, ...tempMap.keys()]);
+        setListOrder([...newStorage, ...tempMap.keys()]);
         localStorage.setItem(
           localStorageKey,
           JSON.stringify({
             ...storage,
-            order: [...storage.order, ...tempMap.keys()],
+            order: [...newStorage, ...tempMap.keys()],
           }),
         );
       }

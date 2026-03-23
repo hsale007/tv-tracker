@@ -34,9 +34,10 @@ async function getList(req, res) {
       : type === "show" || type === "tv"
         ? "shows"
         : type);
-
+  const page =
+    req.query.page && !isNaN(req.query.page) ? parseInt(req.query.page) : 1;
   try {
-    const list = await getListFromTMBD(key);
+    const list = await getListFromTMBD(key, page);
     if (!list) throw new Error();
     return res
       .status(200)
