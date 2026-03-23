@@ -49,7 +49,7 @@ const discoveryEndpoints = {
     endpoint: "movie/now_playing",
     title: "Movies Playing Now",
     type: "movie",
-    slug: "trending/all/week",
+    slug: "movie/now_playing",
   },
 };
 
