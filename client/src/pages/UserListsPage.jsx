@@ -3,10 +3,9 @@ import useAuth from "../hooks/useAuth";
 import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import { FaChevronCircleRight } from "react-icons/fa";
-import { Link } from "react-router";
 import ListMediaRows from "../components/ListMediaRows";
 
-export default function DashboardPage() {
+export default function UserListsPage() {
   const userLists = useUserLists();
   const userAuth = useAuth();
   const [localStorageKey, setLocalStorageKey] = useState("");

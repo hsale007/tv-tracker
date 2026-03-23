@@ -1,9 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import { loginUser, registerUser } from "../api/user";
+import { loginUser, logoutUser, registerUser } from "../api/user";
 import { useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
+import { errorToast, successToast } from "../helpers/toast";
 
 function handleSuccess() {
   const { setUser } = useContext(UserContext);
@@ -40,4 +41,26 @@ function useRegister() {
   return { mutate, error, isPending };
 }
 
-export { useLogin, useRegister };
+function useLogout() {
+  const { setUser } = useContext(UserContext);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const { mutate, error, isPending } = useMutation({
+    mutationFn: logoutUser,
+    onSuccess: () => {
+      setUser(null);
+      queryClient.removeQueries(["auth", "whoami"]);
+      navigate("/");
+      successToast(`Successfully logged out`);
+    },
+    onError: (error) => {
+      console.error(error);
+      errorToast(`Error while logging out`);
+    },
+    retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
+  });
+  return { mutate, error, isPending };
+}
+
+export { useLogin, useRegister, useLogout };

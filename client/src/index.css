@@ -16,6 +16,7 @@
 
   --color-background: #ffffff;
   --color-background-secondary: #343445;
+  --color-background-dropdown: #343445;
   --color-content: #0f172a;
   --color-border: #dcdcdc;
   --color-offset: #f8fafc;
@@ -36,6 +37,7 @@
 .dark {
   --color-background: #1a1a1a;
   --color-background-secondary: #ffffffed;
+  --color-background-dropdown: #343445;
   --color-offset: #1a1a1a;
   --color-border: #1a1a1a;
   --color-content: #f1f5f9;

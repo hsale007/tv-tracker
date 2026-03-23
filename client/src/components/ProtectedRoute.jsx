@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
 import { useEffect } from "react";
 import { toast } from "react-hot-toast";
+import { errorToast } from "../helpers/toast.js";
 
 export default function ProtectedRoute({ children }) {
   const userAuth = useAuth();
@@ -13,17 +14,7 @@ export default function ProtectedRoute({ children }) {
     if (!userAuth.isLoading && !userAuth.data?.data) {
       navigate("/login", { state: { from: location } });
       toast.dismiss();
-      toast(`You must be logged in to view this page`, {
-        icon: "🚫",
-        style: {
-          borderRadius: "10px",
-          background: "var(--color-background)",
-          color: "var(--color-error)",
-          fontFamily: "var(--font-content)",
-          fontSize: "1.1rem",
-          padding: "10px",
-        },
-      });
+      errorToast(`You must be logged in to view this page`);
     }
   }, [userAuth.isLoading]);
 
