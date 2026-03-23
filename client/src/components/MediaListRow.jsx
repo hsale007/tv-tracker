@@ -88,6 +88,7 @@ export default function MediaListRow({
   }
 
   function scrollRow(scrollAmount) {
+    if (!scrollContainer) return;
     scrollContainer.current.scrollBy({
       left: scrollAmount,
       behavior: "smooth",

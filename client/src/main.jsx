@@ -12,7 +12,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 
 import { UserProvider } from "./contexts/UserContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
+import UserListsPage from "./pages/UserListsPage.jsx";
 import UserList from "./pages/UserList.jsx";
 import ErrorPage from "./pages/ErrorPage.jsx";
 import LoginSuccess from "./components/LoginSuccess.jsx";
@@ -21,7 +21,7 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
-    // errorElement: <ErrorPage />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "/login",
@@ -52,10 +52,10 @@ const router = createBrowserRouter([
         element: <DiscoverListPage />,
       },
       {
-        path: "/dashboard",
+        path: "/lists/:username/lists",
         element: (
           <ProtectedRoute>
-            <DashboardPage />
+            <UserListsPage />
           </ProtectedRoute>
         ),
       },

@@ -10,7 +10,7 @@ export default function useAuthRedirect() {
 
   useEffect(() => {
     if (userAuth.data?.data) {
-      navigate(location.state?.from?.pathname || "/dashboard", {
+      navigate(location.state?.from?.pathname || "/lists/me/lists", {
         replace: true,
       });
       if (location.pathname !== "/login/success")

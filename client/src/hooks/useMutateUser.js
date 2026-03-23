@@ -1,9 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import { loginUser, registerUser } from "../api/user";
+import { loginUser, logoutUser, registerUser } from "../api/user";
 import { useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
+import { toast } from "react-hot-toast";
 
 function handleSuccess() {
   const { setUser } = useContext(UserContext);
@@ -40,4 +41,45 @@ function useRegister() {
   return { mutate, error, isPending };
 }
 
-export { useLogin, useRegister };
+function useLogout() {
+  const { setUser } = useContext(UserContext);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const { mutate, error, isPending } = useMutation({
+    mutationFn: logoutUser,
+    onSuccess: () => {
+      setUser(null);
+      queryClient.removeQueries(["auth", "whoami"]);
+      navigate("/");
+      toast(`Successfully logged out`, {
+        icon: "✔",
+        style: {
+          borderRadius: "10px",
+          background: "var(--color-background)",
+          color: "var(--color-content)",
+          fontFamily: "var(--font-content)",
+          fontSize: "1.1rem",
+          padding: "10px 20px",
+        },
+      });
+    },
+    onError: (error) => {
+      console.error(error);
+      toast(`Error while logging out`, {
+        style: {
+          borderRadius: "10px",
+          background: "var(--color-background)",
+          color: "var(--color-error)",
+          fontFamily: "var(--font-content)",
+          fontSize: "1.1rem",
+          padding: "10px 20px",
+        },
+      });
+    },
+    retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
+  });
+  return { mutate, error, isPending };
+}
+
+export { useLogin, useRegister, useLogout };
