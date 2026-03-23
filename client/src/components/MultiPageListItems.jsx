@@ -6,7 +6,7 @@ import SingleListResults from "../components/SingleListResults";
 export default function MultiPageListItems({
   listData,
   setPage,
-  resetResults = {},
+  resetResults = null,
 }) {
   const [hasMore, setHasMore] = useState(true);
   const [listItems, setListItems] = useState([]);
@@ -28,13 +28,13 @@ export default function MultiPageListItems({
   }
 
   useEffect(() => {
-    if (resetResults.current) {
+    if (resetResults?.current) {
       setListItems([]);
       setPage(1);
       setHasMore(true);
       resetResults.current = false;
     }
-  }, [resetResults.current]);
+  }, [resetResults?.current]);
 
   return (
     <>

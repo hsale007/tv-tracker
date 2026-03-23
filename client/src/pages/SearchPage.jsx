@@ -1,14 +1,10 @@
 import SearchBar from "../components/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
-import SingleListResults from "../components/SingleListResults.jsx";
-import useUserLists from "../hooks/useUserLists.js";
 import { useEffect, useState, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
-import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
 import { errorToast } from "../helpers/toast.js";
-import mergeAndDedupe from "../utils/mergeAndDedupe";
 import { sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/MultiPageListItems.jsx";
 
@@ -18,7 +14,6 @@ export default function Search() {
   const [isSearched, setIsSearched] = useState("");
   const resetResults = useRef(false);
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
-  const userLists = useUserLists();
 
   const trendingSearches = useDiscoverList(
     "search",
@@ -81,18 +76,19 @@ export default function Search() {
         </div>
       )}
 
-      {trendingSearches.isLoading && searchParams.get("query") === "" && (
-        <LoadingSpinnerPage />
-      )}
-      {trendingSearches.data?.data && searchParams.get("query") === "" && (
+      {searchParams.get("query") === "" && (
         <>
-          <h2 className="text-3xl text-primary font-heading font-bold ml-14 -mb-5">
+          <h2 className="text-3xl text-primary font-heading font-bold ml-14 -mb-8">
             {trendingSearches.data?.data?.title}
           </h2>
 
-          <SingleListResults
-            list={trendingSearches.data?.data?.listItems}
-            userLists={userLists.data?.data}
+          <MultiPageListItems
+            listData={{
+              listItems: trendingSearches.data?.data.listItems,
+              isLoading: trendingSearches.isLoading,
+              hasMore: trendingSearches.data?.data.hasMore || false,
+            }}
+            setPage={setPage}
           />
         </>
       )}

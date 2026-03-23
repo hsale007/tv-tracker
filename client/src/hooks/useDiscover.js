@@ -19,8 +19,7 @@ function useDiscoverList(type, listName, page = 1, enabled = true) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["discover", type, listName, page],
     queryFn: () => discoverList(type, listName, page),
-    // TODO UNCOMMENT STALE TIME
-    // staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
     enabled: enabled,
   });
@@ -33,8 +32,7 @@ function useSearch(type, query, page) {
     queryKey: ["search", query, page],
     queryFn: () => search(type, query, page),
     enabled: query !== "" && query.length > 3,
-    // TODO UNCOMMENT STALE TIME
-    // staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
   });
 
