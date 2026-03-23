@@ -21,9 +21,11 @@ async function discoverLists() {
   }
 }
 
-async function discoverList(type, listName) {
+async function discoverList(type, listName, page) {
   try {
-    const response = await fetch(`/api/discovery/${type}/${listName}`);
+    const response = await fetch(
+      `/api/discovery/${type}/${listName}?page=${page}`,
+    );
     let data;
     try {
       data = await response.json();
