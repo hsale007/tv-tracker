@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 import useAuth from "./useAuth";
 import { useEffect } from "react";
-import { toast } from "react-hot-toast";
+import { successToast } from "../helpers/toast";
 
 export default function useAuthRedirect() {
   const location = useLocation();
@@ -14,13 +14,7 @@ export default function useAuthRedirect() {
         replace: true,
       });
       if (location.pathname !== "/login/success")
-        toast(`You are already logged in`, {
-          style: {
-            borderRadius: "10px",
-            background: "#333",
-            color: "#fff",
-          },
-        });
+        successToast(`You are already logged in`, null);
     }
   }, [userAuth.isLoading]);
 

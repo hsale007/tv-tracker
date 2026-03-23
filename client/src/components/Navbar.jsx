@@ -1,19 +1,22 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
 import { VscListSelection } from "react-icons/vsc";
 import { LuSparkle, LuLogOut } from "react-icons/lu";
 import { CgProfile } from "react-icons/cg";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { useLogout } from "../hooks/useMutateUser";
-import LoadingSpinnerPage from "../pages/LoadingSpinnerPage";
-import { logoutUser } from "../api/user";
 
 export default function Navbar() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const { user } = useContext(UserContext);
   const { mutate: handeLogout, isPending, error } = useLogout();
+  const location = useLocation();
+
+  useEffect(() => {
+    setIsProfileOpen(false);
+  }, [location.pathname]);
 
   return (
     <header className="sticky z-50 top-0 bg-background text-content shadow-sm/15">

@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
-import { toast } from "react-hot-toast";
+import { errorToast, successToast } from "../helpers/toast";
 
 function handleSuccess() {
   const { setUser } = useContext(UserContext);
@@ -52,30 +52,11 @@ function useLogout() {
       setUser(null);
       queryClient.removeQueries(["auth", "whoami"]);
       navigate("/");
-      toast(`Successfully logged out`, {
-        icon: "✔",
-        style: {
-          borderRadius: "10px",
-          background: "var(--color-background)",
-          color: "var(--color-content)",
-          fontFamily: "var(--font-content)",
-          fontSize: "1.1rem",
-          padding: "10px 20px",
-        },
-      });
+      successToast(`Successfully logged out`);
     },
     onError: (error) => {
       console.error(error);
-      toast(`Error while logging out`, {
-        style: {
-          borderRadius: "10px",
-          background: "var(--color-background)",
-          color: "var(--color-error)",
-          fontFamily: "var(--font-content)",
-          fontSize: "1.1rem",
-          padding: "10px 20px",
-        },
-      });
+      errorToast(`Error while logging out`);
     },
     retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
   });

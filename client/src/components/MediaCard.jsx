@@ -3,9 +3,9 @@ import isInList from "../utils/isInList";
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router";
 import useToggleWatchlist from "../hooks/useToggleWatchlist";
-import { toast } from "react-hot-toast";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
+import { successToast } from "../helpers/toast";
 
 export default function MediaCard({ item, userLists }) {
   const [listStatus, setListStatus] = useState({});
@@ -59,30 +59,8 @@ export default function MediaCard({ item, userLists }) {
       slug,
     });
     const { title } = userLists.find((list) => list.slug === slug);
-    if (!listStatus[slug])
-      toast(`Added to ${title}`, {
-        icon: "✔",
-        style: {
-          borderRadius: "10px",
-          background: "var(--color-background)",
-          color: "var(--color-content)",
-          fontFamily: "var(--font-content)",
-          fontSize: "1.1rem",
-          padding: "10px 20px",
-        },
-      });
-    else
-      toast(`Removed from ${title}`, {
-        icon: "🗑",
-        style: {
-          borderRadius: "10px",
-          background: "var(--color-background)",
-          color: "var(--color-error)",
-          fontFamily: "var(--font-content)",
-          fontSize: "1.1rem",
-          padding: "10px 20px",
-        },
-      });
+    if (!listStatus[slug]) successToast(`Added to ${title}`);
+    else successToast(`Removed from ${title}`, "🗑");
     setListStatus((prev) => ({ ...prev, [slug]: !prev[slug] }));
   }
 

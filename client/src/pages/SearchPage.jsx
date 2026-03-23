@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
+import { errorToast } from "../helpers/toast.js";
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams({});
@@ -35,14 +36,7 @@ export default function Search() {
   useEffect(() => {
     if (debouncedQuery && debouncedQuery.length < 4) {
       toast.dismiss();
-      toast(`Please enter at least 4 characters`, {
-        icon: "🚫",
-        style: {
-          borderRadius: "10px",
-          background: "#333",
-          color: "red",
-        },
-      });
+      errorToast(`Please enter at least 4 characters`);
     }
   }, [debouncedQuery]);
   return (
