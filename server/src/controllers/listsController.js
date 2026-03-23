@@ -34,6 +34,15 @@ async function getList(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   const { slug } = req.params;
+  if (!slug)
+    return res.status(400).json({ message: "List identifier required" });
+  const limit = req.query.limit
+    ? parseInt(req.query.limit) > 50
+      ? 50
+      : parseInt(req.query.limit)
+    : 20;
+  const cursor = req.query.cursor || "";
+  console.log(slug, limit, cursor);
 
   try {
     const list = await prisma.lists.findUnique({
@@ -44,7 +53,12 @@ async function getList(req, res) {
         },
       },
       include: {
-        listItems: true,
+        listItems: {
+          orderBy: { createdAt: "asc" },
+          take: limit,
+          skip: cursor ? 1 : 0,
+          cursor: cursor ? { id: parseInt(cursor) } : undefined,
+        },
       },
     });
     if (!list) return res.status(404).json({ message: "List not found" });
