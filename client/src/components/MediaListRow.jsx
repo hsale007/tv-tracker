@@ -11,6 +11,7 @@ import {
 import { Link } from "react-router";
 import { useEffect, useState } from "react";
 import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
+import EmptyUserLists from "./EmptyUserLists.jsx";
 
 export default function MediaListRow({
   list,
@@ -48,10 +49,6 @@ export default function MediaListRow({
       scrollRow(getScrollPosition(list.slug));
     }, 300);
     function handleOverFlow() {
-      // console.log(
-      //   scrollContainer.current.scrollWidth,
-      //   scrollContainer.current.clientWidth,
-      // );
       setHasOverFlow(
         scrollContainer.current.scrollWidth >
           scrollContainer.current.clientWidth,
@@ -95,6 +92,8 @@ export default function MediaListRow({
     });
   }
 
+  const isUserList = list.type === "watchlist" || list.type === "favorites";
+
   return (
     <div className="flex flex-col max-w-full gap-2 group/row">
       <div className="flex gap-3 ml-23 mr-40 items-center justify-between">
@@ -112,14 +111,20 @@ export default function MediaListRow({
             }}
             className={`text-content font-heading text-2xl transition-transform ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
           >
-            <FaChevronCircleDown size={18} />
+            <FaChevronCircleDown size={20} />
           </button>
-          <Link to={getLink(list)}>
+          <Link
+            to={getLink(list)}
+            className={`${list.listItems.length === 0 ? "pointer-events-none" : "cursor-pointer"}`}
+          >
             <div className="flex gap-3 items-center hover:opacity-75">
               <h2 className="text-2xl text-primary font-heading font-bold">
                 {list.title}
               </h2>
-              <FaChevronCircleRight color="white" size={18} />
+              <FaChevronCircleRight
+                className={`${list.listItems.length === 0 ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
+                size={20}
+              />
             </div>
           </Link>
         </div>
@@ -129,14 +134,14 @@ export default function MediaListRow({
             className={`${disabled.down ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"}`}
             onClick={() => updateRowOrder("down", list.slug)}
           >
-            <FaChevronDown size={18} className="text-content" />
+            <FaChevronDown size={20} className="text-content" />
           </button>
           <button
             disabled={disabled.up}
             className={`${disabled.up ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"}`}
             onClick={() => updateRowOrder("up", list.slug)}
           >
-            <FaChevronUp size={18} className="text-content" />
+            <FaChevronUp size={20} className="text-content" />
           </button>
         </div>
       </div>
@@ -165,6 +170,9 @@ export default function MediaListRow({
             />
           ))}
         </div>
+        {isUserList && list.listItems.length === 0 && (
+          <EmptyUserLists type={list.type} />
+        )}
         {hasOverFlow && (
           <button
             className="cursor-pointer opacity-65 group-hover/row:opacity-100 p-10"

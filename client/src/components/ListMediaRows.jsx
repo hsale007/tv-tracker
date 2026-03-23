@@ -8,7 +8,7 @@ export default function ListMediaRows({
   map,
   getLink,
 }) {
-  const [listOrder, setListOrder] = useState(null);
+  const [listOrder, setListOrder] = useState([]);
   const userLists = useUserLists();
   useEffect(() => {
     const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
@@ -37,7 +37,7 @@ export default function ListMediaRows({
       }
       return;
     }
-    const order = { order: lists?.data.map((list) => list.slug) };
+    const order = { order: lists.map((list) => list.slug) };
     localStorage.setItem(
       localStorageKey,
       JSON.stringify({ ...storage, order: order.order }),
@@ -72,7 +72,7 @@ export default function ListMediaRows({
     );
   }
   return (
-    <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 gap-3 ">
+    <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 gap-5 ">
       {listOrder &&
         listOrder.map((slug, index) => (
           <MediaListRow

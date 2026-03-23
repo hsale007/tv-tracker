@@ -2,8 +2,9 @@ import { Link, useLocation } from "react-router";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
 import { VscListSelection } from "react-icons/vsc";
-import { LuSparkle, LuLogOut } from "react-icons/lu";
+import { LuLogOut } from "react-icons/lu";
 import { CgProfile } from "react-icons/cg";
+import { MdAutoAwesome } from "react-icons/md";
 import { useContext, useEffect, useState } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { useLogout } from "../hooks/useMutateUser";
@@ -39,7 +40,7 @@ export default function Navbar() {
           </Link>
           <Link to={"/discover"}>
             <div className="flex flex-col gap-2 justify-center items-center h-full hover:text-primary">
-              <LuSparkle size={20} />
+              <MdAutoAwesome size={24} />
               <span>Discover</span>
             </div>
           </Link>
