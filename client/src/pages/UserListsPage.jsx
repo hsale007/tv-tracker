@@ -10,39 +10,31 @@ export default function UserListsPage() {
   const userAuth = useAuth();
   const [localStorageKey, setLocalStorageKey] = useState("");
   useEffect(() => {
-    if (!userAuth.isLoading && localStorageKey === "")
+    if (!userLists.isLoading && localStorageKey === "")
       setLocalStorageKey(
         `userListRowPrefs_${userAuth.data?.data?.id || "guest"}`,
       );
-  }, [userAuth.isLoading]);
+  }, [userLists.isLoading]);
 
   if (userLists.isLoading || !userLists.data) return <LoadingSpinnerPage />;
 
-  const emptyUserLists = userLists.data?.data.filter(
-    (list) => list.listItems.length === 0,
-  );
-  const userListsData = {
-    data: userLists.data?.data.filter((list) => list.listItems.length !== 0),
-  };
+  // const emptyUserLists = userLists.data?.data.filter(
+  //   (list) => list.listItems.length === 0,
+  // );
+  // const userListsData = {
+  //   data: userLists.data?.data.filter((list) => list.listItems.length !== 0),
+  // };
   return (
     <>
-      {localStorageKey && userListsData.length !== 0 ? (
+      {localStorageKey && !userLists.isLoading && (
         <>
           <ListMediaRows
             localStorageKey={localStorageKey}
-            lists={userListsData}
+            lists={userLists.data?.data}
             map={userLists.map}
             getLink={(list) => `/lists/me/${list.slug}`}
           />
         </>
-      ) : (
-        <div className="flex flex-col max-w-full gap-2 group/row">
-          <div className="flex gap-3 items-center hover:opacity-75">
-            <h2 className="text-2xl text-primary font-heading font-bold ml-23"></h2>
-            <FaChevronCircleRight color="white" size={20} />
-          </div>
-          <div className="bg-black/90 aspect-2/3"></div>
-        </div>
       )}
     </>
   );
