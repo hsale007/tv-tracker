@@ -11,7 +11,6 @@ export default function ListMediaRows({
   const [listOrder, setListOrder] = useState(null);
   const userLists = useUserLists();
   useEffect(() => {
-    console.log(lists);
     const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
     if (storage.order && storage.order.length !== 0) {
       // check if whatever is lists are stored in local storage are the same current lists to be displayed
@@ -21,7 +20,6 @@ export default function ListMediaRows({
       else {
         const tempMap = new Map(map);
         const newStorage = [];
-        console.log(tempMap.get("movie/now_playing"));
         storage.order.forEach((slug) => {
           if (tempMap.get(slug)) {
             tempMap.delete(slug);

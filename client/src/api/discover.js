@@ -23,7 +23,6 @@ async function discoverLists() {
 
 async function discoverList(type, listName, page = 1) {
   try {
-    console.log(`/api/discovery/${type}/${listName}?page=${page}`);
     const response = await fetch(
       `/api/discovery/${type}/${listName}?page=${page}`,
     );
