@@ -23,7 +23,7 @@ function normalizeType(type) {
       : type;
 }
 
-function normalizeTMDBMedia(listItems, mediaType) {
+function normalizeTMDBMediaCard(listItems, mediaType) {
   if (!listItems) return {};
   return listItems.map((item) => ({
     id: item.id,
@@ -36,6 +36,20 @@ function normalizeTMDBMedia(listItems, mediaType) {
     posterPath: item.poster_path,
     backdropPath: item.backdrop_path,
     popularity: item.popularity || null,
+  }));
+}
+
+function normalizeTMDBMediaDetails(listItems, mediaType) {
+  if (!listItems) return {};
+  return listItems.map((item) => ({
+    ...normalizeTMDBMediaCard([item], mediaType)[0],
+    budget: item.budget,
+    genres: item.genres,
+    imdbId: item.imdb_id,
+    language: item.original_language,
+    productCompanies: item.production_companies,
+    revenue: item.revenue,
+    runtime: item.runtime,
   }));
 }
 
@@ -53,8 +67,9 @@ function normalizeUserLists(listItems) {
 }
 
 export {
-  normalizeTMDBMedia,
+  normalizeTMDBMediaCard,
   normalizeTMDBType,
   normalizeType,
   normalizeUserLists,
+  normalizeTMDBMediaDetails,
 };

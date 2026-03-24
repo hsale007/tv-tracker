@@ -9,7 +9,7 @@ import DiscoverPage from "./pages/DiscoverPage.jsx";
 import DiscoverListPage from "./pages/DiscoverListPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
-
+import MediaItemPage from "./pages/MediaItemPage.jsx";
 import { UserProvider } from "./contexts/UserContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import UserListsPage from "./pages/UserListsPage.jsx";
@@ -66,6 +66,10 @@ const router = createBrowserRouter([
             <UserList />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: "/:type/:idSlug",
+        element: <MediaItemPage />,
       },
     ],
   },

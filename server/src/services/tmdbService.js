@@ -1,7 +1,8 @@
 import {
-  normalizeTMDBMedia,
+  normalizeTMDBMediaCard,
   normalizeTMDBType,
   normalizeType,
+  normalizeTMDBMediaDetails,
 } from "../utils/normalizeMedia.js";
 
 const BASE_URL = process.env.TMDB_API_URL;
@@ -91,7 +92,7 @@ async function search(query, page = 1, type = "multi") {
 
     console.log(data.total_pages);
     return {
-      listItems: normalizeTMDBMedia(data.results, type),
+      listItems: normalizeTMDBMediaCard(data.results, type),
       hasMore: data.total_pages ? data.total_pages >= page : false,
     };
   } catch (error) {
@@ -107,7 +108,11 @@ async function getMediaItem(id, type) {
       errorStatus(response);
     }
     const data = await response.json();
-    return normalizeTMDBMedia([data], normalizeType(finalType));
+    return {
+      id,
+      type,
+      listItems: normalizeTMDBMediaDetails([data], normalizeType(finalType)),
+    };
   } catch (error) {
     throw error;
   }
@@ -127,7 +132,7 @@ async function getLists() {
       title: discoveryEndpoints[key].title,
       type: discoveryEndpoints[key].type,
       slug: discoveryEndpoints[key].slug,
-      listItems: normalizeTMDBMedia(
+      listItems: normalizeTMDBMediaCard(
         data[i].results,
         discoveryEndpoints[key].type,
       ),
@@ -159,7 +164,7 @@ async function getList(key, page = 1) {
       title: endpoint.title,
       type: endpoint.type,
       slug: endpoint.slug,
-      listItems: normalizeTMDBMedia(data.results, endpoint.type).filter(
+      listItems: normalizeTMDBMediaCard(data.results, endpoint.type).filter(
         (mediaItem) => mediaItem.type === "show" || mediaItem.type === "movie",
       ),
       hasMore: data.total_pages ? data.total_pages >= page : false,

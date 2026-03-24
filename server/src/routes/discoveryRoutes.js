@@ -7,9 +7,6 @@ router.get("/", discoveryController.getLists);
 router.get("/:type/:list", discoveryController.getList);
 
 // TODO: DELETE DUMMY ROUTES
-router.get("/tmdb/:type/:id", async (req, res) => {
-  const { id, type } = req.params;
-  res.status(200).json({ data: await getMediaItem(id, type) });
-});
+router.get("/tmdb/:type/:id", discoveryController.getMediaItem);
 
 export default router;
