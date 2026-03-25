@@ -7,6 +7,7 @@ import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { successToast } from "../helpers/toast";
 import { toast } from "react-hot-toast";
+import { generateSlug } from "../utils/generateSlug";
 
 export default function MediaCard({ item, userLists }) {
   const [listStatus, setListStatus] = useState({});
@@ -88,50 +89,50 @@ export default function MediaCard({ item, userLists }) {
         // }
       }}
       onMouseLeave={() => setShowTooltip(false)}
-      className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative"
+      className="group/card rounded-2xl cursor-pointer items-center relative"
     >
-      <div className="relative">
-        {item.posterPath ? (
-          <figure className="aspect-2/3 bg-gray-950 rounded-2xl ">
-            <img
-              src={`https://image.tmdb.org/t/p/w300/${item.posterPath}`}
-              alt={`Poster for ${item.title}`}
-              className="w-full h-full rounded-2xl block"
-            />
-          </figure>
-        ) : (
-          <div className="bg-gray-950 aspect-2/3 rounded-2xl flex justify-center items-center">
-            <div className="flex items-center justify-between gap-1 max-w-full overflow-hidden">
-              <PiTelevisionBold size={26} className="text-content" />
-              <h1 className="text-xl font-bold text-branding font-branding">
-                Tracker
-              </h1>
-              <PiFilmReelFill size={26} className="text-content" />
+      <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
+        <div className="relative">
+          {item.posterPath ? (
+            <figure className="aspect-2/3 bg-black/20 rounded-2xl snap-start">
+              <img
+                src={`https://image.tmdb.org/t/p/w300/${item.posterPath}`}
+                alt={`Poster for ${item.title}`}
+                className="w-full h-auto rounded-2xl block"
+              />
+            </figure>
+          ) : (
+            <div className="bg-gray-950 aspect-2/3 rounded-2xl flex justify-center items-center">
+              <div className="flex items-center justify-between gap-1 max-w-full overflow-hidden">
+                <PiTelevisionBold size={26} className="text-content" />
+                <h1 className="text-xl font-bold text-branding font-branding">
+                  Tracker
+                </h1>
+                <PiFilmReelFill size={26} className="text-content" />
+              </div>
             </div>
-          </div>
-        )}
-        <MediaCardIcons
-          handleToggleList={handleToggleList}
-          listStatus={listStatus}
-        />
-      </div>
-
-      <div className="text-center mt-1">
-        <h3 className="truncate text-content font-heading text-sm">
-          {item.title}
-        </h3>
-        <div className="flex gap-1 items-center justify-center text-muted text-sm">
-          {item.type === "movie" && <PiFilmReelFill />}
-          {item.type === "show" && <PiTelevisionBold />}
-          <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
+          )}
+          <MediaCardIcons
+            handleToggleList={handleToggleList}
+            listStatus={listStatus}
+          />
         </div>
-      </div>
-
-      {showTooltip && (
-        <MediaCardTooltip target={card}>
-          <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
-        </MediaCardTooltip>
-      )}
+        <div className="text-center mt-1">
+          <h3 className="truncate text-content font-heading text-sm">
+            {item.title}
+          </h3>
+          <div className="flex gap-1 items-center justify-center text-muted text-sm">
+            {item.type === "movie" && <PiFilmReelFill />}
+            {item.type === "show" && <PiTelevisionBold />}
+            <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
+          </div>
+        </div>
+        {showTooltip && (
+          <MediaCardTooltip target={card}>
+            <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+          </MediaCardTooltip>
+        )}
+      </Link>
     </div>
   );
 }

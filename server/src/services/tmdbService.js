@@ -3,6 +3,7 @@ import {
   normalizeTMDBType,
   normalizeType,
   normalizeTMDBMediaDetails,
+  normalizeTMDBMediaCast,
 } from "../utils/normalizeMedia.js";
 
 const BASE_URL = process.env.TMDB_API_URL;
@@ -107,11 +108,38 @@ async function getMediaItem(id, type) {
     if (!response.ok) {
       errorStatus(response);
     }
+
     const data = await response.json();
     return {
       id,
       type,
       listItems: normalizeTMDBMediaDetails([data], normalizeType(finalType)),
+    };
+  } catch (error) {
+    throw error;
+  }
+}
+
+async function getMediaItemCast(id, type) {
+  let finalType = normalizeTMDBType(type);
+  try {
+    const response = await fetch(
+      `${BASE_URL}/${finalType}/${id}/credits`,
+      options,
+    );
+    if (!response.ok) {
+      errorStatus(response);
+    }
+
+    const data = await response.json();
+    const cast = normalizeTMDBMediaCast([...data.cast, ...data.crew]).filter(
+      (item) =>
+        item.character ||
+        item.job.toLowerCase() === "writer" ||
+        item.job.toLowerCase() === "director",
+    );
+    return {
+      cast,
     };
   } catch (error) {
     throw error;
@@ -174,4 +202,4 @@ async function getList(key, page = 1) {
   }
 }
 
-export { search, getMediaItem, getLists, getList };
+export { search, getMediaItem, getLists, getList, getMediaItemCast };

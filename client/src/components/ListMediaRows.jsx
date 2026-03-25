@@ -72,7 +72,7 @@ export default function ListMediaRows({
     );
   }
   return (
-    <div className=" flex flex-col max-w-list-rows px-10 mx-auto mt-8 gap-5 ">
+    <div className=" flex flex-col px-10 mx-auto mt-8 gap-5 ">
       {listOrder &&
         listOrder.map((slug, index) => (
           <MediaListRow

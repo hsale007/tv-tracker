@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { discoverLists, discoverList, search } from "../api/discover";
+import {
+  discoverLists,
+  discoverList,
+  search,
+  mediaItem,
+} from "../api/discover";
 
 function useDiscoverLists() {
   const { data, isLoading, error } = useQuery({
@@ -39,4 +44,15 @@ function useSearch(type, query, page) {
   return { data, isLoading, error };
 }
 
-export { useDiscoverLists, useDiscoverList, useSearch };
+function useMediaItem(type, id) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["media-item", type, id],
+    queryFn: () => mediaItem(type, id),
+    staleTime: 1000 * 60 * 60 * 60,
+    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+  });
+
+  return { data, isLoading, error };
+}
+
+export { useDiscoverLists, useDiscoverList, useSearch, useMediaItem };

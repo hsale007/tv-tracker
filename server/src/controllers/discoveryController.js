@@ -2,6 +2,7 @@ import {
   getLists as getListsFromTMDB,
   getList as getListFromTMBD,
   getMediaItem as getMediaItemFromTMDB,
+  getMediaItemCast as getMediaItemCastFromTMDB,
 } from "../services/tmdbService.js";
 
 async function getLists(req, res) {
@@ -59,6 +60,7 @@ async function getMediaItem(req, res) {
 
   try {
     const mediaItemDetails = await getMediaItemFromTMDB(id, type);
+    const mediaItemCast = await getMediaItemCastFromTMDB(id, type);
     if (!mediaItemDetails)
       return res
         .status(400)
@@ -66,9 +68,10 @@ async function getMediaItem(req, res) {
 
     res.json({
       message: "Successfully retrived media item details",
-      data: mediaItemDetails,
+      data: { ...mediaItemDetails, ...mediaItemCast },
     });
   } catch (error) {
+    console.error(error);
     if (error.status)
       return res
         .status(error.status)

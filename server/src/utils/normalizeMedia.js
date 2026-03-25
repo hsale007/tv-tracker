@@ -43,6 +43,7 @@ function normalizeTMDBMediaDetails(listItems, mediaType) {
   if (!listItems) return {};
   return listItems.map((item) => ({
     ...normalizeTMDBMediaCard([item], mediaType)[0],
+    overview: item.overview,
     budget: item.budget,
     genres: item.genres,
     imdbId: item.imdb_id,
@@ -50,6 +51,19 @@ function normalizeTMDBMediaDetails(listItems, mediaType) {
     productCompanies: item.production_companies,
     revenue: item.revenue,
     runtime: item.runtime,
+  }));
+}
+
+function normalizeTMDBMediaCast(listItems) {
+  if (!listItems) return {};
+  return listItems.map((item) => ({
+    id: item.id,
+    name: item.name,
+    profilePath: item.profile_path,
+    profile: item.cast_id,
+    rank: item.order,
+    character: item.character,
+    job: item.job,
   }));
 }
 
@@ -72,4 +86,5 @@ export {
   normalizeType,
   normalizeUserLists,
   normalizeTMDBMediaDetails,
+  normalizeTMDBMediaCast,
 };
