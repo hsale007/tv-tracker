@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import MediaCard from "./MediaCard.jsx";
 import {
   FaChevronLeft,
@@ -33,12 +33,16 @@ export default function MediaListRow({
     list.slug,
   );
 
+  useEffect(() => {
+    console.log(scrollContainer?.current);
+  }, []);
+
   const isUserList = list.type === "watchlist" || list.type === "favorites";
 
   return (
-    <div className="flex flex-col gap-2 group/row">
+    <div className="flex flex-col gap-2 group/row w-full px-15">
       {/* Let user collapse/expand list */}
-      <div className="flex gap-3 ml-14 mr-40 items-center justify-between">
+      <div className={`flex gap-3  items-center justify-between`}>
         <div className="flex gap-3">
           <button
             onClick={toggleCollapsed}
@@ -85,9 +89,9 @@ export default function MediaListRow({
         <HorizontalScrollableContianer
           isCollapsed={isCollapsed}
           hasOverFlow={hasOverFlow}
-          scrollContainer={scrollContainer}
           handleScroll={handleScroll}
           calculateScroll={calculateScroll}
+          ref={scrollContainer}
         >
           {list.listItems.map((item) => (
             <MediaCard
@@ -98,7 +102,7 @@ export default function MediaListRow({
           ))}
         </HorizontalScrollableContianer>
       )}
-      <div className="mx-15">
+      <div className="max-w-[1700px] ml-5 mt-2 ">
         {isUserList && list.listItems.length === 0 && (
           <EmptyUserLists type={list.type} />
         )}

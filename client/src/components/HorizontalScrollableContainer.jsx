@@ -1,46 +1,58 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { forwardRef, useEffect } from "react";
 
-export default function HorizontalScrollableContianer({
-  isCollapsed,
-  hasOverFlow,
-  scrollContainer,
-  handleScroll,
-  calculateScroll,
-  children,
-  cardSize = 200,
-}) {
+function HorizontalScrollableContainerComponent(props, ref) {
+  const {
+    isCollapsed,
+    hasOverFlow,
+    handleScroll,
+    calculateScroll,
+    children,
+    type = "media",
+  } = props;
+
+  const SIZE_CONFIG = {
+    media: {
+      col: "auto-cols-[200px]",
+    },
+    cast: {
+      col: "auto-cols-[150px]",
+    },
+  };
+
   return (
     <>
       <div
-        className={`flex  items-center gap-2 overflow-hidden ease-in-out delay-150 ${isCollapsed ? "opacity-0 max-h-0 mb-6 transition-all" : "max-h-1000px opacity-100 transition-opacity"}`}
+        className={`flex w-full relative items-center gap-2 ease-in-out delay-150 mt-2 ${isCollapsed ? "opacity-0 max-h-0 mb-6 transition-all overflow-hidden" : "max-h-1000px opacity-100 transition-opacity"}`}
       >
+        <div
+          ref={ref}
+          className={`grid grid-flow-col ${SIZE_CONFIG[type].col} overflow-x-hidden hide-scrollbar snap-x snap-mandatory w-full gap-5`}
+        >
+          {children}
+        </div>
         {hasOverFlow && (
-          <div>
+          <div className="absolute -left-16 z-10">
             <button
               className="cursor-pointer opacity-65 group-hover/row:opacity-100 "
               onClick={() => {
                 handleScroll(-calculateScroll());
               }}
             >
-              <FaChevronLeft color="white" size={40} className="mb-7" />
+              <FaChevronLeft size={40} className="mb-7 text-content" />
             </button>
           </div>
         )}
-        <div
-          ref={scrollContainer}
-          className={`grid grid-flow-col auto-cols-[${cardSize}px] overflow-x-hidden hide-scrollbar snap-x snap-mandatory w-full max-w-list-rows gap-5`}
-        >
-          {children}
-        </div>
+
         {hasOverFlow && (
-          <div>
+          <div className="absolute -right-16 z-10">
             <button
               className="cursor-pointer opacity-65 group-hover/row:opacity-100 "
               onClick={() => {
                 handleScroll(calculateScroll());
               }}
             >
-              <FaChevronRight color="white" size={40} className="mb-7" />
+              <FaChevronRight size={40} className="mb-7 text-content" />
             </button>
           </div>
         )}
@@ -48,3 +60,9 @@ export default function HorizontalScrollableContianer({
     </>
   );
 }
+
+const HorizontalScrollableContainer = forwardRef(
+  HorizontalScrollableContainerComponent,
+);
+
+export default HorizontalScrollableContainer;

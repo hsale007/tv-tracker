@@ -135,8 +135,8 @@ async function getMediaItemCast(id, type) {
     const cast = normalizeTMDBMediaCast([...data.cast, ...data.crew]).filter(
       (item) =>
         item.character ||
-        item.job.toLowerCase() === "writer" ||
-        item.job.toLowerCase() === "director",
+        item.job?.toLowerCase() === "writer" ||
+        item.job?.toLowerCase() === "director",
     );
     return {
       cast,

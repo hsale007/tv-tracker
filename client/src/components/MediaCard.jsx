@@ -89,10 +89,10 @@ export default function MediaCard({ item, userLists }) {
         // }
       }}
       onMouseLeave={() => setShowTooltip(false)}
-      className="group/card rounded-2xl cursor-pointer items-center relative"
+      className="group/card rounded-2xl cursor-pointer items-center"
     >
-      <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
-        <div className="relative">
+      <div className="relative">
+        <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
           {item.posterPath ? (
             <figure className="aspect-2/3 bg-black/20 rounded-2xl snap-start">
               <img
@@ -112,12 +112,15 @@ export default function MediaCard({ item, userLists }) {
               </div>
             </div>
           )}
-          <MediaCardIcons
-            handleToggleList={handleToggleList}
-            listStatus={listStatus}
-          />
-        </div>
-        <div className="text-center mt-1">
+        </Link>
+
+        <MediaCardIcons
+          handleToggleList={handleToggleList}
+          listStatus={listStatus}
+        />
+      </div>
+      <div className="text-center mt-1">
+        <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
           <h3 className="truncate text-content font-heading text-sm">
             {item.title}
           </h3>
@@ -126,13 +129,13 @@ export default function MediaCard({ item, userLists }) {
             {item.type === "show" && <PiTelevisionBold />}
             <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
           </div>
-        </div>
-        {showTooltip && (
-          <MediaCardTooltip target={card}>
-            <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
-          </MediaCardTooltip>
-        )}
-      </Link>
+        </Link>
+      </div>
+      {showTooltip && (
+        <MediaCardTooltip target={card}>
+          <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+        </MediaCardTooltip>
+      )}
     </div>
   );
 }
