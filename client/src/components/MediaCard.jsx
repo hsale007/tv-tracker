@@ -74,20 +74,6 @@ export default function MediaCard({ item, userLists }) {
     <div
       ref={card}
       tabIndex={0}
-      onMouseEnter={() => {
-        setShowTooltip(true);
-        // if (Object.keys(listStatus).length === 0) {
-        //   console.log("updating for the very first time");
-        //   if (userLists) {
-        //     userLists.map(({ slug }) =>
-        //       setListStatus((prev) => ({
-        //         ...prev,
-        //         [slug]: isInList(userLists, slug, item.id, item.type),
-        //       })),
-        //     );
-        //   }
-        // }
-      }}
       onMouseLeave={() => setShowTooltip(false)}
       className="group/card rounded-2xl cursor-pointer items-center"
     >

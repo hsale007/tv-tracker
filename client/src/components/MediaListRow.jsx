@@ -33,10 +33,6 @@ export default function MediaListRow({
     list.slug,
   );
 
-  useEffect(() => {
-    console.log(scrollContainer?.current);
-  }, []);
-
   const isUserList = list.type === "watchlist" || list.type === "favorites";
 
   return (

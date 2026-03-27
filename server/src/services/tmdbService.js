@@ -90,8 +90,6 @@ async function search(query, page = 1, type = "multi") {
       errorStatus(response);
     }
     const data = await response.json();
-
-    console.log(data.total_pages);
     return {
       listItems: normalizeTMDBMediaCard(data.results, type),
       hasMore: data.total_pages ? data.total_pages >= page : false,
@@ -104,7 +102,10 @@ async function search(query, page = 1, type = "multi") {
 async function getMediaItem(id, type) {
   let finalType = normalizeTMDBType(type);
   try {
-    const response = await fetch(`${BASE_URL}/${finalType}/${id}`, options);
+    const response = await fetch(
+      `${BASE_URL}/${finalType}/${id}?append_to_response=release_dates`,
+      options,
+    );
     if (!response.ok) {
       errorStatus(response);
     }
@@ -136,7 +137,8 @@ async function getMediaItemCast(id, type) {
       (item) =>
         item.character ||
         item.job?.toLowerCase() === "writer" ||
-        item.job?.toLowerCase() === "director",
+        item.job?.toLowerCase() === "director" ||
+        item.job?.toLowerCase() === "screenplay",
     );
     return {
       cast,
@@ -187,7 +189,6 @@ async function getList(key, page = 1) {
       errorStatus(response);
     }
     const data = await response.json();
-    console.log(page, data.total_pages);
     return {
       title: endpoint.title,
       type: endpoint.type,

@@ -36,8 +36,32 @@ function normalizeTMDBMediaCard(listItems, mediaType) {
     posterPath: item.poster_path,
     backdropPath: item.backdrop_path,
     popularity: item.popularity || null,
+    originCountry:
+      item.origin_country?.length > 0 ? item.origin_country[0] : null,
   }));
 }
+
+const getAgeRating = (releaseDate, certifications, originCountry) => {
+  if (!certifications) return "N/A";
+  let certification;
+
+  certification = certifications.results
+    .find((country) => country.iso_3166_1 === "US")
+    ?.release_dates.find(
+      (obj) =>
+        obj.release_date.split("T")[0] === releaseDate && obj.certification,
+    )?.certification;
+  if (certification) return certification;
+  certification = certifications.results
+    .find((country) => country.iso_3166_1 === originCountry)
+    ?.release_dates.find(
+      (obj) =>
+        obj.release_date.split("T")[0] === releaseDate && obj.certification,
+    )?.certification;
+  if (certification) return certification;
+
+  return "N/A";
+};
 
 function normalizeTMDBMediaDetails(listItems, mediaType) {
   if (!listItems) return {};
@@ -48,9 +72,15 @@ function normalizeTMDBMediaDetails(listItems, mediaType) {
     genres: item.genres,
     imdbId: item.imdb_id,
     language: item.original_language,
-    productCompanies: item.production_companies,
+    productionCompanies: item.production_companies,
     revenue: item.revenue,
     runtime: item.runtime,
+    ageRating: getAgeRating(
+      item.release_date || item.first_air_date,
+      item.release_dates,
+      item.origin_country.length > 0 ? item.origin_country[0] : null,
+    ),
+    status: item.status,
   }));
 }
 

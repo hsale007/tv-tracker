@@ -3,14 +3,12 @@ import { useRef, useEffect } from "react";
 import useScrollContainer from "../hooks/useScrollContainer";
 import useCollapsibleState from "../hooks/useCollapsibleState";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
+import { convertDate, timeConverter, formatNumber } from "../utils/converters";
+import DetailContentTruncate from "./DetailContentTruncate";
+import DetailsSection from "./DetailsSection";
 
 export default function MediaItemComponenet({ mediaData }) {
   const scrollContainer = useRef(null);
-
-  useEffect(() => {
-    console.log(scrollContainer?.current);
-    console.log(scrollContainer?.current.scrollWidth);
-  }, []);
 
   const item = mediaData.listItems[0];
   const cast = mediaData.cast;
@@ -25,11 +23,9 @@ export default function MediaItemComponenet({ mediaData }) {
     `${mediaData.type}-${mediaData.id}`,
   );
 
-  console.log(item, cast);
-
   return (
     <div className="mx-10 px-10 mt-10 flex flex-col gap-10 pb-10">
-      <div className="grid grid-cols-[auto_1fr] gap-10 max-w-6xl">
+      <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
         <div className="max-w-[350px]">
           {item.posterPath ? (
             <figure className="rounded-2xl max-w-[350px]">
@@ -51,13 +47,30 @@ export default function MediaItemComponenet({ mediaData }) {
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-10 py-10">
-          <div className="text-content font-heading text-3xl tracking-wider flex gap-3 ">
-            <h2 className="font-bold">{item.title}</h2>
-            <h2>
-              {`${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}
-            </h2>
+        <div className="flex flex-col gap-10 mt-6 max-w-[750px]">
+          <div className="flex flex-col">
+            <div className="text-content font-heading text-3xl tracking-wider flex gap-3 ">
+              <h2 className="font-bold">
+                {item.title}{" "}
+                {`${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}
+              </h2>
+            </div>
+            <div>
+              <p className="text-muted font-content text-[.92rem] -mb-5 flex gap-1 items-center">
+                {item.ageRating} <span className="font-bold text-lg">·</span>
+                {convertDate(item.releaseDate)}
+                <span className="font-bold text-lg">·</span>
+                {timeConverter(item.runtime)}
+                {item.genres?.length > 0 && (
+                  <>
+                    <span className="font-bold text-lg">·</span>
+                    {item.genres[0].name}
+                  </>
+                )}
+              </p>
+            </div>
           </div>
+
           {item.type === "movie" && (
             <div>
               <div className="flex gap-3">
@@ -81,7 +94,9 @@ export default function MediaItemComponenet({ mediaData }) {
                 <p className="text-content font-heading text-lg font-semibold">
                   {cast
                     .filter(
-                      (item) => item.job && item.job.toLowerCase() === "writer",
+                      (item) =>
+                        item.job?.toLowerCase() === "writer" ||
+                        item.job?.toLowerCase() === "screenplay",
                     )
                     .map((d) => d.name)
                     .join(", ")}
@@ -90,12 +105,13 @@ export default function MediaItemComponenet({ mediaData }) {
             </div>
           )}
           <div className="flex flex-col gap-3">
-            <h3 className="text-primary font-heading text-lg font-bold">
+            <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">
               Overview
             </h3>
             <p className="text-content font-content text-md">{item.overview}</p>
           </div>
         </div>
+        <DetailsSection mediaData={mediaData} />
       </div>
 
       <div className="flex flex-col gap-3 w-full">
@@ -135,10 +151,7 @@ export default function MediaItemComponenet({ mediaData }) {
                   </div>
                 </div>
               )}
-              <div
-                className="flex flex-col text-[.93rem]
-"
-              >
+              <div className="flex flex-col text-[.93rem]">
                 <p className="text-content font-content font-bold font-offset truncate">
                   {c.name}
                 </p>

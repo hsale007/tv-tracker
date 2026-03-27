@@ -42,7 +42,6 @@ async function getList(req, res) {
       : parseInt(req.query.limit)
     : 20;
   const userCursor = req.query.cursor || "";
-  console.log(slug, limit, userCursor);
 
   try {
     const list = await prisma.lists.findUnique({
