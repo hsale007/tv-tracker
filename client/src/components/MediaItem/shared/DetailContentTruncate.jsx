@@ -26,7 +26,7 @@ export default function DetailContentTruncate({ title, details }) {
         <h3 className="text-content font-heading text-lg font-bold">{title}</h3>
         {details.length > MAX_ITEMS && (
           <button
-            className="text-xs whitespace-nowrap bg-primary rounded-2xl px-1.5 py-0.5 text-content"
+            className="text-xs whitespace-nowrap bg-primary rounded-2xl px-1.5 py-0.5 text-content cursor-pointer hover:opacity-70"
             onClick={() => setViewMore(!viewMore)}
           >
             {viewMore ? "Show Less" : "Show More"}

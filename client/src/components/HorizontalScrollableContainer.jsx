@@ -23,7 +23,8 @@ function HorizontalScrollableContainerComponent(props, ref) {
   return (
     <>
       <div
-        className={`flex w-full relative items-center gap-2 ease-in-out delay-150 mt-2 ${isCollapsed ? "opacity-0 max-h-0 mb-6 transition-all overflow-hidden" : "max-h-1000px opacity-100 transition-opacity"}`}
+        className={`flex w-full relative items-center gap-2 ease-in-out transition-all duration-300 mt-2 
+          ${isCollapsed ? "opacity-0 max-h-0 overflow-hidden" : "max-h-1000px opacity-100"}`}
       >
         <div
           ref={ref}

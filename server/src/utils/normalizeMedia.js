@@ -44,7 +44,6 @@ function normalizeTMDBMediaCard(listItems, mediaType) {
 const getAgeRating = (releaseDate, certifications, originCountry) => {
   if (!certifications) return "N/A";
   let certification;
-
   certification = certifications.results
     .find((country) => country.iso_3166_1 === "US")
     ?.release_dates.find(
@@ -52,12 +51,23 @@ const getAgeRating = (releaseDate, certifications, originCountry) => {
         obj.release_date.split("T")[0] === releaseDate && obj.certification,
     )?.certification;
   if (certification) return certification;
+
+  certification = certifications.results
+    .find((country) => country.iso_3166_1 === "US")
+    ?.release_dates.find((obj) => obj.certification)?.certification;
+  if (certification) return certification;
+
   certification = certifications.results
     .find((country) => country.iso_3166_1 === originCountry)
     ?.release_dates.find(
       (obj) =>
         obj.release_date.split("T")[0] === releaseDate && obj.certification,
     )?.certification;
+  if (certification) return certification;
+
+  certification = certifications.results
+    .find((country) => country.iso_3166_1 === originCountry)
+    ?.release_dates.find((obj) => obj.certification)?.certification;
   if (certification) return certification;
 
   return "N/A";

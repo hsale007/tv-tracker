@@ -1,73 +1,35 @@
 import MediaCardIcons from "./MediaCardIcons";
-import isInList from "../utils/isInList";
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router";
 import useToggleWatchlist from "../hooks/useToggleWatchlist";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
-import { successToast } from "../helpers/toast";
-import { toast } from "react-hot-toast";
+import { loginToast } from "../helpers/toast.jsx";
 import { generateSlug } from "../utils/generateSlug";
+import { useListStatus } from "../hooks/useListStatus.js";
 
 export default function MediaCard({ item, userLists }) {
-  const [listStatus, setListStatus] = useState({});
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const tmdbId = item.tmdbId || item.id;
-  useEffect(() => {
-    if (userLists) {
-      userLists.map(({ slug }) =>
-        setListStatus((prev) => ({
-          ...prev,
-          [slug]: isInList(userLists, slug, tmdbId, item.type),
-        })),
-      );
-    }
-  }, [userLists]);
-
+  const { listStatus, toggleList } = useListStatus(userLists, {
+    id: tmdbId,
+    type: item.type,
+  });
   const { mutate } = useToggleWatchlist();
 
   function handleToggleList(slug) {
     if (!userLists) {
-      toast.custom((t) => (
-        <div
-          className={`${
-            t.visible ? "animate-custom-enter" : "animate-custom-leave"
-          } max-w-max bg-[#333] shadow-lg rounded-lg`}
-        >
-          <div className="w-full flex p-3 gap-3 items-center">
-            <span>🚫</span>
-            <p className="text-md font-bold text-red-600">
-              Please{" "}
-              <Link
-                onClick={() => toast.dismiss(t.id)}
-                className="underline italic font-extrabold"
-                to={"/login"}
-              >
-                login
-              </Link>{" "}
-              to perform this operation
-            </p>
-          </div>
-        </div>
-      ));
+      loginToast();
       return;
     }
-    if (listStatus[slug] === null)
-      setListStatus((prev) => ({
-        ...prev,
-        [slug]: isInList(userLists, slug, tmdbId, item.type),
-      }));
+    toggleList(slug);
     mutate({
       type: item.type,
       mediaId: tmdbId,
       inList: listStatus[slug],
       slug,
     });
-    const { title } = userLists.find((list) => list.slug === slug);
-    if (!listStatus[slug]) successToast(`Added to ${title}`);
-    else successToast(`Removed from ${title}`, "🗑");
-    setListStatus((prev) => ({ ...prev, [slug]: !prev[slug] }));
   }
 
   return (

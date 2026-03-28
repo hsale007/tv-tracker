@@ -3,13 +3,13 @@ import {
   formatNumber,
   getLanguageName,
   timeConverter,
-} from "../utils/converters";
-import DetailContentTruncate from "./DetailContentTruncate";
-import DetailsContentBasic from "./DetailsContentBasic";
-import DetailsRow from "./DetailsRow";
-import mergeAndDedupe from "../utils/mergeAndDedupe";
+} from "../../../utils/converters";
+import DetailContentTruncate from "../shared/DetailContentTruncate";
+import DetailsContentBasic from "../shared/DetailsContentBasic";
+import DetailsRow from "../shared/DetailsRow";
+import mergeAndDedupe from "../../../utils/mergeAndDedupe";
 
-export default function DetailsSection({ mediaData }) {
+export default function MovieDetails({ mediaData }) {
   const item = mediaData.listItems[0];
   const cast = mediaData.cast;
   const directors = cast

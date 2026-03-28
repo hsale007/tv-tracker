@@ -1,8 +1,6 @@
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import MediaCard from "./MediaCard.jsx";
 import {
-  FaChevronLeft,
-  FaChevronRight,
   FaChevronCircleRight,
   FaChevronCircleDown,
   FaChevronDown,
@@ -37,8 +35,9 @@ export default function MediaListRow({
 
   return (
     <div className="flex flex-col gap-2 group/row w-full px-15">
-      {/* Let user collapse/expand list */}
       <div className={`flex gap-3  items-center justify-between`}>
+        {/* Let user collapse/expand list */}
+
         <div className="flex gap-3">
           <button
             onClick={toggleCollapsed}

@@ -4,7 +4,7 @@ import useDebounce from "../hooks/useDebounce.js";
 import { useEffect, useState, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
-import { errorToast } from "../helpers/toast.js";
+import { errorToast } from "../helpers/toast.jsx";
 import { sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/MultiPageListItems.jsx";
 
