@@ -1,12 +1,3 @@
-/*
-MEDIA ITEM:
-id, 
-title,
-posterPath,
-releaseData,
-backdrop
-*/
-
 function normalizeTMDBType(type) {
   return type === "show" || type === "shows"
     ? "tv"
@@ -41,7 +32,7 @@ function normalizeTMDBMediaCard(listItems, mediaType) {
   }));
 }
 
-const getAgeRating = (releaseDate, certifications, originCountry) => {
+const getAgeRatingMovie = (releaseDate, certifications, originCountry) => {
   if (!certifications) return "N/A";
   let certification;
   certification = certifications.results
@@ -73,7 +64,23 @@ const getAgeRating = (releaseDate, certifications, originCountry) => {
   return "N/A";
 };
 
-function normalizeTMDBMediaDetails(listItems, mediaType) {
+const getAgeRatingShow = (contentRatings, originCountry) => {
+  if (!contentRatings) return "N/A";
+  let rating;
+  rating = contentRatings.results.find(
+    (country) => country.iso_3166_1 === "US",
+  )?.rating;
+  if (rating) return rating;
+
+  rating = contentRatings.results.find(
+    (country) => country.iso_3166_1 === originCountry,
+  )?.rating;
+  if (rating) return rating;
+
+  return "N/A";
+};
+
+function normalizeTMDBMovieDetails(listItems, mediaType) {
   if (!listItems) return {};
   return listItems.map((item) => ({
     ...normalizeTMDBMediaCard([item], mediaType)[0],
@@ -85,12 +92,79 @@ function normalizeTMDBMediaDetails(listItems, mediaType) {
     productionCompanies: item.production_companies,
     revenue: item.revenue,
     runtime: item.runtime,
-    ageRating: getAgeRating(
+    ageRating: getAgeRatingMovie(
       item.release_date || item.first_air_date,
       item.release_dates,
       item.origin_country.length > 0 ? item.origin_country[0] : null,
     ),
     status: item.status,
+  }));
+}
+
+//TODO: SIMPLIFY
+const normalizeShowSeasons = (seasons, episodes) => {
+  return seasons
+    .map(({ vote_average, ...season }) => season)
+    .map((season) => ({
+      ...season,
+      ...episodes[0][season.season_number],
+    }))
+    .filter((season) => season.season_number !== 0)
+    .map((season) => ({
+      ...season,
+      episodes: season.episodes.map(
+        ({
+          air_date,
+          crew,
+          episode_number,
+          guest_stars,
+          id,
+          name,
+          overview,
+          runtime,
+          season_number,
+          still_path,
+        }) => ({
+          air_date,
+          crew,
+          episode_number,
+          guest_stars: guest_stars.map(
+            ({ id, character, name, profile_path }) => ({
+              id,
+              character,
+              name,
+              profile_path,
+            }),
+          ),
+          id,
+          name,
+          overview,
+          runtime,
+          season_number,
+          still_path,
+        }),
+      ),
+    }));
+};
+
+function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
+  if (!listItems) return {};
+  return listItems.map((item) => ({
+    ...normalizeTMDBMediaCard([item], mediaType)[0],
+    overview: item.overview,
+    createdBy: item.created_by,
+    genres: item.genres,
+    language: item.original_language,
+    productionCompanies: item.production_companies,
+    ageRating: getAgeRatingShow(
+      item.content_ratings,
+      item.origin_country.length > 0 ? item.origin_country[0] : null,
+    ),
+    status: item.status,
+    seasonCount: item.number_of_seasons,
+    episodeCount: item.number_of_episodes,
+    seasons: normalizeShowSeasons(item.seasons, episodes),
+    networks: item.networks,
   }));
 }
 
@@ -125,6 +199,7 @@ export {
   normalizeTMDBType,
   normalizeType,
   normalizeUserLists,
-  normalizeTMDBMediaDetails,
+  normalizeTMDBMovieDetails,
   normalizeTMDBMediaCast,
+  normalizeTMDBShowDetails,
 };

@@ -2,8 +2,9 @@ import {
   normalizeTMDBMediaCard,
   normalizeTMDBType,
   normalizeType,
-  normalizeTMDBMediaDetails,
+  normalizeTMDBMovieDetails,
   normalizeTMDBMediaCast,
+  normalizeTMDBShowDetails,
 } from "../utils/normalizeMedia.js";
 
 const BASE_URL = process.env.TMDB_API_URL;
@@ -99,11 +100,36 @@ async function search(query, page = 1, type = "multi") {
   }
 }
 
+const getAllShowEpisodes = async (id, type, seasons) => {
+  if (!seasons)
+    throw new Error("Internal Server Error. Please try again later");
+  try {
+    const responses = await Promise.allSettled(
+      seasons.map((season) =>
+        fetch(
+          `${BASE_URL}/${type}/${id}/season/${season.season_number}`,
+          options,
+        ),
+      ),
+    );
+    const rows = responses.filter((res) => res.status === "rejected");
+    if (rows.length !== 0) errorStatus(rows[0]);
+    const data = await Promise.all(
+      responses
+        .filter((res) => res.status === "fulfilled")
+        .map((res) => res.value.json()),
+    );
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 async function getMediaItem(id, type) {
   let finalType = normalizeTMDBType(type);
   try {
     const response = await fetch(
-      `${BASE_URL}/${finalType}/${id}?append_to_response=release_dates`,
+      `${BASE_URL}/${finalType}/${id}?append_to_response=${finalType === "tv" ? "content_ratings" : finalType === "movie" ? "release_dates" : ""}`,
       options,
     );
     if (!response.ok) {
@@ -114,7 +140,14 @@ async function getMediaItem(id, type) {
     return {
       id,
       type,
-      listItems: normalizeTMDBMediaDetails([data], normalizeType(finalType)),
+      listItems:
+        finalType === "movie"
+          ? normalizeTMDBMovieDetails([data], normalizeType(finalType))
+          : finalType === "tv"
+            ? normalizeTMDBShowDetails([data], normalizeType(finalType), [
+                await getAllShowEpisodes(id, finalType, data?.seasons),
+              ])
+            : [],
     };
   } catch (error) {
     throw error;

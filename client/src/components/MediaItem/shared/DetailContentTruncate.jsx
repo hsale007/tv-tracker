@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { useState, useEffect, useRef } from "react";
 
 export default function DetailContentTruncate({ title, details }) {
+  console.log(details);
   const [viewMore, setViewMore] = useState(false);
   const [isTruncated, setIsTruncated] = useState([]);
   const truncate = useRef([]);
