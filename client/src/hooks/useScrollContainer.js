@@ -10,6 +10,7 @@ export default function useScrollContainer(scrollContainer, id, list) {
 
   useEffect(() => {
     if (!scrollContainer.current) return;
+    if (!id) setHasOverFlow(true);
     setTimeout(() => {
       scrollRow(getScrollPosition(id));
     }, 300);
@@ -43,12 +44,15 @@ export default function useScrollContainer(scrollContainer, id, list) {
     if (!scrollContainer) return;
 
     const container = scrollContainer.current;
-    if (
-      scrollAmount + getScrollPosition(id) > container.scrollWidth ||
-      scrollAmount + getScrollPosition(id) < -2
-    )
-      return;
-    addToScrollMemory(id, scrollAmount);
+    if (id) {
+      if (
+        scrollAmount + getScrollPosition(id) > container.scrollWidth ||
+        scrollAmount + getScrollPosition(id) < -2
+      )
+        return;
+      addToScrollMemory(id, scrollAmount);
+    }
+
     scrollRow(scrollAmount);
   }
 
@@ -57,9 +61,16 @@ export default function useScrollContainer(scrollContainer, id, list) {
     scrollContainer.current.scrollBy({
       left: scrollAmount,
       behavior: "smooth",
-      list,
     });
   }
 
-  return { handleScroll, calculateScroll, hasOverFlow };
+  function resetScrollPosition() {
+    if (!scrollContainer) return;
+    scrollContainer.current.scrollTo({
+      left: 0,
+      behavior: "instant",
+    });
+  }
+
+  return { handleScroll, calculateScroll, hasOverFlow, resetScrollPosition };
 }

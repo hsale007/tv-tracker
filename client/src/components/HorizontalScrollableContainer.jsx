@@ -18,6 +18,9 @@ function HorizontalScrollableContainerComponent(props, ref) {
     cast: {
       col: "auto-cols-[150px]",
     },
+    episode: {
+      col: "auto-cols-[px]",
+    },
   };
 
   return (

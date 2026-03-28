@@ -10,7 +10,7 @@ export default function MediaItemComponent({ mediaData }) {
   console.log(userLists);
 
   return (
-    <div className="mx-10 px-10 mt-10 flex flex-col gap-10 pb-10">
+    <div className="mx-10 px-10 mt-10 flex flex-col gap-10 pb-20">
       {mediaData.listItems[0]?.type === "movie" && (
         <MovieItem mediaData={mediaData} userLists={userLists.data?.data} />
       )}
@@ -20,3 +20,5 @@ export default function MediaItemComponent({ mediaData }) {
     </div>
   );
 }
+
+//

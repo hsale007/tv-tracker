@@ -2,6 +2,7 @@ import MediaPoster from "../shared/MediaPoster";
 import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
+import EpisodeList from "./EpisodeList";
 
 export default function ShowItem({ mediaData, userLists }) {
   const item = mediaData.listItems[0];
@@ -15,6 +16,7 @@ export default function ShowItem({ mediaData, userLists }) {
       </div>
 
       <CastList cast={mediaData.cast} />
+      <EpisodeList item={item} />
     </>
   );
 }

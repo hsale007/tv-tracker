@@ -104,12 +104,32 @@ function normalizeTMDBMovieDetails(listItems, mediaType) {
 //TODO: SIMPLIFY
 const normalizeShowSeasons = (seasons, episodes) => {
   return seasons
-    .map(({ vote_average, ...season }) => season)
+    .map(
+      ({
+        id,
+        air_date,
+        episode_count,
+        networks,
+        overview,
+        poster_path,
+        season_number,
+      }) => ({
+        id,
+        airDate: air_date,
+        episodeCount: episode_count,
+        networks,
+        overview,
+        posterPath: poster_path,
+        seasonNumber: season_number,
+      }),
+    )
     .map((season) => ({
       ...season,
-      ...episodes[0][season.season_number],
+      episodes: episodes[0].find(
+        (curr) => curr.season_number === season.seasonNumber,
+      ).episodes,
     }))
-    .filter((season) => season.season_number !== 0)
+    .filter((season) => season.seasonNumber !== 0)
     .map((season) => ({
       ...season,
       episodes: season.episodes.map(
@@ -125,23 +145,23 @@ const normalizeShowSeasons = (seasons, episodes) => {
           season_number,
           still_path,
         }) => ({
-          air_date,
+          airDate: air_date,
           crew,
-          episode_number,
-          guest_stars: guest_stars.map(
+          episodeNumber: episode_number,
+          guestStars: guest_stars.map(
             ({ id, character, name, profile_path }) => ({
               id,
               character,
               name,
-              profile_path,
+              profilePath: profile_path,
             }),
           ),
           id,
           name,
           overview,
           runtime,
-          season_number,
-          still_path,
+          seasonNumber: season_number,
+          stillPath: still_path,
         }),
       ),
     }));

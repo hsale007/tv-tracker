@@ -27,7 +27,7 @@ export default function CastList({ cast, slug }) {
         >
           <FaChevronCircleDown size={20} />
         </button>
-        <div className="flex gap-3 items-center hover:opacity-75">
+        <div className="flex gap-3 items-center">
           <h2 className="text-2xl text-primary font-heading font-bold">
             Top Cast
           </h2>
