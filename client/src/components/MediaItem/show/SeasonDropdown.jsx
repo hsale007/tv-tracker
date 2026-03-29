@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useState, useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 
 export default function SeasonDropdown({
   children,
@@ -31,10 +31,10 @@ export default function SeasonDropdown({
       ref={dropDownRef}
       style={{
         top: rect.bottom + window.scrollY,
-        left: rect.left + window.scrollX - 10,
-        minWidth: rect.width,
+        left: rect.left + window.scrollX - 20,
+        minWidth: rect.width + 35,
       }}
-      className="absolute flex flex-col gap-3 max-h-[150px] overflow-y-auto custom-scrollbar bg-black p-3 rounded-2xl transition-all duration-75 text-offset font-content"
+      className="absolute flex flex-col gap-4 max-h-[200px] overflow-y-auto custom-scrollbar bg-black px-5 py-3 rounded-2xl transition-all duration-75 text-offset font-content"
     >
       {children}
     </div>,

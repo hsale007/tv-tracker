@@ -10,7 +10,6 @@ import DetailsRow from "../shared/DetailsRow";
 import mergeAndDedupe from "../../../utils/mergeAndDedupe";
 
 export default function MovieDetails({ mediaData }) {
-  const item = mediaData.listItems[0];
   const cast = mediaData.cast;
   const directors = cast
     .filter((item) => item.job && item.job.toLowerCase() === "director")
@@ -39,37 +38,41 @@ export default function MovieDetails({ mediaData }) {
           details={writers}
         ></DetailContentTruncate>
         <DetailsRow title={"Status"}>
-          <DetailsContentBasic content={item.status} />
+          <DetailsContentBasic content={mediaData.status} />
         </DetailsRow>
         <DetailsRow title={"Release Date"}>
-          <DetailsContentBasic content={convertDate(item.releaseDate)} />
+          <DetailsContentBasic content={convertDate(mediaData.releaseDate)} />
         </DetailsRow>
         <DetailsRow title={"Language"}>
-          <DetailsContentBasic content={getLanguageName(item.language)} />
+          <DetailsContentBasic content={getLanguageName(mediaData.language)} />
         </DetailsRow>
         <DetailsRow title={"Runtime"}>
-          <DetailsContentBasic content={timeConverter(item.runtime)} />
+          <DetailsContentBasic content={timeConverter(mediaData.runtime)} />
         </DetailsRow>
         <DetailsRow title={"Budget"}>
           <DetailsContentBasic
-            content={`${item.budget ? `$${formatNumber(item.budget)}` : "N/A"}`}
-            tooltip={item.budget ? "$" + item.budget.toLocaleString() : ""}
+            content={`${mediaData.budget ? `$${formatNumber(mediaData.budget)}` : "N/A"}`}
+            tooltip={
+              mediaData.budget ? "$" + mediaData.budget.toLocaleString() : ""
+            }
           />
         </DetailsRow>
         <DetailsRow title={"Box Office"}>
           <DetailsContentBasic
-            content={`${item.revenue ? `$${formatNumber(item.revenue)}` : "N/A"}`}
-            tooltip={item.revenue ? "$" + item.revenue.toLocaleString() : ""}
+            content={`${mediaData.revenue ? `$${formatNumber(mediaData.revenue)}` : "N/A"}`}
+            tooltip={
+              mediaData.revenue ? "$" + mediaData.revenue.toLocaleString() : ""
+            }
           />
         </DetailsRow>
         <DetailContentTruncate
           title={"Genre"}
-          details={item.genres.map((genre) => genre.name)}
+          details={mediaData.genres.map((genre) => genre.name)}
         ></DetailContentTruncate>
         <DetailContentTruncate
           title={"Studio"}
           details={mergeAndDedupe(
-            item.productionCompanies.map(
+            mediaData.productionCompanies.map(
               (productionCompany) => productionCompany.name,
             ),
           )}

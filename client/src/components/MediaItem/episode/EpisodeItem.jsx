@@ -1,0 +1,52 @@
+import MediaPoster from "../shared/MediaPoster";
+import CastList from "../shared/CastList";
+import EpisodeInfo from "./EpisodeInfo";
+import EpisodeDetails from "./EpisodeDetails";
+import EpisodeList from "../shared/EpisodeList";
+import { useEffect } from "react";
+import { useNavigate } from "react-router";
+import { generateSlug } from "../../../utils/generateSlug";
+import mergeAndDedupe from "../../../utils/mergeAndDedupe";
+
+export default function EpisodeItem({ mediaData, season, episode, userLists }) {
+  const seasonItems = mediaData.seasons.find(
+    (curr) => curr.seasonNumber === parseInt(season),
+  );
+  const slug = generateSlug(mediaData.title, mediaData.id);
+  const episodeData = seasonItems.episodes.find(
+    ({ episodeNumber }) => episodeNumber === parseInt(episode),
+  );
+  console.log(episodeData);
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!seasonItems) {
+      navigate(`/show/${slug}`);
+    }
+
+    if (!episode || !episodeData)
+      navigate(`/show/${slug}/season/${season}/episode/1`);
+  }, []);
+
+  return (
+    <>
+      <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
+        <MediaPoster mediaData={mediaData} />
+        <EpisodeInfo
+          episodeData={episodeData}
+          showLink={`${mediaData.type}/${slug}`}
+          mediaData={{
+            title: mediaData.title,
+            genres: mediaData.genres,
+            ageRating: mediaData.ageRating,
+          }}
+        />
+        <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
+      </div>
+
+      <CastList
+        cast={mergeAndDedupe([...mediaData.cast, ...episodeData.guestStars])}
+      />
+      <EpisodeList mediaData={mediaData} season={parseInt(season)} />
+    </>
+  );
+}

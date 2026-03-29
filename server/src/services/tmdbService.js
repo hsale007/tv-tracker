@@ -140,14 +140,13 @@ async function getMediaItem(id, type) {
     return {
       id,
       type,
-      listItems:
-        finalType === "movie"
-          ? normalizeTMDBMovieDetails([data], normalizeType(finalType))
-          : finalType === "tv"
-            ? normalizeTMDBShowDetails([data], normalizeType(finalType), [
-                await getAllShowEpisodes(id, finalType, data?.seasons),
-              ])
-            : [],
+      ...(finalType === "movie"
+        ? normalizeTMDBMovieDetails([data], normalizeType(finalType))
+        : finalType === "tv"
+          ? normalizeTMDBShowDetails([data], normalizeType(finalType), [
+              await getAllShowEpisodes(id, finalType, data?.seasons),
+            ])
+          : [])[0],
     };
   } catch (error) {
     throw error;

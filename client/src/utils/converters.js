@@ -23,7 +23,7 @@ function convertDate(date) {
 function timeConverter(time) {
   const hours = Math.floor(time / 60);
   const mins = time % 60;
-  return `${hours && `${hours}h`} ${mins && `${mins}m`} `;
+  return `${hours !== 0 ? `${hours}h ` : ""}${`${mins}m`} `;
 }
 
 function formatNumber(num) {

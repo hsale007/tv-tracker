@@ -30,7 +30,7 @@ export default function useScrollContainer(scrollContainer, id, list) {
   }, []);
 
   function calculateScroll() {
-    if (!scrollContainer) return;
+    if (!scrollContainer?.current) return;
 
     const container = scrollContainer.current;
     const containerWidth = container.clientWidth;
@@ -41,7 +41,7 @@ export default function useScrollContainer(scrollContainer, id, list) {
   }
 
   function handleScroll(scrollAmount) {
-    if (!scrollContainer) return;
+    if (!scrollContainer?.current) return;
 
     const container = scrollContainer.current;
     if (id) {
@@ -57,7 +57,7 @@ export default function useScrollContainer(scrollContainer, id, list) {
   }
 
   function scrollRow(scrollAmount) {
-    if (!scrollContainer) return;
+    if (!scrollContainer?.current) return;
     scrollContainer.current.scrollBy({
       left: scrollAmount,
       behavior: "smooth",
@@ -65,7 +65,7 @@ export default function useScrollContainer(scrollContainer, id, list) {
   }
 
   function resetScrollPosition() {
-    if (!scrollContainer) return;
+    if (!scrollContainer?.current) return;
     scrollContainer.current.scrollTo({
       left: 0,
       behavior: "instant",

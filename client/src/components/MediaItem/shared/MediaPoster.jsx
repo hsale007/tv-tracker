@@ -1,13 +1,13 @@
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 
-export default function MediaPoster({ item }) {
+export default function MediaPoster({ mediaData }) {
   return (
     <div className="max-w-[350px]">
-      {item.posterPath ? (
+      {mediaData.posterPath ? (
         <figure className="rounded-2xl max-w-[350px]">
           <img
-            src={`https://image.tmdb.org/t/p/w500/${item.posterPath}`}
-            alt={`Profile Image of ${item.name}`}
+            src={`https://image.tmdb.org/t/p/w500/${mediaData.posterPath}`}
+            alt={`Profile Image of ${mediaData.name}`}
             className="w-[350px]  rounded-2xl block"
           />
         </figure>

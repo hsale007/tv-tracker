@@ -10,7 +10,6 @@ const totalRuntime = (seasons) => {
 
 function getTotalLength(seasons) {
   if (!seasons) return "N/A";
-  console.log("Seasons : ", seasons);
 
   const runtime = totalRuntime(seasons);
 

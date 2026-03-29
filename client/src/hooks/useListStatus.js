@@ -14,8 +14,6 @@ function useListStatus(userLists, item) {
       });
   }, [userLists]);
 
-  console.log(listStatus);
-
   const toggleList = (slug) => {
     if (!listStatus[slug])
       setListStatus((prev) => ({
