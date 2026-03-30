@@ -14,7 +14,7 @@ function normalizeType(type) {
       : type;
 }
 
-function normalizeTMDBMediaCard(listItems, mediaType) {
+function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   if (!listItems) return {};
   return listItems.map((item) => ({
     id: item.id,
@@ -80,6 +80,36 @@ const getAgeRatingShow = (contentRatings, originCountry) => {
   return "N/A";
 };
 
+const getTrailer = (videos, originCountry) => {
+  if (!videos?.results) return null;
+
+  const finalTrailers = videos.results
+    .filter((video) => video.type.toLowerCase() === "trailer")
+    .filter((trailer) => trailer.site.toLowerCase() === "youtube")
+    .filter((trailer) => trailer.official)
+    .toSorted((a, b) => b.size - a.size);
+
+  if (!finalTrailers) return null;
+
+  const trailersUS = finalTrailers.filter(
+    (trailer) => trailer.iso_3166_1 === "US",
+  );
+
+  if (trailersUS.length > 0) return trailersUS[0];
+
+  return (
+    finalTrailers.filter(
+      (trailer) => trailer.iso_3166_1 === originCountry,
+    )[0] || null
+  );
+};
+
+const getFinalTrailer = (trailer) => {
+  if (!trailer) return trailer;
+  const { name, key, site, id } = trailer;
+  return { name, key, site, id };
+};
+
 function normalizeTMDBMovieDetails(listItems, mediaType) {
   if (!listItems) return {};
   return listItems.map((item) => ({
@@ -98,6 +128,18 @@ function normalizeTMDBMovieDetails(listItems, mediaType) {
       item.origin_country.length > 0 ? item.origin_country[0] : null,
     ),
     status: item.status,
+    collection: item.belongs_to_collection
+      ? {
+          name: item.belongs_to_collection.name,
+          id: item.belongs_to_collection.id,
+        }
+      : null,
+    trailer: getFinalTrailer(
+      getTrailer(
+        item.videos,
+        item.origin_country.length > 0 ? item.origin_country[0] : null,
+      ),
+    ),
   }));
 }
 

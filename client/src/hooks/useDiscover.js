@@ -4,6 +4,7 @@ import {
   discoverList,
   search,
   mediaItem,
+  collectionList,
 } from "../api/discover";
 
 function useDiscoverLists() {
@@ -55,4 +56,21 @@ function useMediaItem(type, id) {
   return { data, isLoading, error };
 }
 
-export { useDiscoverLists, useDiscoverList, useSearch, useMediaItem };
+function useCollectionList(id) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["collection", id],
+    queryFn: () => collectionList(id),
+    staleTime: 1000 * 60 * 60 * 60,
+    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+  });
+
+  return { data, isLoading, error };
+}
+
+export {
+  useDiscoverLists,
+  useDiscoverList,
+  useSearch,
+  useMediaItem,
+  useCollectionList,
+};

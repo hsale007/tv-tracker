@@ -1,16 +1,17 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { forwardRef, useEffect } from "react";
 
-function HorizontalScrollableContainerComponent(props, ref) {
-  const {
+function HorizontalScrollableContainerComponent(
+  {
     isCollapsed,
     hasOverFlow,
     handleScroll,
     calculateScroll,
     children,
     type = "media",
-  } = props;
-
+  },
+  ref,
+) {
   const SIZE_CONFIG = {
     media: {
       col: "auto-cols-[200px]",

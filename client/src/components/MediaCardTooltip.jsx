@@ -21,12 +21,12 @@ export default function MediaCardTooltip({ children, target }) {
     <div
       ref={tooltipRef}
       style={{
-        top: rect.top + window.scrollY - tooltipHeight,
+        top: rect.top + window.scrollY - tooltipHeight - 4,
         left: rect.left + rect.width / 2 + window.scrollX - tooltipWidth / 2,
         width: "max-content",
         maxWidth: rect.width - 20,
       }}
-      className="absolute bg-black/75 mt-1 px-2 rounded-2xl transition-all duration-75 text-content font-content"
+      className="absolute bg-black/90  px-2 rounded-2xl transition-all duration-75 text-content font-content"
     >
       {children}
     </div>,

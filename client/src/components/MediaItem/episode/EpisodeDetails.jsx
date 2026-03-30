@@ -1,6 +1,5 @@
 import {
   convertDate,
-  formatNumber,
   getLanguageName,
   timeConverter,
 } from "../../../utils/converters";
@@ -8,7 +7,6 @@ import DetailContentTruncate from "../shared/DetailContentTruncate";
 import DetailsContentBasic from "../shared/DetailsContentBasic";
 import DetailsRow from "../shared/DetailsRow";
 import mergeAndDedupe from "../../../utils/mergeAndDedupe";
-import { getTotalLength } from "../../../utils/showInfo";
 
 export default function EpisodeDetails({ mediaData, episodeData }) {
   return (

@@ -1,33 +1,28 @@
 import { useState, useEffect } from "react";
-import {
-  addToScrollMemory,
-  getScrollPosition,
-  scrollMemory,
-} from "../utils/scrollMemory.js";
+import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
 
-export default function useScrollContainer(scrollContainer, id, list) {
+export default function useScrollContainer(scrollContainer, id) {
   const [hasOverFlow, setHasOverFlow] = useState(null);
 
   useEffect(() => {
     if (!scrollContainer.current) return;
-    if (!id) setHasOverFlow(true);
+    if (!id) return setHasOverFlow(true);
+
     setTimeout(() => {
       scrollRow(getScrollPosition(id));
     }, 300);
-    function handleOverFlow() {
+    const handleOverFlow = () => {
       setHasOverFlow(
         scrollContainer.current.scrollWidth >
           scrollContainer.current.clientWidth,
       );
-    }
+    };
     handleOverFlow();
 
     window.addEventListener("resize", handleOverFlow);
 
-    return () => {
-      window.removeEventListener("resize", handleOverFlow);
-    };
-  }, []);
+    return () => window.removeEventListener("resize", handleOverFlow);
+  }, [scrollContainer, id]);
 
   function calculateScroll() {
     if (!scrollContainer?.current) return;

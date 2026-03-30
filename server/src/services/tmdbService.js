@@ -129,7 +129,7 @@ async function getMediaItem(id, type) {
   let finalType = normalizeTMDBType(type);
   try {
     const response = await fetch(
-      `${BASE_URL}/${finalType}/${id}?append_to_response=${finalType === "tv" ? "content_ratings" : finalType === "movie" ? "release_dates" : ""}`,
+      `${BASE_URL}/${finalType}/${id}?append_to_response=${finalType === "tv" ? "content_ratings" : finalType === "movie" ? "release_dates" : ""},videos`,
       options,
     );
     if (!response.ok) {
@@ -235,4 +235,34 @@ async function getList(key, page = 1) {
   }
 }
 
-export { search, getMediaItem, getLists, getList, getMediaItemCast };
+async function getCollection(collectionId) {
+  try {
+    if (!collectionId || isNaN(collectionId)) {
+      const error = new Error("Need to provide a valid collection id");
+      error.status = 404;
+      throw error;
+    }
+    const id = parseInt(collectionId);
+    const response = await fetch(`${BASE_URL}/collection/${id}`, options);
+    if (!response.ok) {
+      errorStatus(response);
+    }
+    const data = await response.json();
+    return {
+      title: data.name,
+      id: data.id,
+      listItems: normalizeTMDBMediaCard(data.parts),
+    };
+  } catch (error) {
+    throw error;
+  }
+}
+
+export {
+  search,
+  getMediaItem,
+  getLists,
+  getList,
+  getMediaItemCast,
+  getCollection,
+};

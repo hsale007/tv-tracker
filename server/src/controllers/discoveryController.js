@@ -3,6 +3,7 @@ import {
   getList as getListFromTMBD,
   getMediaItem as getMediaItemFromTMDB,
   getMediaItemCast as getMediaItemCastFromTMDB,
+  getCollection as getCollectionFromTMDB,
 } from "../services/tmdbService.js";
 
 async function getLists(req, res) {
@@ -80,4 +81,28 @@ async function getMediaItem(req, res) {
   }
 }
 
-export { getLists, getList, getMediaItem };
+async function getCollectionList(req, res) {
+  const { id } = req.params;
+  if (!id || isNaN(id))
+    return res.status(400).json({ message: "Invalid Data Sent" });
+
+  try {
+    const collectionList = await getCollectionFromTMDB(id);
+    if (!collectionList)
+      return res.status(400).json({ message: "Could not get collection list" });
+
+    res.json({
+      message: "Successfully retrived media item details",
+      data: collectionList,
+    });
+  } catch (error) {
+    console.error(error);
+    if (error.status)
+      return res
+        .status(error.status)
+        .json({ message: error.message || "Internal Server Error" });
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export { getLists, getList, getMediaItem, getCollectionList };

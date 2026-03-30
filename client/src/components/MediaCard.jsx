@@ -37,6 +37,7 @@ export default function MediaCard({ item, userLists }) {
       ref={card}
       tabIndex={0}
       onMouseLeave={() => setShowTooltip(false)}
+      onMouseEnter={() => setShowTooltip(true)}
       className="group/card rounded-2xl cursor-pointer items-center"
     >
       <div className="relative">

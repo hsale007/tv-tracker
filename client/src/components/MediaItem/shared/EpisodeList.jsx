@@ -7,7 +7,7 @@ import { TiArrowSortedDown } from "react-icons/ti";
 import HorizontalScrollableContainer from "../../HorizontalScrollableContainer";
 import { convertDate, timeConverter } from "../../../utils/converters";
 import { GoDotFill } from "react-icons/go";
-import SeasonDropdown from "../show/SeasonDropdown";
+import SeasonDropdown from "./SeasonDropdown";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { Link } from "react-router";
 import { generateSlug } from "../../../utils/generateSlug";

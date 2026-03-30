@@ -2,6 +2,7 @@ import CastList from "../shared/CastList";
 import MovieDetails from "./MovieDetails";
 import MediaPoster from "../shared/MediaPoster";
 import MovieInfo from "./MovieInfo";
+import CollectionList from "../shared/CollectionList";
 
 export default function MovieItem({ mediaData, userLists }) {
   return (
@@ -13,6 +14,12 @@ export default function MovieItem({ mediaData, userLists }) {
       </div>
 
       <CastList cast={mediaData.cast} />
+      {mediaData.collection && (
+        <CollectionList
+          collection={mediaData.collection}
+          userLists={userLists}
+        />
+      )}
     </>
   );
 }
