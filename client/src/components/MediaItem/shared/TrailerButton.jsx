@@ -4,7 +4,6 @@ import { GoVideo } from "react-icons/go";
 
 export default function TrailerButton({ trailer }) {
   const [isOpen, setIsOpen] = useState(false);
-  console.log(trailer);
   return (
     <>
       <button

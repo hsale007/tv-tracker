@@ -30,8 +30,7 @@ async function getMediaItem(tmdbId, type) {
     if (foundMediaItem) return foundMediaItem;
 
     const mediaData = await getMediaItemFromTMDB(tmdbId, type);
-    if (!mediaData || mediaData.listItems?.length !== 1)
-      throw new Error("Something wrong with media data");
+    if (!mediaData) throw new Error("Something wrong with media data");
 
     const {
       id,
@@ -40,7 +39,7 @@ async function getMediaItem(tmdbId, type) {
       releaseDate,
       posterPath,
       backdropPath,
-    } = mediaData.listItems[0];
+    } = mediaData;
 
     const slug = generateSlug(title, tmdbId);
 
