@@ -9,7 +9,7 @@ export default function TrailerButton({ trailer }) {
       <button
         className="text-content cursor-pointer hover:text-primary"
         onClick={() => setIsOpen(true)}
-        title="Play Trailer"
+        title={`Play ${trailer.type || "Trailer"}`}
       >
         <GoVideo size={32} />
       </button>

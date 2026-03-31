@@ -5,7 +5,6 @@ import ShowDetails from "./ShowDetails";
 import EpisodeList from "../shared/EpisodeList";
 
 export default function ShowItem({ mediaData, userLists }) {
-  console.log("in show item");
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">

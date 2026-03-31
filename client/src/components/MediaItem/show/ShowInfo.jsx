@@ -73,6 +73,7 @@ export default function ShowInfo({ mediaData, userLists }) {
           <MediaItemIcons
             listStatus={listStatus}
             handleToggleList={handleToggleList}
+            trailer={mediaData.trailer}
           />
         </div>
       </div>

@@ -16,7 +16,6 @@ export default function EpisodeItem({ mediaData, season, episode, userLists }) {
   const episodeData = seasonItems.episodes.find(
     ({ episodeNumber }) => episodeNumber === parseInt(episode),
   );
-  console.log(episodeData);
   const navigate = useNavigate();
   useEffect(() => {
     if (!seasonItems) {

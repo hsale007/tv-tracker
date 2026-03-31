@@ -83,31 +83,34 @@ const getAgeRatingShow = (contentRatings, originCountry) => {
 const getTrailer = (videos, originCountry) => {
   if (!videos?.results) return null;
 
-  const finalTrailers = videos.results
-    .filter((video) => video.type.toLowerCase() === "trailer")
-    .filter((trailer) => trailer.site.toLowerCase() === "youtube")
-    .filter((trailer) => trailer.official)
-    .toSorted((a, b) => b.size - a.size);
+  const findTrailer = (country, type) => {
+    const finalTrailers = videos.results
+      .filter((video) => video.type.toLowerCase() === type)
+      .filter((trailer) => trailer.site.toLowerCase() === "youtube")
+      .toSorted((a, b) => b.size - a.size);
+    const trailers = finalTrailers.filter(
+      (trailer) => trailer.iso_3166_1 === country,
+    );
 
-  if (!finalTrailers) return null;
+    const official = trailers.filter((trailer) => trailer.official);
 
-  const trailersUS = finalTrailers.filter(
-    (trailer) => trailer.iso_3166_1 === "US",
-  );
-
-  if (trailersUS.length > 0) return trailersUS[0];
+    if (official.length > 0) return official[0];
+    if (trailers.length > 0) return trailers[0];
+    return null;
+  };
 
   return (
-    finalTrailers.filter(
-      (trailer) => trailer.iso_3166_1 === originCountry,
-    )[0] || null
+    findTrailer("US", "trailer") ||
+    findTrailer(originCountry, "trailer") ||
+    findTrailer("US", "teaser") ||
+    findTrailer(originCountry, "teaser")
   );
 };
 
 const getFinalTrailer = (trailer) => {
   if (!trailer) return trailer;
-  const { name, key, site, id } = trailer;
-  return { name, key, site, id };
+  const { name, key, site, id, type } = trailer;
+  return { name, key, site, id, type };
 };
 
 function normalizeTMDBMovieDetails(listItems, mediaType) {
@@ -227,6 +230,12 @@ function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
     episodeCount: item.number_of_episodes,
     seasons: normalizeShowSeasons(item.seasons, episodes),
     networks: item.networks,
+    trailer: getFinalTrailer(
+      getTrailer(
+        item.videos,
+        item.origin_country.length > 0 ? item.origin_country[0] : null,
+      ),
+    ),
   }));
 }
 
