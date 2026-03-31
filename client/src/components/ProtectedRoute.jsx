@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
 import { useEffect } from "react";
 import { toast } from "react-hot-toast";
-import { errorToast } from "../helpers/toast.js";
+import { errorToast } from "../helpers/toast.jsx";
 
 export default function ProtectedRoute({ children }) {
   const userAuth = useAuth();

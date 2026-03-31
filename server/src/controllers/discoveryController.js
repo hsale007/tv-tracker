@@ -1,6 +1,9 @@
 import {
   getLists as getListsFromTMDB,
   getList as getListFromTMBD,
+  getMediaItem as getMediaItemFromTMDB,
+  getMediaItemCast as getMediaItemCastFromTMDB,
+  getCollection as getCollectionFromTMDB,
 } from "../services/tmdbService.js";
 
 async function getLists(req, res) {
@@ -44,11 +47,62 @@ async function getList(req, res) {
       .json({ message: "Successfully retrived list", data: list });
   } catch (error) {
     if (error.status)
-      res
+      return res
         .status(error.status)
         .json({ message: error.message || "Internal Server Error" });
     return res.status(500).json({ message: "Internal Server Error" });
   }
 }
 
-export { getLists, getList };
+async function getMediaItem(req, res) {
+  const { id, type } = req.params;
+  if (!type || !id || isNaN(id))
+    return res.status(400).json({ message: "Invalid Data Sent" });
+
+  try {
+    const mediaItemDetails = await getMediaItemFromTMDB(id, type);
+    const mediaItemCast = await getMediaItemCastFromTMDB(id, type);
+    if (!mediaItemDetails)
+      return res
+        .status(400)
+        .json({ message: "Could not get media item details" });
+
+    res.json({
+      message: "Successfully retrived media item details",
+      data: { ...mediaItemDetails, ...mediaItemCast },
+    });
+  } catch (error) {
+    console.error(error);
+    if (error.status)
+      return res
+        .status(error.status)
+        .json({ message: error.message || "Internal Server Error" });
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+async function getCollectionList(req, res) {
+  const { id } = req.params;
+  if (!id || isNaN(id))
+    return res.status(400).json({ message: "Invalid Data Sent" });
+
+  try {
+    const collectionList = await getCollectionFromTMDB(id);
+    if (!collectionList)
+      return res.status(400).json({ message: "Could not get collection list" });
+
+    res.json({
+      message: "Successfully retrived media item details",
+      data: collectionList,
+    });
+  } catch (error) {
+    console.error(error);
+    if (error.status)
+      return res
+        .status(error.status)
+        .json({ message: error.message || "Internal Server Error" });
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export { getLists, getList, getMediaItem, getCollectionList };

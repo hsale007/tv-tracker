@@ -25,7 +25,7 @@ export default function DiscoverPage() {
         localStorageKey && (
           <ListMediaRows
             localStorageKey={localStorageKey}
-            lists={discoverLists.data}
+            lists={discoverLists.data?.data}
             map={discoverLists.map}
             getLink={(list) => `/discover/${list.slug}`}
           />

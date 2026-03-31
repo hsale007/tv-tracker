@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
-import { errorToast, successToast } from "../helpers/toast";
+import { errorToast, successToast } from "../helpers/toast.jsx";
 
 function handleSuccess() {
   const { setUser } = useContext(UserContext);

@@ -21,7 +21,7 @@ export default function EmptyUserLists({ type }) {
   };
 
   return (
-    <div className="bg-gray-950/30 w-full h-[250px] mr-15 mt-1 rounded-xl">
+    <div className="bg-gray-950/30 h-[250px] mt-1 rounded-xl">
       <div className="flex flex-col gap-4 ml-20 h-full justify-center tracking-wider ">
         <h3 className="text-content font-heading ">{messages[type].h}</h3>
         <p className="text-content font-heading ">{messages[type].p}</p>

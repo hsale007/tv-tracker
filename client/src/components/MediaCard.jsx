@@ -1,103 +1,53 @@
 import MediaCardIcons from "./MediaCardIcons";
-import isInList from "../utils/isInList";
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router";
 import useToggleWatchlist from "../hooks/useToggleWatchlist";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
-import { successToast } from "../helpers/toast";
-import { toast } from "react-hot-toast";
+import { loginToast } from "../helpers/toast.jsx";
+import { generateSlug } from "../utils/generateSlug";
+import { useListStatus } from "../hooks/useListStatus.js";
 
 export default function MediaCard({ item, userLists }) {
-  const [listStatus, setListStatus] = useState({});
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const tmdbId = item.tmdbId || item.id;
-  useEffect(() => {
-    if (userLists) {
-      userLists.map(({ slug }) =>
-        setListStatus((prev) => ({
-          ...prev,
-          [slug]: isInList(userLists, slug, tmdbId, item.type),
-        })),
-      );
-    }
-  }, [userLists]);
-
+  const { listStatus, toggleList } = useListStatus(userLists, {
+    id: tmdbId,
+    type: item.type,
+  });
   const { mutate } = useToggleWatchlist();
 
   function handleToggleList(slug) {
     if (!userLists) {
-      toast.custom((t) => (
-        <div
-          className={`${
-            t.visible ? "animate-custom-enter" : "animate-custom-leave"
-          } max-w-max bg-[#333] shadow-lg rounded-lg`}
-        >
-          <div className="w-full flex p-3 gap-3 items-center">
-            <span>🚫</span>
-            <p className="text-md font-bold text-red-600">
-              Please{" "}
-              <Link
-                onClick={() => toast.dismiss(t.id)}
-                className="underline italic font-extrabold"
-                to={"/login"}
-              >
-                login
-              </Link>{" "}
-              to perform this operation
-            </p>
-          </div>
-        </div>
-      ));
+      loginToast();
       return;
     }
-    if (listStatus[slug] === null)
-      setListStatus((prev) => ({
-        ...prev,
-        [slug]: isInList(userLists, slug, tmdbId, item.type),
-      }));
+    toggleList(slug);
     mutate({
       type: item.type,
       mediaId: tmdbId,
       inList: listStatus[slug],
       slug,
     });
-    const { title } = userLists.find((list) => list.slug === slug);
-    if (!listStatus[slug]) successToast(`Added to ${title}`);
-    else successToast(`Removed from ${title}`, "🗑");
-    setListStatus((prev) => ({ ...prev, [slug]: !prev[slug] }));
   }
 
   return (
-    <>
-      <div
-        ref={card}
-        tabIndex={0}
-        onMouseEnter={() => {
-          setShowTooltip(true);
-          // if (Object.keys(listStatus).length === 0) {
-          //   console.log("updating for the very first time");
-          //   if (userLists) {
-          //     userLists.map(({ slug }) =>
-          //       setListStatus((prev) => ({
-          //         ...prev,
-          //         [slug]: isInList(userLists, slug, item.id, item.type),
-          //       })),
-          //     );
-          //   }
-          // }
-        }}
-        onMouseLeave={() => setShowTooltip(false)}
-        className="group/card rounded-2xl p-2 cursor-pointer flex-none items-center relative"
-      >
-        <div className="relative">
+    <div
+      ref={card}
+      tabIndex={0}
+      onMouseLeave={() => setShowTooltip(false)}
+      onMouseEnter={() => setShowTooltip(true)}
+      className="group/card rounded-2xl cursor-pointer items-center"
+    >
+      <div className="relative">
+        <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
           {item.posterPath ? (
-            <figure className="aspect-2/3 bg-gray-950 rounded-2xl ">
+            <figure className="aspect-2/3 bg-black/20 rounded-2xl snap-start">
               <img
                 src={`https://image.tmdb.org/t/p/w300/${item.posterPath}`}
                 alt={`Poster for ${item.title}`}
-                className="w-full h-full rounded-2xl block"
+                className="w-full h-auto rounded-2xl block"
               />
             </figure>
           ) : (
@@ -111,13 +61,15 @@ export default function MediaCard({ item, userLists }) {
               </div>
             </div>
           )}
-          <MediaCardIcons
-            handleToggleList={handleToggleList}
-            listStatus={listStatus}
-          />
-        </div>
+        </Link>
 
-        <div className="text-center mt-1">
+        <MediaCardIcons
+          handleToggleList={handleToggleList}
+          listStatus={listStatus}
+        />
+      </div>
+      <div className="text-center mt-1">
+        <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
           <h3 className="truncate text-content font-heading text-sm">
             {item.title}
           </h3>
@@ -126,14 +78,13 @@ export default function MediaCard({ item, userLists }) {
             {item.type === "show" && <PiTelevisionBold />}
             <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
           </div>
-        </div>
-
-        {showTooltip && (
-          <MediaCardTooltip target={card}>
-            <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
-          </MediaCardTooltip>
-        )}
+        </Link>
       </div>
-    </>
+      {showTooltip && (
+        <MediaCardTooltip target={card}>
+          <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+        </MediaCardTooltip>
+      )}
+    </div>
   );
 }

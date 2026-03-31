@@ -1,0 +1,76 @@
+import { convertDate, timeConverter } from "../../../utils/converters";
+import { Link } from "react-router";
+import { IoArrowBack } from "react-icons/io5";
+
+export default function EpisodeInfo({ episodeData, mediaData, showLink }) {
+  return (
+    <>
+      <div className="flex flex-col gap-6 mt-1 max-w-[750px]">
+        <div className="flex gap-4 items-center">
+          <div className="flex group/breadcrumb">
+            <Link to={`/${showLink}`}>
+              <div className="flex text-md gap-2 items-center font-heading text-content hover:text-primary">
+                <IoArrowBack className="" />
+                <p className="">{mediaData.title}</p>
+              </div>
+            </Link>
+          </div>
+          <div className="flex gap-2 text-md text-content items-center font-heading">
+            <p>Season {episodeData.seasonNumber}</p>
+            <span className="font-bold text-lg">·</span>
+            <p>Episode {episodeData.episodeNumber}</p>
+          </div>
+        </div>
+        <div className="flex flex-col">
+          <div className="text-content font-heading text-3xl tracking-wider flex gap-3 ">
+            <h2 className="font-bold">
+              {episodeData.name}{" "}
+              {`${episodeData.airDate ? `(${new Date(episodeData.airDate).getFullYear()})` : ""}`}
+            </h2>
+          </div>
+          <div>
+            <p className="text-muted font-content text-[.92rem] -mb-5 flex gap-1 items-center">
+              {mediaData.ageRating} <span className="font-bold text-lg">·</span>
+              {convertDate(episodeData.airDate)}
+              <span className="font-bold text-lg">·</span>
+              <span>{timeConverter(episodeData.runtime)}</span>
+              {mediaData.genres?.length > 0 && (
+                <>
+                  <span className="font-bold text-lg">·</span>
+                  {mediaData.genres[0].name}
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+        <div>
+          <div className="flex gap-3">
+            <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold">
+              Directed By:
+            </h3>
+            <p className="text-content font-heading text-lg font-semibold">
+              {episodeData.crew
+                .filter((crew) => crew.job.toLowerCase() === "director")
+                .map((director) => director.name)
+                .join(", ")}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col mt-6 gap-3">
+          <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">
+            Overview
+          </h3>
+          <p className="text-content font-content text-md">
+            {episodeData.overview}
+          </p>
+        </div>
+        {/* <div className="mt-auto">
+          <MediaItemIcons
+            listStatus={listStatus}
+            handleToggleList={handleToggleList}
+          />
+        </div> */}
+      </div>
+    </>
+  );
+}

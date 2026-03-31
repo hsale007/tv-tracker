@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 import useAuth from "./useAuth";
 import { useEffect } from "react";
-import { successToast } from "../helpers/toast";
+import { successToast } from "../helpers/toast.jsx";
 
 export default function useAuthRedirect() {
   const location = useLocation();
