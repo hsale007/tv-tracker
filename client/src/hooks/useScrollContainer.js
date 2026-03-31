@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
 
-export default function useScrollContainer(scrollContainer, id) {
+export default function useScrollContainer(scrollContainer, id, data) {
   const [hasOverFlow, setHasOverFlow] = useState(null);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function useScrollContainer(scrollContainer, id) {
     window.addEventListener("resize", handleOverFlow);
 
     return () => window.removeEventListener("resize", handleOverFlow);
-  }, [scrollContainer, id]);
+  }, [data]);
 
   function calculateScroll() {
     if (!scrollContainer?.current) return;

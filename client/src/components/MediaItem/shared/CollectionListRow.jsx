@@ -10,6 +10,7 @@ export default function CollectionListRow({ list, userLists }) {
   const { hasOverFlow, calculateScroll, handleScroll } = useScrollContainer(
     scrollContainer,
     list.id,
+    list,
   );
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     `list-${list.id}`,

@@ -11,6 +11,7 @@ export default function CastList({ cast, slug }) {
   const { hasOverFlow, calculateScroll, handleScroll } = useScrollContainer(
     scrollContainer,
     slug,
+    cast,
   );
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     `${slug}-cast`,
