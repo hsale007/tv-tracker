@@ -22,6 +22,11 @@ export default function MovieInfo({ mediaData, userLists }) {
     });
   }
 
+  const director = cast
+    .filter((cast) => cast.job && cast.job.toLowerCase() === "director")
+    .map((d) => d.name)
+    .join(", ");
+
   return (
     <>
       <div className="flex flex-col gap-10 mt-6 max-w-[750px]">
@@ -48,19 +53,16 @@ export default function MovieInfo({ mediaData, userLists }) {
           </div>
         </div>
         <div>
-          <div className="flex gap-3">
-            <h3 className="text-primary font-heading text-lg font-bold">
-              Directed By:
-            </h3>
-            <p className="text-content font-heading text-lg font-semibold">
-              {cast
-                .filter(
-                  (cast) => cast.job && cast.job.toLowerCase() === "director",
-                )
-                .map((d) => d.name)
-                .join(", ")}
-            </p>
-          </div>
+          {director && (
+            <div className="flex gap-3">
+              <h3 className="text-primary font-heading text-lg font-bold">
+                Directed By:
+              </h3>
+              <p className="text-content font-heading text-lg font-semibold">
+                {director}
+              </p>
+            </div>
+          )}
         </div>
         <div className="flex flex-col gap-3">
           <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">

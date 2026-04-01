@@ -11,13 +11,14 @@ export default function useCollapsibleState(localStorageKey, id) {
         return;
       }
       setIsCollapsed(false);
-      localStorage.setItem(
-        localStorageKey,
-        JSON.stringify({
-          ...storage,
-          [id]: { isCollapsed: false },
-        }),
-      );
+      if (id)
+        localStorage.setItem(
+          localStorageKey,
+          JSON.stringify({
+            ...storage,
+            [id]: { isCollapsed: false },
+          }),
+        );
     }
     handleCollapsed();
   }, []);

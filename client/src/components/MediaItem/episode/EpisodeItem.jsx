@@ -8,7 +8,7 @@ import { useNavigate } from "react-router";
 import { generateSlug } from "../../../utils/generateSlug";
 import mergeAndDedupe from "../../../utils/mergeAndDedupe";
 
-export default function EpisodeItem({ mediaData, season, episode, userLists }) {
+export default function EpisodeItem({ mediaData, season, episode }) {
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
   );
@@ -25,6 +25,8 @@ export default function EpisodeItem({ mediaData, season, episode, userLists }) {
     if (!episode || !episodeData)
       navigate(`/show/${slug}/season/${season}/episode/1`);
   }, []);
+
+  console.log(episodeData);
 
   return (
     <>
@@ -44,6 +46,7 @@ export default function EpisodeItem({ mediaData, season, episode, userLists }) {
 
       <CastList
         cast={mergeAndDedupe([...mediaData.cast, ...episodeData.guestStars])}
+        slug={`${mediaData.id}-${episodeData.id}`}
       />
       <EpisodeList mediaData={mediaData} season={parseInt(season)} />
     </>

@@ -61,6 +61,11 @@ const getAgeRatingMovie = (releaseDate, certifications, originCountry) => {
     ?.release_dates.find((obj) => obj.certification)?.certification;
   if (certification) return certification;
 
+  certification = certifications.results.filter(
+    (obj) => obj?.release_dates?.certification,
+  )?.certification;
+  if (certification) return certification;
+
   return "N/A";
 };
 
@@ -75,6 +80,9 @@ const getAgeRatingShow = (contentRatings, originCountry) => {
   rating = contentRatings.results.find(
     (country) => country.iso_3166_1 === originCountry,
   )?.rating;
+  if (rating) return rating;
+
+  rating = contentRatings.results.find((ratings) => ratings.rating)?.rating;
   if (rating) return rating;
 
   return "N/A";
@@ -217,10 +225,21 @@ function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
   return listItems.map((item) => ({
     ...normalizeTMDBMediaCard([item], mediaType)[0],
     overview: item.overview,
-    createdBy: item.created_by,
+    createdBy: item.created_by.map(({ id, name, profile_path }) => ({
+      id,
+      name,
+      profilePath: profile_path,
+    })),
     genres: item.genres,
     language: item.original_language,
-    productionCompanies: item.production_companies,
+    productionCompanies: item.production_companies.map(
+      ({ id, name, origin_country, logo_path }) => ({
+        id,
+        name,
+        originCountry: origin_country,
+        logoPath: logo_path,
+      }),
+    ),
     ageRating: getAgeRatingShow(
       item.content_ratings,
       item.origin_country.length > 0 ? item.origin_country[0] : null,

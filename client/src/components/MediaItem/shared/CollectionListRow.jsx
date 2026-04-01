@@ -5,16 +5,16 @@ import useScrollContainer from "../../../hooks/useScrollContainer.js";
 import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContainer from "../../HorizontalScrollableContainer.jsx";
 
-export default function CollectionListRow({ list, userLists }) {
+export default function CollectionListRow({ list, userLists, slug }) {
   const scrollContainer = useRef(null);
   const { hasOverFlow, calculateScroll, handleScroll } = useScrollContainer(
     scrollContainer,
-    list.id,
+    slug,
     list,
   );
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
-    `list-${list.id}`,
-    list.id,
+    slug,
+    "collection",
   );
 
   return (

@@ -13,10 +13,7 @@ export default function CastList({ cast, slug }) {
     slug,
     cast,
   );
-  const { isCollapsed, toggleCollapsed } = useCollapsibleState(
-    `${slug}-cast`,
-    slug,
-  );
+  const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
 
   return (
     <div className="flex flex-col gap-2">

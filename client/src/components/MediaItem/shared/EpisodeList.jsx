@@ -12,19 +12,22 @@ import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { Link } from "react-router";
 import { generateSlug } from "../../../utils/generateSlug";
 
-export default function EpisodeList({ mediaData, season }) {
+export default function EpisodeList({ mediaData, season, slug }) {
   const scrollContainer = useRef(null);
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
-  const slug = `${mediaData.type}-${mediaData.id}-${currSeason}`;
+
   const { hasOverFlow, calculateScroll, handleScroll, resetScrollPosition } =
     useScrollContainer(
       scrollContainer,
       null,
       mediaData.seasons.filter((season) => season.seasonNumber === currSeason),
     );
-  const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, slug);
+  const { isCollapsed, toggleCollapsed } = useCollapsibleState(
+    slug,
+    "episodes",
+  );
 
   return (
     <div className="flex flex-col gap-2">

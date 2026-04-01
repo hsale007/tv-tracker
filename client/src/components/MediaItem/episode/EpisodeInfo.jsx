@@ -3,6 +3,10 @@ import { Link } from "react-router";
 import { IoArrowBack } from "react-icons/io5";
 
 export default function EpisodeInfo({ episodeData, mediaData, showLink }) {
+  const director = episodeData.crew
+    .filter((crew) => crew.job.toLowerCase() === "director")
+    .map((director) => director.name)
+    .join(", ");
   return (
     <>
       <div className="flex flex-col gap-6 mt-1 max-w-[750px]">
@@ -44,17 +48,16 @@ export default function EpisodeInfo({ episodeData, mediaData, showLink }) {
           </div>
         </div>
         <div>
-          <div className="flex gap-3">
-            <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold">
-              Directed By:
-            </h3>
-            <p className="text-content font-heading text-lg font-semibold">
-              {episodeData.crew
-                .filter((crew) => crew.job.toLowerCase() === "director")
-                .map((director) => director.name)
-                .join(", ")}
-            </p>
-          </div>
+          {director && (
+            <div className="flex gap-3">
+              <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold">
+                Directed By:
+              </h3>
+              <p className="text-content font-heading text-lg font-semibold">
+                {director}
+              </p>
+            </div>
+          )}
         </div>
         <div className="flex flex-col mt-6 gap-3">
           <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">

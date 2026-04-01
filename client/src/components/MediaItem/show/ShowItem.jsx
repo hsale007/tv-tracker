@@ -3,8 +3,9 @@ import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeList from "../shared/EpisodeList";
+import { generateSlug } from "../../../utils/generateSlug";
 
-export default function ShowItem({ mediaData, userLists }) {
+export default function ShowItem({ mediaData, userLists, slug }) {
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
@@ -13,8 +14,8 @@ export default function ShowItem({ mediaData, userLists }) {
         <ShowDetails mediaData={mediaData} />
       </div>
 
-      <CastList cast={mediaData.cast} />
-      <EpisodeList mediaData={mediaData} />
+      <CastList cast={mediaData.cast} slug={slug} />
+      <EpisodeList mediaData={mediaData} slug={slug} />
     </>
   );
 }

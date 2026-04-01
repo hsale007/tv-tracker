@@ -29,54 +29,78 @@ export default function MovieDetails({ mediaData }) {
         Details
       </h1>
       <div className="grid grid-cols-2  gap-x-15 gap-y-2">
-        <DetailContentTruncate
-          title={"Director"}
-          details={directors}
-        ></DetailContentTruncate>
-        <DetailContentTruncate
-          title={"Writer"}
-          details={writers}
-        ></DetailContentTruncate>
-        <DetailsRow title={"Status"}>
-          <DetailsContentBasic content={mediaData.status} />
-        </DetailsRow>
-        <DetailsRow title={"Release Date"}>
-          <DetailsContentBasic content={convertDate(mediaData.releaseDate)} />
-        </DetailsRow>
-        <DetailsRow title={"Language"}>
-          <DetailsContentBasic content={getLanguageName(mediaData.language)} />
-        </DetailsRow>
-        <DetailsRow title={"Runtime"}>
-          <DetailsContentBasic content={timeConverter(mediaData.runtime)} />
-        </DetailsRow>
-        <DetailsRow title={"Budget"}>
-          <DetailsContentBasic
-            content={`${mediaData.budget ? `$${formatNumber(mediaData.budget)}` : "N/A"}`}
-            tooltip={
-              mediaData.budget ? "$" + mediaData.budget.toLocaleString() : ""
-            }
-          />
-        </DetailsRow>
-        <DetailsRow title={"Box Office"}>
-          <DetailsContentBasic
-            content={`${mediaData.revenue ? `$${formatNumber(mediaData.revenue)}` : "N/A"}`}
-            tooltip={
-              mediaData.revenue ? "$" + mediaData.revenue.toLocaleString() : ""
-            }
-          />
-        </DetailsRow>
-        <DetailContentTruncate
-          title={"Genre"}
-          details={mediaData.genres.map((genre) => genre.name)}
-        ></DetailContentTruncate>
-        <DetailContentTruncate
-          title={"Studio"}
-          details={mergeAndDedupe(
-            mediaData.productionCompanies.map(
-              (productionCompany) => productionCompany.name,
-            ),
-          )}
-        ></DetailContentTruncate>
+        {directors.length > 0 && (
+          <DetailContentTruncate
+            title={"Director"}
+            details={directors}
+          ></DetailContentTruncate>
+        )}
+        {writers.length > 0 && (
+          <DetailContentTruncate
+            title={"Writer"}
+            details={writers}
+          ></DetailContentTruncate>
+        )}
+        {mediaData.status && (
+          <DetailsRow title={"Status"}>
+            <DetailsContentBasic content={mediaData.status} />
+          </DetailsRow>
+        )}
+        {mediaData.releaseDate && (
+          <DetailsRow title={"Release Date"}>
+            <DetailsContentBasic content={convertDate(mediaData.releaseDate)} />
+          </DetailsRow>
+        )}
+        {mediaData.language && (
+          <DetailsRow title={"Language"}>
+            <DetailsContentBasic
+              content={getLanguageName(mediaData.language)}
+            />
+          </DetailsRow>
+        )}
+        {mediaData.runtime && (
+          <DetailsRow title={"Runtime"}>
+            <DetailsContentBasic content={timeConverter(mediaData.runtime)} />
+          </DetailsRow>
+        )}
+        {mediaData.budget && (
+          <DetailsRow title={"Budget"}>
+            <DetailsContentBasic
+              content={`${mediaData.budget ? `$${formatNumber(mediaData.budget)}` : "N/A"}`}
+              tooltip={
+                mediaData.budget ? "$" + mediaData.budget.toLocaleString() : ""
+              }
+            />
+          </DetailsRow>
+        )}
+        {mediaData.revenue && (
+          <DetailsRow title={"Box Office"}>
+            <DetailsContentBasic
+              content={`${mediaData.revenue ? `$${formatNumber(mediaData.revenue)}` : "N/A"}`}
+              tooltip={
+                mediaData.revenue
+                  ? "$" + mediaData.revenue.toLocaleString()
+                  : ""
+              }
+            />
+          </DetailsRow>
+        )}
+        {mediaData.genres.length > 0 && (
+          <DetailContentTruncate
+            title={"Genre"}
+            details={mediaData.genres.map((genre) => genre.name)}
+          ></DetailContentTruncate>
+        )}
+        {mediaData.productionCompanies.length > 0 && (
+          <DetailContentTruncate
+            title={"Studio"}
+            details={mergeAndDedupe(
+              mediaData.productionCompanies.map(
+                (productionCompany) => productionCompany.name,
+              ),
+            )}
+          ></DetailContentTruncate>
+        )}
       </div>
     </div>
   );
