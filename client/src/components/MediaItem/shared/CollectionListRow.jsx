@@ -16,6 +16,7 @@ export default function CollectionListRow({ list, userLists, slug }) {
     slug,
     "collection",
   );
+  if (isCollapsed === null) return null;
 
   return (
     <div className="flex flex-col gap-2 group/row w-full">

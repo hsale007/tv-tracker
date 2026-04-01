@@ -28,6 +28,7 @@ export default function EpisodeList({ mediaData, season, slug }) {
     slug,
     "episodes",
   );
+  if (isCollapsed === null) return null;
 
   return (
     <div className="flex flex-col gap-2">
