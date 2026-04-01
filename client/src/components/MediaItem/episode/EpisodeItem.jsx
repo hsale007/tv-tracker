@@ -26,12 +26,10 @@ export default function EpisodeItem({ mediaData, season, episode }) {
       navigate(`/show/${slug}/season/${season}/episode/1`);
   }, []);
 
-  console.log(episodeData);
-
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
-        <MediaPoster mediaData={mediaData} />
+        <MediaPoster mediaData={episodeData} type={"episode"} />
         <EpisodeInfo
           episodeData={episodeData}
           showLink={`${mediaData.type}/${slug}`}

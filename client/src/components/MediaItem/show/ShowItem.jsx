@@ -9,7 +9,7 @@ export default function ShowItem({ mediaData, userLists, slug }) {
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
-        <MediaPoster mediaData={mediaData} />
+        <MediaPoster mediaData={mediaData} type={mediaData.type} />
         <ShowInfo mediaData={mediaData} userLists={userLists} />
         <ShowDetails mediaData={mediaData} />
       </div>

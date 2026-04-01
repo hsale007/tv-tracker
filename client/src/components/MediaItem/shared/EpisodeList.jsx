@@ -123,7 +123,7 @@ export default function EpisodeList({ mediaData, season, slug }) {
                   </div>
                   <div className="flex flex-col text-[.93rem]">
                     <p className="text-content font-heading font-bold font-offset truncate text-lg">
-                      {e.episodeNumber}. {e.name}
+                      {e.episodeNumber}. {e.title}
                     </p>
                     <p className="text-muted font-content font-offset truncate text-md -mt-1">
                       {convertDate(e.airDate)}
