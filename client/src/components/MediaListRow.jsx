@@ -33,6 +33,8 @@ export default function MediaListRow({
 
   const isUserList = list.type === "watchlist" || list.type === "favorites";
 
+  if (isCollapsed === null) return null;
+
   return (
     <div className="flex flex-col gap-2 group/row w-full px-15">
       <div className={`flex gap-3  items-center justify-between`}>
