@@ -2,7 +2,7 @@ import { useCollectionList } from "../../../hooks/useDiscover.js";
 import LoadingSpinner from "../../LoadingSpinner.jsx";
 import CollectionListRow from "./CollectionListRow.jsx";
 
-export default function CollectionList({ collection, userLists }) {
+export default function CollectionList({ collection, userLists, slug }) {
   const collectionList = useCollectionList(collection.id);
 
   if (collectionList.isLoading)
@@ -18,7 +18,7 @@ export default function CollectionList({ collection, userLists }) {
   return (
     <>
       {list && list.listItems.length > 0 ? (
-        <CollectionListRow list={list} userLists={userLists} />
+        <CollectionListRow list={list} userLists={userLists} slug={slug} />
       ) : null}
     </>
   );

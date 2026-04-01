@@ -78,10 +78,9 @@ export default function Search() {
 
       {searchParams.get("query") === "" && (
         <>
-          <h2 className="text-3xl text-primary font-heading font-bold ml-14 -mb-8">
+          <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
             {trendingSearches.data?.data?.title}
           </h2>
-
           <MultiPageListItems
             listData={{
               listItems: trendingSearches.data?.data.listItems,

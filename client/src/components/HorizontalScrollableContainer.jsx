@@ -1,5 +1,6 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { forwardRef, useEffect } from "react";
+import { forwardRef } from "react";
+import LoadingSpinnerPage from "../pages/LoadingSpinnerPage";
 
 function HorizontalScrollableContainerComponent(
   {
