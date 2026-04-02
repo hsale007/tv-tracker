@@ -1,5 +1,5 @@
 import { toast } from "react-hot-toast";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 function successToast(message, icon = "✔") {
   toast(message, {
@@ -29,7 +29,8 @@ function errorToast(message, icon = "🚫") {
   });
 }
 
-function loginToast() {
+function loginToast(location) {
+  console.log(location);
   toast.custom((t) => (
     <div
       className={`${
@@ -42,8 +43,10 @@ function loginToast() {
           Please{" "}
           <Link
             onClick={() => toast.dismiss(t.id)}
-            className="underline italic font-extrabold"
+            className="underline italic"
             to={"/login"}
+            state={{ from: location }}
+            replace
           >
             login
           </Link>{" "}

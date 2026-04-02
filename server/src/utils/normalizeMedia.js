@@ -210,7 +210,7 @@ const normalizeShowSeasons = (seasons, episodes) => {
             }),
           ),
           id,
-          name,
+          title: name,
           overview,
           runtime,
           seasonNumber: season_number,

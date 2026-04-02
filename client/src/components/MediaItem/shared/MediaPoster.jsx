@@ -1,14 +1,33 @@
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 
-export default function MediaPoster({ mediaData }) {
+export default function MediaPoster({ mediaData, type }) {
+  const posterConfig = {
+    episode: {
+      key: "stillPath",
+      ratio: "aspect-[16/9]",
+      width: "max-w-[500px]",
+    },
+    show: {
+      key: "posterPath",
+      ratio: "aspect-2/3",
+      width: "max-w-[350px]",
+    },
+    movie: {
+      key: "posterPath",
+      ratio: "aspect-2/3",
+      width: "max-w-[350px]",
+    },
+  };
+
+  const config = posterConfig[type];
   return (
-    <div className="max-w-[350px]">
-      {mediaData.posterPath ? (
-        <figure className="rounded-2xl max-w-[350px]">
+    <div className={`my-auto ${config.width}`}>
+      {mediaData[config.key] ? (
+        <figure className={`my-auto ${config.ratio} rounded-2xl`}>
           <img
-            src={`https://image.tmdb.org/t/p/w500/${mediaData.posterPath}`}
-            alt={`Profile Image of ${mediaData.name}`}
-            className="w-[350px]  rounded-2xl block"
+            src={`https://image.tmdb.org/t/p/w500/${mediaData[config.key]}`}
+            alt={`Image of ${mediaData.title}`}
+            className="w-full h-auto block rounded-2xl object-cover"
           />
         </figure>
       ) : (

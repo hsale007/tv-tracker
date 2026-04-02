@@ -28,7 +28,7 @@ export default function EpisodeInfo({ episodeData, mediaData, showLink }) {
         <div className="flex flex-col">
           <div className="text-content font-heading text-3xl tracking-wider flex gap-3 ">
             <h2 className="font-bold">
-              {episodeData.name}{" "}
+              {episodeData.title}{" "}
               {`${episodeData.airDate ? `(${new Date(episodeData.airDate).getFullYear()})` : ""}`}
             </h2>
           </div>

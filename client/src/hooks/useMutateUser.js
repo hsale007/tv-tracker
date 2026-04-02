@@ -15,7 +15,7 @@ function handleSuccess() {
   return (data) => {
     queryClient.setQueryData(["auth", "whoami"], data);
     setUser(data.data);
-    navigate(location.state?.from?.pathname || "/");
+    navigate(location.state?.from?.pathname || "/", { replace: true });
   };
 }
 
