@@ -3,7 +3,6 @@ import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeList from "../shared/EpisodeList";
-import { generateSlug } from "../../../utils/generateSlug";
 
 export default function ShowItem({ mediaData, userLists, slug }) {
   return (

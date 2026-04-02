@@ -1,6 +1,6 @@
 import MediaCardIcons from "./MediaCardIcons";
 import { useState, useRef } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import useToggleWatchlist from "../hooks/useToggleWatchlist";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
@@ -20,7 +20,7 @@ export default function MediaCard({ item, userLists }) {
 
   function handleToggleList(slug) {
     if (!userLists) {
-      loginToast();
+      loginToast(location);
       return;
     }
     toggleList(slug);

@@ -4,29 +4,26 @@ export default function MediaPoster({ mediaData, type }) {
   const posterConfig = {
     episode: {
       key: "stillPath",
-      ratio: "16/9",
-      width: "500px",
+      ratio: "aspect-[16/9]",
+      width: "max-w-[500px]",
     },
     show: {
       key: "posterPath",
-      ratio: "2/3",
-      width: "350px",
+      ratio: "aspect-2/3",
+      width: "max-w-[350px]",
     },
     movie: {
       key: "posterPath",
-      ratio: "2/3",
-      width: "350px",
+      ratio: "aspect-2/3",
+      width: "max-w-[350px]",
     },
   };
 
   const config = posterConfig[type];
-  console.log(mediaData.type);
   return (
-    <div className={`my-auto max-w-[${config.width}]`}>
+    <div className={`my-auto ${config.width}`}>
       {mediaData[config.key] ? (
-        <figure
-          className={`my-auto aspect-${mediaData[config.ratio]} rounded-2xl w-full`}
-        >
+        <figure className={`my-auto ${config.ratio} rounded-2xl`}>
           <img
             src={`https://image.tmdb.org/t/p/w500/${mediaData[config.key]}`}
             alt={`Image of ${mediaData.title}`}

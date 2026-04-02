@@ -2,15 +2,18 @@ import { convertDate, timeConverter } from "../../../utils/converters";
 import { useListStatus } from "../../../hooks/useListStatus";
 import MediaItemIcons from "../shared/MediaItemicons";
 import useToggleWatchlist from "../../../hooks/useToggleWatchlist";
+import { loginToast } from "../../../helpers/toast";
+import { useLocation } from "react-router";
 
 export default function MovieInfo({ mediaData, userLists }) {
   const cast = mediaData.cast;
   const { listStatus, toggleList } = useListStatus(userLists, mediaData);
   const { mutate } = useToggleWatchlist();
+  const location = useLocation();
 
   function handleToggleList(slug) {
     if (!userLists) {
-      loginToast();
+      loginToast(location);
       return;
     }
     toggleList(slug);
