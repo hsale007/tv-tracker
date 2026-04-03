@@ -14,6 +14,7 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
+    remember: false,
   });
 
   const errorMessages = {
@@ -40,6 +41,7 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
     e.preventDefault();
     setError(null);
     const results = validateFormData(userLoginSchema, formData);
+    console.log(results);
     if (results.success) loginUser(results.data);
     else setError(results.error);
   }
@@ -62,7 +64,7 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
                 size={30}
               />
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
                 type="text"
                 name="email"
                 id="email"
@@ -92,7 +94,7 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
                 size={30}
               />
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
                 type="password"
                 name="password"
                 id="password"
@@ -112,14 +114,22 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
             <input
               type="checkbox"
               id="remember"
+              name="remember"
               className="w-5 h-5 rounded-sm cursor-pointer appearance-none bg-background-secondary border peer/remember relative"
+              checked={formData.remember}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  remember: e.target.checked,
+                }))
+              }
             />
             <FaCheck
               className="peer-checked/remember:visible invisible text-primary absolute pointer-events-none w-4 h-4 ml-0.5"
               size={18}
             />
             <label htmlFor="remember" className="block cursor-pointer">
-              Remember me for 30 days
+              Remember me
             </label>
           </div>
           <button

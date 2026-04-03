@@ -88,7 +88,7 @@ async function register(req, res) {
 }
 
 async function login(req, res) {
-  const { email, password } = req.body;
+  const { email, password, remember } = req.body;
   try {
     const findUser = await prisma.user.findUnique({ where: { email: email } });
     if (!findUser)
@@ -104,7 +104,7 @@ async function login(req, res) {
         errors: [{ message: "Invalid credentials provided" }],
       });
 
-    const token = generateToken(findUser.id, res);
+    const token = generateToken(findUser.id, res, remember);
     res.status(200).json({
       message: "User logged in",
       data: {
