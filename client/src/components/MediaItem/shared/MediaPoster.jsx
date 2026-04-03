@@ -23,7 +23,9 @@ export default function MediaPoster({ mediaData, type }) {
   return (
     <div className={`my-auto ${config.width}`}>
       {mediaData[config.key] ? (
-        <figure className={`my-auto ${config.ratio} rounded-2xl`}>
+        <figure
+          className={`my-auto ${config.ratio} w-full bg-gray-950 rounded-2xl`}
+        >
           <img
             src={`https://image.tmdb.org/t/p/w500/${mediaData[config.key]}`}
             alt={`Image of ${mediaData.title}`}

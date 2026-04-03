@@ -34,12 +34,12 @@ export default function ShowDetails({ mediaData }) {
             <DetailsContentBasic content={mediaData.status} />
           </DetailsRow>
         )}
-        {mediaData.seasonCount && (
+        {mediaData.seasonCount !== 0 && (
           <DetailsRow title={"Seasons"}>
             <DetailsContentBasic content={mediaData.seasonCount} />
           </DetailsRow>
         )}
-        {mediaData.episodeCount && (
+        {mediaData.episodeCount !== 0 && (
           <DetailsRow title={"Episodes"}>
             <DetailsContentBasic content={mediaData.episodeCount} />
           </DetailsRow>
