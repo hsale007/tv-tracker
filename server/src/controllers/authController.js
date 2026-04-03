@@ -1,8 +1,8 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
 import { generateToken } from "../utils/generateToken.js";
-import passport from "passport";
 import "../strategies/google.js";
+import { defaultUserSettings } from "../constants/defaultSettings.js";
 
 async function register(req, res) {
   const { username, email, password } = req.body;
@@ -60,9 +60,13 @@ async function register(req, res) {
             },
           ],
         },
+        userSettings: {
+          create: defaultUserSettings,
+        },
       },
       include: {
         lists: true,
+        userSettings: true,
       },
     });
 

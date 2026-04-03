@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "backfill:settings": "node src/scripts/backfillUserSettings.js"
   },
   "keywords": [],
   "author": "",
