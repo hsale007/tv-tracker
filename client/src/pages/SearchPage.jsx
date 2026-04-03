@@ -8,7 +8,7 @@ import { errorToast } from "../helpers/toast.jsx";
 import { sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/MultiPageListItems.jsx";
 
-export default function Search() {
+export default function SearchPage() {
   const [page, setPage] = useState(1);
   const [searchParams, setSearchParams] = useSearchParams({});
   const [isSearched, setIsSearched] = useState("");
@@ -49,7 +49,10 @@ export default function Search() {
   }, [debouncedQuery]);
 
   useEffect(() => {
-    if (isSearched !== debouncedQuery) resetResults.current = true;
+    console.log("Is searched: ", isSearched);
+    console.log("debounded query: ", debouncedQuery);
+    if (isSearched && isSearched !== debouncedQuery)
+      resetResults.current = true;
   }, [debouncedQuery, isSearched]);
 
   return (
@@ -59,24 +62,29 @@ export default function Search() {
         setSearchParams={setSearchParams}
         isLoading={searchResults.isLoading}
       />
-      <MultiPageListItems
-        listData={{
-          listItems: sortByPopularity(searchResults.data?.data.listItems),
-          isLoading: searchResults.isLoading,
-          hasMore: searchResults.data?.data.hasMore || false,
-        }}
-        setPage={setPage}
-        resetResults={resetResults}
-      />
-      {!searchResults.isLoading && searchResults.data?.data.length === 0 && (
-        <div className="flex justify-center">
-          <p className="text-content font-content text-xl">
-            No search results for query "{debouncedQuery}"
-          </p>
-        </div>
+      {searchParams.get("query") !== "" && (
+        <MultiPageListItems
+          listData={{
+            listItems: sortByPopularity(searchResults.data?.data.listItems),
+            isLoading: searchResults.isLoading,
+            hasMore: searchResults.data?.data.hasMore || false,
+          }}
+          setPage={setPage}
+          resetResults={resetResults}
+        />
       )}
 
-      {searchParams.get("query") === "" && (
+      {!searchResults.isLoading &&
+        searchResults.data?.data.listItems.length === 0 &&
+        page === 1 && (
+          <div className="flex justify-center">
+            <p className="text-content font-content text-xl">
+              No search results for query "{debouncedQuery}"
+            </p>
+          </div>
+        )}
+
+      {searchParams.get("query") === "" && !isSearched && (
         <>
           <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
             {trendingSearches.data?.data?.title}

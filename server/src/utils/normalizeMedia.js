@@ -14,22 +14,30 @@ function normalizeType(type) {
       : type;
 }
 
+const filterList = (listItems) => {
+  return listItems.filter(
+    (item) => item.type === "show" || item.type === "movie",
+  );
+};
+
 function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   if (!listItems) return {};
-  return listItems.map((item) => ({
-    id: item.id,
-    title: item.title || item.name,
-    type:
-      mediaType === "multi"
-        ? normalizeType(item.media_type)
-        : normalizeType(mediaType),
-    releaseDate: item.release_date || item.first_air_date,
-    posterPath: item.poster_path,
-    backdropPath: item.backdrop_path,
-    popularity: item.popularity || null,
-    originCountry:
-      item.origin_country?.length > 0 ? item.origin_country[0] : null,
-  }));
+  return filterList(
+    listItems.map((item) => ({
+      id: item.id,
+      title: item.title || item.name,
+      type:
+        mediaType === "multi"
+          ? normalizeType(item.media_type)
+          : normalizeType(mediaType),
+      releaseDate: item.release_date || item.first_air_date,
+      posterPath: item.poster_path,
+      backdropPath: item.backdrop_path,
+      popularity: item.popularity || null,
+      originCountry:
+        item.origin_country?.length > 0 ? item.origin_country[0] : null,
+    })),
+  );
 }
 
 const getAgeRatingMovie = (releaseDate, certifications, originCountry) => {
