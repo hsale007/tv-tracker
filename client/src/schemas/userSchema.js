@@ -38,5 +38,6 @@ const userLoginSchema = z.object({
     .min(4, "Please enter a valid email address")
     .max(254, "Email must not be between 4 and 254 characters"),
   password: z.string().nonempty(),
+  remember: z.boolean().optional(),
 });
 export { userLoginSchema, userRegistrationSchema };
