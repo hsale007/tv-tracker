@@ -41,7 +41,6 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
     e.preventDefault();
     setError(null);
     const results = validateFormData(userLoginSchema, formData);
-    console.log(results);
     if (results.success) loginUser(results.data);
     else setError(results.error);
   }

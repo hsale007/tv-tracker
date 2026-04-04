@@ -22,7 +22,6 @@ export default function MovieDetails({ mediaData }) {
         item.job?.toLowerCase() === "screenplay",
     )
     .map((w) => w.name);
-  console.log(mediaData);
   return (
     <div className="flex flex-col gap-4 max-w-[400px]">
       <h1 className="font-heading text-content border-b-2 border-b-primary font-bold text-xl tracking-wider">

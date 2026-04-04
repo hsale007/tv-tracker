@@ -79,9 +79,12 @@ async function register(req, res) {
     res.status(201).json({
       message: "User created successfully",
       data: {
-        id: user.id,
-        email: user.email,
-        username: user.username,
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+        },
+        settings: user.userSettings,
         lists: user.lists,
       },
     });
@@ -94,7 +97,12 @@ async function register(req, res) {
 async function login(req, res) {
   const { email, password, remember } = req.body;
   try {
-    const findUser = await prisma.user.findUnique({ where: { email: email } });
+    const findUser = await prisma.user.findUnique({
+      where: { email: email },
+      include: {
+        userSettings: true,
+      },
+    });
     if (!findUser)
       return res.status(401).json({
         message: "Validation failed",
@@ -112,9 +120,12 @@ async function login(req, res) {
     res.status(200).json({
       message: "User logged in",
       data: {
-        id: findUser.id,
-        email: findUser.email,
-        username: findUser.username,
+        user: {
+          id: findUser.id,
+          email: findUser.email,
+          username: findUser.username,
+        },
+        settings: findUser.userSettings,
       },
     });
   } catch (error) {
@@ -136,14 +147,31 @@ async function whoami(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   try {
-    const findUser = await prisma.user.findUnique({ where: { id: id } });
+    const findUser = await prisma.user.findUnique({
+      where: {
+        id: id,
+      },
+      include: {
+        userSettings: true,
+      },
+    });
     if (!findUser) return res.status(401).json({ message: "Unauthorized" });
+    const {
+      id: settingsId,
+      userId,
+      createdAt,
+      updatedAt,
+      ...settings
+    } = findUser.userSettings;
     return res.status(200).json({
       message: "User is logged in",
       data: {
-        id: findUser.id,
-        email: findUser.email,
-        username: findUser.username,
+        user: {
+          id: findUser.id,
+          email: findUser.email,
+          username: findUser.username,
+        },
+        settings,
       },
     });
   } catch (error) {

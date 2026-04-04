@@ -9,7 +9,7 @@ export default function useAuthRedirect() {
   const userAuth = useAuth();
 
   useEffect(() => {
-    if (userAuth.data?.data) {
+    if (userAuth.data?.data.user) {
       navigate(location.state?.from?.pathname || "/lists/me/lists", {
         replace: true,
       });

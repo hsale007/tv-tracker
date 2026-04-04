@@ -12,7 +12,6 @@ export default function MultiPageListItems({
   const [listItems, setListItems] = useState([]);
   const loadingRef = useRef(false);
   const userLists = useUserLists();
-  console.log(hasMore, resetResults);
   useEffect(() => {
     if (listData.isLoading || !listData.listItems) return;
 

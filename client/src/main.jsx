@@ -16,6 +16,7 @@ import UserListsPage from "./pages/UserListsPage.jsx";
 import UserList from "./pages/UserList.jsx";
 import ErrorPage from "./pages/ErrorPage.jsx";
 import LoginSuccess from "./components/LoginSuccess.jsx";
+import { UserSettingsProvider } from "./contexts/UserSettings.jsx";
 
 const router = createBrowserRouter([
   {
@@ -93,9 +94,11 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <UserProvider>
-        <RouterProvider router={router}>
-          <App />
-        </RouterProvider>
+        <UserSettingsProvider>
+          <RouterProvider router={router}>
+            <App />
+          </RouterProvider>
+        </UserSettingsProvider>
       </UserProvider>
     </QueryClientProvider>
   </StrictMode>,
