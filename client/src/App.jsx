@@ -1,10 +1,10 @@
 import { Outlet, ScrollRestoration } from "react-router";
-import Navbar from "./components/Navbar.jsx";
 import { Toaster } from "react-hot-toast";
+import Navbar from "./components/Navbar/Navbar.jsx";
 
 function App() {
   return (
-    <div className="min-h-screen bg-background dark">
+    <div className="min-h-screen bg-background app">
       <Toaster position="bottom-right" reverseOrder={false} />
       <ScrollRestoration />
       <Navbar />

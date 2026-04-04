@@ -6,7 +6,7 @@ import { UserSettingsContext } from "../contexts/UserSettings";
 
 export default function useAuth() {
   const { setUser } = useContext(UserContext);
-  const { setUserSettings } = useContext(UserSettingsContext);
+  const { userSettings, setUserSettings } = useContext(UserSettingsContext);
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["auth", "whoami"],
     queryFn: getUser,
@@ -18,7 +18,7 @@ export default function useAuth() {
   useEffect(() => {
     if (!isLoading && !error && data) {
       setUser(data.data?.user);
-      setUserSettings(data.data?.settings);
+      if (!userSettings) setUserSettings(data.data?.settings);
     }
   }, [data]);
 

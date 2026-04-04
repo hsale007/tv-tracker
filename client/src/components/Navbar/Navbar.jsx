@@ -2,12 +2,11 @@ import { Link, useLocation } from "react-router";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
 import { VscListSelection } from "react-icons/vsc";
-import { LuLogOut } from "react-icons/lu";
-import { CgProfile } from "react-icons/cg";
 import { MdAutoAwesome } from "react-icons/md";
 import { useContext, useEffect, useState } from "react";
-import { UserContext } from "../contexts/UserContext";
-import { useLogout } from "../hooks/useMutateUser";
+import { UserContext } from "../../contexts/UserContext";
+import { useLogout } from "../../hooks/useMutateUser";
+import DropDownItems from "./DropDownItems";
 
 export default function Navbar() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -51,33 +50,11 @@ export default function Navbar() {
             </div>
           </Link>
           {user ? (
-            <div
-              className="relative group/profile"
-              onMouseEnter={() => setIsProfileOpen(true)}
-              onMouseLeave={() => setIsProfileOpen(false)}
-            >
-              <Link to={"/lists/me/lists"}>
-                <div className="flex flex-col gap-2 justify-center items-center h-full group-hover/profile:text-primary">
-                  <CgProfile size={20} />
-                  <span>Profile</span>
-                </div>
-              </Link>
-              {isProfileOpen && (
-                <div className="absolute w-48 bg-background-dropdown text-primary right-[50%] translate-x-[50%] flex items-center justify-center flex-col border rounded-lg">
-                  <div className="font-content text-content flex gap-4 w-full text-lg justify-between px-2 py-1">
-                    <div className="overflow-hidden text-ellipsis w-[90%]">
-                      <span>{user.username}</span>
-                    </div>
-                    <button
-                      className="hover:text-primary cursor-pointer"
-                      onClick={handeLogout}
-                    >
-                      <LuLogOut />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <DropDownItems
+              user={user}
+              logout={handeLogout}
+              profileDropdown={{ isProfileOpen, setIsProfileOpen }}
+            />
           ) : (
             <div className="h-full flex items-center">
               <Link to={"/login"}>
