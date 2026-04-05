@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { FaChevronCircleDown } from "react-icons/fa";
 import useScrollContainer from "../../../hooks/useScrollContainer";
 import useCollapsibleState from "../../../hooks/useCollapsibleState";
@@ -8,10 +8,8 @@ import HorizontalScrollableContainer from "../../HorizontalScrollableContainer";
 import { convertDate, timeConverter } from "../../../utils/converters";
 import { GoDotFill } from "react-icons/go";
 import SeasonDropdown from "./SeasonDropdown";
-import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { Link } from "react-router";
 import { generateSlug } from "../../../utils/generateSlug";
-import { UserSettingsContext } from "../../../contexts/UserSettings";
 import MediaPoster from "./MediaPoster";
 
 export default function EpisodeList({ mediaData, season, slug, isBlured }) {

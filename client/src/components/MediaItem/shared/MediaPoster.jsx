@@ -52,8 +52,12 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
           )}
         </>
       ) : (
-        <div className="bg-gray-950 aspect-2/3 rounded-2xl flex justify-center items-center">
-          <div className="flex items-center justify-between gap-1 max-w-full overflow-hidden">
+        <div
+          className={`bg-gray-950 rounded-2xl flex justify-center items-center w-full h-auto ${config.ratio}`}
+        >
+          <div
+            className={`flex items-center justify-between gap-1 overflow-hidden`}
+          >
             <PiTelevisionBold size={26} className="text-content" />
             <h1 className="text-xl font-bold text-branding font-branding">
               Tracker
