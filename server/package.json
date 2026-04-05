@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "backfill:settings": "node src/scripts/backfillUserSettings.js"
+    "backfill:settings": "node src/scripts/backfillUserSettings.js",
+    "reset:settings": "node src/scripts/resetUserSettings.js"
   },
   "keywords": [],
   "author": "",

@@ -45,7 +45,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
     switch (key) {
       case "theme":
         let theme = value === true ? "dark" : "light";
-        localStorage.setItem(`theme_${user ? user.id : "guest"}`, theme);
+        localStorage.setItem(`theme`, theme);
         setUserSettings((prev) => ({
           ...prev,
           theme,
@@ -53,9 +53,26 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
         updateUserSettings({ theme });
         break;
       case "spoilerSettings":
-        let spoilers = value === true ? "full" : "none";
-        if (spoilers === "full") return true;
-        return false;
+        let spoilerLevel = value === true ? "full" : "none";
+        const newSpoilerSettings = Object.keys(
+          userSettings.spoilerSettings,
+        ).map((setting) => ({
+          [setting]: value,
+        }));
+        setUserSettings((prev) => ({
+          ...prev,
+          spoilerSettings: {
+            ...Object.assign({}, ...newSpoilerSettings),
+            spoilerLevel,
+          },
+        }));
+        updateUserSettings({
+          spoilerSettings: {
+            ...Object.assign({}, ...newSpoilerSettings),
+            spoilerLevel,
+          },
+        });
+        break;
     }
   };
 

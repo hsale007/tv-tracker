@@ -1,16 +1,11 @@
 const defaultSpoilerSettings = {
-  hideEpisodeImage: {
-    name: "Hide Unwatched Episode Images",
-    value: false,
-  },
-  hideEpisodeOverview: {
-    name: "Hide Unwatched Episode Overview",
-    value: false,
-  },
+  hideEpisodeImage: false,
+  hideEpisodeOverview: false,
   spoilerLevel: "none",
 };
 
 const defaultUserSettings = {
+  theme: "system",
   spoilerSettings: defaultSpoilerSettings,
 };
 

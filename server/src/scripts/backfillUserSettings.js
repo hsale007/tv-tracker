@@ -1,8 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { defaultUserSettings } from "../constants/defaultSettings.js";
 
-console.log(defaultUserSettings);
-
 async function main() {
   const usersWithoutSettings = await prisma.user.findMany({
     where: {

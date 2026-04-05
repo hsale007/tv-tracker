@@ -1,8 +1,15 @@
 import { convertDate, timeConverter } from "../../../utils/converters";
 import { Link } from "react-router";
 import { IoArrowBack } from "react-icons/io5";
+import { useState } from "react";
 
-export default function EpisodeInfo({ episodeData, mediaData, showLink }) {
+export default function EpisodeInfo({
+  episodeData,
+  mediaData,
+  showLink,
+  isRedacted,
+}) {
+  const [isUnredacted, setIsUnRedacted] = useState(false);
   const director = episodeData.crew
     .filter((crew) => crew.job.toLowerCase() === "director")
     .map((director) => director.name)
@@ -63,9 +70,33 @@ export default function EpisodeInfo({ episodeData, mediaData, showLink }) {
           <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">
             Overview
           </h3>
-          <p className="text-content font-content text-md">
-            {episodeData.overview}
-          </p>
+          <div className="flex items-center justify-center relative">
+            {isRedacted && isUnredacted && (
+              <button
+                className="absolute cursor-pointer -bottom-6 left-0 opacity-70 text-[0.82rem] hover:opacity-100"
+                onClick={() => setIsUnRedacted(false)}
+              >
+                <span className="text-content font-content text-md hover:text-primary transition-all ">
+                  Hide Overview
+                </span>
+              </button>
+            )}
+            <p
+              className={`text-content font-content text-md transition-all duration-300 ${isRedacted && !isUnredacted && "bg-black text-transparent px-1 rounded cursor-pointer"}`}
+            >
+              {episodeData.overview}
+            </p>
+            {isRedacted && !isUnredacted && (
+              <button
+                className="absolute cursor-pointer"
+                onClick={() => setIsUnRedacted(true)}
+              >
+                <span className="text-content font-content text-md hover:text-primary transition-all ">
+                  Click to reveal episode overview
+                </span>
+              </button>
+            )}
+          </div>
         </div>
         {/* <div className="mt-auto">
           <MediaItemIcons
