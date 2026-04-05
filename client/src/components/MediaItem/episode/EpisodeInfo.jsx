@@ -1,7 +1,7 @@
 import { convertDate, timeConverter } from "../../../utils/converters";
 import { Link } from "react-router";
 import { IoArrowBack } from "react-icons/io5";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function EpisodeInfo({
   episodeData,
@@ -10,10 +10,16 @@ export default function EpisodeInfo({
   isRedacted,
 }) {
   const [isUnredacted, setIsUnRedacted] = useState(false);
+
+  useEffect(() => {
+    setIsUnRedacted(false);
+  }, [episodeData.id]);
+
   const director = episodeData.crew
     .filter((crew) => crew.job.toLowerCase() === "director")
     .map((director) => director.name)
     .join(", ");
+
   return (
     <>
       <div className="flex flex-col gap-6 mt-1 max-w-[750px]">
@@ -82,7 +88,7 @@ export default function EpisodeInfo({
               </button>
             )}
             <p
-              className={`text-content font-content text-md transition-all duration-300 ${isRedacted && !isUnredacted && "bg-black text-transparent px-1 rounded cursor-pointer"}`}
+              className={`text-content font-content text-md transition-all duration-300 ${isRedacted && !isUnredacted && "bg-black text-transparent px-1 rounded cursor-pointer select-none"}`}
             >
               {episodeData.overview}
             </p>

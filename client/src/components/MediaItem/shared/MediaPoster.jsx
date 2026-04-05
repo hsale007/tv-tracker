@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 
 export default function MediaPoster({ mediaData, type, isBlured = false }) {
   const [isUnblurImage, setIsUnblurImage] = useState(false);
+
+  useEffect(() => {
+    if (type !== "episode") return;
+    setIsUnblurImage(false);
+  }, [mediaData.id]);
 
   const posterConfig = {
     episode: {
@@ -22,7 +27,7 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
     },
   };
 
-  const shouldBlur = isBlured && type === "episode";
+  const shouldBlur = isBlured && type === "episode" && !isUnblurImage;
 
   const config = posterConfig[type];
   return (
@@ -35,7 +40,7 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
             <img
               src={`https://image.tmdb.org/t/p/w500/${mediaData[config.key]}`}
               alt={`Image of ${mediaData.title}`}
-              className={`w-full h-auto block rounded-2xl object-cover transition-all duration-300 ${shouldBlur === true && !isUnblurImage ? "blur-xl scale-105" : ""}`}
+              className={`w-full h-auto block rounded-2xl object-cover transition-all duration-300 ${shouldBlur ? "blur-xl scale-105" : ""}`}
             />
           </figure>
           {shouldBlur && (
