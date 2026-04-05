@@ -8,6 +8,7 @@ import authRouter from "./routes/authRoutes.js";
 import listRouter from "./routes/listRoutes.js";
 import discoveryRouter from "./routes/discoveryRoutes.js";
 import searchRouter from "./routes/searchRoutes.js";
+import userSettingRouter from "./routes/userSettingsRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -19,6 +20,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/lists", listRouter);
 app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
+app.use("/api/user/settings", userSettingRouter);
 
 app.use((err, req, res, next) => {
   console.error(err);

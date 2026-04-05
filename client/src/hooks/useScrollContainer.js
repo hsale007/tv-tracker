@@ -6,8 +6,6 @@ export default function useScrollContainer(scrollContainer, id, data) {
 
   useEffect(() => {
     if (!scrollContainer.current) return;
-    console.log("in here");
-    console.log(id);
     if (!id) return setHasOverFlow(true);
     setTimeout(() => {
       scrollRow(getScrollPosition(id));

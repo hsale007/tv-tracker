@@ -8,7 +8,12 @@ import { useNavigate } from "react-router";
 import { generateSlug } from "../../../utils/generateSlug";
 import mergeAndDedupe from "../../../utils/mergeAndDedupe";
 
-export default function EpisodeItem({ mediaData, season, episode }) {
+export default function EpisodeItem({
+  mediaData,
+  season,
+  episode,
+  userSettings,
+}) {
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
   );
@@ -29,7 +34,11 @@ export default function EpisodeItem({ mediaData, season, episode }) {
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
-        <MediaPoster mediaData={episodeData} type={"episode"} />
+        <MediaPoster
+          mediaData={episodeData}
+          type={"episode"}
+          isBlured={userSettings.spoilerSettings.hideEpisodeImage}
+        />
         <EpisodeInfo
           episodeData={episodeData}
           showLink={`${mediaData.type}/${slug}`}
@@ -38,6 +47,7 @@ export default function EpisodeItem({ mediaData, season, episode }) {
             genres: mediaData.genres,
             ageRating: mediaData.ageRating,
           }}
+          isRedacted={userSettings.spoilerSettings.hideEpisodeOverview}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
       </div>
@@ -46,7 +56,12 @@ export default function EpisodeItem({ mediaData, season, episode }) {
         cast={mergeAndDedupe([...mediaData.cast, ...episodeData.guestStars])}
         slug={`${mediaData.id}-${episodeData.id}`}
       />
-      <EpisodeList mediaData={mediaData} season={parseInt(season)} />
+      <EpisodeList
+        mediaData={mediaData}
+        season={parseInt(season)}
+        slug={slug}
+        isBlured={userSettings.spoilerSettings.hideEpisodeImage}
+      />
     </>
   );
 }

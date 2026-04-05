@@ -4,7 +4,7 @@ import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeList from "../shared/EpisodeList";
 
-export default function ShowItem({ mediaData, userLists, slug }) {
+export default function ShowItem({ mediaData, userLists, slug, userSettings }) {
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
@@ -14,7 +14,11 @@ export default function ShowItem({ mediaData, userLists, slug }) {
       </div>
 
       <CastList cast={mediaData.cast} slug={slug} />
-      <EpisodeList mediaData={mediaData} slug={slug} />
+      <EpisodeList
+        mediaData={mediaData}
+        slug={slug}
+        isBlured={userSettings.spoilerSettings.hideEpisodeImage}
+      />
     </>
   );
 }

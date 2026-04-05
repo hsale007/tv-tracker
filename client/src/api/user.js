@@ -8,7 +8,7 @@ async function getUser() {
     }
     const data = await response.json();
     if (!response.ok) {
-      if (data) return { data: null };
+      if (data) return { data: { user: null } };
     }
     return data;
   } catch (error) {
@@ -97,4 +97,33 @@ async function logoutUser() {
   }
 }
 
-export { getUser, loginUser, registerUser, logoutUser };
+async function updateSettings(updatedSettings) {
+  try {
+    const response = await fetch("/api/user/settings", {
+      method: "PATCH",
+      headers: {
+        "Content-type": "application/json",
+      },
+      body: JSON.stringify(updatedSettings),
+    });
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (!response.ok || !data) {
+      const error = new Error(
+        data?.message || "Something went wrong. Please try again later",
+      );
+      error.status = response.status;
+      error.issues = data?.errors;
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export { getUser, loginUser, registerUser, logoutUser, updateSettings };

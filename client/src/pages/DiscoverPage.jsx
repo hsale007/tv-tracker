@@ -11,7 +11,7 @@ export default function DiscoverPage() {
   useEffect(() => {
     if (!userAuth.isLoading && localStorageKey === "")
       setLocalStorageKey(
-        `discoverRowPrefs_${userAuth.data?.data?.id || "guest"}`,
+        `discoverRowPrefs_${userAuth.data?.data.user?.id || "guest"}`,
       );
   }, [userAuth.isLoading]);
 

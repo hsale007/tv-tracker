@@ -4,9 +4,13 @@ import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";
 import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../utils/generateSlug";
+import { useContext } from "react";
+import { UserSettingsContext } from "../../contexts/UserSettings";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
   const userLists = useUserLists();
+  const { userSettings } = useContext(UserSettingsContext);
+
   if (userLists.isLoading) return <LoadingSpinnerPage />;
   const slug = generateSlug(mediaData.title, mediaData.id);
 
@@ -26,6 +30,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           episode={episode}
           userLists={userLists.data?.data}
           slug={slug}
+          userSettings={userSettings}
         />
       )}
       {mediaData.type === "show" && !season && (
@@ -33,6 +38,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           mediaData={mediaData}
           userLists={userLists.data?.data}
           slug={slug}
+          userSettings={userSettings}
         />
       )}
     </div>

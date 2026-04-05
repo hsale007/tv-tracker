@@ -1,5 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import { loginUser, logoutUser, registerUser } from "../api/user";
+import {
+  loginUser,
+  logoutUser,
+  registerUser,
+  updateSettings,
+} from "../api/user";
 import { useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,7 +19,7 @@ function handleSuccess() {
 
   return (data) => {
     queryClient.setQueryData(["auth", "whoami"], data);
-    setUser(data.data);
+    setUser(data.data.user);
     navigate(location.state?.from?.pathname || "/", { replace: true });
   };
 }
@@ -63,4 +68,13 @@ function useLogout() {
   return { mutate, error, isPending };
 }
 
-export { useLogin, useRegister, useLogout };
+function useUpdateUserSettings() {
+  const { mutate, error, isPending } = useMutation({
+    mutationFn: updateSettings,
+    onError: (error) => console.error(error),
+    retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
+  });
+  return { mutate, error, isPending };
+}
+
+export { useLogin, useRegister, useLogout, useUpdateUserSettings };

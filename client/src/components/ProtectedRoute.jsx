@@ -11,7 +11,7 @@ export default function ProtectedRoute({ children }) {
   const location = useLocation();
 
   useEffect(() => {
-    if (!userAuth.isLoading && !userAuth.data?.data) {
+    if (!userAuth.isLoading && !userAuth.data?.data.user) {
       navigate("/login", { state: { from: location } });
       toast.dismiss();
       errorToast(`You must be logged in to view this page`);

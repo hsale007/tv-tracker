@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { getUser } from "../api/user";
+import { UserSettingsContext } from "../contexts/UserSettings";
 
 export default function useAuth() {
   const { setUser } = useContext(UserContext);
+  const { userSettings, setUserSettings } = useContext(UserSettingsContext);
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["auth", "whoami"],
     queryFn: getUser,
@@ -14,7 +16,10 @@ export default function useAuth() {
   });
 
   useEffect(() => {
-    if (!isLoading && !error && data) setUser(data.data);
+    if (!isLoading && !error && data) {
+      setUser(data.data?.user);
+      if (!userSettings) setUserSettings(data.data?.settings);
+    }
   }, [data]);
 
   return { isLoading, isError, data, error };

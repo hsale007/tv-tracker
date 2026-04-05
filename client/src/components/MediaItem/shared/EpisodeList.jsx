@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { FaChevronCircleDown } from "react-icons/fa";
 import useScrollContainer from "../../../hooks/useScrollContainer";
 import useCollapsibleState from "../../../hooks/useCollapsibleState";
@@ -11,8 +11,10 @@ import SeasonDropdown from "./SeasonDropdown";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { Link } from "react-router";
 import { generateSlug } from "../../../utils/generateSlug";
+import { UserSettingsContext } from "../../../contexts/UserSettings";
+import MediaPoster from "./MediaPoster";
 
-export default function EpisodeList({ mediaData, season, slug }) {
+export default function EpisodeList({ mediaData, season, slug, isBlured }) {
   const scrollContainer = useRef(null);
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
@@ -94,29 +96,13 @@ export default function EpisodeList({ mediaData, season, slug }) {
               <Link
                 to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.id)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
               >
-                <div className="flex flex-col gap-2">
-                  <div className="relative">
-                    {e.stillPath ? (
-                      <figure className="aspect-[16/9] bg-black/20 snap-start rounded-xl w-[350px]">
-                        <img
-                          src={`https://image.tmdb.org/t/p/w500/${e.stillPath}`}
-                          className="w-full h-auto block rounded-2xl object-cover"
-                        />
-                      </figure>
-                    ) : (
-                      <div className="bg-gray-950 aspect-[16/9] rounded-2xl flex justify-center items-center w-[350px]">
-                        <div className="flex items-center justify-between gap-1 max-w-full overflow-hidden">
-                          <PiTelevisionBold
-                            size={26}
-                            className="text-content"
-                          />
-                          <h1 className="text-xl font-bold text-branding font-branding">
-                            Tracker
-                          </h1>
-                          <PiFilmReelFill size={26} className="text-content" />
-                        </div>
-                      </div>
-                    )}
+                <div className="flex flex-col gap-2 w-[350px]">
+                  <div className="relative overflow-hidden">
+                    <MediaPoster
+                      mediaData={e}
+                      type="episode"
+                      isBlured={isBlured}
+                    />
                     <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
                       {timeConverter(e.runtime)}
                     </p>

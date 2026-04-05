@@ -49,8 +49,6 @@ export default function SearchPage() {
   }, [debouncedQuery]);
 
   useEffect(() => {
-    console.log("Is searched: ", isSearched);
-    console.log("debounded query: ", debouncedQuery);
     if (isSearched && isSearched !== debouncedQuery)
       resetResults.current = true;
   }, [debouncedQuery, isSearched]);

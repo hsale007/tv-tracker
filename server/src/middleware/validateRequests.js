@@ -2,6 +2,7 @@ import * as z from "zod";
 
 function validateRequest(schema) {
   return (req, res, next) => {
+    console.log(req.body);
     const result = schema.safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({
