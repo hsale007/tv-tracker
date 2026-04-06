@@ -14,18 +14,20 @@ import MediaPoster from "./MediaPoster";
 export default function EpisodeList({ mediaData, season, slug, isBlured }) {
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
+  const [seasonData, setSeasonData] = useState(null);
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
 
   useEffect(() => {
-    if (season) setCurrSeason(season);
+    if (season) updateSeason(season);
   }, [season]);
 
-  const { hasOverFlow, calculateScroll, handleScroll, resetScrollPosition } =
-    useScrollContainer(
-      scrollContainer,
-      null,
-      mediaData.seasons.filter((season) => season.seasonNumber === currSeason),
+  function updateSeason(newSeason) {
+    setCurrSeason(newSeason);
+    setSeasonData(
+      mediaData.seasons.find((season) => season.seasonNumber === newSeason),
     );
+  }
+
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
@@ -65,9 +67,8 @@ export default function EpisodeList({ mediaData, season, slug, isBlured }) {
                   key={seasonNumber}
                   className="flex items-center text-lg justify-between cursor-pointer hover:text-primary"
                   onClick={() => {
-                    setCurrSeason(seasonNumber);
+                    updateSeason(seasonNumber);
                     setIsSeasonPickerOpen(false);
-                    resetScrollPosition();
                     if (isCollapsed) toggleCollapsed();
                   }}
                 >
