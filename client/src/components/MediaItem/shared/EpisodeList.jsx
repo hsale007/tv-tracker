@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { FaChevronCircleDown } from "react-icons/fa";
-import useScrollContainer from "../../../hooks/useScrollContainer";
 import useCollapsibleState from "../../../hooks/useCollapsibleState";
 import { useRef } from "react";
 import { TiArrowSortedDown } from "react-icons/ti";
@@ -13,17 +12,12 @@ import { generateSlug } from "../../../utils/generateSlug";
 import MediaPoster from "./MediaPoster";
 
 export default function EpisodeList({ mediaData, season, slug, isBlured }) {
-  const scrollContainer = useRef(null);
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
-
-  const { hasOverFlow, calculateScroll, handleScroll, resetScrollPosition } =
-    useScrollContainer(
-      scrollContainer,
-      null,
-      mediaData.seasons.filter((season) => season.seasonNumber === currSeason),
-    );
+  const seasonData = mediaData.seasons.filter(
+    (season) => season.seasonNumber === currSeason,
+  );
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
@@ -81,11 +75,8 @@ export default function EpisodeList({ mediaData, season, slug, isBlured }) {
       </div>
       <HorizontalScrollableContainer
         isCollapsed={isCollapsed}
-        hasOverFlow={hasOverFlow}
-        handleScroll={handleScroll}
-        calculateScroll={calculateScroll}
+        data={seasonData}
         type={"episode"}
-        ref={scrollContainer}
       >
         {mediaData.seasons
           .find((season) => season.seasonNumber === currSeason)
