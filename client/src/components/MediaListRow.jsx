@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import MediaCard from "./MediaCard.jsx";
 import {
   FaChevronCircleRight,
@@ -9,7 +8,6 @@ import {
 import { Link } from "react-router";
 import EmptyUserLists from "./EmptyUserLists.jsx";
 import useCollapsibleState from "../hooks/useCollapsibleState.js";
-import useScrollContainer from "../hooks/useScrollContainer.js";
 import HorizontalScrollableContianer from "./HorizontalScrollableContainer.jsx";
 
 export default function MediaListRow({
@@ -20,12 +18,6 @@ export default function MediaListRow({
   disabled,
   localStorageKey,
 }) {
-  const scrollContainer = useRef(null);
-  const { hasOverFlow, calculateScroll, handleScroll } = useScrollContainer(
-    scrollContainer,
-    list.slug,
-    list,
-  );
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
     list.slug,
@@ -85,10 +77,8 @@ export default function MediaListRow({
       {!(isUserList && list.listItems.length === 0) && (
         <HorizontalScrollableContianer
           isCollapsed={isCollapsed}
-          hasOverFlow={hasOverFlow}
-          handleScroll={handleScroll}
-          calculateScroll={calculateScroll}
-          ref={scrollContainer}
+          id={list.slug}
+          data={list}
         >
           {list.listItems.map((item) => (
             <MediaCard
