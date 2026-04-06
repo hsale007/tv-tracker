@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaChevronCircleDown } from "react-icons/fa";
 import useCollapsibleState from "../../../hooks/useCollapsibleState";
 import { useRef } from "react";
@@ -14,10 +14,20 @@ import MediaPoster from "./MediaPoster";
 export default function EpisodeList({ mediaData, season, slug, isBlured }) {
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
+  const [seasonData, setSeasonData] = useState(null);
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
-  const seasonData = mediaData.seasons.filter(
-    (season) => season.seasonNumber === currSeason,
-  );
+
+  useEffect(() => {
+    if (season) updateSeason(season);
+  }, [season]);
+
+  function updateSeason(newSeason) {
+    setCurrSeason(newSeason);
+    setSeasonData(
+      mediaData.seasons.find((season) => season.seasonNumber === newSeason),
+    );
+  }
+
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
@@ -57,9 +67,8 @@ export default function EpisodeList({ mediaData, season, slug, isBlured }) {
                   key={seasonNumber}
                   className="flex items-center text-lg justify-between cursor-pointer hover:text-primary"
                   onClick={() => {
-                    setCurrSeason(seasonNumber);
+                    updateSeason(seasonNumber);
                     setIsSeasonPickerOpen(false);
-                    resetScrollPosition();
                     if (isCollapsed) toggleCollapsed();
                   }}
                 >

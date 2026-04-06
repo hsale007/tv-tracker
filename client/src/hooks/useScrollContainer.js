@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
 import { addToScrollMemory, getScrollPosition } from "../utils/scrollMemory.js";
 
-export default function useScrollContainer(scrollContainer, id, data) {
+export default function useScrollContainer(
+  scrollContainer,
+  id,
+  data,
+  setIsScrolling,
+) {
   const [hasOverFlow, setHasOverFlow] = useState(false);
 
   useEffect(() => {
@@ -10,6 +15,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
       setTimeout(() => {
         scrollRow(getScrollPosition(id));
       }, 300);
+    else resetScrollPosition();
     const handleOverFlow = () => {
       setHasOverFlow(
         scrollContainer.current.scrollWidth >
@@ -30,20 +36,19 @@ export default function useScrollContainer(scrollContainer, id, data) {
     const containerWidth = container.clientWidth;
     const cardWidth = container.children[0].offsetWidth;
     const scrollAmount = Math.floor(containerWidth / cardWidth) * cardWidth;
-
     return scrollAmount;
   }
 
   function handleScroll(scrollAmount) {
     if (!scrollContainer?.current) return;
-
     const container = scrollContainer.current;
     if (id) {
       if (
         scrollAmount + getScrollPosition(id) > container.scrollWidth ||
         scrollAmount + getScrollPosition(id) < -2
-      )
+      ) {
         return;
+      }
       addToScrollMemory(id, scrollAmount);
     }
 

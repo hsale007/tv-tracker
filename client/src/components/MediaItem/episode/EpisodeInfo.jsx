@@ -23,8 +23,8 @@ export default function EpisodeInfo({
   return (
     <>
       <div className="flex flex-col gap-6 mt-1 max-w-[750px]">
-        <div className="flex gap-4 items-center">
-          <div className="flex group/breadcrumb">
+        <div className="flex gap-3 items-center text-[0.9rem]">
+          <div>
             <Link to={`/${showLink}`}>
               <div className="flex text-md gap-2 items-center font-heading text-content hover:text-primary">
                 <IoArrowBack className="" />
@@ -32,8 +32,14 @@ export default function EpisodeInfo({
               </div>
             </Link>
           </div>
+          <span className="text-content font-heading">/</span>
+
           <div className="flex gap-2 text-md text-content items-center font-heading">
-            <p>Season {episodeData.seasonNumber}</p>
+            <Link to={`/${showLink}/season/${episodeData.seasonNumber}`}>
+              <p className="hover:text-primary">
+                Season {episodeData.seasonNumber}
+              </p>
+            </Link>
             <span className="font-bold text-lg">·</span>
             <p>Episode {episodeData.episodeNumber}</p>
           </div>

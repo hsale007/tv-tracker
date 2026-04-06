@@ -23,7 +23,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           slug={slug}
         />
       )}
-      {mediaData.type === "show" && season && (
+      {mediaData.type === "show" && season && episode && (
         <EpisodeItem
           mediaData={mediaData}
           season={season}
@@ -33,12 +33,13 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           userSettings={userSettings}
         />
       )}
-      {mediaData.type === "show" && !season && (
+      {mediaData.type === "show" && !episode && (
         <ShowItem
           mediaData={mediaData}
           userLists={userLists.data?.data}
           slug={slug}
           userSettings={userSettings}
+          season={season}
         />
       )}
     </div>

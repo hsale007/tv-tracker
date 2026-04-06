@@ -1,5 +1,5 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import useScrollContainer from "../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
@@ -10,8 +10,8 @@ function HorizontalScrollableContainer({
   id = null,
 }) {
   const scrollContainer = useRef(null);
+  const isScrollingRef = useRef(null);
 
-  console.log(id);
   const { hasOverFlow, calculateScroll, handleScroll } = useScrollContainer(
     scrollContainer,
     id,
@@ -30,6 +30,14 @@ function HorizontalScrollableContainer({
     },
   };
 
+  function handleScrollClick(scrollAmount) {
+    if (isScrollingRef.current) return;
+    handleScroll(scrollAmount);
+    isScrollingRef.current = setTimeout(() => {
+      isScrollingRef.current = null;
+    }, 300);
+  }
+
   return (
     <>
       <div
@@ -45,10 +53,8 @@ function HorizontalScrollableContainer({
         {hasOverFlow && (
           <div className="absolute -left-16 z-10">
             <button
-              className="cursor-pointer opacity-65 group-hover/row:opacity-100 "
-              onClick={() => {
-                handleScroll(-calculateScroll());
-              }}
+              className="cursor-pointer opacity-65 group-hover/row:opacity-100"
+              onClick={() => handleScrollClick(-calculateScroll())}
             >
               <FaChevronLeft size={40} className="mb-7 text-content" />
             </button>
@@ -58,10 +64,8 @@ function HorizontalScrollableContainer({
         {hasOverFlow && (
           <div className="absolute -right-16 z-10">
             <button
-              className="cursor-pointer opacity-65 group-hover/row:opacity-100 "
-              onClick={() => {
-                handleScroll(calculateScroll());
-              }}
+              className="cursor-pointer opacity-65 group-hover/row:opacity-100"
+              onClick={() => handleScrollClick(calculateScroll())}
             >
               <FaChevronRight size={40} className="mb-7 text-content" />
             </button>

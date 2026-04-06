@@ -22,7 +22,11 @@ import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <App />,
+    element: (
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
+    ),
     errorElement: <ErrorPage />,
     children: [
       {
@@ -96,11 +100,9 @@ createRoot(document.getElementById("root")).render(
     <QueryClientProvider client={queryClient}>
       <UserProvider>
         <UserSettingsProvider>
-          <ThemeProvider>
-            <RouterProvider router={router}>
-              <App />
-            </RouterProvider>
-          </ThemeProvider>
+          <RouterProvider router={router}>
+            <App />
+          </RouterProvider>
         </UserSettingsProvider>
       </UserProvider>
     </QueryClientProvider>
