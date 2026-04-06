@@ -27,11 +27,11 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
     },
   };
 
-  const shouldBlur = isBlured && type === "episode" && !isUnblurImage;
+  const shouldBlur = isBlured && type === "episode";
 
   const config = posterConfig[type];
   return (
-    <div className={`my-auto ${config.width} relative overflow-hidden`}>
+    <div className={`my-auto ${config.width} w-full relative overflow-hidden`}>
       {mediaData[config.key] ? (
         <>
           <figure
@@ -40,7 +40,7 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
             <img
               src={`https://image.tmdb.org/t/p/w500/${mediaData[config.key]}`}
               alt={`Image of ${mediaData.title}`}
-              className={`w-full h-auto block rounded-2xl object-cover transition-all duration-300 ${shouldBlur ? "blur-xl scale-105" : ""}`}
+              className={`w-full h-auto block rounded-2xl object-cover transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : ""}`}
             />
           </figure>
           {shouldBlur && (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaChevronCircleDown } from "react-icons/fa";
 import useScrollContainer from "../../../hooks/useScrollContainer";
 import useCollapsibleState from "../../../hooks/useCollapsibleState";
@@ -17,6 +17,10 @@ export default function EpisodeList({ mediaData, season, slug, isBlured }) {
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
+
+  useEffect(() => {
+    if (season) setCurrSeason(season);
+  }, [season]);
 
   const { hasOverFlow, calculateScroll, handleScroll, resetScrollPosition } =
     useScrollContainer(
