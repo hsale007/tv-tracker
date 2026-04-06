@@ -1,18 +1,9 @@
 import HorizontalScrollableContainer from "../../HorizontalScrollableContainer";
-import useScrollContainer from "../../../hooks/useScrollContainer";
 import useCollapsibleState from "../../../hooks/useCollapsibleState";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { FaChevronCircleDown } from "react-icons/fa";
-import { useRef } from "react";
 
 export default function CastList({ cast, slug }) {
-  const scrollContainer = useRef(null);
-
-  const { hasOverFlow, calculateScroll, handleScroll } = useScrollContainer(
-    scrollContainer,
-    slug,
-    cast,
-  );
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
   if (isCollapsed === null) return null;
 
@@ -33,11 +24,8 @@ export default function CastList({ cast, slug }) {
       </div>
       <HorizontalScrollableContainer
         isCollapsed={isCollapsed}
-        hasOverFlow={hasOverFlow}
-        handleScroll={handleScroll}
-        calculateScroll={calculateScroll}
         type={"cast"}
-        ref={scrollContainer}
+        data={cast}
       >
         {cast.map((c) => (
           <div
