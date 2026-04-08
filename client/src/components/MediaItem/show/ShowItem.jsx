@@ -57,7 +57,7 @@ export default function ShowItem({
       <EpisodeList
         mediaData={mediaData}
         slug={slug}
-        isBlured={userSettings.spoilerSettings.hideEpisodeImage}
+        isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
         season={seasonData ? seasonData.seasonNumber : 1}
       />
     </>

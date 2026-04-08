@@ -37,7 +37,7 @@ export default function EpisodeItem({
         <MediaPoster
           mediaData={episodeData}
           type={"episode"}
-          isBlured={userSettings.spoilerSettings.hideEpisodeImage}
+          isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
         />
         <EpisodeInfo
           episodeData={episodeData}
@@ -47,7 +47,7 @@ export default function EpisodeItem({
             genres: mediaData.genres,
             ageRating: mediaData.ageRating,
           }}
-          isRedacted={userSettings.spoilerSettings.hideEpisodeOverview}
+          isRedacted={userSettings?.spoilerSettings.hideEpisodeOverview}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
       </div>
@@ -60,7 +60,7 @@ export default function EpisodeItem({
         mediaData={mediaData}
         season={parseInt(season)}
         slug={slug}
-        isBlured={userSettings.spoilerSettings.hideEpisodeImage}
+        isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
       />
     </>
   );
