@@ -20,6 +20,7 @@ model User{
   password String?
   createdAt DateTime @default(now()) @map("created_at")
   lists Lists[]
+  history UserHistory[]
   oauthAccount UserOauthAccounts? 
   userSettings UserSettings?
 
@@ -49,6 +50,50 @@ model UserSettings {
 
 
   @@map("user_settings")
+}
+
+model UserHistory {
+  id String @id @default(uuid())
+  userId String
+  mediaId String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @default(now()) @map("updated_at")
+  nextEpisodeId Int? @map("next_episode_id")
+  nextEpisodeTitle String? @map("next_episode_title")
+  nextEpisodeSeasonNumber Int? @map("next_episode_season_number")
+  nextEpisodeNumber Int? @map("next_episode_number")
+
+  watch Watch[]
+  episodeHistory EpisodeWatch[]
+  media MediaItems @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaId])
+  @@map("user_history")
+}
+
+model Watch {
+  id Int @id @default(autoincrement())
+  userHistoryId String
+  watchedAt DateTime @default(now()) @map("watched_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userHistory UserHistory @relation(fields: [userHistoryId], references: [id], onDelete: Cascade)
+  @@map("watch")
+}
+
+model EpisodeWatch {
+  id Int @id @default(autoincrement())
+  userHistoryId String
+  episodeId Int
+  seasonNumber Int  @map("season_number")
+  episodeNumber Int @map("episode_number")
+  watchedAt DateTime @default(now()) @map("watched_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+
+  userHistory UserHistory @relation(fields: [userHistoryId], references: [id], onDelete: Cascade)
+  @@map("episode_watch")
 }
 
 model Lists {
@@ -82,7 +127,6 @@ model ListItems {
 
 }
 
-
 model MediaItems {
   id String @id @default(uuid())
   type Type
@@ -93,7 +137,9 @@ model MediaItems {
   posterPath String?
   backdropPath String?
 
+
   listItems ListItems[]
+  userHistory UserHistory[]
 
   @@unique([type, slug])
   @@unique([tmdbId, type])
