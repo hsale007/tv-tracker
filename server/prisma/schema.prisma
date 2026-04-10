@@ -63,7 +63,7 @@ model UserHistory {
   nextEpisodeSeasonNumber Int? @map("next_episode_season_number")
   nextEpisodeNumber Int? @map("next_episode_number")
 
-  watch Watch[]
+  watchItems WatchItem[] 
   episodeHistory EpisodeWatch[]
   media MediaItems @relation(fields: [mediaId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -72,14 +72,14 @@ model UserHistory {
   @@map("user_history")
 }
 
-model Watch {
+model WatchItem {
   id Int @id @default(autoincrement())
   userHistoryId String
   watchedAt DateTime @default(now()) @map("watched_at")
   createdAt DateTime @default(now()) @map("created_at")
 
   userHistory UserHistory @relation(fields: [userHistoryId], references: [id], onDelete: Cascade)
-  @@map("watch")
+  @@map("watch_item")
 }
 
 model EpisodeWatch {
@@ -88,6 +88,8 @@ model EpisodeWatch {
   episodeId Int
   seasonNumber Int  @map("season_number")
   episodeNumber Int @map("episode_number")
+  title String?
+  stillPath String? @map("still_path")
   watchedAt DateTime @default(now()) @map("watched_at")
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -130,7 +132,7 @@ model ListItems {
 model MediaItems {
   id String @id @default(uuid())
   type Type
-  tmdbId Int @unique
+  tmdbId Int
   title String
   releaseDate String @map("release_date")
   slug String

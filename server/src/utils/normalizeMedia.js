@@ -40,6 +40,19 @@ function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   );
 }
 
+function normalizeEpisodeInfo(episodeDetails) {
+  if (!episodeDetails) return {};
+  return {
+    id: episodeDetails.id,
+    releaseDate: episodeDetails.air_date,
+    seasonNumber: episodeDetails.season_number,
+    episodeNumber: episodeDetails.episode_number,
+    stillPath: episodeDetails.still_path,
+    runTime: episodeDetails.runtime,
+    title: episodeDetails.name,
+  };
+}
+
 const getAgeRatingMovie = (releaseDate, certifications, originCountry) => {
   if (!certifications) return "N/A";
   let certification;
@@ -300,4 +313,5 @@ export {
   normalizeTMDBMovieDetails,
   normalizeTMDBMediaCast,
   normalizeTMDBShowDetails,
+  normalizeEpisodeInfo,
 };

@@ -5,6 +5,7 @@ import {
   normalizeTMDBMovieDetails,
   normalizeTMDBMediaCast,
   normalizeTMDBShowDetails,
+  normalizeEpisodeInfo,
 } from "../utils/normalizeMedia.js";
 
 const BASE_URL = process.env.TMDB_API_URL;
@@ -94,6 +95,24 @@ async function search(query, page = 1, type = "multi") {
     return {
       listItems: normalizeTMDBMediaCard(data.results, type),
       hasMore: data.total_pages ? data.total_pages >= page : false,
+    };
+  } catch (error) {
+    throw error;
+  }
+}
+
+async function getEpisodeInfo(showId, episodeNumber, seasonNumber) {
+  try {
+    const response = await fetch(
+      `${BASE_URL}/tv/${showId}/season/${seasonNumber}/episode/${episodeNumber}`,
+      options,
+    );
+    if (!response.ok) {
+      errorStatus(response);
+    }
+    const data = await response.json();
+    return {
+      ...normalizeEpisodeInfo(data),
     };
   } catch (error) {
     throw error;
@@ -265,4 +284,5 @@ export {
   getList,
   getMediaItemCast,
   getCollection,
+  getEpisodeInfo,
 };
