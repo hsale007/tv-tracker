@@ -4,6 +4,7 @@ import {
   getMediaItem as getMediaItemFromTmdb,
 } from "../services/tmdbService.js";
 import getMediaItem from "../utils/getMediaItem.js";
+import normalizeHistoryItems from "../utils/normalizeHistory.js";
 
 async function getHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
@@ -14,9 +15,9 @@ async function getHistory(req, res) {
       where: {
         id,
       },
-      include: {
+      select: {
         history: {
-          select: {
+          include: {
             media: true,
             watchItems: true,
             episodeHistory: true,
@@ -28,7 +29,7 @@ async function getHistory(req, res) {
     return res.status(200).json({
       message: "Successfully retrived history",
       data: {
-        historyItems: userHistory,
+        historyItems: normalizeHistoryItems(userHistory.history),
       },
     });
   } catch (error) {

@@ -89,11 +89,9 @@ export default function MediaListRow({
           ))}
         </HorizontalScrollableContianer>
       )}
-      <div className="max-w-[1700px] ml-5 mt-2 ">
-        {isUserList && list.listItems.length === 0 && (
-          <EmptyUserLists type={list.type} />
-        )}
-      </div>
+      {isUserList && list.listItems.length === 0 && (
+        <EmptyUserLists type={list.type} />
+      )}
     </div>
   );
 }
