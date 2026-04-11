@@ -7,6 +7,7 @@ import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { loginToast } from "../helpers/toast.jsx";
 import { generateSlug } from "../utils/generateSlug";
 import { useListStatus } from "../hooks/useListStatus.js";
+import MediaPoster from "./MediaItem/shared/MediaPoster.jsx";
 
 export default function MediaCard({ item, userLists }) {
   const [showTooltip, setShowTooltip] = useState(false);
@@ -41,26 +42,10 @@ export default function MediaCard({ item, userLists }) {
       className="group/card rounded-2xl cursor-pointer items-center"
     >
       <div className="relative">
-        <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
-          {item.posterPath ? (
-            <figure className="aspect-2/3 bg-black/20 rounded-2xl snap-start">
-              <img
-                src={`https://image.tmdb.org/t/p/w300/${item.posterPath}`}
-                alt={`Poster for ${item.title}`}
-                className="w-full h-auto rounded-2xl block"
-              />
-            </figure>
-          ) : (
-            <div className="bg-gray-950 aspect-2/3 rounded-2xl flex justify-center items-center">
-              <div className="flex items-center justify-between gap-1 max-w-full overflow-hidden">
-                <PiTelevisionBold size={26} className="text-content" />
-                <h1 className="text-xl font-bold text-branding font-branding">
-                  Tracker
-                </h1>
-                <PiFilmReelFill size={26} className="text-content" />
-              </div>
-            </div>
-          )}
+        <Link
+          to={`/${item.type}/${generateSlug(item.title, item.tmdbId || item.id)}`}
+        >
+          <MediaPoster mediaData={item} type={item.type} />
         </Link>
 
         <MediaCardIcons

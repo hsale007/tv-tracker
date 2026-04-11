@@ -36,11 +36,12 @@ export default function UserListsPage() {
           getLink={(list) => `/lists/me/${list.slug}`}
         />
       )}
-      {!userHistory.isLoading && (
+      {localStorageKey && !userHistory.isLoading && !userLists.isLoading && (
         <HistoryListRow
           history={userHistory.data?.data}
           getLink={(list) => `/lists/me/${list.slug}`}
           localStorageKey={localStorageKey}
+          userLists={userLists.data?.data}
         />
       )}
     </>

@@ -4,7 +4,7 @@ import Navbar from "./components/Navbar/Navbar.jsx";
 
 function App() {
   return (
-    <div className="min-h-screen bg-background app">
+    <div className="min-h-screen bg-background app pb-10">
       <Toaster position="bottom-right" reverseOrder={false} />
       <ScrollRestoration />
       <Navbar />

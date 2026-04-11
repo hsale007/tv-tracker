@@ -31,7 +31,6 @@ export default function MediaListRow({
     <div className="flex flex-col gap-2 group/row w-full px-15">
       <div className={`flex gap-3  items-center justify-between`}>
         {/* Let user collapse/expand list */}
-
         <div className="flex gap-3">
           <button
             onClick={toggleCollapsed}
@@ -90,7 +89,7 @@ export default function MediaListRow({
         </HorizontalScrollableContianer>
       )}
       {isUserList && list.listItems.length === 0 && (
-        <EmptyUserLists type={list.type} />
+        <EmptyUserLists type={list.type} isCollapsed={isCollapsed} />
       )}
     </div>
   );

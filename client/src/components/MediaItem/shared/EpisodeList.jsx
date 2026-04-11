@@ -94,7 +94,7 @@ export default function EpisodeList({ mediaData, season, slug, isBlured }) {
               <Link
                 to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.id)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
               >
-                <div className="flex flex-col gap-2 w-[350px]">
+                <div className="flex flex-col gap-2">
                   <div className="relative overflow-hidden">
                     <MediaPoster
                       mediaData={e}

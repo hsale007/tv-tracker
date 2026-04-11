@@ -3,7 +3,7 @@ import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 
 export default function MediaPoster({ mediaData, type, isBlured = false }) {
   const [isUnblurImage, setIsUnblurImage] = useState(false);
-
+  console.log(mediaData);
   useEffect(() => {
     if (type !== "episode") return;
     setIsUnblurImage(false);
@@ -13,25 +13,27 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
     episode: {
       key: "stillPath",
       ratio: "aspect-[16/9]",
-      width: "max-w-[500px]",
     },
     show: {
       key: "posterPath",
       ratio: "aspect-2/3",
-      width: "max-w-[350px]",
     },
     movie: {
       key: "posterPath",
       ratio: "aspect-2/3",
-      width: "max-w-[350px]",
+    },
+    history: {
+      key: "backdropPath",
+      ratio: "aspect-[16/9]",
     },
   };
 
   const shouldBlur = isBlured && type === "episode";
 
-  const config = posterConfig[type];
+  const config =
+    posterConfig[type === "movie" && mediaData.watchItems ? "history" : type];
   return (
-    <div className={`my-auto ${config.width} w-full relative overflow-hidden`}>
+    <div className={`my-auto w-full relative overflow-hidden`}>
       {mediaData[config.key] ? (
         <>
           <figure
@@ -40,7 +42,7 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
             <img
               src={`https://image.tmdb.org/t/p/w500/${mediaData[config.key]}`}
               alt={`Image of ${mediaData.title}`}
-              className={`w-full h-auto block rounded-2xl object-cover transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : ""}`}
+              className={`w-full ${config.ratio} block rounded-2xl object-cover overflow-hidden transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : ""}`}
             />
           </figure>
           {shouldBlur && (

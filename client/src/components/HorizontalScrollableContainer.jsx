@@ -26,7 +26,10 @@ function HorizontalScrollableContainer({
       col: "auto-cols-[150px]",
     },
     episode: {
-      col: "auto-cols-[px]",
+      col: "auto-cols-[375px]",
+    },
+    history: {
+      col: "auto-cols-[350px]",
     },
   };
 
