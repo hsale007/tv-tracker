@@ -10,6 +10,7 @@ import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MediaPoster from "../../shared/MediaPoster";
+import ListRowHeader from "../../../shared/ListRowHeader";
 
 export default function EpisodeList({ mediaData, season, slug, isBlured }) {
   const headerRef = useRef(null);

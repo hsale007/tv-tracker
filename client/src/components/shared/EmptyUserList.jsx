@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { FaSearch } from "react-icons/fa";
 import { MdAutoAwesome } from "react-icons/md";
 
-export default function EmptyUserLists({ type, isCollapsed }) {
+export default function EmptyUserList({ type, isCollapsed }) {
   const messages = {
     watchlist: {
       h: "Your watchlist is empty!",
@@ -29,8 +29,7 @@ export default function EmptyUserLists({ type, isCollapsed }) {
 
   return (
     <div
-      className={`max-w-[1700px] ml-5 flex w-full gap-2 ease-in-out transition-all duration-300 mt-2 
-          ${isCollapsed ? "opacity-0 max-h-0 overflow-hidden" : "max-h-1000px opacity-100"}`}
+      className={`ease-in-out transition-all duration-300 mt-2 ${isCollapsed ? "opacity-0 max-h-0 overflow-hidden" : "max-h-1000px opacity-100"}`}
     >
       <div className="bg-gray-950/30 h-[250px] mt-1 rounded-xl w-full">
         <div className="flex flex-col gap-4 ml-20 h-full justify-center tracking-wider ">

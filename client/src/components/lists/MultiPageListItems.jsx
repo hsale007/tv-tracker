@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import mergeAndDedupe from "../../utils/mergeAndDedupe";
-import useUserLists from "../../hooks/useUserLists";
 import SingleListResults from "./SingleListResults";
 
 export default function MultiPageListItems({
   listData,
   setPage,
   resetResults = null,
+  userLists,
 }) {
   const [hasMore, setHasMore] = useState(true);
   const [listItems, setListItems] = useState([]);
   const loadingRef = useRef(false);
-  const userLists = useUserLists();
   useEffect(() => {
     if (listData.isLoading || !listData.listItems) return;
 
@@ -38,10 +37,10 @@ export default function MultiPageListItems({
 
   return (
     <>
-      {listItems.length !== 0 && !userLists.isLoading && (
+      {listItems.length !== 0 && (
         <SingleListResults
           list={listItems}
-          userLists={userLists.data?.data.data}
+          userLists={userLists}
           fetchNextPage={hasMore || listData.isLoading ? fetchNextPage : null}
           loadingRef={loadingRef}
         />

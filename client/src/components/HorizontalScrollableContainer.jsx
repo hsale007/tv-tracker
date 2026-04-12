@@ -44,7 +44,7 @@ function HorizontalScrollableContainer({
   return (
     <>
       <div
-        className={`flex w-full relative items-center gap-2 ease-in-out transition-all duration-300 mt-2 
+        className={`flex w-full relative items-center gap-2 ease-in-out transition-all duration-300 mt-2 px-2
           ${isCollapsed ? "opacity-0 max-h-0 overflow-hidden" : "max-h-1000px opacity-100"}`}
       >
         <div

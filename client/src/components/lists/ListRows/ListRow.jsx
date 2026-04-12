@@ -1,16 +1,12 @@
 import MediaCard from "../../media/MediaCard/MediaCard.jsx";
-import {
-  FaChevronCircleRight,
-  FaChevronCircleDown,
-  FaChevronDown,
-  FaChevronUp,
-} from "react-icons/fa";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { Link } from "react-router";
-import EmptyUserLists from "../EmptyUserLists.jsx";
 import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContianer from "../../HorizontalScrollableContainer.jsx";
+import EmptyUserList from "../../shared/EmptyUserList.jsx";
+import ListRowHeader from "../../shared/ListRowHeader.jsx";
 
-export default function MediaListRow({
+export default function ListRow({
   list,
   userLists,
   getLink,
@@ -22,37 +18,19 @@ export default function MediaListRow({
     localStorageKey,
     list.slug,
   );
-
   const isUserList = list.type === "watchlist" || list.type === "favorites";
-
   if (isCollapsed === null) return null;
 
   return (
     <div className="flex flex-col gap-2 group/row w-full px-15">
       <div className={`flex gap-3  items-center justify-between`}>
-        {/* Let user collapse/expand list */}
-        <div className="flex gap-3">
-          <button
-            onClick={toggleCollapsed}
-            className={`text-content font-heading text-2xl transition-transform ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
-          >
-            <FaChevronCircleDown size={20} />
-          </button>
-          <Link
-            to={getLink(list)}
-            className={`${list.listItems.length === 0 ? "pointer-events-none" : "cursor-pointer"}`}
-          >
-            <div className="flex gap-3 items-center hover:opacity-75">
-              <h2 className="text-2xl text-primary font-heading font-bold">
-                {list.title}
-              </h2>
-              <FaChevronCircleRight
-                className={`${list.listItems.length === 0 ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
-                size={20}
-              />
-            </div>
-          </Link>
-        </div>
+        <ListRowHeader
+          title={list.title}
+          toggleCollapsed={toggleCollapsed}
+          isCollapsed={isCollapsed}
+          hasItems={list.listItems.length !== 0}
+          listLink={getLink(list)}
+        />
 
         {/* Let user reorder lists */}
         <div className="flex gap-2">
@@ -89,7 +67,7 @@ export default function MediaListRow({
         </HorizontalScrollableContianer>
       )}
       {isUserList && list.listItems.length === 0 && (
-        <EmptyUserLists type={list.type} isCollapsed={isCollapsed} />
+        <EmptyUserList type={list.type} isCollapsed={isCollapsed} />
       )}
     </div>
   );

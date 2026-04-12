@@ -1,7 +1,7 @@
 import HorizontalScrollableContainer from "../../../HorizontalScrollableContainer";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
-import { FaChevronCircleDown } from "react-icons/fa";
+import ListRowHeader from "../../../shared/ListRowHeader";
 
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
@@ -9,19 +9,13 @@ export default function CastList({ cast, slug }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-3 w-full">
-        <button
-          onClick={toggleCollapsed}
-          className={`text-content font-heading text-2xl transition-all ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
-        >
-          <FaChevronCircleDown size={20} />
-        </button>
-        <div className="flex gap-3 items-center">
-          <h2 className="text-2xl text-primary font-heading font-bold">
-            Top Cast
-          </h2>
-        </div>
-      </div>
+      <ListRowHeader
+        title={"Top Cast"}
+        hasItems={cast.length !== 0}
+        toggleCollapsed={toggleCollapsed}
+        isCollapsed={isCollapsed}
+      />
+
       <HorizontalScrollableContainer
         isCollapsed={isCollapsed}
         type={"cast"}

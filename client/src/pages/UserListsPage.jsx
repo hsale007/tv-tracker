@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import useAuth from "../hooks/useAuth";
 import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import ListMediaRows from "../components/lists/ListRows/ListMediaRows";
+import ListsSection from "../components/lists/ListRows/ListsSection";
 import useUserHistory from "../hooks/useUserHistory";
 import HistoryListRow from "../components/history/HistoryListRow";
 
@@ -29,7 +29,7 @@ export default function UserListsPage() {
   return (
     <>
       {localStorageKey && !userLists.isLoading && (
-        <ListMediaRows
+        <ListsSection
           localStorageKey={localStorageKey}
           lists={userLists.data?.data}
           map={userLists.map}
