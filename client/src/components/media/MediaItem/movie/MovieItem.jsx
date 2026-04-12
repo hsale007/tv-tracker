@@ -1,6 +1,6 @@
 import CastList from "../shared/CastList";
 import MovieDetails from "./MovieDetails";
-import MediaPoster from "../shared/MediaPoster";
+import MediaPoster from "../../shared/MediaPoster";
 import MovieInfo from "./MovieInfo";
 import CollectionList from "../shared/CollectionList";
 

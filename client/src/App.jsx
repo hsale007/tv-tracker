@@ -1,6 +1,6 @@
 import { Outlet, ScrollRestoration } from "react-router";
 import { Toaster } from "react-hot-toast";
-import Navbar from "./components/Navbar/Navbar.jsx";
+import Navbar from "./components/navbar/Navbar.jsx";
 
 function App() {
   return (

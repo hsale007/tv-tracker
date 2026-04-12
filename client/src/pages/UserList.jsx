@@ -1,4 +1,4 @@
-import SingleListResults from "../components/SingleListResults";
+import SingleListResults from "../components/lists/SingleListResults";
 import useUserLists from "../hooks/useUserLists";
 import { useParams } from "react-router";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";

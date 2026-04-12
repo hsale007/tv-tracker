@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import MediaCard from "./MediaCard";
-import LoadingSpinner from "./LoadingSpinner";
+import MediaCard from "../media/MediaCard/MediaCard.jsx";
+import LoadingSpinner from "../LoadingSpinner.jsx";
 
 export default function SingleListResults({
   list,

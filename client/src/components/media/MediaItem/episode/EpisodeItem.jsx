@@ -1,12 +1,12 @@
-import MediaPoster from "../shared/MediaPoster";
+import MediaPoster from "../../shared/MediaPoster";
 import CastList from "../shared/CastList";
 import EpisodeInfo from "./EpisodeInfo";
 import EpisodeDetails from "./EpisodeDetails";
 import EpisodeList from "../shared/EpisodeList";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
-import { generateSlug } from "../../../utils/generateSlug";
-import mergeAndDedupe from "../../../utils/mergeAndDedupe";
+import { generateSlug } from "../../../../utils/generateSlug";
+import mergeAndDedupe from "../../../../utils/mergeAndDedupe";
 
 export default function EpisodeItem({
   mediaData,

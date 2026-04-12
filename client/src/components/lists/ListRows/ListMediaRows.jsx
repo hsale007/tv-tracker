@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import useUserLists from "../hooks/useUserLists";
+import useUserLists from "../../../hooks/useUserLists";
 import MediaListRow from "./MediaListRow";
 
 export default function ListMediaRows({

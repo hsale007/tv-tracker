@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router";
 import { useMediaItem } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import MediaItemComponent from "../components/MediaItem/MediaItemComponent";
+import MediaItemComponent from "../components/media/MediaItem/MediaItemComponent";
 import { generateSlug } from "../utils/generateSlug";
 import { useEffect } from "react";
 

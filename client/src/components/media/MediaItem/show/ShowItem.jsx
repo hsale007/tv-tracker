@@ -1,11 +1,11 @@
-import MediaPoster from "../shared/MediaPoster";
+import MediaPoster from "../../shared/MediaPoster";
 import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeList from "../shared/EpisodeList";
 import { useEffect, useState } from "react";
 import { replace, useNavigate } from "react-router";
-import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
+import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 
 export default function ShowItem({
   mediaData,

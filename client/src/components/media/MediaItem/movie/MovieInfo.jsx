@@ -1,8 +1,8 @@
-import { convertDate, timeConverter } from "../../../utils/converters";
-import { useListStatus } from "../../../hooks/useListStatus";
+import { convertDate, timeConverter } from "../../../../utils/converters";
+import { useListStatus } from "../../../../hooks/useListStatus";
 import MediaItemIcons from "../shared/MediaItemicons";
-import useToggleWatchlist from "../../../hooks/useToggleWatchlist";
-import { loginToast } from "../../../helpers/toast";
+import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
+import { loginToast } from "../../../../helpers/toast";
 import { useLocation } from "react-router";
 
 export default function MovieInfo({ mediaData, userLists }) {

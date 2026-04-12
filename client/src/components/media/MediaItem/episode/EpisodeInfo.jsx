@@ -1,4 +1,4 @@
-import { convertDate, timeConverter } from "../../../utils/converters";
+import { convertDate, timeConverter } from "../../../../utils/converters";
 import { Link } from "react-router";
 import { IoArrowBack } from "react-icons/io5";
 import { useEffect, useState } from "react";

@@ -1,7 +1,7 @@
-import MediaCard from "../../MediaCard.jsx";
+import MediaCard from "../../MediaCard/MediaCard.jsx";
 import { FaChevronCircleDown } from "react-icons/fa";
-import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
-import HorizontalScrollableContainer from "../../HorizontalScrollableContainer.jsx";
+import useCollapsibleState from "../../../../hooks/useCollapsibleState.js";
+import HorizontalScrollableContainer from "../../../HorizontalScrollableContainer.jsx";
 
 export default function CollectionListRow({ list, userLists, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(

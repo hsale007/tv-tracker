@@ -1,11 +1,11 @@
-import useUserLists from "../../hooks/useUserLists";
-import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage";
+import useUserLists from "../../../hooks/useUserLists";
+import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";
 import ShowItem from "./show/ShowItem";
-import { generateSlug } from "../../utils/generateSlug";
+import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
-import { UserSettingsContext } from "../../contexts/UserSettings";
+import { UserSettingsContext } from "../../../contexts/UserSettings";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
   const userLists = useUserLists();

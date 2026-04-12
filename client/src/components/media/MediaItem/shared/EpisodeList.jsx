@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { FaChevronCircleDown } from "react-icons/fa";
-import useCollapsibleState from "../../../hooks/useCollapsibleState";
+import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { useRef } from "react";
 import { TiArrowSortedDown } from "react-icons/ti";
-import HorizontalScrollableContainer from "../../HorizontalScrollableContainer";
-import { convertDate, timeConverter } from "../../../utils/converters";
+import HorizontalScrollableContainer from "../../../HorizontalScrollableContainer";
+import { convertDate, timeConverter } from "../../../../utils/converters";
 import { GoDotFill } from "react-icons/go";
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
-import { generateSlug } from "../../../utils/generateSlug";
-import MediaPoster from "./MediaPoster";
+import { generateSlug } from "../../../../utils/generateSlug";
+import MediaPoster from "../../shared/MediaPoster";
 
 export default function EpisodeList({ mediaData, season, slug, isBlured }) {
   const headerRef = useRef(null);

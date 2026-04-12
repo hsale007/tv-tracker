@@ -1,5 +1,4 @@
 import { CgProfile } from "react-icons/cg";
-import { Link } from "react-router";
 import Toggle from "./Toggle";
 import Logout from "./Logout";
 import resolveTheme from "../../utils/resolveTheme";

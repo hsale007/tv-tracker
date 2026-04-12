@@ -2,11 +2,11 @@ import {
   convertDate,
   getLanguageName,
   timeConverter,
-} from "../../../utils/converters";
+} from "../../../../utils/converters";
 import DetailContentTruncate from "../shared/DetailContentTruncate";
 import DetailsContentBasic from "../shared/DetailsContentBasic";
 import DetailsRow from "../shared/DetailsRow";
-import mergeAndDedupe from "../../../utils/mergeAndDedupe";
+import mergeAndDedupe from "../../../../utils/mergeAndDedupe";
 
 export default function EpisodeDetails({ mediaData, episodeData }) {
   const director = episodeData.crew

@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import useAuth from "../hooks/useAuth";
 import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import ListMediaRows from "../components/ListMediaRows";
+import ListMediaRows from "../components/lists/ListRows/ListMediaRows";
 import useUserHistory from "../hooks/useUserHistory";
-import HistoryListRow from "../components/HistoryListRow";
+import HistoryListRow from "../components/history/HistoryListRow";
 
 export default function UserListsPage() {
   const userLists = useUserLists();

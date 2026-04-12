@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import LoadingSpinner from "./LoadingSpinner";
+import LoadingSpinner from "../LoadingSpinner";
 import { BsSearch } from "react-icons/bs";
 import { MdClose } from "react-icons/md";
 

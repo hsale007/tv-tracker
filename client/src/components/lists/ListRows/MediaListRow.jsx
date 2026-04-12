@@ -1,4 +1,4 @@
-import MediaCard from "./MediaCard.jsx";
+import MediaCard from "../../media/MediaCard/MediaCard.jsx";
 import {
   FaChevronCircleRight,
   FaChevronCircleDown,
@@ -6,9 +6,9 @@ import {
   FaChevronUp,
 } from "react-icons/fa";
 import { Link } from "react-router";
-import EmptyUserLists from "./EmptyUserLists.jsx";
-import useCollapsibleState from "../hooks/useCollapsibleState.js";
-import HorizontalScrollableContianer from "./HorizontalScrollableContainer.jsx";
+import EmptyUserLists from "../EmptyUserLists.jsx";
+import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
+import HorizontalScrollableContianer from "../../HorizontalScrollableContainer.jsx";
 
 export default function MediaListRow({
   list,

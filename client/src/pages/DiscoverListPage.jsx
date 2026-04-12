@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import { useDiscoverList } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import { useState } from "react";
-import MultiPageListItems from "../components/MultiPageListItems";
+import MultiPageListItems from "../components/lists/MultiPageListItems";
 
 export default function DiscoverListPage() {
   const { type, listName } = useParams();

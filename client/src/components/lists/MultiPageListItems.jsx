@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import mergeAndDedupe from "../utils/mergeAndDedupe";
-import useUserLists from "../hooks/useUserLists";
-import SingleListResults from "../components/SingleListResults";
+import mergeAndDedupe from "../../utils/mergeAndDedupe";
+import useUserLists from "../../hooks/useUserLists";
+import SingleListResults from "./SingleListResults";
 
 export default function MultiPageListItems({
   listData,

@@ -1,13 +1,13 @@
 import MediaCardIcons from "./MediaCardIcons";
 import { useState, useRef } from "react";
-import { Link, useLocation } from "react-router";
-import useToggleWatchlist from "../hooks/useToggleWatchlist";
+import { Link } from "react-router";
+import useToggleWatchlist from "../../../hooks/useToggleWatchlist.js";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
-import { loginToast } from "../helpers/toast.jsx";
-import { generateSlug } from "../utils/generateSlug";
-import { useListStatus } from "../hooks/useListStatus.js";
-import MediaPoster from "./MediaItem/shared/MediaPoster.jsx";
+import { loginToast } from "../../../helpers/toast.jsx";
+import { generateSlug } from "../../../utils/generateSlug.js";
+import { useListStatus } from "../../../hooks/useListStatus.js";
+import MediaPoster from "../shared/MediaPoster.jsx";
 
 export default function MediaCard({ item, userLists }) {
   const [showTooltip, setShowTooltip] = useState(false);

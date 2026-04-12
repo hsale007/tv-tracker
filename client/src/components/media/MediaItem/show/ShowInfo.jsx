@@ -1,9 +1,9 @@
-import { convertDate } from "../../../utils/converters";
-import { useListStatus } from "../../../hooks/useListStatus";
+import { convertDate } from "../../../../utils/converters";
+import { useListStatus } from "../../../../hooks/useListStatus";
 import MediaItemIcons from "../shared/MediaItemicons";
-import useToggleWatchlist from "../../../hooks/useToggleWatchlist";
-import { getTotalLength } from "../../../utils/showInfo";
-import { loginToast } from "../../../helpers/toast";
+import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
+import { getTotalLength } from "../../../../utils/showInfo";
+import { loginToast } from "../../../../helpers/toast";
 import { Link, useLocation } from "react-router";
 import { IoArrowBack } from "react-icons/io5";
 

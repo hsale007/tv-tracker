@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useDiscoverLists } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import useAuth from "../hooks/useAuth";
-import ListMediaRows from "../components/ListMediaRows";
+import ListMediaRows from "../components/lists/ListRows/ListMediaRows";
 
 export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();

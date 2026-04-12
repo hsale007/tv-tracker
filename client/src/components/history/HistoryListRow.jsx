@@ -1,9 +1,9 @@
 import { Link } from "react-router";
-import useCollapsibleState from "../hooks/useCollapsibleState";
-import EmptyUserLists from "./EmptyUserLists";
+import useCollapsibleState from "../../hooks/useCollapsibleState.js";
+import EmptyUserLists from "../lists/EmptyUserLists.jsx";
 import { FaChevronCircleRight, FaChevronCircleDown } from "react-icons/fa";
-import HorizontalScrollableContainer from "./HorizontalScrollableContainer";
-import MediaCard from "./MediaCard";
+import HorizontalScrollableContainer from "../HorizontalScrollableContainer.jsx";
+import MediaCard from "../media/MediaCard/MediaCard.jsx";
 
 export default function HistoryListRow({
   history,

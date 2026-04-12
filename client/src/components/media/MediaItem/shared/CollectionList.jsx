@@ -1,5 +1,5 @@
-import { useCollectionList } from "../../../hooks/useDiscover.js";
-import LoadingSpinner from "../../LoadingSpinner.jsx";
+import { useCollectionList } from "../../../../hooks/useDiscover.js";
+import LoadingSpinner from "../../../LoadingSpinner.jsx";
 import CollectionListRow from "./CollectionListRow.jsx";
 
 export default function CollectionList({ collection, userLists, slug }) {
