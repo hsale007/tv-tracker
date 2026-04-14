@@ -1,4 +1,4 @@
-import RegisterForm from "../components/RegisterForm";
+import RegisterForm from "../components/forms/RegisterForm";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import { useRegister } from "../hooks/useMutateUser";
 import useAuthRedirect from "../hooks/useAuthRedirect";

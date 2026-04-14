@@ -1,6 +1,6 @@
 import { FaBookmark, FaHeart } from "react-icons/fa";
 
-export default function MediaCardIcons({ listStatus, handleToggleList }) {
+export default function MediaCardActions({ listStatus, handleToggleList }) {
   const isWatchlist = listStatus["watchlist"];
   const isFavorite = listStatus["favorites"];
   return (

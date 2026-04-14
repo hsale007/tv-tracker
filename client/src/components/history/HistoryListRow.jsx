@@ -1,7 +1,5 @@
-import { Link } from "react-router";
 import useCollapsibleState from "../../hooks/useCollapsibleState.js";
-import { FaChevronCircleRight, FaChevronCircleDown } from "react-icons/fa";
-import HorizontalScrollableContainer from "../HorizontalScrollableContainer.jsx";
+import HorizontalScrollableContainer from "../shared/HorizontalScrollableContainer.jsx";
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import EmptyUserList from "../shared/EmptyUserList.jsx";
 import ListRowHeader from "../shared/ListRowHeader.jsx";
@@ -13,9 +11,6 @@ export default function HistoryListRow({
   getLink,
 }) {
   const items = history?.historyItems;
-
-  console.log(history);
-  console.log(localStorageKey);
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
     "history",

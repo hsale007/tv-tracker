@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { userLoginSchema } from "../schemas/userSchema";
-import validateFormData from "../utils/validateRequests";
+import { userLoginSchema } from "../../schemas/userSchema";
+import validateFormData from "../../utils/validateRequests";
 import { MdOutlineMailOutline, MdLockOutline } from "react-icons/md";
-import LoadingSpinner from "./LoadingSpinner";
-import FormErrors from "./FormErrors";
+import LoadingSpinner from "../LoadingSpinner";
+import FormErrors from "./shared/FormErrors";
 import { FaCheck } from "react-icons/fa";
 import { useSearchParams } from "react-router";
 import { Link } from "react-router";

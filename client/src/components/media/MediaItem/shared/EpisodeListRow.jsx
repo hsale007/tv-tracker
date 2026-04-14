@@ -3,16 +3,15 @@ import { FaChevronCircleDown } from "react-icons/fa";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { useRef } from "react";
 import { TiArrowSortedDown } from "react-icons/ti";
-import HorizontalScrollableContainer from "../../../HorizontalScrollableContainer";
+import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer";
 import { convertDate, timeConverter } from "../../../../utils/converters";
 import { GoDotFill } from "react-icons/go";
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MediaPoster from "../../shared/MediaPoster";
-import ListRowHeader from "../../../shared/ListRowHeader";
 
-export default function EpisodeList({ mediaData, season, slug, isBlured }) {
+export default function EpisodeListRow({ mediaData, season, slug, isBlured }) {
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
   const [seasonData, setSeasonData] = useState(null);
@@ -98,7 +97,8 @@ export default function EpisodeList({ mediaData, season, slug, isBlured }) {
                 <div className="flex flex-col gap-2">
                   <div className="relative overflow-hidden">
                     <MediaPoster
-                      mediaData={e}
+                      posterUrl={e.stillPath}
+                      id={e.id}
                       type="episode"
                       isBlured={isBlured}
                     />

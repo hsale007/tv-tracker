@@ -2,7 +2,7 @@ import MediaPoster from "../../shared/MediaPoster";
 import CastList from "../shared/CastList";
 import EpisodeInfo from "./EpisodeInfo";
 import EpisodeDetails from "./EpisodeDetails";
-import EpisodeList from "../shared/EpisodeList";
+import EpisodeListRow from "../shared/EpisodeListRow";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
@@ -34,11 +34,14 @@ export default function EpisodeItem({
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
-        <MediaPoster
-          mediaData={episodeData}
-          type={"episode"}
-          isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
-        />
+        <div className={`w-episode my-auto`}>
+          <MediaPoster
+            posterUrl={episodeData.stillPath}
+            id={episodeData.id}
+            type={"episode"}
+            isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
+          />
+        </div>
         <EpisodeInfo
           episodeData={episodeData}
           showLink={`${mediaData.type}/${slug}`}
@@ -56,7 +59,7 @@ export default function EpisodeItem({
         cast={mergeAndDedupe([...mediaData.cast, ...episodeData.guestStars])}
         slug={`${mediaData.id}-${episodeData.id}`}
       />
-      <EpisodeList
+      <EpisodeListRow
         mediaData={mediaData}
         season={parseInt(season)}
         slug={slug}

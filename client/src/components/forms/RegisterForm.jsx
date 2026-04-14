@@ -4,10 +4,10 @@ import {
   MdOutlinePersonOutline,
   MdLockOutline,
 } from "react-icons/md";
-import { userRegistrationSchema } from "../schemas/userSchema.js";
-import validateFormData from "../utils/validateRequests";
-import LoadingSpinner from "./LoadingSpinner.jsx";
-import FormErrors from "./FormErrors.jsx";
+import { userRegistrationSchema } from "../../schemas/userSchema.js";
+import validateFormData from "../../utils/validateRequests.js";
+import LoadingSpinner from "../LoadingSpinner.jsx";
+import FormErrors from "./shared/FormErrors.jsx";
 import { Link } from "react-router";
 
 export default function RegisterForm({ registerUser, serverError, isPending }) {

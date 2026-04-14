@@ -3,6 +3,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* media item page */
+  --width-movie: 350px;
+  --aspect-movie: 2/3;
+  --width-show: 350px;
+  --aspect-show: 2/3;
+  --width-episode: 500px;
+  --aspect-episode: 16/9;
+
+  /* media rows */
+  --media-width: 200px;
+  --cast-width: 150px;
+  --episode-width: 375px;
+  --history-width: 350px;
+
   --animate-rotate: rotate 5s linear forwards infinite;
 
   @keyframes rotate {
@@ -87,4 +101,8 @@
   .animation-delay-750 {
     animation-delay: 750ms;
   }
+}
+
+@utility auto-cols-media {
+  grid-auto-columns: 200px;
 }

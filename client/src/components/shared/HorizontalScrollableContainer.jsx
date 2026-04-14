@@ -1,6 +1,6 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { useRef, useState } from "react";
-import useScrollContainer from "../hooks/useScrollContainer";
+import { useRef } from "react";
+import useScrollContainer from "../../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
   isCollapsed,
@@ -20,16 +20,16 @@ function HorizontalScrollableContainer({
 
   const SIZE_CONFIG = {
     media: {
-      col: "auto-cols-[200px]",
+      col: `auto-cols-(--media-width)`,
     },
     cast: {
-      col: "auto-cols-[150px]",
+      col: "auto-cols-(--cast-width)",
     },
     episode: {
-      col: "auto-cols-[375px]",
+      col: "auto-cols-(--episode-width)",
     },
     history: {
-      col: "auto-cols-[350px]",
+      col: "auto-cols-(--history-width)",
     },
   };
 

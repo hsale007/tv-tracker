@@ -1,4 +1,4 @@
-import HorizontalScrollableContainer from "../../../HorizontalScrollableContainer";
+import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import ListRowHeader from "../../../shared/ListRowHeader";

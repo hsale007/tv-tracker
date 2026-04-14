@@ -1,4 +1,4 @@
-import MediaCardIcons from "./MediaCardIcons";
+import MediaCardActions from "./MediaCardActions.jsx";
 import { useState, useRef } from "react";
 import { Link } from "react-router";
 import useToggleWatchlist from "../../../hooks/useToggleWatchlist.js";
@@ -45,10 +45,15 @@ export default function MediaCard({ item, userLists }) {
         <Link
           to={`/${item.type}/${generateSlug(item.title, item.tmdbId || item.id)}`}
         >
-          <MediaPoster mediaData={item} type={item.type} />
+          <MediaPoster
+            id={item.tmdbId || item.id}
+            posterUrl={item.posterPath}
+            title={item.title}
+            type={item.type}
+          />
         </Link>
 
-        <MediaCardIcons
+        <MediaCardActions
           handleToggleList={handleToggleList}
           listStatus={listStatus}
         />

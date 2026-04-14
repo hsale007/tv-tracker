@@ -1,14 +1,21 @@
 import CastList from "../shared/CastList";
 import MovieDetails from "./MovieDetails";
-import MediaPoster from "../../shared/MediaPoster";
 import MovieInfo from "./MovieInfo";
 import CollectionList from "../shared/CollectionList";
+import MediaPoster from "../../shared/MediaPoster";
 
 export default function MovieItem({ mediaData, userLists, slug }) {
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10">
-        <MediaPoster mediaData={mediaData} type={mediaData.type} />
+        <div className={`w-movie`}>
+          <MediaPoster
+            posterUrl={mediaData.posterPath}
+            id={mediaData.id}
+            type={"movie"}
+            title={mediaData.title}
+          />
+        </div>
         <MovieInfo mediaData={mediaData} userLists={userLists} />
         <MovieDetails mediaData={mediaData} />
       </div>

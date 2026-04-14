@@ -1,48 +1,39 @@
 import { useEffect, useState } from "react";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 
-export default function MediaPoster({ mediaData, type, isBlured = false }) {
+export default function MediaPoster({
+  posterUrl,
+  id,
+  type,
+  title,
+  isBlured = false,
+}) {
   const [isUnblurImage, setIsUnblurImage] = useState(false);
-  console.log(mediaData);
   useEffect(() => {
     if (type !== "episode") return;
     setIsUnblurImage(false);
-  }, [mediaData.id]);
+  }, [id]);
 
-  const posterConfig = {
-    episode: {
-      key: "stillPath",
-      ratio: "aspect-[16/9]",
-    },
-    show: {
-      key: "posterPath",
-      ratio: "aspect-2/3",
-    },
-    movie: {
-      key: "posterPath",
-      ratio: "aspect-2/3",
-    },
-    history: {
-      key: "backdropPath",
-      ratio: "aspect-[16/9]",
-    },
+  const aspectMap = {
+    episode: "aspect-[16/9]",
+    show: "aspect-[2/3]",
+    movie: "aspect-[2/3]",
+    history: "aspect-[16/9]",
   };
 
   const shouldBlur = isBlured && type === "episode";
-
-  const config =
-    posterConfig[type === "movie" && mediaData.watchItems ? "history" : type];
+  console.log(type);
   return (
-    <div className={`my-auto w-full relative overflow-hidden`}>
-      {mediaData[config.key] ? (
+    <div className={`relative overflow-hidden`}>
+      {posterUrl ? (
         <>
           <figure
-            className={`my-auto ${config.ratio} w-full bg-gray-950 rounded-2xl`}
+            className={`my-auto bg-gray-950 rounded-2xl ${aspectMap[type]}`}
           >
             <img
-              src={`https://image.tmdb.org/t/p/w500/${mediaData[config.key]}`}
-              alt={`Image of ${mediaData.title}`}
-              className={`w-full ${config.ratio} block rounded-2xl object-cover overflow-hidden transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : ""}`}
+              src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
+              alt={`Image of ${title}`}
+              className={`w-full block rounded-2xl object-cover overflow-hidden transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : ""}`}
             />
           </figure>
           {shouldBlur && (
@@ -60,7 +51,7 @@ export default function MediaPoster({ mediaData, type, isBlured = false }) {
         </>
       ) : (
         <div
-          className={`bg-gray-950 rounded-2xl flex justify-center items-center w-full h-auto ${config.ratio}`}
+          className={`bg-gray-950 rounded-2xl flex justify-center items-center w-full ${aspectMap[type]}`}
         >
           <div
             className={`flex items-center justify-between gap-1 overflow-hidden`}

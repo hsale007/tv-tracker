@@ -1,6 +1,6 @@
 import MediaCard from "../../MediaCard/MediaCard.jsx";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState.js";
-import HorizontalScrollableContainer from "../../../HorizontalScrollableContainer.jsx";
+import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer.jsx";
 import ListRowHeader from "../../../shared/ListRowHeader.jsx";
 
 export default function CollectionListRow({ list, userLists, slug }) {

@@ -1,8 +1,7 @@
 import MediaCard from "../../media/MediaCard/MediaCard.jsx";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { Link } from "react-router";
 import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
-import HorizontalScrollableContianer from "../../HorizontalScrollableContainer.jsx";
+import HorizontalScrollableContianer from "../../shared/HorizontalScrollableContainer.jsx";
 import EmptyUserList from "../../shared/EmptyUserList.jsx";
 import ListRowHeader from "../../shared/ListRowHeader.jsx";
 

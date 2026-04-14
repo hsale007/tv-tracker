@@ -1,11 +1,11 @@
-import MediaPoster from "../../shared/MediaPoster";
 import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
-import EpisodeList from "../shared/EpisodeList";
+import EpisodeListRow from "../shared/EpisodeListRow";
 import { useEffect, useState } from "react";
 import { replace, useNavigate } from "react-router";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
+import MediaPoster from "../../shared/MediaPoster";
 
 export default function ShowItem({
   mediaData,
@@ -43,7 +43,15 @@ export default function ShowItem({
   return (
     <>
       <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
-        <MediaPoster mediaData={posterData} type={mediaData.type} />
+        <div className={`w-show`}>
+          <MediaPoster
+            posterUrl={posterData.posterPath}
+            title={posterData.title}
+            id={posterData.id}
+            type={"show"}
+          />
+        </div>
+
         <ShowInfo
           mediaData={mediaData}
           userLists={userLists}
@@ -54,7 +62,7 @@ export default function ShowItem({
       </div>
 
       <CastList cast={mediaData.cast} slug={slug} />
-      <EpisodeList
+      <EpisodeListRow
         mediaData={mediaData}
         slug={slug}
         isBlured={userSettings?.spoilerSettings.hideEpisodeImage}

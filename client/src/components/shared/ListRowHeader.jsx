@@ -8,7 +8,6 @@ export default function ListRowHeader({
   toggleCollapsed,
   isCollapsed,
 }) {
-  console.log(listLink);
   return (
     <div className="flex gap-3">
       <button
