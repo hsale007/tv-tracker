@@ -103,7 +103,7 @@ async function login(req, res) {
         userSettings: true,
       },
     });
-    if (!findUser)
+    if (!findUser || !findUser.password)
       return res.status(401).json({
         message: "Validation failed",
         errors: [{ message: "Invalid credentials provided" }],
