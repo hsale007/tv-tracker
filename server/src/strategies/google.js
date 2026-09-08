@@ -1,5 +1,4 @@
 import passport from "passport";
-import "dotenv/config";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { prisma } from "../lib/prisma.js";
 import geneateDisplayName from "../utils/generateDisplayName.js";

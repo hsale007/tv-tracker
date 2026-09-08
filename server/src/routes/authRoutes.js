@@ -31,14 +31,12 @@ router.get(
   "/google/redirect",
   (req, res, next) => {
     passport.authenticate("google", { session: false }, (err, user, info) => {
-      if (user) {
-        req.user = user;
-        next();
-      }
       if (err || !user)
-        res.redirect(
-          `${process.env.CLIENT_URL}/login?error=${info.message || "google_denied"}`,
+        return res.redirect(
+          `${process.env.CLIENT_URL}/login?error=${info?.message || "google_denied"}`,
         );
+      req.user = user;
+      next();
     })(req, res, next);
   },
   authController.oauthLogin,

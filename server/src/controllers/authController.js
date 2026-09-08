@@ -137,6 +137,8 @@ async function login(req, res) {
 async function logout(req, res) {
   res.cookie("token", "", {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
     maxAge: 0,
   });
 
@@ -148,9 +150,7 @@ async function whoami(req, res) {
   const { id } = req.user;
   try {
     const findUser = await prisma.user.findUnique({
-      where: {
-        id: id,
-      },
+      where: { id },
       include: {
         userSettings: true,
       },
@@ -198,7 +198,7 @@ async function deleteUser(req, res) {
 function oauthLogin(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
-  const token = generateToken(id, res);
+  generateToken(id, res);
   res.redirect(`${process.env.CLIENT_URL}/login/success`);
 }
 
