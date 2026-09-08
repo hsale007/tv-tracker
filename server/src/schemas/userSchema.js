@@ -6,7 +6,7 @@ const userRegistrationSchema = z
       .email("Please enter a valid email address")
       .toLowerCase()
       .min(4, { message: "" })
-      .max(254, "Email must not be between 4 and 254 characters"),
+      .max(254, "Email cannot exceed 254 characters"),
     username: z
       .string("Please enter a valid username")
       .trim()

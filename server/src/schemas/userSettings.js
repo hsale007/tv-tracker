@@ -8,5 +8,6 @@ export const userSettingsSchema = z.object({
       hideEpisodeImage: z.boolean(),
       hideEpisodeOverview: z.boolean(),
     })
+    .partial()
     .optional(),
 });

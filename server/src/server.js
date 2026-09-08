@@ -24,11 +24,16 @@ app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/user/settings", userSettingRouter);
 
+app.use((_, res) => {
+  res.status(404).json({ message: "Route Not Found" });
+});
+
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ message: "Something went wrong" });
 });
 
 app.listen(PORT, (err) => {
+  console.log("Server connected...");
   if (err) console.error(err);
 });
