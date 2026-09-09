@@ -35,9 +35,9 @@ async function addListItem(req, res) {
         id: true,
       },
     });
-    console.log(list);
     if (!list)
       return res.status(400).json({ message: "Unable to get requested list" });
+
     const mediaItem = await getMediaItem(tmdbId, type);
     const rank = await getNextRank(list.id);
     const listItem = await prisma.listItems.create({

@@ -1,3 +1,4 @@
+import { error } from "node:console";
 import {
   normalizeTMDBMediaCard,
   normalizeTMDBType,
@@ -67,19 +68,26 @@ const searchEndpoint = {
 };
 
 const errorStatus = (response) => {
-  if (response.status === 401) {
-    const error = new Error("TMDB API Access Not Allowed");
-    error.status = 401;
-    throw error;
-  } else if (response.status === 404) {
-    const error = new Error("Can't find anything by that query");
-    error.status = 404;
-    throw error;
-  } else {
-    const error = new Error("Bad Gateway");
-    error.status = 502;
-    throw error;
+  const error = new Error();
+
+  switch (response.status) {
+    case 401:
+      error.message = "TMDB API Access Not Allowed";
+      error.status = 401;
+      break;
+    case 404:
+      error.message = "Can't find anything by that query";
+      error.status = 404;
+      break;
+    case 429:
+      error.message = "Too many requests";
+      error.status = 429;
+      break;
+    default:
+      error.message = "Bad Gateway";
+      error.status = 502;
   }
+  throw error;
 };
 
 async function search(query, page = 1, type = "multi") {
@@ -145,7 +153,7 @@ const getAllShowEpisodes = async (id, type, seasons) => {
 };
 
 async function getMediaItem(id, type) {
-  let finalType = normalizeTMDBType(type);
+  const finalType = normalizeTMDBType(type);
   try {
     const response = await fetch(
       `${BASE_URL}/${finalType}/${id}?append_to_response=${finalType === "tv" ? "content_ratings" : finalType === "movie" ? "release_dates" : ""},videos`,
