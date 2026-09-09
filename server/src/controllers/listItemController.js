@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import getMediaItem from "../utils/getMediaItem.js";
+import { normalizeUserLists } from "../utils/normalizeMedia.js";
 
 async function getNextRank(watchlistId) {
   try {
@@ -23,7 +24,7 @@ async function addListItem(req, res) {
     return res.status(400).json({ message: "Incomplete data" });
 
   try {
-    const list = await prisma.lists.getMediaItemfindUnique({
+    const list = await prisma.lists.findUnique({
       where: {
         slug_userId: {
           slug,
@@ -34,6 +35,7 @@ async function addListItem(req, res) {
         id: true,
       },
     });
+    console.log(list);
     if (!list)
       return res.status(400).json({ message: "Unable to get requested list" });
     const mediaItem = await getMediaItem(tmdbId, type);
