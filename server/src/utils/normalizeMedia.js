@@ -143,7 +143,7 @@ const getFinalTrailer = (trailer) => {
 };
 
 function normalizeTMDBMovieDetails(listItems, mediaType) {
-  if (!listItems) return {};
+  if (!listItems || listItems.length === 0) return {};
   return listItems.map((item) => ({
     ...normalizeTMDBMediaCard([item], mediaType)[0],
     overview: item.overview,
