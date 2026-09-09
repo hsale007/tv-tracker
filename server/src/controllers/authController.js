@@ -3,31 +3,30 @@ import { prisma } from "../lib/prisma.js";
 import { generateToken } from "../utils/generateToken.js";
 import "../strategies/google.js";
 import { defaultUserSettings } from "../constants/defaultSettings.js";
+import { defaultLists } from "../constants/defaultLists.js";
 
 async function register(req, res) {
   const { username, email, password } = req.body;
 
   try {
-    const userExists = await prisma.user.findFirst({
+    // check whether the email or username is already registered
+    const userExists = await prisma.user.findMany({
       where: {
-        OR: [
-          {
-            username: username,
-          },
-          {
-            email: email,
-          },
-        ],
+        OR: [{ username }, { email }],
+      },
+      select: {
+        username: true,
+        email: true,
       },
     });
-    if (userExists) {
+    if (userExists.length > 0) {
       const errors = [];
-      if (userExists.email === email)
+      if (userExists.some((user) => user.email === email))
         errors.push({
           field: "email",
           message: "Email has already been taken",
         });
-      if (userExists.username === username)
+      if (userExists.some((user) => user.username === username))
         errors.push({
           field: "username",
           message: "Username has already been taken",
@@ -41,52 +40,32 @@ async function register(req, res) {
     const salt = await bcrypt.genSalt(10);
     const hashedPw = await bcrypt.hash(password, salt);
 
+    //create the user with default lists and settings
     const user = await prisma.user.create({
       data: {
-        username: username,
-        email: email,
+        username,
+        email,
         password: hashedPw,
         lists: {
-          create: [
-            {
-              type: "watchlist",
-              slug: "watchlist",
-              title: "Watchlist",
-            },
-            {
-              type: "favorites",
-              slug: "favorites",
-              title: "Favorites",
-            },
-          ],
+          create: defaultLists,
         },
         userSettings: {
           create: defaultUserSettings,
         },
       },
-      include: {
+      select: {
+        id: true,
+        email: true,
+        username: true,
         lists: true,
         userSettings: true,
       },
     });
 
-    if (!user)
-      return res
-        .status(400)
-        .json({ message: "Something went wrong while registering user" });
-
-    const token = generateToken(user.id, res);
+    generateToken(user.id, res);
     res.status(201).json({
       message: "User created successfully",
-      data: {
-        user: {
-          id: user.id,
-          email: user.email,
-          username: user.username,
-        },
-        settings: user.userSettings,
-        lists: user.lists,
-      },
+      data: user,
     });
   } catch (error) {
     console.error(error);
@@ -116,7 +95,7 @@ async function login(req, res) {
         errors: [{ message: "Invalid credentials provided" }],
       });
 
-    const token = generateToken(findUser.id, res, remember);
+    generateToken(findUser.id, res, remember);
     res.status(200).json({
       message: "User logged in",
       data: {
