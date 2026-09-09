@@ -11,6 +11,4 @@ export const generateToken = (userId, res, remember = false) => {
     sameSite: "strict",
     ...(remember && { maxAge: 1000 * 60 * 60 * 24 * 14 }),
   });
-
-  return token;
 };
