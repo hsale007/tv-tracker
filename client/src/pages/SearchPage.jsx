@@ -1,4 +1,4 @@
-import SearchBar from "../components/SearchBar";
+import SearchBar from "../components/search/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
 import { useEffect, useState, useRef } from "react";
@@ -6,7 +6,7 @@ import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import { errorToast } from "../helpers/toast.jsx";
 import { sortByPopularity } from "../utils/filterLists.js";
-import MultiPageListItems from "../components/MultiPageListItems.jsx";
+import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 
 export default function SearchPage() {
   const [page, setPage] = useState(1);

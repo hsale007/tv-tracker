@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import useAuth from "../hooks/useAuth";
 import useUserLists from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import { FaChevronCircleRight } from "react-icons/fa";
-import ListMediaRows from "../components/ListMediaRows";
+import ListsSection from "../components/lists/ListRows/ListsSection";
+import useUserHistory from "../hooks/useUserHistory";
+import HistoryListRow from "../components/history/HistoryListRow";
 
 export default function UserListsPage() {
   const userLists = useUserLists();
+  const userHistory = useUserHistory();
   const userAuth = useAuth();
   const [localStorageKey, setLocalStorageKey] = useState("");
   useEffect(() => {
@@ -16,25 +18,31 @@ export default function UserListsPage() {
       );
   }, [userLists.isLoading]);
 
-  if (userLists.isLoading || !userLists.data) return <LoadingSpinnerPage />;
+  if (
+    userLists.isLoading ||
+    !userLists.data ||
+    userHistory.isLoading ||
+    !userHistory.data
+  )
+    return <LoadingSpinnerPage />;
 
-  // const emptyUserLists = userLists.data?.data.filter(
-  //   (list) => list.listItems.length === 0,
-  // );
-  // const userListsData = {
-  //   data: userLists.data?.data.filter((list) => list.listItems.length !== 0),
-  // };
   return (
     <>
       {localStorageKey && !userLists.isLoading && (
-        <>
-          <ListMediaRows
-            localStorageKey={localStorageKey}
-            lists={userLists.data?.data}
-            map={userLists.map}
-            getLink={(list) => `/lists/me/${list.slug}`}
-          />
-        </>
+        <ListsSection
+          localStorageKey={localStorageKey}
+          lists={userLists.data?.data}
+          map={userLists.map}
+          getLink={(list) => `/lists/me/${list.slug}`}
+        />
+      )}
+      {localStorageKey && !userHistory.isLoading && !userLists.isLoading && (
+        <HistoryListRow
+          history={userHistory.data?.data}
+          getLink={(list) => `/lists/me/${list.slug}`}
+          localStorageKey={localStorageKey}
+          userLists={userLists.data?.data}
+        />
       )}
     </>
   );

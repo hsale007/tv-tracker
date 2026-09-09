@@ -1,0 +1,80 @@
+import MediaCardActions from "./MediaCardActions.jsx";
+import { useState, useRef } from "react";
+import { Link } from "react-router";
+import useToggleWatchlist from "../../../hooks/useToggleWatchlist.js";
+import MediaCardTooltip from "./MediaCardTooltip";
+import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
+import { loginToast } from "../../../helpers/toast.jsx";
+import { generateSlug } from "../../../utils/generateSlug.js";
+import { useListStatus } from "../../../hooks/useListStatus.js";
+import MediaPoster from "../shared/MediaPoster.jsx";
+
+export default function MediaCard({ item, userLists }) {
+  const [showTooltip, setShowTooltip] = useState(false);
+  const card = useRef(null);
+  const tmdbId = item.tmdbId || item.id;
+  const { listStatus, toggleList } = useListStatus(userLists, {
+    id: tmdbId,
+    type: item.type,
+  });
+  const { mutate } = useToggleWatchlist();
+
+  function handleToggleList(slug) {
+    if (!userLists) {
+      loginToast(location);
+      return;
+    }
+    toggleList(slug);
+    mutate({
+      type: item.type,
+      mediaId: tmdbId,
+      inList: listStatus[slug],
+      slug,
+    });
+  }
+
+  return (
+    <div
+      ref={card}
+      tabIndex={0}
+      onMouseLeave={() => setShowTooltip(false)}
+      onMouseEnter={() => setShowTooltip(true)}
+      className="group/card rounded-2xl cursor-pointer items-center"
+    >
+      <div className="relative">
+        <Link
+          to={`/${item.type}/${generateSlug(item.title, item.tmdbId || item.id)}`}
+        >
+          <MediaPoster
+            id={item.tmdbId || item.id}
+            posterUrl={item.posterPath}
+            title={item.title}
+            type={item.type}
+          />
+        </Link>
+
+        <MediaCardActions
+          handleToggleList={handleToggleList}
+          listStatus={listStatus}
+        />
+      </div>
+      <div className="text-center mt-1">
+        <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
+          <h3 className="truncate text-content font-heading text-sm">
+            {item.title}
+          </h3>
+          <div className="flex gap-1 items-center justify-center text-muted text-sm">
+            {item.type === "movie" && <PiFilmReelFill />}
+            {item.type === "show" && <PiTelevisionBold />}
+            <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
+          </div>
+        </Link>
+      </div>
+      {showTooltip && (
+        <MediaCardTooltip target={card}>
+          <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+        </MediaCardTooltip>
+      )}
+    </div>
+  );
+}

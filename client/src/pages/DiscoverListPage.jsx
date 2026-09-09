@@ -2,14 +2,18 @@ import { useParams } from "react-router";
 import { useDiscoverList } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import { useState } from "react";
-import MultiPageListItems from "../components/MultiPageListItems";
+import MultiPageListItems from "../components/lists/MultiPageListItems";
+import useUserLists from "../hooks/useUserLists";
 
 export default function DiscoverListPage() {
   const { type, listName } = useParams();
   const [page, setPage] = useState(1);
 
   const discoverList = useDiscoverList(type, listName, page);
-  if (discoverList.isLoading && page === 1) return <LoadingSpinnerPage />;
+  const userLists = useUserLists();
+
+  if ((discoverList.isLoading && page === 1) || userLists.isLoading)
+    return <LoadingSpinnerPage />;
 
   if (!discoverList.isLoading && discoverList.error?.status === 404)
     throw new Response("Not Found", { status: 404 });
@@ -26,6 +30,7 @@ export default function DiscoverListPage() {
           hasMore: discoverList.data?.data.hasMore || false,
         }}
         setPage={setPage}
+        userLists={userLists.data?.data}
       />
     </div>
   );

@@ -9,6 +9,7 @@ import listRouter from "./routes/listRoutes.js";
 import discoveryRouter from "./routes/discoveryRoutes.js";
 import searchRouter from "./routes/searchRoutes.js";
 import userSettingRouter from "./routes/userSettingsRoutes.js";
+import historyRouter from "./routes/historyRouter.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,9 +19,14 @@ app.use(cookieParser());
 app.use(morgan("dev"));
 app.use("/api/auth", authRouter);
 app.use("/api/lists", listRouter);
+app.use("/api/history", historyRouter);
 app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/user/settings", userSettingRouter);
+
+app.use((_, res) => {
+  res.status(404).json({ message: "Route Not Found" });
+});
 
 app.use((err, req, res, next) => {
   console.error(err);
@@ -28,5 +34,6 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, (err) => {
+  console.log("Server connected...");
   if (err) console.error(err);
 });
