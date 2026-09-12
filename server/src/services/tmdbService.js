@@ -217,6 +217,7 @@ async function getLists() {
     const rows = responses.filter((res) => res.status === "fulfilled");
     if (rows.length === 0) errorStatus(responses[0]);
     const data = await Promise.all(rows.map((res) => res.value.json()));
+    console.log(data[0].results);
     const listResults = Object.keys(discoveryEndpoints).map((key, i) => ({
       title: discoveryEndpoints[key].title,
       type: discoveryEndpoints[key].type,

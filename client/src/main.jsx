@@ -27,7 +27,6 @@ const router = createBrowserRouter([
         <App />
       </ThemeProvider>
     ),
-    errorElement: <ErrorPage />,
     children: [
       {
         path: "/login",
@@ -86,6 +85,7 @@ const router = createBrowserRouter([
         element: <MediaItemPage />,
       },
     ],
+    errorElement: <ErrorPage />,
   },
   {
     path: "*",
@@ -100,9 +100,7 @@ createRoot(document.getElementById("root")).render(
     <QueryClientProvider client={queryClient}>
       <UserProvider>
         <UserSettingsProvider>
-          <RouterProvider router={router}>
-            <App />
-          </RouterProvider>
+          <RouterProvider router={router} />
         </UserSettingsProvider>
       </UserProvider>
     </QueryClientProvider>

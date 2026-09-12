@@ -22,7 +22,7 @@ export default function MediaPoster({
   };
 
   const shouldBlur = isBlured && type === "episode";
-  console.log(type);
+  // console.log(type);
   return (
     <div className={`relative overflow-hidden`}>
       {posterUrl ? (

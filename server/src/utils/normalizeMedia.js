@@ -1,3 +1,6 @@
+/*
+ * Converts app media type into type used by TMDB
+ */
 function normalizeTMDBType(type) {
   return type === "show" || type === "shows"
     ? "tv"
@@ -6,6 +9,9 @@ function normalizeTMDBType(type) {
       : type;
 }
 
+/*
+ * Converts TMDB media type into type used by app
+ */
 function normalizeType(type) {
   return type === "tv" || type === "shows"
     ? "show"
@@ -21,7 +27,7 @@ const filterList = (listItems) => {
 };
 
 function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
-  if (!listItems) return {};
+  if (!listItems) return [];
   return filterList(
     listItems.map((item) => ({
       id: item.id,
@@ -30,6 +36,7 @@ function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
         mediaType === "multi"
           ? normalizeType(item.media_type)
           : normalizeType(mediaType),
+      // TMDB uses release_date for movies and first_air_date for shows
       releaseDate: item.release_date || item.first_air_date,
       posterPath: item.poster_path,
       backdropPath: item.backdrop_path,

@@ -11,7 +11,7 @@ function useDiscoverLists() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["discover lists"],
     queryFn: discoverLists,
-    staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 1000 * 10,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
   });
   let map;
