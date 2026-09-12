@@ -25,36 +25,42 @@ const discoveryEndpoints = {
     title: "Trending Movies",
     type: "movie",
     slug: "movie/trending",
+    baseUrl: "https://api.themoviedb.org/3",
   },
   trending_shows: {
     endpoint: "trending/tv/week",
     title: "Trending Shows",
     type: "tv",
     slug: "show/trending",
+    baseUrl: "https://api.themoviedb.org/3",
   },
   popular_movies: {
     endpoint: "movie/popular",
     title: "Popular Movies",
     type: "movie",
     slug: "movie/popular",
+    baseUrl: "https://api.themoviedb.org/3",
   },
   popular_shows: {
     endpoint: "tv/popular",
     title: "Popular Shows",
     type: "tv",
     slug: "show/popular",
+    baseUrl: "https://api.themoviedb.org/3",
   },
   top_rated_shows: {
     endpoint: "tv/top_rated",
     title: "Top Rated Shows",
     type: "tv",
     slug: "show/top_rated",
+    baseUrl: "https://api.themoviedb.org/3",
   },
   now_playing_movies: {
     endpoint: "movie/now_playing",
     title: "Movies Playing Now",
     type: "movie",
     slug: "movie/now_playing",
+    baseUrl: "https://api.themoviedb.org/3",
   },
 };
 
@@ -67,10 +73,10 @@ const searchEndpoint = {
   },
 };
 
-const errorStatus = (response) => {
+const errorStatus = (responseStatus) => {
   const error = new Error();
 
-  switch (response.status) {
+  switch (responseStatus) {
     case 401:
       error.message = "TMDB API Access Not Allowed";
       error.status = 401;
@@ -84,8 +90,8 @@ const errorStatus = (response) => {
       error.status = 429;
       break;
     default:
-      error.message = "Bad Gateway";
-      error.status = 502;
+      error.message = "Something went wrong";
+      error.status = 500;
   }
   throw error;
 };
@@ -97,7 +103,7 @@ async function search(query, page = 1, type = "multi") {
       options,
     );
     if (!response.ok) {
-      errorStatus(response);
+      errorStatus(response.status);
     }
     const data = await response.json();
     return {
@@ -116,7 +122,7 @@ async function getEpisodeInfo(showId, episodeNumber, seasonNumber) {
       options,
     );
     if (!response.ok) {
-      errorStatus(response);
+      errorStatus(response.status);
     }
     const data = await response.json();
     return {
@@ -140,7 +146,7 @@ const getAllShowEpisodes = async (id, type, seasons) => {
       ),
     );
     const rows = responses.filter((res) => res.status === "rejected");
-    if (rows.length !== 0) errorStatus(rows[0]);
+    if (rows.length !== 0) errorStatus(rows[0].value.status);
     const data = await Promise.all(
       responses
         .filter((res) => res.status === "fulfilled")
@@ -160,7 +166,7 @@ async function getMediaItem(id, type) {
       options,
     );
     if (!response.ok) {
-      errorStatus(response);
+      errorStatus(response.status);
     }
 
     const data = await response.json();
@@ -188,7 +194,7 @@ async function getMediaItemCast(id, type) {
       options,
     );
     if (!response.ok) {
-      errorStatus(response);
+      errorStatus(response.status);
     }
 
     const data = await response.json();
@@ -208,29 +214,38 @@ async function getMediaItemCast(id, type) {
 }
 
 async function getLists() {
-  try {
-    const responses = await Promise.allSettled(
-      Object.values(discoveryEndpoints).map((list) =>
-        fetch(`${BASE_URL}/${list.endpoint}`, options),
-      ),
+  const responses = await Promise.allSettled(
+    Object.values(discoveryEndpoints).map((list) =>
+      fetch(`${list.baseUrl}/${list.endpoint}`, options),
+    ),
+  );
+
+  const validLists = Object.keys(discoveryEndpoints)
+    .map((key, i) => [key, responses[i]])
+    .filter(
+      (endPoint) => endPoint[1].status === "fulfilled" && endPoint[1].value.ok,
     );
-    const rows = responses.filter((res) => res.status === "fulfilled");
-    if (rows.length === 0) errorStatus(responses[0]);
-    const data = await Promise.all(rows.map((res) => res.value.json()));
-    console.log(data[0].results);
-    const listResults = Object.keys(discoveryEndpoints).map((key, i) => ({
-      title: discoveryEndpoints[key].title,
-      type: discoveryEndpoints[key].type,
-      slug: discoveryEndpoints[key].slug,
-      listItems: normalizeTMDBMediaCard(
-        data[i].results,
-        discoveryEndpoints[key].type,
-      ),
-    }));
-    return listResults;
-  } catch (error) {
+  if (!validLists.length) {
+    const httpError = responses.find((res) => res.status === "fulfilled");
+    if (httpError) errorStatus(httpError.value.status);
+    const error = new Error("Could not reach TMDB");
+    error.status = 502;
     throw error;
   }
+  const data = (
+    await Promise.all(validLists.map((endPoint) => endPoint[1].value.json()))
+  ).map((data, i) => [validLists[i][0], data]);
+
+  const listResults = data.map(([key, data]) => ({
+    title: discoveryEndpoints[key]?.title,
+    type: discoveryEndpoints[key]?.type,
+    slug: discoveryEndpoints[key]?.slug,
+    listItems: normalizeTMDBMediaCard(
+      data?.results,
+      discoveryEndpoints[key].type,
+    ),
+  }));
+  return listResults;
 }
 
 async function getList(key, page = 1) {
@@ -246,7 +261,7 @@ async function getList(key, page = 1) {
       options,
     );
     if (!response.ok) {
-      errorStatus(response);
+      errorStatus(response.status);
     }
     const data = await response.json();
     return {
@@ -273,7 +288,7 @@ async function getCollection(collectionId) {
     const id = parseInt(collectionId);
     const response = await fetch(`${BASE_URL}/collection/${id}`, options);
     if (!response.ok) {
-      errorStatus(response);
+      errorStatus(response.status);
     }
     const data = await response.json();
     return {
