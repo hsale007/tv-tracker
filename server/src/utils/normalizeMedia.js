@@ -60,9 +60,15 @@ function normalizeEpisodeInfo(episodeDetails) {
   };
 }
 
+/*
+ * Finds age rating for movie
+ * US + releaseDate, US only, origin country + release date, origin country only,
+ * otherwise find anything
+ */
 const getAgeRatingMovie = (releaseDate, certifications, originCountry) => {
   if (!certifications) return "N/A";
   let certification;
+  // try to find age rating from the US and corressponding to actual release date
   certification = certifications.results
     .find((country) => country.iso_3166_1 === "US")
     ?.release_dates.find(
@@ -71,11 +77,13 @@ const getAgeRatingMovie = (releaseDate, certifications, originCountry) => {
     )?.certification;
   if (certification) return certification;
 
+  //try to find any certification in the US
   certification = certifications.results
     .find((country) => country.iso_3166_1 === "US")
     ?.release_dates.find((obj) => obj.certification)?.certification;
   if (certification) return certification;
 
+  //try to find certification from release country and corresponds to release date
   certification = certifications.results
     .find((country) => country.iso_3166_1 === originCountry)
     ?.release_dates.find(
@@ -84,19 +92,23 @@ const getAgeRatingMovie = (releaseDate, certifications, originCountry) => {
     )?.certification;
   if (certification) return certification;
 
+  //try to find any certification from release country
   certification = certifications.results
     .find((country) => country.iso_3166_1 === originCountry)
     ?.release_dates.find((obj) => obj.certification)?.certification;
   if (certification) return certification;
 
-  certification = certifications.results.filter(
-    (obj) => obj?.release_dates?.certification,
-  )?.certification;
-  if (certification) return certification;
-
-  return "N/A";
+  //find any certification
+  certification = certifications.results
+    .flatMap((country) => country.release_dates || [])
+    .find((release) => release.certification)?.certification;
+  return certification || "N/A";
 };
 
+/*
+ * Finds age rating for movie
+ * US, origin country or otherwise find anything
+ */
 const getAgeRatingShow = (contentRatings, originCountry) => {
   if (!contentRatings) return "N/A";
   let rating;
@@ -111,40 +123,40 @@ const getAgeRatingShow = (contentRatings, originCountry) => {
   if (rating) return rating;
 
   rating = contentRatings.results.find((ratings) => ratings.rating)?.rating;
-  if (rating) return rating;
-
-  return "N/A";
+  return rating || "N/A";
 };
 
+/*
+ * Finds trailer/tease for media
+ * US + trailer, origin country + trailer, US + teaser, origin coutnry + teaser
+ */
 const getTrailer = (videos, originCountry) => {
   if (!videos?.results) return null;
 
-  const findTrailer = (country, type) => {
-    const finalTrailers = videos.results
+  const findVideo = (country, type) => {
+    const finalVideos = videos.results
       .filter((video) => video.type.toLowerCase() === type)
-      .filter((trailer) => trailer.site.toLowerCase() === "youtube")
+      .filter((video) => video.site.toLowerCase() === "youtube")
+      .filter((video) => video.iso_3166_1 === country)
       .toSorted((a, b) => b.size - a.size);
-    const trailers = finalTrailers.filter(
-      (trailer) => trailer.iso_3166_1 === country,
-    );
 
-    const official = trailers.filter((trailer) => trailer.official);
+    const official = finalVideos.filter((video) => video.official);
 
     if (official.length > 0) return official[0];
-    if (trailers.length > 0) return trailers[0];
+    if (finalVideos.length > 0) return trailers[0];
     return null;
   };
 
   return (
-    findTrailer("US", "trailer") ||
-    findTrailer(originCountry, "trailer") ||
-    findTrailer("US", "teaser") ||
-    findTrailer(originCountry, "teaser")
+    findVideo("US", "trailer") ||
+    findVideo(originCountry, "trailer") ||
+    findVideo("US", "teaser") ||
+    findVideo(originCountry, "teaser")
   );
 };
 
 const getFinalTrailer = (trailer) => {
-  if (!trailer) return trailer;
+  if (!trailer) return null;
   const { name, key, site, id, type } = trailer;
   return { name, key, site, id, type };
 };
@@ -204,13 +216,13 @@ const normalizeShowSeasons = (seasons, episodes) => {
         seasonNumber: season_number,
       }),
     )
+    .filter((season) => season.seasonNumber !== 0)
     .map((season) => ({
       ...season,
-      episodes: episodes[0].find(
+      episodes: episodes.find(
         (curr) => curr.season_number === season.seasonNumber,
       ).episodes,
     }))
-    .filter((season) => season.seasonNumber !== 0)
     .map((season) => ({
       ...season,
       episodes: season.episodes.map(
@@ -287,16 +299,24 @@ function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
 }
 
 function normalizeTMDBMediaCast(listItems) {
-  if (!listItems) return {};
-  return listItems.map((item) => ({
-    id: item.id,
-    name: item.name,
-    profilePath: item.profile_path,
-    profile: item.cast_id,
-    rank: item.order,
-    character: item.character,
-    job: item.job,
-  }));
+  if (!listItems) return [];
+  return listItems
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      profilePath: item.profile_path,
+      profile: item.cast_id,
+      rank: item.order,
+      character: item.character,
+      job: item.job || "Acting",
+    }))
+    .filter(
+      (item) =>
+        item.character ||
+        item.job?.toLowerCase() === "writer" ||
+        item.job?.toLowerCase() === "director" ||
+        item.job?.toLowerCase() === "screenplay",
+    );
 }
 
 function normalizeUserLists(listItems) {
