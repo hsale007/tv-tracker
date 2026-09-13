@@ -9,19 +9,9 @@ export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();
   const userAuth = useAuth();
   const userLists = useUserLists();
-  const [localStorageKey, setLocalStorageKey] = useState("");
-  useEffect(() => {
-    if (!userAuth.isLoading && localStorageKey === "")
-      setLocalStorageKey(
-        `discoverRowPrefs_${userAuth.data?.data.user?.id || "guest"}`,
-      );
-  }, [userAuth.isLoading]);
-
-  // console.log({
-  //   data: discoverLists.data,
-  //   isLoading: discoverLists.isLoading,
-  //   error: discoverLists.error,
-  // });
+  const localStorageKey = userAuth.isLoading
+    ? ""
+    : `discoverRowPrefs_${userAuth.data?.data.user?.id || "guest"}`;
 
   if (
     userAuth.isLoading ||
