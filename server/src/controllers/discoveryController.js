@@ -67,9 +67,9 @@ async function getMediaItem(req, res) {
         .status(400)
         .json({ message: "Could not get media item details" });
 
-    res.json({
+    return res.json({
       message: "Successfully retrived media item details",
-      data: { ...mediaItemDetails, ...mediaItemCast },
+      data: { ...mediaItemDetails, cast: mediaItemCast },
     });
   } catch (error) {
     console.error(error);
@@ -91,12 +91,12 @@ async function getCollectionList(req, res) {
     if (!collectionList)
       return res.status(400).json({ message: "Could not get collection list" });
 
-    res.json({
+    return res.json({
       message: "Successfully retrived media item details",
       data: collectionList,
     });
   } catch (error) {
-    console.error(error);
+    // console.error(error);
     if (error.status)
       return res
         .status(error.status)

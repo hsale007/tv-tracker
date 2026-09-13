@@ -17,6 +17,12 @@ export default function DiscoverPage() {
       );
   }, [userAuth.isLoading]);
 
+  // console.log({
+  //   data: discoverLists.data,
+  //   isLoading: discoverLists.isLoading,
+  //   error: discoverLists.error,
+  // });
+
   if (
     userAuth.isLoading ||
     userLists.isLoading ||

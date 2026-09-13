@@ -1,12 +1,16 @@
 async function discoverLists() {
+  // console.log("Query FN: Starting request");
   try {
     const response = await fetch("/api/discovery");
     let data;
+    // console.log("Query FN: HTTP STATUS: ", response.status);
+
     try {
       data = await response.json();
     } catch {
       data = null;
     }
+    // console.log("Query FN: Received Data: ", data);
 
     if (!response.ok || !data) {
       const error = new Error(
