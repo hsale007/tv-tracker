@@ -6,7 +6,6 @@ function App() {
   return (
     <div className="min-h-screen bg-background app">
       <Toaster position="bottom-right" reverseOrder={false} />
-      <ScrollRestoration />
       <Navbar />
       <main className="px-5 pb-10">
         <Outlet />

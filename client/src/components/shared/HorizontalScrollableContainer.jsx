@@ -4,10 +4,10 @@ import useScrollContainer from "../../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
   isCollapsed,
-  children,
   type = "media",
   data,
   id = null,
+  children,
 }) {
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
@@ -48,30 +48,29 @@ function HorizontalScrollableContainer({
     >
       <div
         ref={scrollContainer}
-        className={`grid grid-flow-col ${SIZE_CONFIG[type].col} overflow-x-auto hide-scrollbar snap-x snap-mandatory w-full gap-5`}
+        className={`grid grid-flow-col ${SIZE_CONFIG[type].col} overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
       >
         {children}
       </div>
       {hasOverFlow && (
-        <div className="absolute -left-16 z-10">
-          <button
-            className="cursor-pointer opacity-65 group-hover/row:opacity-100"
-            onClick={() => handleScrollClick(-calculateScroll())}
-          >
-            <FaChevronLeft size={40} className="mb-7 text-content" />
-          </button>
-        </div>
-      )}
-
-      {hasOverFlow && (
-        <div className="absolute -right-16 z-10">
-          <button
-            className="cursor-pointer opacity-65 group-hover/row:opacity-100"
-            onClick={() => handleScrollClick(calculateScroll())}
-          >
-            <FaChevronRight size={40} className="mb-7 text-content" />
-          </button>
-        </div>
+        <>
+          <div className="absolute -left-16 z-10">
+            <button
+              className="cursor-pointer opacity-65 group-hover/row:opacity-100"
+              onClick={() => handleScrollClick(-calculateScroll())}
+            >
+              <FaChevronLeft size={40} className="mb-7 text-content" />
+            </button>
+          </div>
+          <div className="absolute -right-16 z-10">
+            <button
+              className="cursor-pointer opacity-65 group-hover/row:opacity-100"
+              onClick={() => handleScrollClick(calculateScroll())}
+            >
+              <FaChevronRight size={40} className="mb-7 text-content" />
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
