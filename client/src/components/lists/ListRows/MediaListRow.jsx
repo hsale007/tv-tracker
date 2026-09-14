@@ -18,11 +18,12 @@ export default function ListRow({
     list.slug,
   );
   const isUserList = list.type === "watchlist" || list.type === "favorites";
-  if (isCollapsed === null) return null;
+  if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
+    return null;
 
   return (
-    <div className="flex flex-col gap-2 group/row w-full px-15">
-      <div className={`flex gap-3  items-center justify-between`}>
+    <section className="flex flex-col gap-2 group/row w-full px-15">
+      <div className="flex gap-3 items-center justify-between">
         <ListRowHeader
           title={list.title}
           toggleCollapsed={toggleCollapsed}
@@ -50,7 +51,7 @@ export default function ListRow({
         </div>
       </div>
 
-      {!(isUserList && list.listItems.length === 0) && (
+      {list.listItems?.length > 0 ? (
         <HorizontalScrollableContianer
           isCollapsed={isCollapsed}
           id={list.slug}
@@ -64,10 +65,11 @@ export default function ListRow({
             />
           ))}
         </HorizontalScrollableContianer>
+      ) : (
+        list.listItems.length === 0 && (
+          <EmptyUserList type={list.type} isCollapsed={isCollapsed} />
+        )
       )}
-      {isUserList && list.listItems.length === 0 && (
-        <EmptyUserList type={list.type} isCollapsed={isCollapsed} />
-      )}
-    </div>
+    </section>
   );
 }

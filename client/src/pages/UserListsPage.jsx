@@ -32,7 +32,6 @@ export default function UserListsPage() {
         <ListsSection
           localStorageKey={localStorageKey}
           lists={userLists.data?.data}
-          map={userLists.map}
           getLink={(list) => `/lists/me/${list.slug}`}
         />
       )}
