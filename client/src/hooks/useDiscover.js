@@ -14,11 +14,8 @@ function useDiscoverLists() {
     staleTime: 1000 * 10,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
   });
-  let map;
-  if (!isLoading && data) {
-    map = new Map(data.data?.map((list) => [list.slug, list]));
-  }
-  return { data, isLoading, error, map };
+
+  return { data, isLoading, error };
 }
 
 function useDiscoverList(type, listName, page = 1, enabled = true) {

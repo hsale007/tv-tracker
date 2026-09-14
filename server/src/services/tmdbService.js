@@ -45,7 +45,7 @@ const discoveryEndpoints = {
     slug: "show/popular",
   },
   top_rated_shows: {
-    endpoint: "tv/tp_rated",
+    endpoint: "tv/top_rated",
     title: "Top Rated Shows",
     type: "tv",
     slug: "show/top_rated",

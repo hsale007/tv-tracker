@@ -11,10 +11,6 @@ export default function useUserLists() {
     enabled: userAuth.data?.data.user !== null,
     retry: (failureCount, error) => !error.status && failureCount < 3,
   });
-  let map;
-  if (!isLoading && data) {
-    map = new Map(data.data?.map((list) => [list.slug, list]));
-  }
 
-  return { data, isError, error, isLoading, map };
+  return { data, isError, error, isLoading };
 }

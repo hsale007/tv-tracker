@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useDiscoverLists } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import useAuth from "../hooks/useAuth";
@@ -25,8 +24,7 @@ export default function DiscoverPage() {
     <>
       <ListsSection
         localStorageKey={localStorageKey}
-        lists={discoverLists.data?.data}
-        map={discoverLists.map}
+        lists={discoverLists.data.data}
         getLink={(list) => `/discover/${list.slug}`}
         userLists={userLists.data?.data}
       />
