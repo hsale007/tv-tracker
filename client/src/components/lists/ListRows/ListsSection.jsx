@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import ListRow from "./ListRow";
+import MediaListRow from "./MediaListRow";
 
 export default function ListsSection({
   localStorageKey,
@@ -66,7 +66,7 @@ export default function ListsSection({
         listOrder.map(
           (slug, index) =>
             map.has(slug) && (
-              <ListRow
+              <MediaListRow
                 key={map.get(slug).title}
                 list={map.get(slug)}
                 localStorageKey={localStorageKey}
@@ -75,7 +75,7 @@ export default function ListsSection({
                 updateRowOrder={updateRowOrder}
                 disabled={{
                   up: index === 0,
-                  down: index === map.size - 1,
+                  down: index === lists.length - 1,
                 }}
               />
             ),
