@@ -12,11 +12,8 @@ function HorizontalScrollableContainer({
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
 
-  const { hasOverFlow, calculateScroll, handleScroll } = useScrollContainer(
-    scrollContainer,
-    id,
-    data,
-  );
+  const { hasOverFlow, handleScroll, scrollLeft, scrollRight } =
+    useScrollContainer(scrollContainer, id, data);
 
   const SIZE_CONFIG = {
     media: {
@@ -33,9 +30,9 @@ function HorizontalScrollableContainer({
     },
   };
 
-  function handleScrollClick(scrollAmount) {
+  function handleScrollClick(scrollFunc) {
     if (isScrollingRef.current) return;
-    handleScroll(scrollAmount);
+    scrollFunc();
     isScrollingRef.current = setTimeout(() => {
       isScrollingRef.current = null;
     }, 300);
@@ -48,6 +45,7 @@ function HorizontalScrollableContainer({
     >
       <div
         ref={scrollContainer}
+        onScroll={handleScroll}
         className={`grid grid-flow-col ${SIZE_CONFIG[type].col} overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
       >
         {children}
@@ -57,7 +55,7 @@ function HorizontalScrollableContainer({
           <div className="absolute -left-16 z-10">
             <button
               className="cursor-pointer opacity-65 group-hover/row:opacity-100"
-              onClick={() => handleScrollClick(-calculateScroll())}
+              onClick={() => handleScrollClick(scrollLeft)}
             >
               <FaChevronLeft size={40} className="mb-7 text-content" />
             </button>
@@ -65,7 +63,7 @@ function HorizontalScrollableContainer({
           <div className="absolute -right-16 z-10">
             <button
               className="cursor-pointer opacity-65 group-hover/row:opacity-100"
-              onClick={() => handleScrollClick(calculateScroll())}
+              onClick={() => handleScrollClick(scrollRight)}
             >
               <FaChevronRight size={40} className="mb-7 text-content" />
             </button>

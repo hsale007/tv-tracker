@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import {
   addToScrollMemory,
   getScrollPosition,
-  scrollMemory,
+  saveScrollPosition,
 } from "../utils/scrollMemory.js";
 
 export default function useScrollContainer(scrollContainer, id, data) {
@@ -15,7 +15,6 @@ export default function useScrollContainer(scrollContainer, id, data) {
         scrollRow(getScrollPosition(id));
       }, 300);
     else resetScrollPosition();
-    console.log(scrollMemory);
     const handleOverFlow = () => {
       setHasOverFlow(
         scrollContainer.current.scrollWidth >
@@ -29,36 +28,38 @@ export default function useScrollContainer(scrollContainer, id, data) {
     return () => window.removeEventListener("resize", handleOverFlow);
   }, [data]);
 
-  function calculateScroll() {
+  function scrollRight() {
     if (!scrollContainer?.current) return;
 
     const container = scrollContainer.current;
-    const containerWidth = container.clientWidth;
-    const cardWidth = container.children[0].offsetWidth;
-    const scrollAmount = Math.floor(containerWidth / cardWidth) * cardWidth;
-    return scrollAmount;
+    const cards = [...container.children];
+    const rightEdge = container.scrollLeft + container.clientWidth;
+    const nextCard = cards.find((card) => {
+      const cardStart = card.offsetLeft;
+      const cardEnd = cardStart + card.offsetWidth;
+      return (
+        (cardStart < rightEdge && cardEnd > rightEdge) || cardStart >= rightEdge
+      );
+    });
+    scrollRow(nextCard.offsetLeft - container.scrollLeft);
   }
 
-  function handleScroll(scrollAmount) {
+  function scrollLeft() {
     if (!scrollContainer?.current) return;
     const container = scrollContainer.current;
-    if (id) {
-      if (
-        scrollAmount + getScrollPosition(id) > container.scrollWidth ||
-        scrollAmount + getScrollPosition(id) < -2
-      ) {
-        return;
-      }
-      addToScrollMemory(id, scrollAmount);
-    }
-
-    scrollRow(scrollAmount);
+    scrollRow(-container.clientWidth);
   }
 
-  function scrollRow(scrollAmount) {
+  function handleScroll() {
+    if (!scrollContainer?.current || !id) return;
+    const container = scrollContainer.current;
+    saveScrollPosition(id, container.scrollLeft);
+  }
+
+  function scrollRow(scrollPosition) {
     if (!scrollContainer?.current) return;
     scrollContainer.current.scrollBy({
-      left: scrollAmount,
+      left: scrollPosition,
       behavior: "smooth",
     });
   }
@@ -71,5 +72,11 @@ export default function useScrollContainer(scrollContainer, id, data) {
     });
   }
 
-  return { handleScroll, calculateScroll, hasOverFlow, resetScrollPosition };
+  return {
+    handleScroll,
+    hasOverFlow,
+    resetScrollPosition,
+    scrollLeft,
+    scrollRight,
+  };
 }
