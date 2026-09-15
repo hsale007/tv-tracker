@@ -12,7 +12,7 @@ function HorizontalScrollableContainer({
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
 
-  const { hasOverFlow, handleScroll, scrollLeft, scrollRight } =
+  const { hasOverFlow, handleScroll, scrollLeft, scrollRight, isScrollable } =
     useScrollContainer(scrollContainer, id, data);
 
   const SIZE_CONFIG = {
@@ -54,7 +54,8 @@ function HorizontalScrollableContainer({
         <>
           <div className="absolute -left-16 z-10">
             <button
-              className="cursor-pointer opacity-65 group-hover/row:opacity-100"
+              disabled={!isScrollable.left}
+              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollLeft)}
             >
               <FaChevronLeft size={40} className="mb-7 text-content" />
@@ -62,7 +63,8 @@ function HorizontalScrollableContainer({
           </div>
           <div className="absolute -right-16 z-10">
             <button
-              className="cursor-pointer opacity-65 group-hover/row:opacity-100"
+              disabled={!isScrollable.right}
+              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollRight)}
             >
               <FaChevronRight size={40} className="mb-7 text-content" />

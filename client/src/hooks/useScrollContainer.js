@@ -1,18 +1,27 @@
 import { useState, useEffect } from "react";
 import {
-  addToScrollMemory,
   getScrollPosition,
   saveScrollPosition,
 } from "../utils/scrollMemory.js";
 
 export default function useScrollContainer(scrollContainer, id, data) {
   const [hasOverFlow, setHasOverFlow] = useState(false);
+  const [isScrollable, setIsScrollable] = useState({
+    left: false,
+    right: true,
+  });
 
   useEffect(() => {
     if (!scrollContainer.current) return;
     if (id)
       setTimeout(() => {
-        scrollRow(getScrollPosition(id));
+        const scrollPosition = getScrollPosition(id);
+        scrollRow(scrollPosition);
+        const container = scrollContainer.current;
+        setIsScrollable({
+          left: scrollPosition > 0,
+          right: container.scrollWidth > scrollPosition + container.clientWidth,
+        });
       }, 300);
     else resetScrollPosition();
     const handleOverFlow = () => {
@@ -42,12 +51,21 @@ export default function useScrollContainer(scrollContainer, id, data) {
       );
     });
     scrollRow(nextCard.offsetLeft - container.scrollLeft);
+    setIsScrollable({
+      left: true,
+      right:
+        container.scrollWidth > nextCard.offsetLeft + container.clientWidth,
+    });
   }
 
   function scrollLeft() {
     if (!scrollContainer?.current) return;
     const container = scrollContainer.current;
     scrollRow(-container.clientWidth);
+    setIsScrollable({
+      left: container.scrollLeft - container.clientWidth > 0,
+      right: true,
+    });
   }
 
   function handleScroll() {
@@ -78,5 +96,6 @@ export default function useScrollContainer(scrollContainer, id, data) {
     resetScrollPosition,
     scrollLeft,
     scrollRight,
+    isScrollable,
   };
 }
