@@ -1,124 +1,48 @@
-async function discoverLists() {
-  // console.log("Query FN: Starting request");
+const fetchFromApiHelper = async (url) => {
+  let response;
   try {
-    const response = await fetch("/api/discovery");
-    let data;
-    // console.log("Query FN: HTTP STATUS: ", response.status);
-
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    // console.log("Query FN: Received Data: ", data);
-
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      throw error;
-    }
-    return data;
-  } catch (error) {
+    response = await fetch(url);
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+
+  let data = await response.json();
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again later",
+    );
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+};
+
+async function discoverLists() {
+  const url = "/api/discovery";
+  return fetchFromApiHelper(url);
 }
 
 async function discoverList(type, listName, page = 1) {
-  try {
-    const response = await fetch(
-      `/api/discovery/${type}/${listName}?page=${page}`,
-    );
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      throw error;
-    }
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  const url = `/api/discovery/${type}/${listName}?page=${page}`;
+  return fetchFromApiHelper(url);
 }
 
 async function search(type, query, page) {
-  try {
-    const response = await fetch(
-      `/api/search?type=${type}&query=${query}&page=${page}`,
-    );
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      throw error;
-    }
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  const url = `/api/search?type=${type}&query=${query}&page=${page}`;
+  return fetchFromApiHelper(url);
 }
 
 async function mediaItem(type, id) {
-  try {
-    const response = await fetch(`/api/discovery/tmdb/${type}/${id}`);
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      throw error;
-    }
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  const url = `/api/discovery/tmdb/${type}/${id}`;
+  return fetchFromApiHelper(url);
 }
 
 async function collectionList(id) {
-  try {
-    const response = await fetch(`/api/discovery/tmdb/collection/${id}`);
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      throw error;
-    }
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  const url = `/api/discovery/tmdb/collection/${id}`;
+  return fetchFromApiHelper(url);
 }
 
 export { discoverLists, discoverList, search, mediaItem, collectionList };
