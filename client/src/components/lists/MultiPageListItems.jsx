@@ -5,8 +5,8 @@ import SingleListResults from "./SingleListResults";
 export default function MultiPageListItems({
   listData,
   setPage,
-  resetResults = null,
   userLists,
+  resetResults = null,
 }) {
   const [hasMore, setHasMore] = useState(true);
   const [listItems, setListItems] = useState([]);

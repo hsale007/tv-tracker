@@ -27,6 +27,7 @@ async function discoverLists() {
 
 async function discoverList(type, listName, page = 1) {
   const url = `/api/discovery/${type}/${listName}?page=${page}`;
+  await new Promise((resolve) => setTimeout(resolve, 2000));
   return fetchFromApiHelper(url);
 }
 

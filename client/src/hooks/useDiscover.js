@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   discoverLists,
   discoverList,
@@ -18,16 +18,23 @@ function useDiscoverLists() {
   return { data, isLoading, error };
 }
 
-function useDiscoverList(type, listName, page = 1, enabled = true) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["discover", type, listName, page],
-    queryFn: () => discoverList(type, listName, page),
-    staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount) => failureCount < 3,
-    enabled: enabled,
-  });
+// function useDiscoverList(type, listName, page = 1, enabled = true) {
+//   const { data, isLoading, error, isError } = useQuery({
+//     queryKey: ["discover", type, listName, page],
+//     queryFn: () => discoverList(type, listName, page),
+//     staleTime: 1000 * 60 * 60 * 60,
+//     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
+//     enabled: enabled,
+//   });
+//   return { data, isLoading, error, isError };
+// }
 
-  return { data, isLoading, error };
+function useDiscoverList(type, listName, page = 1, enabled = true) {
+  const { data, isLoading, isError, error, fetchNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ["discover-lists", listName, type],
+      queryFn: discoverList,
+    });
 }
 
 function useSearch(type, query, page) {

@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { useParams, data } from "react-router";
 import { useDiscoverList } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import { useState } from "react";
@@ -15,11 +15,14 @@ export default function DiscoverListPage() {
   if ((discoverList.isLoading && page === 1) || userLists.isLoading)
     return <LoadingSpinnerPage />;
 
-  if (!discoverList.isLoading && discoverList.error?.status === 404)
-    throw new Response("Not Found", { status: 404 });
+  if (discoverList.isError && discoverList.error?.status === 404)
+    throw data(
+      { message: discoverList.error.message || "List not found" },
+      { status: 404 },
+    );
 
   return (
-    <div className="min-h-screen flex flex-col max-w-list-page mx-auto gap-4 mt-7">
+    <div className="flex flex-col max-w-list-page mx-auto gap-4 mt-7">
       <h2 className="text-3xl font-heading text-primary font-bold ml-10">
         {discoverList.data?.data.title}
       </h2>
