@@ -12,7 +12,7 @@ function useDiscoverLists() {
     queryKey: ["discover lists"],
     queryFn: discoverLists,
     staleTime: 1000 * 10,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
   });
 
   return { data, isLoading, error };
@@ -23,7 +23,7 @@ function useDiscoverList(type, listName, page = 1, enabled = true) {
     queryKey: ["discover", type, listName, page],
     queryFn: () => discoverList(type, listName, page),
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
     enabled: enabled,
   });
 
@@ -36,7 +36,7 @@ function useSearch(type, query, page) {
     queryFn: () => search(type, query, page),
     enabled: query !== "" && query.length > 3,
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
   });
 
   return { data, isLoading, error };
@@ -47,7 +47,7 @@ function useMediaItem(type, id) {
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
   });
 
   return { data, isLoading, error };
@@ -58,7 +58,7 @@ function useCollectionList(id) {
     queryKey: ["collection", id],
     queryFn: () => collectionList(id),
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
   });
 
   return { data, isLoading, error };

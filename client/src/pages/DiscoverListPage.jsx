@@ -20,7 +20,7 @@ export default function DiscoverListPage() {
 
   return (
     <div className="min-h-screen flex flex-col max-w-list-page mx-auto gap-4 mt-7">
-      <h2 className="text-2xl font-heading text-primary font-bold ml-14">
+      <h2 className="text-3xl font-heading text-primary font-bold ml-10">
         {discoverList.data?.data.title}
       </h2>
       <MultiPageListItems
