@@ -18,31 +18,33 @@ export default function SearchPage() {
   const [isSearched, setIsSearched] = useState("");
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const resetResults = useRef(false);
-
   const trendingSearches = useDiscoverList(
     "search",
     "trending",
     searchParams.get("query") === "",
   );
-
   const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
-
-  console.log(searchParams.get("query"), debouncedQuery);
 
   useEffect(() => {
     toast.dismiss();
-    if (debouncedQuery && debouncedQuery?.length < 4) {
+    if (debouncedQuery && debouncedQuery.length < 4) {
       errorToast(`Please enter at least 4 characters`);
     } else {
       setIsSearched(debouncedQuery);
     }
   }, [debouncedQuery]);
-  const listItems =
+
+  // useEffect(() => {
+  //   if (isSearched && isSearched !== debouncedQuery)
+  //     resetResults.current = true;
+  // }, [debouncedQuery, isSearched]);
+
+  console.log(isSearched);
+  const trendingItems =
+    trendingSearches.data?.pages.flatMap((page) => page.data?.listItems) ?? [];
+  const searchItems =
     searchResults.data?.pages.flatMap((page) => page.data.listItems) ?? [];
-  useEffect(() => {
-    if (isSearched && isSearched !== debouncedQuery)
-      resetResults.current = true;
-  }, [debouncedQuery, isSearched]);
+
   return (
     <div className="flex flex-col gap-10 max-w-list-page mx-auto mt-3">
       <SearchBar
@@ -50,29 +52,6 @@ export default function SearchPage() {
         setSearchParams={setSearchParams}
         isLoading={searchResults.isLoading}
       />
-      {searchParams.get("query") !== "" &&
-        !searchResults.isLoading &&
-        listItems.length > 0 && (
-          <MultiPageListItems
-            listData={{
-              listItems: listItems,
-              isLoading: searchResults.isLoading,
-              fetchNextPage: searchResults.fetchNextPage,
-              hasNextPage: searchResults.hasNextPage,
-              isFetchingNextPage: searchResults.isFetchingNextPage,
-            }}
-            resetResults={resetResults}
-          />
-        )}
-
-      {/* {!searchResults.isLoading && (
-        <div className="flex justify-center">
-          <p className="text-content font-content text-xl">
-            No search results for query "{debouncedQuery}"
-          </p>
-        </div>
-      )} */}
-
       {searchParams.get("query") === "" &&
         !isSearched &&
         !trendingSearches.isLoading && (
@@ -82,12 +61,7 @@ export default function SearchPage() {
             </h2>
             <MultiPageListItems
               listData={{
-                listItems:
-                  removeDuplicates(
-                    trendingSearches.data?.pages.flatMap(
-                      (page) => page.data?.listItems,
-                    ),
-                  ) ?? [],
+                listItems: removeDuplicates(trendingItems),
                 isLoading: trendingSearches.isLoading,
                 fetchNextPage: trendingSearches.fetchNextPage,
                 hasNextPage: trendingSearches.hasNextPage,
@@ -96,6 +70,29 @@ export default function SearchPage() {
               resetResults={resetResults}
             />
           </>
+        )}
+
+      {searchParams.get("query") !== "" && !searchResults.isLoading && (
+        <MultiPageListItems
+          listData={{
+            listItems: removeDuplicates(sortByPopularity(searchItems)),
+            isLoading: searchResults.isLoading,
+            fetchNextPage: searchResults.fetchNextPage,
+            hasNextPage: searchResults.hasNextPage,
+            isFetchingNextPage: searchResults.isFetchingNextPage,
+          }}
+          resetResults={resetResults}
+        />
+      )}
+
+      {!searchResults.isLoading &&
+        debouncedQuery.length >= 4 &&
+        searchItems.length === 0 && (
+          <div className="flex justify-center">
+            <p className="text-content font-content text-xl">
+              No search results for query "{debouncedQuery}"
+            </p>
+          </div>
         )}
     </div>
   );

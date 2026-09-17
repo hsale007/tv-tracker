@@ -62,7 +62,6 @@ function useDiscoverList(type, listName, enabled = true) {
 // }
 
 function useSearch(type, query) {
-  console.log(type, query);
   const {
     data,
     isLoading,
