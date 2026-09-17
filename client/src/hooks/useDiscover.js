@@ -29,12 +29,35 @@ function useDiscoverLists() {
 //   return { data, isLoading, error, isError };
 // }
 
-function useDiscoverList(type, listName, page = 1, enabled = true) {
-  const { data, isLoading, isError, error, fetchNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ["discover-lists", listName, type],
-      queryFn: discoverList,
-    });
+function useDiscoverList(type, listName, enabled = true) {
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["discover-lists", listName, type],
+    queryFn: ({ pageParam }) => discoverList(type, listName, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.data.hasMore ? allPages.length + 1 : undefined,
+    staleTime: 1000 * 60 * 60 * 60,
+    retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
+    enabled: enabled,
+  });
+  console.log(data);
+  return {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  };
 }
 
 function useSearch(type, query, page) {

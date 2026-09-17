@@ -1,49 +1,59 @@
-import { useEffect, useRef, useState } from "react";
-import mergeAndDedupe from "../../utils/mergeAndDedupe";
-import SingleListResults from "./SingleListResults";
+import { useEffect, useRef } from "react";
+import MediaCard from "../media/MediaCard/MediaCard.jsx";
+import LoadingSpinner from "../LoadingSpinner.jsx";
 
 export default function MultiPageListItems({
   listData,
-  setPage,
   userLists,
   resetResults = null,
 }) {
-  const [hasMore, setHasMore] = useState(true);
-  const [listItems, setListItems] = useState([]);
-  const loadingRef = useRef(false);
-  useEffect(() => {
-    if (listData.isLoading || !listData.listItems) return;
-
-    setListItems((prevItems) => mergeAndDedupe(prevItems, listData.listItems));
-    setHasMore(listData.hasMore);
-    loadingRef.current = false;
-  }, [listData.isLoading, listData.listItems]);
-
-  function fetchNextPage() {
-    if (!hasMore || listData.isLoading) return;
-    setPage((prevPage) => {
-      return prevPage + 1;
-    });
-  }
+  const sentinelRef = useRef(null);
+  const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
+    listData;
 
   useEffect(() => {
-    if (resetResults?.current) {
-      setListItems([]);
-      setPage(1);
-      setHasMore(true);
-      resetResults.current = false;
-    }
-  }, [resetResults?.current]);
+    const sentinel = sentinelRef.current;
+    if (!sentinelRef || !hasNextPage) return;
+
+    const options = {
+      rootMargin: "100px",
+      threshold: 0,
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !isFetchingNextPage) fetchNextPage();
+    }, options);
+
+    observer.observe(sentinel);
+
+    return () => observer.disconnect();
+  }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage]);
+
+  useEffect(() => {
+    if (resetResults?.current) resetResults.current = false;
+  }, [resetResults]);
 
   return (
     <>
       {listItems.length !== 0 && (
-        <SingleListResults
-          list={listItems}
-          userLists={userLists}
-          fetchNextPage={hasMore || listData.isLoading ? fetchNextPage : null}
-          loadingRef={loadingRef}
-        />
+        <>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] px-10 gap-8 max-w-full">
+            {listItems.map((item) => (
+              <MediaCard
+                key={`${item.id}-${item.type}`}
+                item={item}
+                userLists={userLists}
+              />
+            ))}
+          </div>
+          <div
+            className={`mb-3 flex justify-center ${isFetchingNextPage ? "visible" : "invisible"}`}
+          >
+            <LoadingSpinner />
+          </div>
+
+          {hasNextPage && <div ref={sentinelRef}></div>}
+        </>
       )}
     </>
   );
