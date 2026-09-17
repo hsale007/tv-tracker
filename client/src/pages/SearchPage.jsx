@@ -7,9 +7,9 @@ import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import { errorToast } from "../helpers/toast.jsx";
 import { sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
+import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
 
 export default function SearchPage() {
-  const [page, setPage] = useState(1);
   const [searchParams, setSearchParams] = useSearchParams({});
   const [isSearched, setIsSearched] = useState("");
   const resetResults = useRef(false);
@@ -18,14 +18,10 @@ export default function SearchPage() {
   const trendingSearches = useDiscoverList(
     "search",
     "trending",
-    page,
     searchParams.get("query") === "",
   );
-  const searchResults = useSearch(
-    searchParams.get("type"),
-    debouncedQuery,
-    page,
-  );
+  console.log(trendingSearches);
+  const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
 
   useEffect(() => {
     setSearchParams(
@@ -41,20 +37,21 @@ export default function SearchPage() {
   useEffect(() => {
     toast.dismiss();
 
-    if (debouncedQuery && debouncedQuery.length < 4) {
+    if (debouncedQuery && debouncedQuery?.length < 4) {
       errorToast(`Please enter at least 4 characters`);
     } else {
       setIsSearched(debouncedQuery);
     }
   }, [debouncedQuery]);
-
+  const listItems = searchResults.data?.pages.flatMap(
+    (page) => page.data.listItems ?? [],
+  );
   useEffect(() => {
     if (isSearched && isSearched !== debouncedQuery)
       resetResults.current = true;
   }, [debouncedQuery, isSearched]);
-
   return (
-    <div className="min-h-screen flex flex-col gap-10 max-w-list-page mx-auto mt-3">
+    <div className="flex flex-col gap-10 max-w-list-page mx-auto mt-3">
       <SearchBar
         searchParams={searchParams}
         setSearchParams={setSearchParams}
@@ -63,37 +60,40 @@ export default function SearchPage() {
       {searchParams.get("query") !== "" && (
         <MultiPageListItems
           listData={{
-            listItems: sortByPopularity(searchResults.data?.data.listItems),
+            listItems: listItems,
             isLoading: searchResults.isLoading,
-            hasMore: searchResults.data?.data.hasMore || false,
+            fetchNextPage: searchResults.fetchNextPage,
+            hasNextPage: searchResults.hasNextPage,
+            isFetchingNextPage: searchResults.isFetchingNextPage,
           }}
-          setPage={setPage}
           resetResults={resetResults}
         />
       )}
 
-      {!searchResults.isLoading &&
-        searchResults.data?.data.listItems.length === 0 &&
-        page === 1 && (
-          <div className="flex justify-center">
-            <p className="text-content font-content text-xl">
-              No search results for query "{debouncedQuery}"
-            </p>
-          </div>
-        )}
+      {!searchResults.isLoading && (
+        <div className="flex justify-center">
+          <p className="text-content font-content text-xl">
+            No search results for query "{debouncedQuery}"
+          </p>
+        </div>
+      )}
 
       {searchParams.get("query") === "" && !isSearched && (
         <>
           <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
-            {trendingSearches.data?.data?.title}
+            {trendingSearches.data?.pages[0]?.title}
           </h2>
           <MultiPageListItems
             listData={{
-              listItems: trendingSearches.data?.data.listItems,
-              isLoading: trendingSearches.isLoading,
-              hasMore: trendingSearches.data?.data.hasMore || false,
+              listItems: trendingSearches.data?.pages.flatMap(
+                (page) => page.listItems,
+              ),
+              isLoading: searchResults.isLoading,
+              fetchNextPage: searchResults.fetchNextPage,
+              hasNextPage: searchResults.hasNextPage,
+              isFetchingNextPage: searchResults.isFetchingNextPage,
             }}
-            setPage={setPage}
+            resetResults={resetResults}
           />
         </>
       )}

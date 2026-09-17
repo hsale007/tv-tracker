@@ -18,18 +18,8 @@ function useDiscoverLists() {
   return { data, isLoading, error };
 }
 
-// function useDiscoverList(type, listName, page = 1, enabled = true) {
-//   const { data, isLoading, error, isError } = useQuery({
-//     queryKey: ["discover", type, listName, page],
-//     queryFn: () => discoverList(type, listName, page),
-//     staleTime: 1000 * 60 * 60 * 60,
-//     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
-//     enabled: enabled,
-//   });
-//   return { data, isLoading, error, isError };
-// }
-
 function useDiscoverList(type, listName, enabled = true) {
+  console.log(type, listName);
   const {
     data,
     isLoading,
@@ -46,9 +36,7 @@ function useDiscoverList(type, listName, enabled = true) {
       lastPage.data.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
-    enabled: enabled,
   });
-  console.log(data);
   return {
     data,
     isLoading,
@@ -60,16 +48,46 @@ function useDiscoverList(type, listName, enabled = true) {
   };
 }
 
-function useSearch(type, query, page) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["search", query, page],
-    queryFn: () => search(type, query, page),
-    enabled: query !== "" && query.length > 3,
-    staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount) => failureCount < 3,
-  });
+// function useSearch(type, query, page) {
+//   const { data, isLoading, error } = useQuery({
+//     queryKey: ["search", query, page],
+//     queryFn: () => search(type, query, page),
+//     enabled: query !== "" && query.length > 3,
+//     staleTime: 1000 * 60 * 60 * 60,
+//     retry: (failureCount) => failureCount < 3,
+//   });
 
-  return { data, isLoading, error };
+//   return { data, isLoading, error };
+// }
+
+function useSearch(type, query) {
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["search", query],
+    queryFn: ({ pageParam }) => search(type, query, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasMore ? allPages.length + 1 : undefined,
+    staleTime: 1000 * 60 * 60 * 60,
+    retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
+    enabled: query !== "" && query.length > 3,
+  });
+  return {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  };
 }
 
 function useMediaItem(type, id) {

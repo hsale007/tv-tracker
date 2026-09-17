@@ -27,10 +27,11 @@ async function discoverLists() {
 
 async function discoverList(type, listName, page = 1) {
   const url = `/api/discovery/${type}/${listName}?page=${page}`;
+  console.log(url);
   return fetchFromApiHelper(url);
 }
 
-async function search(type, query, page) {
+async function search(type, query, page = 1) {
   const url = `/api/search?type=${type}&query=${query}&page=${page}`;
   return fetchFromApiHelper(url);
 }

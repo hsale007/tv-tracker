@@ -10,7 +10,7 @@ export default function MultiPageListItems({
   const sentinelRef = useRef(null);
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
     listData;
-
+  console.log(listData);
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinelRef || !hasNextPage) return;
