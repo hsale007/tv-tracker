@@ -16,7 +16,6 @@ export default function SearchPage() {
   });
 
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
-  const resetResults = useRef(false);
   const trendingSearches = useDiscoverList(
     "search",
     "trending",
