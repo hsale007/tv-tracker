@@ -15,9 +15,10 @@ export function mergeAndDedupe(listA, listB) {
 
 export function removeDuplicates(listItems) {
   const map = new Map();
-  listItems
-    .map((item) => [`${item.id}-${item?.type}`, item])
-    .forEach(([key, value]) => map.set(key, value));
+  if (listItems)
+    listItems
+      .map((item) => [`${item.id}-${item?.type}`, item])
+      .forEach(([key, value]) => map.set(key, value));
 
   return [...map.values()];
 }

@@ -19,7 +19,6 @@ function useDiscoverLists() {
 }
 
 function useDiscoverList(type, listName, enabled = true) {
-  console.log(type, listName);
   const {
     data,
     isLoading,
@@ -36,7 +35,9 @@ function useDiscoverList(type, listName, enabled = true) {
       lastPage.data.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
+    enabled: enabled,
   });
+
   return {
     data,
     isLoading,
@@ -61,6 +62,7 @@ function useDiscoverList(type, listName, enabled = true) {
 // }
 
 function useSearch(type, query) {
+  console.log(type, query);
   const {
     data,
     isLoading,
@@ -77,7 +79,7 @@ function useSearch(type, query) {
       lastPage.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
-    enabled: query !== "" && query.length > 3,
+    enabled: query.length >= 4,
   });
   return {
     data,

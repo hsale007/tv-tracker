@@ -27,7 +27,6 @@ async function discoverLists() {
 
 async function discoverList(type, listName, page = 1) {
   const url = `/api/discovery/${type}/${listName}?page=${page}`;
-  console.log(url);
   return fetchFromApiHelper(url);
 }
 

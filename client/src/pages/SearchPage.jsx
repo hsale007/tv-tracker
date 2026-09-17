@@ -10,42 +10,35 @@ import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
 
 export default function SearchPage() {
-  const [searchParams, setSearchParams] = useSearchParams({});
+  const [searchParams, setSearchParams] = useSearchParams({
+    type: "multi",
+    query: "",
+  });
+
   const [isSearched, setIsSearched] = useState("");
-  const resetResults = useRef(false);
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
+  const resetResults = useRef(false);
 
   const trendingSearches = useDiscoverList(
     "search",
     "trending",
     searchParams.get("query") === "",
   );
-  console.log(trendingSearches);
+
   const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
 
-  useEffect(() => {
-    setSearchParams(
-      (prevParams) => {
-        if (!searchParams.get("type")) prevParams.set("type", "multi");
-        if (!searchParams.get("query")) prevParams.set("query", "");
-        return prevParams;
-      },
-      { replace: true },
-    );
-  }, []);
+  console.log(searchParams.get("query"), debouncedQuery);
 
   useEffect(() => {
     toast.dismiss();
-
     if (debouncedQuery && debouncedQuery?.length < 4) {
       errorToast(`Please enter at least 4 characters`);
     } else {
       setIsSearched(debouncedQuery);
     }
   }, [debouncedQuery]);
-  const listItems = searchResults.data?.pages.flatMap(
-    (page) => page.data.listItems ?? [],
-  );
+  const listItems =
+    searchResults.data?.pages.flatMap((page) => page.data.listItems) ?? [];
   useEffect(() => {
     if (isSearched && isSearched !== debouncedQuery)
       resetResults.current = true;
@@ -57,37 +50,12 @@ export default function SearchPage() {
         setSearchParams={setSearchParams}
         isLoading={searchResults.isLoading}
       />
-      {searchParams.get("query") !== "" && (
-        <MultiPageListItems
-          listData={{
-            listItems: listItems,
-            isLoading: searchResults.isLoading,
-            fetchNextPage: searchResults.fetchNextPage,
-            hasNextPage: searchResults.hasNextPage,
-            isFetchingNextPage: searchResults.isFetchingNextPage,
-          }}
-          resetResults={resetResults}
-        />
-      )}
-
-      {!searchResults.isLoading && (
-        <div className="flex justify-center">
-          <p className="text-content font-content text-xl">
-            No search results for query "{debouncedQuery}"
-          </p>
-        </div>
-      )}
-
-      {searchParams.get("query") === "" && !isSearched && (
-        <>
-          <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
-            {trendingSearches.data?.pages[0]?.title}
-          </h2>
+      {searchParams.get("query") !== "" &&
+        !searchResults.isLoading &&
+        listItems.length > 0 && (
           <MultiPageListItems
             listData={{
-              listItems: trendingSearches.data?.pages.flatMap(
-                (page) => page.listItems,
-              ),
+              listItems: listItems,
               isLoading: searchResults.isLoading,
               fetchNextPage: searchResults.fetchNextPage,
               hasNextPage: searchResults.hasNextPage,
@@ -95,8 +63,40 @@ export default function SearchPage() {
             }}
             resetResults={resetResults}
           />
-        </>
-      )}
+        )}
+
+      {/* {!searchResults.isLoading && (
+        <div className="flex justify-center">
+          <p className="text-content font-content text-xl">
+            No search results for query "{debouncedQuery}"
+          </p>
+        </div>
+      )} */}
+
+      {searchParams.get("query") === "" &&
+        !isSearched &&
+        !trendingSearches.isLoading && (
+          <>
+            <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
+              {trendingSearches.data?.pages[0].data.title}
+            </h2>
+            <MultiPageListItems
+              listData={{
+                listItems:
+                  removeDuplicates(
+                    trendingSearches.data?.pages.flatMap(
+                      (page) => page.data?.listItems,
+                    ),
+                  ) ?? [],
+                isLoading: trendingSearches.isLoading,
+                fetchNextPage: trendingSearches.fetchNextPage,
+                hasNextPage: trendingSearches.hasNextPage,
+                isFetchingNextPage: trendingSearches.isFetchingNextPage,
+              }}
+              resetResults={resetResults}
+            />
+          </>
+        )}
     </div>
   );
 }
