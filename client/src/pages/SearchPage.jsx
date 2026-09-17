@@ -1,7 +1,7 @@
 import SearchBar from "../components/search/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import { errorToast } from "../helpers/toast.jsx";
