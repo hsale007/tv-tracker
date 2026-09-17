@@ -2,15 +2,10 @@ import { useEffect, useRef } from "react";
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
 
-export default function MultiPageListItems({
-  listData,
-  userLists,
-  resetResults = null,
-}) {
+export default function MultiPageListItems({ listData, userLists }) {
   const sentinelRef = useRef(null);
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
     listData;
-  // console.log(listData);
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinelRef || !hasNextPage) return;
@@ -28,10 +23,6 @@ export default function MultiPageListItems({
 
     return () => observer.disconnect();
   }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage]);
-
-  useEffect(() => {
-    if (resetResults?.current) resetResults.current = false;
-  }, [resetResults]);
 
   return (
     <>

@@ -49,18 +49,6 @@ function useDiscoverList(type, listName, enabled = true) {
   };
 }
 
-// function useSearch(type, query, page) {
-//   const { data, isLoading, error } = useQuery({
-//     queryKey: ["search", query, page],
-//     queryFn: () => search(type, query, page),
-//     enabled: query !== "" && query.length > 3,
-//     staleTime: 1000 * 60 * 60 * 60,
-//     retry: (failureCount) => failureCount < 3,
-//   });
-
-//   return { data, isLoading, error };
-// }
-
 function useSearch(type, query) {
   const {
     data,
@@ -75,7 +63,7 @@ function useSearch(type, query) {
     queryFn: ({ pageParam }) => search(type, query, pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) =>
-      lastPage.hasMore ? allPages.length + 1 : undefined,
+      lastPage.data.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
     enabled: query.length >= 4,

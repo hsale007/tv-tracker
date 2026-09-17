@@ -1,7 +1,7 @@
 import SearchBar from "../components/search/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import { errorToast } from "../helpers/toast.jsx";
@@ -15,7 +15,6 @@ export default function SearchPage() {
     query: "",
   });
 
-  const [isSearched, setIsSearched] = useState("");
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const resetResults = useRef(false);
   const trendingSearches = useDiscoverList(
@@ -27,24 +26,17 @@ export default function SearchPage() {
 
   useEffect(() => {
     toast.dismiss();
-    if (debouncedQuery && debouncedQuery.length < 4) {
+    if (debouncedQuery && debouncedQuery.length < 4)
       errorToast(`Please enter at least 4 characters`);
-    } else {
-      setIsSearched(debouncedQuery);
-    }
   }, [debouncedQuery]);
 
-  // useEffect(() => {
-  //   if (isSearched && isSearched !== debouncedQuery)
-  //     resetResults.current = true;
-  // }, [debouncedQuery, isSearched]);
-
-  console.log(isSearched);
   const trendingItems =
     trendingSearches.data?.pages.flatMap((page) => page.data?.listItems) ?? [];
   const searchItems =
-    searchResults.data?.pages.flatMap((page) => page.data.listItems) ?? [];
-
+    searchResults.data?.pages.flatMap((page) =>
+      sortByPopularity(page.data.listItems),
+    ) ?? [];
+  console.log(searchResults);
   return (
     <div className="flex flex-col gap-10 max-w-list-page mx-auto mt-3">
       <SearchBar
@@ -52,36 +44,32 @@ export default function SearchPage() {
         setSearchParams={setSearchParams}
         isLoading={searchResults.isLoading}
       />
-      {searchParams.get("query") === "" &&
-        !isSearched &&
-        !trendingSearches.isLoading && (
-          <>
-            <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
-              {trendingSearches.data?.pages[0].data.title}
-            </h2>
-            <MultiPageListItems
-              listData={{
-                listItems: removeDuplicates(trendingItems),
-                isLoading: trendingSearches.isLoading,
-                fetchNextPage: trendingSearches.fetchNextPage,
-                hasNextPage: trendingSearches.hasNextPage,
-                isFetchingNextPage: trendingSearches.isFetchingNextPage,
-              }}
-              resetResults={resetResults}
-            />
-          </>
-        )}
+      {searchParams.get("query") === "" && !trendingSearches.isLoading && (
+        <>
+          <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
+            {trendingSearches.data?.pages[0].data.title}
+          </h2>
+          <MultiPageListItems
+            listData={{
+              listItems: removeDuplicates(trendingItems),
+              isLoading: trendingSearches.isLoading,
+              fetchNextPage: trendingSearches.fetchNextPage,
+              hasNextPage: trendingSearches.hasNextPage,
+              isFetchingNextPage: trendingSearches.isFetchingNextPage,
+            }}
+          />
+        </>
+      )}
 
       {searchParams.get("query") !== "" && !searchResults.isLoading && (
         <MultiPageListItems
           listData={{
-            listItems: removeDuplicates(sortByPopularity(searchItems)),
+            listItems: removeDuplicates(searchItems),
             isLoading: searchResults.isLoading,
             fetchNextPage: searchResults.fetchNextPage,
             hasNextPage: searchResults.hasNextPage,
             isFetchingNextPage: searchResults.isFetchingNextPage,
           }}
-          resetResults={resetResults}
         />
       )}
 
