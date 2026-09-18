@@ -32,7 +32,6 @@ async function discoverList(type, listName, page = 1) {
 
 async function search(type, query, page = 1) {
   const url = `/api/search?type=${type}&query=${query}&page=${page}`;
-  await new Promise((resolve) => setTimeout(resolve, 2000));
   return fetchFromApiHelper(url);
 }
 
