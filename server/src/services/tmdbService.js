@@ -286,7 +286,7 @@ async function getList(key, page = 1) {
     type: endpoint.type,
     slug: endpoint.slug,
     listItems: normalizeTMDBMediaCard(data.results, endpoint.type),
-    hasMore: data.total_pages ? data.total_pages > page : false,
+    hasMore: data.total_pages > page,
   };
 }
 

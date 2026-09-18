@@ -143,7 +143,7 @@ const getTrailer = (videos, originCountry) => {
     const official = finalVideos.filter((video) => video.official);
 
     if (official.length > 0) return official[0];
-    if (finalVideos.length > 0) return trailers[0];
+    if (finalVideos.length > 0) return finalVideos[0];
     return null;
   };
 

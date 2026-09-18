@@ -6,7 +6,7 @@ import EpisodeListRow from "../shared/EpisodeListRow";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
-import mergeAndDedupe from "../../../../utils/mergeAndDedupe";
+import { mergeAndDedupe } from "../../../../utils/mergeAndDedupe";
 
 export default function EpisodeItem({
   mediaData,

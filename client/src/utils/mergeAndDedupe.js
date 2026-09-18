@@ -1,4 +1,4 @@
-export default function mergeAndDedupe(listA, listB) {
+export function mergeAndDedupe(listA, listB) {
   const map = new Map();
   if (listA)
     listA
@@ -7,6 +7,16 @@ export default function mergeAndDedupe(listA, listB) {
 
   if (listB)
     listB
+      .map((item) => [`${item.id}-${item?.type}`, item])
+      .forEach(([key, value]) => map.set(key, value));
+
+  return [...map.values()];
+}
+
+export function removeDuplicates(listItems) {
+  const map = new Map();
+  if (listItems)
+    listItems
       .map((item) => [`${item.id}-${item?.type}`, item])
       .forEach(([key, value]) => map.set(key, value));
 

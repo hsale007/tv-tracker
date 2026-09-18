@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   discoverLists,
   discoverList,
@@ -12,34 +12,71 @@ function useDiscoverLists() {
     queryKey: ["discover lists"],
     queryFn: discoverLists,
     staleTime: 1000 * 10,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
   });
 
   return { data, isLoading, error };
 }
 
-function useDiscoverList(type, listName, page = 1, enabled = true) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["discover", type, listName, page],
-    queryFn: () => discoverList(type, listName, page),
+function useDiscoverList(type, listName, enabled = true) {
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["discover-lists", listName, type],
+    queryFn: ({ pageParam }) => discoverList(type, listName, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.data.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
     enabled: enabled,
   });
 
-  return { data, isLoading, error };
+  return {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  };
 }
 
-function useSearch(type, query, page) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["search", query, page],
-    queryFn: () => search(type, query, page),
-    enabled: query !== "" && query.length > 3,
+function useSearch(type, query) {
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["search", query],
+    queryFn: ({ pageParam }) => search(type, query, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.data.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
+    enabled: query.length >= 4,
   });
-
-  return { data, isLoading, error };
+  return {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  };
 }
 
 function useMediaItem(type, id) {
@@ -47,7 +84,7 @@ function useMediaItem(type, id) {
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
   });
 
   return { data, isLoading, error };
@@ -58,7 +95,7 @@ function useCollectionList(id) {
     queryKey: ["collection", id],
     queryFn: () => collectionList(id),
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    retry: (failureCount) => failureCount < 3,
   });
 
   return { data, isLoading, error };

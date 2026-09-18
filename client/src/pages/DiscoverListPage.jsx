@@ -1,35 +1,46 @@
-import { useParams } from "react-router";
+import { useParams, data } from "react-router";
 import { useDiscoverList } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import { useState } from "react";
 import MultiPageListItems from "../components/lists/MultiPageListItems";
 import useUserLists from "../hooks/useUserLists";
+import { removeDuplicates } from "../utils/mergeAndDedupe";
 
 export default function DiscoverListPage() {
   const { type, listName } = useParams();
-  const [page, setPage] = useState(1);
-
-  const discoverList = useDiscoverList(type, listName, page);
+  const discoverList = useDiscoverList(type, listName);
   const userLists = useUserLists();
 
-  if ((discoverList.isLoading && page === 1) || userLists.isLoading)
+  if (discoverList.isLoading || userLists.isLoading)
     return <LoadingSpinnerPage />;
 
-  if (!discoverList.isLoading && discoverList.error?.status === 404)
-    throw new Response("Not Found", { status: 404 });
+  if (discoverList.isError && discoverList.error?.status === 404)
+    throw data(
+      { message: discoverList.error.message || "List not found" },
+      { status: 404 },
+    );
 
+  console.log(discoverList.data?.pages.flatMap((page) => page.data.listItems));
+  console.log(
+    removeDuplicates(
+      discoverList.data?.pages.flatMap((page) => page.data.listItems),
+    ),
+  );
   return (
-    <div className="min-h-screen flex flex-col max-w-list-page mx-auto gap-4 mt-7">
-      <h2 className="text-2xl font-heading text-primary font-bold ml-14">
-        {discoverList.data?.data.title}
+    <div className="flex flex-col max-w-list-page mx-auto gap-4 mt-7">
+      <h2 className="text-3xl font-heading text-primary font-bold ml-10">
+        {discoverList.data?.pages[0].data.title}
       </h2>
       <MultiPageListItems
         listData={{
-          listItems: discoverList.data?.data.listItems,
+          listItems:
+            removeDuplicates(
+              discoverList.data?.pages.flatMap((page) => page.data.listItems),
+            ) ?? [],
           isLoading: discoverList.isLoading,
-          hasMore: discoverList.data?.data.hasMore || false,
+          fetchNextPage: discoverList.fetchNextPage,
+          hasNextPage: discoverList.hasNextPage,
+          isFetchingNextPage: discoverList.isFetchingNextPage,
         }}
-        setPage={setPage}
         userLists={userLists.data?.data}
       />
     </div>
