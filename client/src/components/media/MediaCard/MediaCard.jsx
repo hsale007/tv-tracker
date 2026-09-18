@@ -10,9 +10,10 @@ import { useListStatus } from "../../../hooks/useListStatus.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
 
 export default function MediaCard({ item, userLists }) {
+  console.log(item);
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
-  const tmdbId = item.tmdbId || item.id;
+  const tmdbId = item.id;
   const { listStatus, toggleList } = useListStatus(userLists, {
     id: tmdbId,
     type: item.type,
@@ -36,15 +37,12 @@ export default function MediaCard({ item, userLists }) {
   return (
     <div
       ref={card}
-      tabIndex={0}
       onMouseLeave={() => setShowTooltip(false)}
       onMouseEnter={() => setShowTooltip(true)}
       className="group/card rounded-2xl cursor-pointer items-center snap-start"
     >
       <div className="relative">
-        <Link
-          to={`/${item.type}/${generateSlug(item.title, item.tmdbId || item.id)}`}
-        >
+        <Link to={`/${item.type}/${generateSlug(item.title, item.id)}`}>
           <MediaPoster
             id={item.tmdbId || item.id}
             posterUrl={item.posterPath}
