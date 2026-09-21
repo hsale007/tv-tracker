@@ -28,6 +28,7 @@ const filterList = (listItems) => {
 
 function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   if (!listItems) return [];
+  console.log(listItems);
   return filterList(
     listItems.map((item) => ({
       id: item.id,
@@ -41,8 +42,6 @@ function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
       posterPath: item.poster_path,
       backdropPath: item.backdrop_path,
       popularity: item.popularity || null,
-      originCountry:
-        item.origin_country?.length > 0 ? item.origin_country[0] : null,
     })),
   );
 }
@@ -173,6 +172,8 @@ function normalizeTMDBMovieDetails(listItems, mediaType) {
     productionCompanies: item.production_companies,
     revenue: item.revenue,
     runtime: item.runtime,
+    originCountry:
+      item.origin_country?.length > 0 ? item.origin_country[0] : null,
     ageRating: getAgeRatingMovie(
       item.release_date || item.first_air_date,
       item.release_dates,
@@ -280,6 +281,8 @@ function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
         logoPath: logo_path,
       }),
     ),
+    originCountry:
+      item.origin_country?.length > 0 ? item.origin_country[0] : null,
     ageRating: getAgeRatingShow(
       item.content_ratings,
       item.origin_country.length > 0 ? item.origin_country[0] : null,

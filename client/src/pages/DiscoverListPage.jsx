@@ -19,12 +19,6 @@ export default function DiscoverListPage() {
       { status: 404 },
     );
 
-  console.log(discoverList.data?.pages.flatMap((page) => page.data.listItems));
-  console.log(
-    removeDuplicates(
-      discoverList.data?.pages.flatMap((page) => page.data.listItems),
-    ),
-  );
   return (
     <div className="flex flex-col max-w-list-page mx-auto gap-4 mt-7">
       <h2 className="text-3xl font-heading text-primary font-bold ml-10">
