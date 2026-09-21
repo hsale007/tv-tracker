@@ -46,11 +46,11 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center gap-10">
+    <div className="flex flex-col justify-center items-center gap-10 flex-1">
       <h2 className="text-4xl text-primary font-heading font-bold">
         Sign in to your Tracker account
       </h2>
-      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px] mb-50">
+      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px] max-h-fit">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
           {error && <FormErrors error={error} />}
           <div className="flex flex-col gap-2">
