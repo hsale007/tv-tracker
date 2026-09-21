@@ -136,7 +136,7 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
             className={`flex overflow-hidden justify-center items-center gap-5 mt-2 mb-3 w-full bg-primary font-heading tracking-wide text-content rounded-lg text-2xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
             type="submit"
           >
-            <span>Sign In</span>
+            <span>{isPending ? "Signing In..." : "Sign In"}</span>
             {isPending && (
               <span>
                 <LoadingSpinner size={28} />

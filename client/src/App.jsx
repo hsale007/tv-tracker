@@ -4,10 +4,10 @@ import Navbar from "./components/navbar/Navbar.jsx";
 
 function App() {
   return (
-    <div className="min-h-screen bg-background app">
+    <div className="flex flex-col min-h-screen bg-background app">
       <Toaster position="bottom-right" reverseOrder={false} />
       <Navbar />
-      <main className="px-5 pb-10">
+      <main className="flex flex-col flex-1 px-5 pt-4 pb-6">
         <Outlet />
       </main>
     </div>

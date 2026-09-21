@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   MdOutlineMailOutline,
   MdOutlinePersonOutline,
@@ -11,17 +11,13 @@ import FormErrors from "./shared/FormErrors.jsx";
 import { Link } from "react-router";
 
 export default function RegisterForm({ registerUser, serverError, isPending }) {
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(serverError);
   const [formData, setFormData] = useState({
     email: "",
     username: "",
     password: "",
     passwordConfirmation: "",
   });
-
-  useEffect(() => {
-    if (serverError) setError(serverError);
-  }, [serverError]);
 
   function handleFormSubmit(e) {
     e.preventDefault();
@@ -32,11 +28,11 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center gap-10">
+    <div className="flex flex-col items-center justify-center gap-10 flex-1">
       <h2 className="text-4xl text-primary font-heading font-bold">
         Create your Tracker Account
       </h2>
-      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px] mb-50">
+      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[550px] max-h-max">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
           {error && <FormErrors error={error} />}
           <div className="flex flex-col gap-2">
@@ -87,7 +83,7 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
                 value={formData.username}
                 onChange={(e) =>
                   setFormData((prev) => ({
-                    ...formData,
+                    ...prev,
                     username: e.target.value,
                   }))
                 }

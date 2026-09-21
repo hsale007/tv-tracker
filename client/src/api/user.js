@@ -1,3 +1,7 @@
+/*
+ ** TODO: REMOVE TIMEOUT AND CONSOLE LOGS
+ */
+
 async function getUser() {
   try {
     const response = await fetch("/api/auth/whoami");
@@ -17,61 +21,65 @@ async function getUser() {
 }
 
 async function loginUser(formData) {
+  console.log(formData);
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  let response;
   try {
-    const response = await fetch("/api/auth/login", {
+    response = await fetch("/api/auth/login", {
       method: "POST",
       headers: {
         "Content-type": "application/json",
       },
       body: JSON.stringify(formData),
     });
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      error.issues = data?.errors;
-      throw error;
-    }
-    return data;
-  } catch (error) {
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+  let data = await response.json();
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again later",
+    );
+    error.status = response.status;
+    error.issues = data?.errors;
+    throw error;
+  }
+  return data;
 }
 
 async function registerUser(formData) {
+  console.log("========REGISTERING NEW USER=================");
+  console.log(formData);
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  let response;
   try {
-    const response = await fetch("/api/auth/register", {
+    response = await fetch("/api/auth/register", {
       method: "POST",
       headers: {
         "Content-type": "application/json",
       },
       body: JSON.stringify(formData),
     });
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      error.issues = data?.errors;
-      throw error;
-    }
-    return data;
-  } catch (error) {
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+  let data = await response.json();
+  console.log(data);
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again later",
+    );
+    error.status = response.status;
+    error.issues = data?.errors;
+    throw error;
+  }
+  return data;
 }
 
 async function logoutUser() {

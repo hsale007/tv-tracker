@@ -7,7 +7,9 @@ import { defaultLists } from "../constants/defaultLists.js";
 
 async function register(req, res) {
   const { username, email, password } = req.body;
+  console.log("IN register user");
 
+  console.log(username, email, password);
   try {
     // check whether the email or username is already registered
     const userExists = await prisma.user.findMany({
@@ -61,6 +63,8 @@ async function register(req, res) {
         userSettings: true,
       },
     });
+
+    console.log(user);
 
     generateToken(user.id, res);
     res.status(201).json({

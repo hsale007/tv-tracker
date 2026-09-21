@@ -10,12 +10,12 @@ export default function RegisterPage() {
   if (userAuth.isLoading) return <LoadingSpinnerPage />;
 
   return (
-    <div>
+    <>
       <RegisterForm
         registerUser={(formData) => registerUser(formData)}
         serverError={error}
         isPending={isPending}
       />
-    </div>
+    </>
   );
 }

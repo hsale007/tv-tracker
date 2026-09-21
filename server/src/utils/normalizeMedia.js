@@ -28,7 +28,7 @@ const filterList = (listItems) => {
 
 function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   if (!listItems) return [];
-  console.log(listItems);
+  // console.log(listItems);
   return filterList(
     listItems.map((item) => ({
       id: item.id,
