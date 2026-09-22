@@ -61,7 +61,7 @@ export default function ListsSection({
     );
   }
   return (
-    <div className=" flex flex-col mx-auto mt-8 gap-5">
+    <div className=" flex flex-col mx-auto mt-8 gap-5 max-w-list-rows w-full">
       {listOrder &&
         listOrder.map(
           (slug, index) =>

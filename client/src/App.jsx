@@ -7,7 +7,7 @@ function App() {
     <div className="flex flex-col min-h-screen bg-background app">
       <Toaster position="bottom-right" reverseOrder={false} />
       <Navbar />
-      <main className="flex flex-col flex-1 px-5 pt-4 pb-6">
+      <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center">
         <Outlet />
       </main>
     </div>

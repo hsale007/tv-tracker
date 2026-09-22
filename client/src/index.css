@@ -2,14 +2,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
 @theme {
   /* media item page */
   --width-movie: 350px;
@@ -53,7 +45,7 @@ body,
   --font-branding: "Monoton", sans-serif;
 
   --max-width-list-page: 1700px;
-  --max-width-list-rows: 1625px;
+  --max-width-list-rows: 1800px;
 }
 
 .dark {
