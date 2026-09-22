@@ -35,9 +35,8 @@ export default function SearchPage() {
     searchResults.data?.pages.flatMap((page) =>
       sortByPopularity(page.data.listItems),
     ) ?? [];
-  console.log(searchResults);
   return (
-    <div className="flex flex-col gap-10 max-w-list-page mx-auto mt-3">
+    <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
       <SearchBar
         searchParams={searchParams}
         setSearchParams={setSearchParams}

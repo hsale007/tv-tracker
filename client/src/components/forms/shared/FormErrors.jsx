@@ -8,7 +8,13 @@ export default function FormErrors({ error }) {
           ) : (
             <ul className="list-disc pl-3">
               {error.issues?.map((err, index) => (
-                <>{err.message && <li key={index}>{err.message}</li>}</>
+                <>
+                  {err.message && (
+                    <li key={err.path?.length > 0 ? err.path[0] : index}>
+                      {err.message}
+                    </li>
+                  )}
+                </>
               ))}
             </ul>
           )}

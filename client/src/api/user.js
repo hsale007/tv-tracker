@@ -1,100 +1,101 @@
 async function getUser() {
+  let response;
   try {
-    const response = await fetch("/api/auth/whoami");
-    if (response.status >= 500) {
-      const error = new Error("Something went wrong. Please try again later");
-      error.status = response.status;
-      throw error;
-    }
-    const data = await response.json();
-    if (!response.ok) {
-      if (data) return { data: { user: null } };
-    }
-    return data;
-  } catch (error) {
+    response = await fetch("/api/auth/whoami");
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+  let data = await response.json();
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again later",
+    );
+    error.status = response.status;
+    error.issues = data?.errors;
+    throw error;
+  }
+  return data;
 }
 
 async function loginUser(formData) {
+  let response;
   try {
-    const response = await fetch("/api/auth/login", {
+    response = await fetch("/api/auth/login", {
       method: "POST",
       headers: {
         "Content-type": "application/json",
       },
       body: JSON.stringify(formData),
     });
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      error.issues = data?.errors;
-      throw error;
-    }
-    return data;
-  } catch (error) {
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+  let data = await response.json();
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again later",
+    );
+    error.status = response.status;
+    error.issues = data?.errors;
+    throw error;
+  }
+  return data;
 }
 
 async function registerUser(formData) {
+  let response;
   try {
-    const response = await fetch("/api/auth/register", {
+    response = await fetch("/api/auth/register", {
       method: "POST",
       headers: {
         "Content-type": "application/json",
       },
       body: JSON.stringify(formData),
     });
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      error.issues = data?.errors;
-      throw error;
-    }
-    return data;
-  } catch (error) {
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+  let data = await response.json();
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again later",
+    );
+    error.status = response.status;
+    error.issues = data?.errors;
+    throw error;
+  }
+  return data;
 }
 
 async function logoutUser() {
+  let response;
   try {
-    const response = await fetch("/api/auth/logout", { method: "POST" });
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    if (!response.ok || !data) {
-      const error = new Error(
-        data?.message || "Something went wrong. Please try again later",
-      );
-      error.status = response.status;
-      error.issues = data?.errors;
-      throw error;
-    }
-    return data;
-  } catch (error) {
+    response = await fetch("/api/auth/logout", { method: "POST" });
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+  let data = await response.json();
+
+  if (!response.ok || !data) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again later",
+    );
+    error.status = response.status;
+    error.issues = data?.errors;
+    throw error;
+  }
+  return data;
 }
 
 async function updateSettings(updatedSettings) {

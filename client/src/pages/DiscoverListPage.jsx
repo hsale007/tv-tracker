@@ -20,7 +20,7 @@ export default function DiscoverListPage() {
     );
 
   return (
-    <div className="flex flex-col max-w-list-page mx-auto gap-4 mt-7">
+    <div className="flex flex-col w-full max-w-list-page mx-auto gap-4 mt-7">
       <h2 className="text-3xl font-heading text-primary font-bold ml-10">
         {discoverList.data?.pages[0].data.title}
       </h2>

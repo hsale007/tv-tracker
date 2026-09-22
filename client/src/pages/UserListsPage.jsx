@@ -14,7 +14,7 @@ export default function UserListsPage() {
   useEffect(() => {
     if (!userLists.isLoading && localStorageKey === "")
       setLocalStorageKey(
-        `userListRowPrefs_${userAuth.data?.data.user?.id || "guest"}`,
+        `userListRowPrefs_${userAuth.data?.data?.user?.id || "guest"}`,
       );
   }, [userLists.isLoading]);
 

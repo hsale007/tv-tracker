@@ -34,7 +34,6 @@ export default function ListsSection({
   }, [lists]);
 
   function updateRowOrder(action, updateSlug) {
-    console.log(action, updateSlug);
     const newOrder = [...listOrder];
     if (action === "up") {
       const findIndex = newOrder.findIndex((slug) => updateSlug === slug);
@@ -61,7 +60,7 @@ export default function ListsSection({
     );
   }
   return (
-    <div className=" flex flex-col mx-auto mt-8 gap-5">
+    <div className=" flex flex-col mx-auto mt-8 gap-5 max-w-list-rows w-full">
       {listOrder &&
         listOrder.map(
           (slug, index) =>

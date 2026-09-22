@@ -55,7 +55,7 @@ function useLogout() {
     mutationFn: logoutUser,
     onSuccess: () => {
       setUser(null);
-      queryClient.removeQueries(["auth", "whoami"]);
+      queryClient.setQueryData(["auth", "whoami"], { data: null });
       navigate("/");
       successToast(`Successfully logged out`);
     },
