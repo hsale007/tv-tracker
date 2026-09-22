@@ -11,7 +11,7 @@ import FormErrors from "./shared/FormErrors.jsx";
 import { Link } from "react-router";
 
 export default function RegisterForm({ registerUser, serverError, isPending }) {
-  const [error, setError] = useState(serverError);
+  const [formError, setFormError] = useState(null);
   const [formData, setFormData] = useState({
     email: "",
     username: "",
@@ -21,32 +21,37 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
 
   function handleFormSubmit(e) {
     e.preventDefault();
-    setError(null);
+    setFormError(null);
     const results = validateFormData(userRegistrationSchema, formData);
     if (results.success) registerUser(results.data);
-    else setError(results.error);
+    else setFormError(results.error);
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-10 flex-1">
+    <div className="flex flex-col items-center justify-center gap-5 flex-1">
       <h2 className="text-4xl text-primary font-heading font-bold">
         Create your Tracker Account
       </h2>
-      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[550px] max-h-max">
+      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[550px]">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
-          {error && <FormErrors error={error} />}
-          <div className="flex flex-col gap-2">
-            <label className="text-xl font-content text-offset" htmlFor="email">
+          {(serverError || formError) && (
+            <FormErrors error={serverError || formError} />
+          )}
+          <div className="flex flex-col gap-1">
+            <label className="text-lg font-content text-offset" htmlFor="email">
               Email Address
             </label>
             <div className="relative">
-              <MdOutlineMailOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
-                size={30}
-              />
+              <span>
+                <MdOutlineMailOutline
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  size={30}
+                />
+              </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
-                type="text"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
+                type="email"
                 name="email"
                 id="email"
                 placeholder="Enter your email"
@@ -62,20 +67,23 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
               />
             </div>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             <label
-              className="text-xl font-content text-offset"
+              className="text-lg font-content text-offset"
               htmlFor="username"
             >
               Username
             </label>
             <div className="relative">
-              <MdOutlinePersonOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
-                size={30}
-              />
+              <span>
+                <MdOutlinePersonOutline
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  size={30}
+                />
+              </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="text"
                 id="username"
                 name="username"
@@ -91,20 +99,23 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
               />
             </div>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             <label
               htmlFor="password"
-              className="text-xl font-content text-offset"
+              className="text-lg font-content text-offset"
             >
               Password
             </label>
             <div className="relative">
-              <MdLockOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
-                size={30}
-              />
+              <span>
+                <MdLockOutline
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  size={30}
+                />
+              </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="password"
                 name="password"
                 id="password"
@@ -120,20 +131,23 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
               />
             </div>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             <label
               htmlFor="passwordConfirmation"
-              className="text-xl font-content text-offset"
+              className="text-lg font-content text-offset"
             >
               Password Confirmation
             </label>
             <div className="relative">
-              <MdLockOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
-                size={30}
-              />
+              <span>
+                <MdLockOutline
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  size={30}
+                />
+              </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-red-500"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="password"
                 name="passwordConfirmation"
                 id="passwordConfirmation"
@@ -152,13 +166,14 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
 
           <button
             disabled={isPending}
-            className={`flex overflow-hidden justify-center items-center gap-5 mt-4 w-full bg-primary font-heading tracking-wide text-content rounded-lg text-2xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
+            className={`flex justify-center items-center gap-5 mt-4 bg-primary font-heading tracking-wider
+              text-content rounded-2xl text-2xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
             type="submit"
           >
             <span>Create account</span>
             {isPending && (
               <span>
-                <LoadingSpinner size={28} />
+                <LoadingSpinner size={24} />
               </span>
             )}
           </button>

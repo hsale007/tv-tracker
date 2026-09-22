@@ -43,6 +43,7 @@ async function loginUser(formData) {
     const error = new Error(
       data?.message || "Something went wrong. Please try again later",
     );
+    console.log(data);
     error.status = response.status;
     error.issues = data?.errors;
     throw error;
@@ -75,6 +76,8 @@ async function registerUser(formData) {
     const error = new Error(
       data?.message || "Something went wrong. Please try again later",
     );
+    console.log(data);
+
     error.status = response.status;
     error.issues = data?.errors;
     throw error;
