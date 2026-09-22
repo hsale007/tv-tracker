@@ -28,14 +28,14 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-5 flex-1">
-      <h2 className="text-4xl text-primary font-heading font-bold">
+    <div className="flex flex-col items-center justify-center gap-5 flex-1 mb-10">
+      <h2 className="text-4xl text-primary font-heading font-bold px-10">
         Create your Tracker Account
       </h2>
-      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[550px]">
+      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px]">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
-          {(serverError || formError) && (
-            <FormErrors error={serverError || formError} />
+          {(formError || serverError) && (
+            <FormErrors error={formError || serverError} />
           )}
           <div className="flex flex-col gap-1">
             <label className="text-lg font-content text-offset" htmlFor="email">

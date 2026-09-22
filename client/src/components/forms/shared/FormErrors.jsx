@@ -1,6 +1,4 @@
 export default function FormErrors({ error }) {
-  console.log("in here");
-  console.log(error);
   return (
     <div className="bg-red-800/25 text-error/80 font-content py-5 pl-6 rounded-2xl">
       {error.issues ? (

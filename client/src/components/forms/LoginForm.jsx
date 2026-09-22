@@ -9,7 +9,7 @@ import { useSearchParams } from "react-router";
 import { Link } from "react-router";
 
 export default function LoginForm({ loginUser, isPending, serverError }) {
-  const [error, setError] = useState(null);
+  const [formError, setFormError] = useState(null);
   const [params, _] = useSearchParams({});
   const [formData, setFormData] = useState({
     email: "",
@@ -24,47 +24,48 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
 
   useEffect(() => {
     if (params.get("error"))
-      setError(
+      setFormError(
         new Error(
           errorMessages[params.get("error")] ||
             "Something went wrong. Please try again later",
         ),
       );
-    else setError(null);
+    else setFormError(null);
   }, [params]);
-
-  useEffect(() => {
-    if (serverError) setError(serverError);
-  }, [serverError]);
 
   function handleFormSubmit(e) {
     e.preventDefault();
-    setError(null);
+    setFormError(null);
     const results = validateFormData(userLoginSchema, formData);
     if (results.success) loginUser(results.data);
-    else setError(results.error);
+    else setFormError(results.error);
   }
 
   return (
-    <div className="flex flex-col justify-center items-center gap-10 flex-1">
-      <h2 className="text-4xl text-primary font-heading font-bold">
+    <div className="flex flex-col justify-center items-center gap-5 flex-1 mb-10">
+      <h2 className="text-4xl text-primary font-heading font-bold px-10">
         Sign in to your Tracker account
       </h2>
-      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px] max-h-fit">
+      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px]">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
-          {error && <FormErrors error={error} />}
-          <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-xl font-content text-offset">
+          {(formError || serverError) && (
+            <FormErrors error={formError || serverError} />
+          )}
+          <div className="flex flex-col gap-1">
+            <label htmlFor="email" className="text-lg font-content text-offset">
               Email Address
             </label>
             <div className="relative">
-              <MdOutlineMailOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
-                size={30}
-              />
+              <span>
+                <MdOutlineMailOutline
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  size={30}
+                />
+              </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
-                type="text"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
+                type="email"
                 name="email"
                 id="email"
                 placeholder="Enter your email"
@@ -80,20 +81,23 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
               />
             </div>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             <label
               htmlFor="password"
-              className="text-xl font-content text-offset"
+              className="text-lg font-content text-offset"
             >
               Password
             </label>
             <div className="relative">
-              <MdLockOutline
-                className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
-                size={30}
-              />
+              <span>
+                <MdLockOutline
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  size={30}
+                />
+              </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="password"
                 name="password"
                 id="password"
@@ -109,43 +113,45 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
               />
             </div>
           </div>
-          <div className="relative mb-6m flex items-center gap-2 font-content text-offset mt-6">
-            <input
-              type="checkbox"
-              id="remember"
-              name="remember"
-              className="w-5 h-5 rounded-sm cursor-pointer appearance-none bg-background-secondary border peer/remember relative"
-              checked={formData.remember}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  remember: e.target.checked,
-                }))
-              }
-            />
-            <FaCheck
-              className="peer-checked/remember:visible invisible text-primary absolute pointer-events-none w-4 h-4 ml-0.5"
-              size={18}
-            />
-            <label htmlFor="remember" className="block cursor-pointer">
+          <div className="relative flex items-center flex-row-reverse justify-end gap-2 font-content text-offset mt-2 ml-0.5">
+            <label htmlFor="remember" className="cursor-pointer">
               Remember me
             </label>
+            <div className="relative max-w-fit max-h-fit">
+              <input
+                type="checkbox"
+                id="remember"
+                name="remember"
+                className="w-5 h-5 block rounded-sm cursor-pointer appearance-none bg-background-secondary border peer/remember"
+                checked={formData.remember}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    remember: e.target.checked,
+                  }))
+                }
+              />
+              <FaCheck
+                className="left-[50%] translate-x-[-50%] top-[50%] translate-y-[-50%] peer-checked/remember:visible invisible text-primary absolute pointer-events-none"
+                size={16}
+              />
+            </div>
           </div>
           <button
             disabled={isPending}
-            className={`flex overflow-hidden justify-center items-center gap-5 mt-2 mb-3 w-full bg-primary font-heading tracking-wide text-content rounded-lg text-2xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
+            className={`flex justify-center items-center gap-5 mt-2 mb-3 w-full bg-primary font-heading tracking-wide text-content rounded-lg text-2xl font-bold p-4 hover:opacity-70 cursor-${isPending ? "not-allowed" : "pointer"} ${isPending && "opacity-70"}`}
             type="submit"
           >
             <span>{isPending ? "Signing In..." : "Sign In"}</span>
             {isPending && (
               <span>
-                <LoadingSpinner size={28} />
+                <LoadingSpinner size={24} />
               </span>
             )}
           </button>
           <div className="flex justify-center items-center">
             <span className="grow border-t-2 border-offset/30 "></span>
-            <span className="text-offset font-heading mx-7">Or</span>
+            <span className="text-offset font-heading px-7">Or</span>
             <span className="grow border-t-2 border-offset/30 "></span>
           </div>
           <div className="flex flex-col gap-3">

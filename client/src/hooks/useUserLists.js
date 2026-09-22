@@ -8,7 +8,7 @@ export default function useUserLists() {
     queryKey: ["user", "lists"],
     queryFn: getUserLists,
     staleTime: 1000 * 60 * 5,
-    enabled: userAuth.data?.data.user !== null,
+    enabled: userAuth.data?.data?.user !== null,
     retry: (failureCount, error) => !error.status && failureCount < 3,
   });
 

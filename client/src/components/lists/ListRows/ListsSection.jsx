@@ -34,7 +34,6 @@ export default function ListsSection({
   }, [lists]);
 
   function updateRowOrder(action, updateSlug) {
-    console.log(action, updateSlug);
     const newOrder = [...listOrder];
     if (action === "up") {
       const findIndex = newOrder.findIndex((slug) => updateSlug === slug);
