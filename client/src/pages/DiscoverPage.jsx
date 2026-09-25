@@ -2,7 +2,6 @@ import { useDiscoverLists } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import useAuth from "../hooks/useAuth";
 import ListsSection from "../components/lists/ListRows/ListsSection";
-import useUserLists from "../hooks/useUserLists";
 
 export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();

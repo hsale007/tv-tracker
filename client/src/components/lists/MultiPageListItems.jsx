@@ -8,12 +8,11 @@ import { mediaLists } from "../../utils/isInList.js";
 export default function MultiPageListItems({ listData }) {
   const sentinelRef = useRef(null);
   const userLists = useUserLists();
-  if (userLists.isLoading) return <LoadingSpinnerPage />;
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
     listData;
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinelRef || !hasNextPage) return;
+    if (!sentinel || !hasNextPage) return;
 
     const options = {
       rootMargin: "100px",
@@ -28,7 +27,7 @@ export default function MultiPageListItems({ listData }) {
 
     return () => observer.disconnect();
   }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage]);
-
+  if (userLists.isLoading) return <LoadingSpinnerPage />;
   return (
     <>
       {listItems.length !== 0 && (

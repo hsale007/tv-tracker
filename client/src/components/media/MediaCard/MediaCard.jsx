@@ -8,13 +8,11 @@ import { loginToast } from "../../../helpers/toast.jsx";
 import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
 
-export default function MediaCard({ item, userLists, mediaLists }) {
+export default function MediaCard({ item, mediaLists }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const tmdbId = item.id;
   const { mutate } = useToggleWatchlist();
-  if (item.title.toLowerCase() === "unabomber")
-    console.log(item.id, item.title, mediaLists);
 
   useEffect(() => {
     if (!showTooltip) return;
@@ -27,7 +25,7 @@ export default function MediaCard({ item, userLists, mediaLists }) {
   }, [showTooltip]);
 
   function handleToggleList(slug) {
-    if (!userLists) {
+    if (!mediaLists) {
       loginToast(location);
       return;
     }
