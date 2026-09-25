@@ -1,9 +1,14 @@
 import { useEffect, useRef } from "react";
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
+import useUserLists from "../../hooks/useUserLists.js";
+import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
+import { mediaLists } from "../../utils/isInList.js";
 
-export default function MultiPageListItems({ listData, userLists }) {
+export default function MultiPageListItems({ listData }) {
   const sentinelRef = useRef(null);
+  const userLists = useUserLists();
+  if (userLists.isLoading) return <LoadingSpinnerPage />;
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
     listData;
   useEffect(() => {
@@ -33,7 +38,7 @@ export default function MultiPageListItems({ listData, userLists }) {
               <MediaCard
                 key={`${item.id}-${item.type}`}
                 item={item}
-                userLists={userLists}
+                mediaLists={mediaLists(userLists, item.id, item.type)}
               />
             ))}
           </div>

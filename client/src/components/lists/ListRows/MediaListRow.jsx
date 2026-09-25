@@ -6,6 +6,7 @@ import EmptyUserList from "../../shared/EmptyUserList.jsx";
 import ListRowHeader from "../../shared/ListRowHeader.jsx";
 import useUserLists from "../../../hooks/useUserLists.js";
 import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage.jsx";
+import { mediaLists } from "../../../utils/isInList.js";
 
 export default function ListRow({
   list,
@@ -21,13 +22,6 @@ export default function ListRow({
 
   const userLists = useUserLists();
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-
-  const mediaLists = (id, type) =>
-    userLists.data?.data.filter((list) =>
-      list.listItems.find((item) => {
-        return item.tmdbId === id && item.type === type;
-      }),
-    );
 
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
@@ -74,7 +68,7 @@ export default function ListRow({
               key={`${list.title}-${item.id}`}
               item={item}
               userLists={userLists.data?.data}
-              mediaLists={mediaLists(item.id, item.type)}
+              mediaLists={mediaLists(userLists, item.id, item.type)}
             />
           ))}
         </HorizontalScrollableContianer>
