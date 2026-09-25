@@ -4,10 +4,11 @@ import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContianer from "../../shared/HorizontalScrollableContainer.jsx";
 import EmptyUserList from "../../shared/EmptyUserList.jsx";
 import ListRowHeader from "../../shared/ListRowHeader.jsx";
+import useUserLists from "../../../hooks/useUserLists.js";
+import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage.jsx";
 
 export default function ListRow({
   list,
-  userLists,
   getLink,
   updateRowOrder,
   disabled,
@@ -17,6 +18,17 @@ export default function ListRow({
     localStorageKey,
     list.slug,
   );
+
+  const userLists = useUserLists();
+  if (userLists.isLoading) return <LoadingSpinnerPage />;
+
+  const mediaLists = (id, type) =>
+    userLists.data?.data.filter((list) =>
+      list.listItems.find((item) => {
+        return item.tmdbId === id && item.type === type;
+      }),
+    );
+
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
@@ -61,7 +73,8 @@ export default function ListRow({
             <MediaCard
               key={`${list.title}-${item.id}`}
               item={item}
-              userLists={userLists}
+              userLists={userLists.data?.data}
+              mediaLists={mediaLists(item.id, item.type)}
             />
           ))}
         </HorizontalScrollableContianer>

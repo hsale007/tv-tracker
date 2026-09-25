@@ -4,7 +4,7 @@ import { prisma } from "../lib/prisma.js";
 async function getLists(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
-
+  console.log("User ID: ", id);
   try {
     const lists = await prisma.lists.findMany({
       where: { userId: id },
@@ -16,6 +16,7 @@ async function getLists(req, res) {
         },
       },
     });
+    console.log(lists);
     if (!lists) return res.status(404).json({ message: "Lists not found" });
     return res.status(200).json({
       message: "Successfully retrived lists",

@@ -21,7 +21,7 @@ export default function useCollapsibleState(localStorageKey, id) {
         );
     }
     handleCollapsed();
-  }, []);
+  }, [id, localStorageKey]);
 
   const toggleCollapsed = () => {
     setIsCollapsed((prevState) => !prevState);

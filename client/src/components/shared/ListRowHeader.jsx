@@ -12,7 +12,7 @@ export default function ListRowHeader({
     <div className="flex gap-3">
       <button
         onClick={toggleCollapsed}
-        className={`text-content font-heading text-2xl transition-transform ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
+        className={`text-content font-heading text-2xl transition-transform duration-250 ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
       >
         <FaChevronCircleDown size={20} />
       </button>

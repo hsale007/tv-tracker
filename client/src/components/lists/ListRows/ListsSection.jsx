@@ -1,12 +1,7 @@
 import { useState, useEffect } from "react";
 import MediaListRow from "./MediaListRow";
 
-export default function ListsSection({
-  localStorageKey,
-  lists,
-  getLink,
-  userLists,
-}) {
+export default function ListsSection({ localStorageKey, lists, getLink }) {
   const [listOrder, setListOrder] = useState([]);
   const map = new Map(lists.map((list) => [list.slug, list]));
   useEffect(() => {
@@ -69,7 +64,6 @@ export default function ListsSection({
                 key={map.get(slug).title}
                 list={map.get(slug)}
                 localStorageKey={localStorageKey}
-                userLists={userLists}
                 getLink={getLink}
                 updateRowOrder={updateRowOrder}
                 disabled={{

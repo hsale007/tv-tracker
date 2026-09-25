@@ -6,18 +6,15 @@ import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { loginToast } from "../../../helpers/toast.jsx";
 import { generateSlug } from "../../../utils/generateSlug.js";
-import { useListStatus } from "../../../hooks/useListStatus.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
 
-export default function MediaCard({ item, userLists }) {
+export default function MediaCard({ item, userLists, mediaLists }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const tmdbId = item.id;
-  const { listStatus, toggleList } = useListStatus(userLists, {
-    id: tmdbId,
-    type: item.type,
-  });
   const { mutate } = useToggleWatchlist();
+  if (item.title.toLowerCase() === "unabomber")
+    console.log(item.id, item.title, mediaLists);
 
   useEffect(() => {
     if (!showTooltip) return;
@@ -34,11 +31,10 @@ export default function MediaCard({ item, userLists }) {
       loginToast(location);
       return;
     }
-    toggleList(slug);
     mutate({
       type: item.type,
       mediaId: tmdbId,
-      inList: listStatus[slug],
+      inList: mediaLists.find((list) => list.slug === slug),
       slug,
     });
   }
@@ -64,7 +60,7 @@ export default function MediaCard({ item, userLists }) {
 
         <MediaCardActions
           handleToggleList={handleToggleList}
-          listStatus={listStatus}
+          mediaLists={mediaLists}
         />
       </div>
       <div className="text-center mt-1">
