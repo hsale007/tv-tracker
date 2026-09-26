@@ -58,7 +58,7 @@ export default function MediaCard({ item, mediaLists }) {
 
         <MediaCardActions
           handleToggleList={handleToggleList}
-          mediaLists={mediaLists}
+          mediaLists={mediaLists || []}
         />
       </div>
       <div className="text-center mt-1">
