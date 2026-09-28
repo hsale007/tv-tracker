@@ -40,8 +40,10 @@ async function getList(req, res) {
     return res.status(400).json({ message: "List identifier required" });
   console.log(req.query);
   const limit = 24;
-  const page = parseInt(req.query?.page) || 1;
+  const page = Math.max(parseInt(req.query?.page) || 1, 1);
   console.log(limit, page);
+  const cursor = req.query.createdAt && req.query.id && req.query;
+  console.log(cursor);
 
   try {
     const list = await prisma.lists.findUnique({
@@ -53,7 +55,7 @@ async function getList(req, res) {
       },
       include: {
         listItems: {
-          orderBy: { createdAt: "asc" },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
           take: limit,
           skip: (page - 1) * limit,
           include: {
@@ -69,6 +71,8 @@ async function getList(req, res) {
     const totalPages = Math.ceil(totalItems / limit);
     if (!list) return res.status(404).json({ message: "List not found" });
     const listItems = normalizeUserLists(list["listItems"]);
+    const lastItem = listItems.at(-1);
+    console.log(lastItem);
     delete list._count;
     return res.status(200).json({
       message: "Successfully retrived list",
@@ -80,7 +84,11 @@ async function getList(req, res) {
         page,
         itemCount: listItems.length,
         pageSize: limit,
-        hasMore: listItems.length === limit,
+        hasMore: page < totalPages,
+        nextCursor: {
+          createdAt: lastItem.createdAt,
+          id: lastItem.id,
+        },
       },
     });
   } catch (error) {

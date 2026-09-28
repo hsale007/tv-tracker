@@ -2,7 +2,6 @@ import { useParams, data } from "react-router";
 import { useDiscoverList } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import MultiPageListItems from "../components/lists/MultiPageListItems";
-import { useUserLists } from "../hooks/useUserLists";
 import { removeDuplicates } from "../utils/mergeAndDedupe";
 
 export default function DiscoverListPage() {

@@ -17,9 +17,8 @@ export default function UserList() {
         </h2>
         <MultiPageListItems
           listData={{
-            listItems: userList.data?.pages.flatMap(
-              (page) => page.data.listItems,
-            ),
+            listItems:
+              userList.data?.pages.flatMap((page) => page.data.listItems) ?? [],
             isLoading: userList.isLoading,
             fetchNextPage: userList.fetchNextPage,
             hasNextPage: userList.hasNextPage,
