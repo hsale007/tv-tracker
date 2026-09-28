@@ -11,7 +11,7 @@ function isInList(lists, slug, tmdbId, type) {
 }
 
 function mediaLists(userLists, id, type) {
-  if (!userLists.data) return null;
+  if (!userLists.data?.data) return null;
   return userLists.data?.data.filter((list) =>
     list.listItems.find((item) => {
       return item.tmdbId === id && item.type === type;

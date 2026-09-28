@@ -1,6 +1,6 @@
 import MediaCardActions from "./MediaCardActions.jsx";
 import { useState, useRef, useEffect } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import useToggleWatchlist from "../../../hooks/useToggleWatchlist.js";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
@@ -12,7 +12,8 @@ export default function MediaCard({ item, mediaLists }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const tmdbId = item.id;
-  const { mutate } = useToggleWatchlist();
+  const { mutate, isPending } = useToggleWatchlist();
+  const location = useLocation();
 
   useEffect(() => {
     if (!showTooltip) return;
@@ -32,7 +33,7 @@ export default function MediaCard({ item, mediaLists }) {
     mutate({
       type: item.type,
       mediaId: tmdbId,
-      inList: mediaLists.find((list) => list.slug === slug),
+      inList: mediaLists.some((list) => list.slug === slug),
       slug,
     });
   }
@@ -59,6 +60,7 @@ export default function MediaCard({ item, mediaLists }) {
         <MediaCardActions
           handleToggleList={handleToggleList}
           mediaLists={mediaLists || []}
+          mutatePending={isPending}
         />
       </div>
       <div className="text-center mt-1">

@@ -16,7 +16,7 @@ export default function ProtectedRoute({ children }) {
       toast.dismiss();
       errorToast(`You must be logged in to view this page`);
     }
-  }, [userAuth.isLoading]);
+  }, [userAuth, location, navigate]);
 
   return <> {userAuth.isLoading ? <LoadingSpinnerPage /> : children} </>;
 }

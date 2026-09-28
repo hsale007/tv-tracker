@@ -4,7 +4,7 @@ import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContianer from "../../shared/HorizontalScrollableContainer.jsx";
 import EmptyUserList from "../../shared/EmptyUserList.jsx";
 import ListRowHeader from "../../shared/ListRowHeader.jsx";
-import useUserLists from "../../../hooks/useUserLists.js";
+import { useUserLists } from "../../../hooks/useUserLists.js";
 import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage.jsx";
 import { mediaLists } from "../../../utils/isInList.js";
 

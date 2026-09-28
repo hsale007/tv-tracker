@@ -56,6 +56,7 @@ function useLogout() {
     onSuccess: () => {
       setUser(null);
       queryClient.setQueryData(["auth", "whoami"], { data: null });
+      queryClient.setQueryData(["user", "lists"], { data: null });
       navigate("/");
       successToast(`Successfully logged out`);
     },

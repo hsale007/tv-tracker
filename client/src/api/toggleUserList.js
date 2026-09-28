@@ -2,20 +2,22 @@ async function toggleUserList({ type, mediaId, inList, slug }) {
   let method;
   if (inList) method = "DELETE";
   else method = "POST";
+
+  let response;
+
   try {
-    const response = await fetch(
-      `/api/lists/${slug}/items/${type}/${mediaId}`,
-      {
-        method: method,
-      },
-    );
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.message);
-    return { data, method };
-  } catch (error) {
-    console.error(error);
+    response = await fetch(`/api/lists/${slug}/items/${type}/${mediaId}`, {
+      method: method,
+    });
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
     throw error;
   }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  console.log(data, method);
+  return { data, method };
 }
 
 export { toggleUserList };

@@ -10,6 +10,7 @@ async function getLists(req, res) {
       where: { userId: id },
       include: {
         listItems: {
+          take: 24,
           include: {
             media: true,
           },
@@ -37,12 +38,10 @@ async function getList(req, res) {
   const { slug } = req.params;
   if (!slug)
     return res.status(400).json({ message: "List identifier required" });
-  const limit = req.query.limit
-    ? parseInt(req.query.limit) > 50
-      ? 50
-      : parseInt(req.query.limit)
-    : 20;
-  const userCursor = req.query.cursor || "";
+  console.log(req.query);
+  const limit = 24;
+  const page = parseInt(req.query?.page) || 1;
+  console.log(limit, page);
 
   try {
     const list = await prisma.lists.findUnique({
@@ -56,19 +55,31 @@ async function getList(req, res) {
         listItems: {
           orderBy: { createdAt: "asc" },
           take: limit,
-          skip: userCursor ? 1 : 0,
-          cursor: userCursor ? { id: parseInt(userCursor) } : undefined,
+          skip: (page - 1) * limit,
+          include: {
+            media: true,
+          },
+        },
+        _count: {
+          select: { listItems: true },
         },
       },
     });
+    const totalItems = list._count.listItems;
+    const totalPages = Math.ceil(totalItems / limit);
     if (!list) return res.status(404).json({ message: "List not found" });
     const listItems = normalizeUserLists(list["listItems"]);
+    delete list._count;
     return res.status(200).json({
       message: "Successfully retrived list",
       data: {
         ...list,
         listItems,
-        cursor: listItems[listItems.length - 1].id,
+        totalItems,
+        totalPages,
+        page,
+        itemCount: listItems.length,
+        pageSize: limit,
         hasMore: listItems.length === limit,
       },
     });

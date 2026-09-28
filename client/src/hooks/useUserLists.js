@@ -1,7 +1,7 @@
-import getUserLists from "../api/userLists";
-import { useQuery } from "@tanstack/react-query";
+import { getUserList, getUserLists } from "../api/userLists";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-export default function useUserLists() {
+function useUserLists() {
   const { data, isError, error, isLoading } = useQuery({
     queryKey: ["user", "lists"],
     queryFn: getUserLists,
@@ -11,3 +11,35 @@ export default function useUserLists() {
 
   return { data, isError, error, isLoading };
 }
+
+function useUserList(slug) {
+  const {
+    data,
+    isError,
+    isLoading,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["user", "list", slug],
+    queryFn: ({ pageParam }) => getUserList(slug, pageParam),
+    staleTime: 1000 * 60 * 5,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.data.hasMore ? allPages.length + 1 : undefined,
+    retry: (failureCount, error) => error.status !== 401 && failureCount < 3,
+  });
+  console.log(data);
+  return {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  };
+}
+
+export { useUserLists, useUserList };

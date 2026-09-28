@@ -8,23 +8,24 @@ export default function useToggleWatchlist() {
     mutationFn: toggleUserList,
     onSuccess: (data) => {
       queryClient.setQueryData(["user", "lists"], (prevLists) => {
-        const listItem = data?.data?.data[0];
+        const selectedItem = data?.data?.data[0];
         const method = data?.method;
-        if (!listItem || !method) return prevLists;
+        if (!selectedItem || !method) return prevLists;
+
         const newLists = prevLists.data.map((list) => {
-          if (list.id === listItem.listId) {
+          if (list.id === selectedItem.listId) {
             if (method === "POST") {
               successToast(`Added to ${list.title.toLowerCase()}`);
               return {
                 ...list,
-                listItems: [...list["listItems"], listItem],
+                listItems: [...list["listItems"], selectedItem],
               };
             } else if (method === "DELETE") {
               successToast(`Removed from ${list.title.toLowerCase()}`, "🗑");
               return {
                 ...list,
                 listItems: list["listItems"].filter(
-                  (item) => item.id !== listItem.id,
+                  (item) => item.id !== selectedItem.id,
                 ),
               };
             }

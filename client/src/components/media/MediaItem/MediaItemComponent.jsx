@@ -1,4 +1,4 @@
-import useUserLists from "../../../hooks/useUserLists";
+import { useUserLists } from "../../../hooks/useUserLists";
 import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";

@@ -2,16 +2,14 @@ import { useParams, data } from "react-router";
 import { useDiscoverList } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import MultiPageListItems from "../components/lists/MultiPageListItems";
-import useUserLists from "../hooks/useUserLists";
+import { useUserLists } from "../hooks/useUserLists";
 import { removeDuplicates } from "../utils/mergeAndDedupe";
 
 export default function DiscoverListPage() {
   const { type, listName } = useParams();
   const discoverList = useDiscoverList(type, listName);
-  const userLists = useUserLists();
 
-  if (discoverList.isLoading || userLists.isLoading)
-    return <LoadingSpinnerPage />;
+  if (discoverList.isLoading) return <LoadingSpinnerPage />;
 
   if (discoverList.isError && discoverList.error?.status === 404)
     throw data(
@@ -35,7 +33,6 @@ export default function DiscoverListPage() {
           hasNextPage: discoverList.hasNextPage,
           isFetchingNextPage: discoverList.isFetchingNextPage,
         }}
-        userLists={userLists.data?.data}
       />
     </div>
   );

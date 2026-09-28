@@ -8,7 +8,7 @@ const getFromApi = async (url) => {
     throw error;
   }
 
-  let data = await response.json();
+  const data = await response.json();
 
   if (!response.ok || !data) {
     const error = new Error(

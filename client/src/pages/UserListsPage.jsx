@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import useAuth from "../hooks/useAuth";
-import useUserLists from "../hooks/useUserLists";
+import { useUserLists } from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import ListsSection from "../components/lists/ListRows/ListsSection";
 import useUserHistory from "../hooks/useUserHistory";

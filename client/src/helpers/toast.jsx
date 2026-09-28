@@ -30,6 +30,8 @@ function errorToast(message, icon = "🚫") {
 }
 
 function loginToast(location) {
+  console.log(location);
+  toast.dismiss();
   toast.custom((t) => (
     <div
       className={`${
