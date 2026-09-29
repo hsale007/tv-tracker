@@ -1,5 +1,8 @@
-import { normalizeType, normalizeUserLists } from "../utils/normalizeMedia.js";
+import { normalizeUserLists } from "../utils/normalizeMedia.js";
 import { prisma } from "../lib/prisma.js";
+import { cursorSchema } from "../schemas/cursorSchema.js";
+import * as z from "zod";
+import { encodeCursor, decodeCursor } from "../utils/cursorHelper.js";
 
 async function getLists(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
@@ -38,11 +41,23 @@ async function getList(req, res) {
   const { slug } = req.params;
   if (!slug)
     return res.status(400).json({ message: "List identifier required" });
-  console.log(req.query);
   const limit = 24;
-  const page = Math.max(parseInt(req.query?.page) || 1, 1);
-  console.log(limit, page);
-  const cursor = req.query.createdAt && req.query.id && req.query;
+  const cursorToken = req.query.cursor;
+  const userCursor = cursorToken ? decodeCursor(cursorToken) : null;
+  console.log(cursorToken, userCursor);
+  const results = cursorSchema.safeParse(userCursor);
+  console.log(results);
+
+  if (!results.success && userCursor) {
+    return res.status(400).json({
+      message: "Invalid Cursor",
+      error: z.flattenError(results.error),
+    });
+  }
+  const cursor =
+    results.success && results.data.id && results.data.createdAt
+      ? results.data
+      : null;
   console.log(cursor);
 
   try {
@@ -55,9 +70,21 @@ async function getList(req, res) {
       },
       include: {
         listItems: {
+          where: {
+            ...(cursor && {
+              OR: [
+                {
+                  createdAt: { gt: new Date(cursor.createdAt) },
+                },
+                {
+                  createdAt: new Date(cursor.createdAt),
+                  id: { gt: cursor.id },
+                },
+              ],
+            }),
+          },
           orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-          take: limit,
-          skip: (page - 1) * limit,
+          take: limit + 1,
           include: {
             media: true,
           },
@@ -70,8 +97,9 @@ async function getList(req, res) {
     const totalItems = list._count.listItems;
     const totalPages = Math.ceil(totalItems / limit);
     if (!list) return res.status(404).json({ message: "List not found" });
-    const listItems = normalizeUserLists(list["listItems"]);
+    const listItems = normalizeUserLists(list["listItems"].slice(0, limit));
     const lastItem = listItems.at(-1);
+    const hasMore = list["listItems"].length > limit;
     console.log(lastItem);
     delete list._count;
     return res.status(200).json({
@@ -81,14 +109,15 @@ async function getList(req, res) {
         listItems,
         totalItems,
         totalPages,
-        page,
         itemCount: listItems.length,
         pageSize: limit,
-        hasMore: page < totalPages,
-        nextCursor: {
-          createdAt: lastItem.createdAt,
-          id: lastItem.id,
-        },
+        hasMore,
+        nextCursor: hasMore
+          ? encodeCursor({
+              createdAt: lastItem.createdAt,
+              id: lastItem.id,
+            })
+          : null,
       },
     });
   } catch (error) {
