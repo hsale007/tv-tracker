@@ -25,9 +25,9 @@ function useUserList(slug) {
     queryKey: ["user", "list", slug],
     queryFn: ({ pageParam }) => getUserList(slug, pageParam),
     staleTime: 1000 * 60 * 5,
-    initialPageParam: 1,
-    getNextPageParam: (lastPage, allPages) =>
-      lastPage.data.hasMore ? allPages.length + 1 : undefined,
+    initialPageParam: "",
+    getNextPageParam: (lastPage, _) =>
+      lastPage.data.hasMore ? lastPage.data.nextCursor : undefined,
     retry: (failureCount, error) => error.status !== 401 && failureCount < 3,
   });
   console.log(data);

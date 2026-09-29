@@ -5,9 +5,9 @@ async function getUserLists() {
   return getFromApi(url);
 }
 
-async function getUserList(slug, page) {
-  const url = `/api/lists/${slug}/items?page=${page}`;
-  console.log(url);
+async function getUserList(slug, token) {
+  const url = `/api/lists/${slug}/items?cursor=${token}`;
+  console.log(token, url);
   return getFromApi(url);
 }
 
