@@ -28,10 +28,10 @@ const filterList = (listItems) => {
 
 function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   if (!listItems) return [];
-  // console.log(listItems);
+  console.log(listItems);
   return filterList(
     listItems.map((item) => ({
-      id: item.id,
+      tmdbId: item.id,
       title: item.title || item.name,
       type:
         mediaType === "multi"
@@ -326,11 +326,14 @@ function normalizeUserLists(listItems) {
   return listItems.map((listItem) => {
     const item = { ...listItem };
     const media = { ...item["media"] };
+    const listSlug = { ...item["list"] };
+    delete item.list;
     delete item.media;
     delete media.id;
     return {
       ...item,
       ...media,
+      listSlug: listSlug["slug"],
     };
   });
 }

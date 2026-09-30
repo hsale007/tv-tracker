@@ -8,13 +8,15 @@ import { errorToast } from "../helpers/toast.jsx";
 import { sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
+import useAuth from "../hooks/useAuth.js";
+import LoadingSpinnerPage from "./LoadingSpinnerPage.jsx";
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams({
     type: "multi",
     query: "",
   });
-
+  const userAuth = useAuth();
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const trendingSearches = useDiscoverList(
     "search",
@@ -35,6 +37,9 @@ export default function SearchPage() {
     searchResults.data?.pages.flatMap((page) =>
       sortByPopularity(page.data.listItems),
     ) ?? [];
+
+  if (userAuth.isLoading) return <LoadingSpinnerPage />;
+  console.log(userAuth);
   return (
     <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
       <SearchBar

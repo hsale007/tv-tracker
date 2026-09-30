@@ -1,14 +1,19 @@
 import { useEffect, useRef } from "react";
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
+import { useUserLists } from "../../hooks/useUserLists.js";
+import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
+import { mediaLists } from "../../utils/isInList.js";
 
-export default function MultiPageListItems({ listData, userLists }) {
+export default function MultiPageListItems({ listData }) {
   const sentinelRef = useRef(null);
+  const userLists = useUserLists();
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
     listData;
+
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinelRef || !hasNextPage) return;
+    if (!sentinel || !hasNextPage) return;
 
     const options = {
       rootMargin: "100px",
@@ -22,20 +27,25 @@ export default function MultiPageListItems({ listData, userLists }) {
     observer.observe(sentinel);
 
     return () => observer.disconnect();
-  }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage]);
+  }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage, userLists]);
 
+  if (userLists.isLoading) return <LoadingSpinnerPage />;
+  console.log(listItems, hasNextPage);
   return (
     <>
       {listItems.length !== 0 && (
         <>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] px-10 gap-8 max-w-full">
-            {listItems.map((item) => (
-              <MediaCard
-                key={`${item.id}-${item.type}`}
-                item={item}
-                userLists={userLists}
-              />
-            ))}
+            {listItems.map((item) => {
+              // console.log(item);
+              return (
+                <MediaCard
+                  key={`${item.tmdbId}-${item.type}`}
+                  item={item}
+                  mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
+                />
+              );
+            })}
           </div>
           <div
             className={`mb-3 flex justify-center ${isFetchingNextPage ? "visible" : "invisible"}`}

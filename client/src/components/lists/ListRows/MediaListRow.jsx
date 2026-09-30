@@ -4,10 +4,12 @@ import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContianer from "../../shared/HorizontalScrollableContainer.jsx";
 import EmptyUserList from "../../shared/EmptyUserList.jsx";
 import ListRowHeader from "../../shared/ListRowHeader.jsx";
+import { useUserLists } from "../../../hooks/useUserLists.js";
+import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage.jsx";
+import { mediaLists } from "../../../utils/isInList.js";
 
 export default function ListRow({
   list,
-  userLists,
   getLink,
   updateRowOrder,
   disabled,
@@ -17,10 +19,13 @@ export default function ListRow({
     localStorageKey,
     list.slug,
   );
+
+  const userLists = useUserLists();
+  if (userLists.isLoading) return <LoadingSpinnerPage />;
+
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
-
   return (
     <section className="flex flex-col gap-2 group/row w-full px-15">
       <div className="flex gap-3 items-center justify-between">
@@ -57,11 +62,12 @@ export default function ListRow({
           id={list.slug}
           data={list}
         >
-          {list.listItems.map((item) => (
+          {list.listItems.slice(0, 24).map((item) => (
             <MediaCard
-              key={`${list.title}-${item.id}`}
+              key={`${list.title}-${item.tmdbId}`}
               item={item}
-              userLists={userLists}
+              userLists={userLists.data?.data}
+              mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
             />
           ))}
         </HorizontalScrollableContianer>

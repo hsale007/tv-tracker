@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import isInList from "../utils/isInList";
-import { successToast, errorToast } from "../helpers/toast";
+import { isInList } from "../utils/isInList";
+import { successToast } from "../helpers/toast";
 
 function useListStatus(userLists, item) {
   const [listStatus, setListStatus] = useState({});

@@ -125,6 +125,7 @@ model ListItems {
   media MediaItems @relation(fields: [mediaId], references: [id])
 
   @@unique([listId, mediaId])
+  @@unique([listId, rank])
   @@map("list_items")
 
 }
