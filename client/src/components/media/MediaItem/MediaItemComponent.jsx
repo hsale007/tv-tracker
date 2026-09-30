@@ -15,7 +15,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   const slug = generateSlug(mediaData.title, mediaData.id);
 
   return (
-    <div className="mx-10 px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
+    <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
       {mediaData.type === "movie" && (
         <MovieItem
           mediaData={mediaData}

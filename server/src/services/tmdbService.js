@@ -185,6 +185,7 @@ async function getMediaItem(id, type) {
   }
 
   const data = await response.json();
+  console.log(data);
   // console.log(data.seasons);
   return {
     id,

@@ -7,7 +7,7 @@ import MediaPoster from "../../shared/MediaPoster";
 export default function MovieItem({ mediaData, userLists, slug }) {
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr_auto] gap-10">
+      <div className="grid grid-cols-[auto_1f] md:grid-cols-[auto_1fr] gap-10">
         <div className={`w-movie`}>
           <MediaPoster
             posterUrl={mediaData.posterPath}

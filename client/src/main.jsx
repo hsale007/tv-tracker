@@ -73,15 +73,15 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/:type/:idSlug",
+        path: "/:type/:tmdbIdSlug",
         element: <MediaItemPage />,
       },
       {
-        path: "/:type/:idSlug/season/:season",
+        path: "/:type/:tmdbIdSlug/season/:season",
         element: <MediaItemPage />,
       },
       {
-        path: "/:type/:idSlug/season/:season/episode/:episode",
+        path: "/:type/:tmdbIdSlug/season/:season/episode/:episode",
         element: <MediaItemPage />,
       },
     ],

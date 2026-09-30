@@ -6,24 +6,36 @@ import { generateSlug } from "../utils/generateSlug";
 import { useEffect } from "react";
 
 export default function MediaItemPage() {
-  const { type, idSlug, season, episode } = useParams();
+  const { type, tmdbIdSlug, season, episode } = useParams();
   const navigate = useNavigate();
-  const parts = idSlug.split(/-(.+)/).filter(Boolean);
+  const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
+  console.log(parts);
   if (!parts || isNaN(parts[0]))
     throw new Response("Not Found", { status: 404 });
-  const id = parts[0];
+  const tmdbId = parts[0];
 
-  const mediaItem = useMediaItem(type, id);
+  const mediaItem = useMediaItem(type, tmdbId);
+  console.log(mediaItem);
   useEffect(() => {
     if (!mediaItem.data) return;
     const badSlug =
       parts.length !== 2 ||
-      idSlug !== generateSlug(mediaItem.data?.data.title, id);
+      tmdbIdSlug !== generateSlug(mediaItem.data?.data.title, tmdbId);
+    // generate proper slug if mistyped title but id + type exist
     if (badSlug || (type === "movie" && (season || episode)))
-      navigate(`/${type}/${generateSlug(mediaItem.data?.data.title, id)}`, {
+      navigate(`/${type}/${generateSlug(mediaItem.data?.data.title, tmdbId)}`, {
         replace: true,
       });
-  }, [mediaItem.data]);
+  }, [
+    mediaItem.data,
+    episode,
+    navigate,
+    parts,
+    season,
+    tmdbId,
+    tmdbIdSlug,
+    type,
+  ]);
 
   if (mediaItem.isLoading) return <LoadingSpinnerPage />;
 
