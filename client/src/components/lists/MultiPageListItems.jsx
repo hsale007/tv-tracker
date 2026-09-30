@@ -30,19 +30,22 @@ export default function MultiPageListItems({ listData }) {
   }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage, userLists]);
 
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-
+  console.log(listItems, hasNextPage);
   return (
     <>
       {listItems.length !== 0 && (
         <>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] px-10 gap-8 max-w-full">
-            {listItems.map((item) => (
-              <MediaCard
-                key={`${item.tmdbId}-${item.type}`}
-                item={item}
-                mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
-              />
-            ))}
+            {listItems.map((item) => {
+              // console.log(item);
+              return (
+                <MediaCard
+                  key={`${item.tmdbId}-${item.type}`}
+                  item={item}
+                  mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
+                />
+              );
+            })}
           </div>
           <div
             className={`mb-3 flex justify-center ${isFetchingNextPage ? "visible" : "invisible"}`}
