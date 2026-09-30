@@ -26,7 +26,6 @@ export default function ListRow({
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
-  console.log(userLists);
   return (
     <section className="flex flex-col gap-2 group/row w-full px-15">
       <div className="flex gap-3 items-center justify-between">

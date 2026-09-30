@@ -38,7 +38,7 @@ async function addListItem(req, res) {
     if (!list)
       return res.status(400).json({ message: "Unable to get requested list" });
 
-    const mediaItem = await getMediaItem(tmdbId, type);
+    const mediaItem = await getMediaItem(parseInt(tmdbId), type);
     const rank = await getNextRank(list.id);
     const listItem = await prisma.listItems.create({
       data: {
@@ -48,6 +48,7 @@ async function addListItem(req, res) {
       },
       include: {
         media: true,
+        list: { select: { slug: true } },
       },
     });
     res.status(201).json({
@@ -71,7 +72,12 @@ async function removeFromList(req, res) {
   try {
     const listItem = await prisma.listItems.delete({
       where: { id: parseInt(itemId) },
+      include: {
+        media: true,
+        list: { select: { slug: true } },
+      },
     });
+
     res.status(201).json({
       message: "Successfully removed item from list",
       data: normalizeUserLists([listItem]),
@@ -103,6 +109,7 @@ async function removeFromListMediaId(req, res) {
         listItems: {
           include: {
             media: true,
+            list: { select: { slug: true } },
           },
         },
       },

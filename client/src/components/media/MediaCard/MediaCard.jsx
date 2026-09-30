@@ -11,10 +11,9 @@ import MediaPoster from "../shared/MediaPoster.jsx";
 export default function MediaCard({ item, mediaLists }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
-  const tmdbId = item.id;
+  const tmdbId = item.tmdbId;
   const { mutate, isPending } = useToggleWatchlist();
   const location = useLocation();
-  console.log(item);
   useEffect(() => {
     if (!showTooltip) return;
 

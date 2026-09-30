@@ -326,11 +326,14 @@ function normalizeUserLists(listItems) {
   return listItems.map((listItem) => {
     const item = { ...listItem };
     const media = { ...item["media"] };
+    const listSlug = { ...item["list"] };
+    delete item.list;
     delete item.media;
     delete media.id;
     return {
       ...item,
       ...media,
+      listSlug: listSlug["slug"],
     };
   });
 }
