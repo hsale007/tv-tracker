@@ -13,7 +13,6 @@ async function getLists(req, res) {
       where: { userId: id },
       include: {
         listItems: {
-          take: 24,
           include: {
             media: true,
           },

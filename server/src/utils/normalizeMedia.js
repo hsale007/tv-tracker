@@ -31,7 +31,7 @@ function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   // console.log(listItems);
   return filterList(
     listItems.map((item) => ({
-      id: item.id,
+      tmdbId: item.id,
       title: item.title || item.name,
       type:
         mediaType === "multi"

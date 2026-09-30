@@ -26,7 +26,7 @@ export default function ListRow({
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
-
+  console.log(userLists);
   return (
     <section className="flex flex-col gap-2 group/row w-full px-15">
       <div className="flex gap-3 items-center justify-between">
@@ -63,12 +63,12 @@ export default function ListRow({
           id={list.slug}
           data={list}
         >
-          {list.listItems.map((item) => (
+          {list.listItems.slice(0, 24).map((item) => (
             <MediaCard
-              key={`${list.title}-${item.id}`}
+              key={`${list.title}-${item.tmdbId}`}
               item={item}
               userLists={userLists.data?.data}
-              mediaLists={mediaLists(userLists, item.id, item.type)}
+              mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
             />
           ))}
         </HorizontalScrollableContianer>

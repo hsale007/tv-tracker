@@ -14,7 +14,7 @@ export default function MediaCard({ item, mediaLists }) {
   const tmdbId = item.id;
   const { mutate, isPending } = useToggleWatchlist();
   const location = useLocation();
-
+  console.log(item);
   useEffect(() => {
     if (!showTooltip) return;
 
