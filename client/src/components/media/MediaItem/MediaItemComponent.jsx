@@ -32,7 +32,6 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           episode={episode}
           slug={slug}
           userSettings={userSettings}
-          mediaLists={mediaLists(userLists, mediaData.tmdbId, mediaData.type)}
         />
       )}
       {mediaData.type === "show" && !episode && (

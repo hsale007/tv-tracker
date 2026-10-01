@@ -9,7 +9,7 @@ import MediaPoster from "../../shared/MediaPoster";
 
 export default function ShowItem({
   mediaData,
-  userLists,
+  mediaLists,
   slug,
   userSettings,
   season,
@@ -54,7 +54,7 @@ export default function ShowItem({
 
         <ShowInfo
           mediaData={mediaData}
-          userLists={userLists}
+          mediaLists={mediaLists}
           seasonData={seasonData}
           slug={slug}
         />

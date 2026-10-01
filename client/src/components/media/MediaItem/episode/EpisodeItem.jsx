@@ -33,7 +33,7 @@ export default function EpisodeItem({
 
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12 items-center">
+      <div className="grid grid-cols-[auto_1fr] gap-8 xl:gap-12 items-center">
         <div className={`w-episode my-auto`}>
           <MediaPoster
             posterUrl={episodeData.stillPath}

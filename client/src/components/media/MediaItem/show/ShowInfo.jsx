@@ -7,21 +7,19 @@ import { loginToast } from "../../../../helpers/toast";
 import { Link, useLocation } from "react-router";
 import { IoArrowBack } from "react-icons/io5";
 
-export default function ShowInfo({ mediaData, userLists, seasonData, slug }) {
-  const { listStatus, toggleList } = useListStatus(userLists, mediaData);
-  const { mutate } = useToggleWatchlist();
+export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
+  const { mutate, isPending } = useToggleWatchlist();
   const location = useLocation();
 
   function handleToggleList(slug) {
-    if (!userLists) {
+    if (!mediaLists) {
       loginToast(location);
       return;
     }
-    toggleList(slug);
     mutate({
       type: mediaData.type,
-      mediaId: mediaData.id,
-      inList: listStatus[slug],
+      mediaId: mediaData.tmdbId,
+      inList: mediaLists.some((list) => list.slug === slug),
       slug,
     });
   }
@@ -94,9 +92,10 @@ export default function ShowInfo({ mediaData, userLists, seasonData, slug }) {
         </div>
         <div className="mt-auto">
           <MediaItemIcons
-            listStatus={listStatus}
+            mediaLists={mediaLists || []}
             handleToggleList={handleToggleList}
             trailer={mediaData.trailer}
+            mutatePending={isPending}
           />
         </div>
       </div>

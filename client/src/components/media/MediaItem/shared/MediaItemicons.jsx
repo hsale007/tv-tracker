@@ -9,7 +9,6 @@ export default function MediaItemIcons({
 }) {
   const isWatchlist = mediaLists.find((list) => list.slug === "watchlist");
   const isFavorite = mediaLists.find((list) => list.slug === "favorites");
-  console.log(mutatePending);
   return (
     <div className="bg-black/50 min-w-max w-3xs justify-around flex py-4 rounded-2xl group-hover/card:flex">
       <button
