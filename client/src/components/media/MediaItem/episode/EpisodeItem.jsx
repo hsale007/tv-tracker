@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import { mergeAndDedupe } from "../../../../utils/mergeAndDedupe";
+import { ScrollRestoration } from "react-router";
 
 export default function EpisodeItem({
   mediaData,
@@ -33,6 +34,7 @@ export default function EpisodeItem({
 
   return (
     <>
+      <ScrollRestoration />
       <div className="grid grid-cols-[auto_1fr] gap-8 xl:gap-12 items-center">
         <div className={`w-episode my-auto`}>
           <MediaPoster
