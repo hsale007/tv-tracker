@@ -5,6 +5,7 @@ import ListRowHeader from "../../../shared/ListRowHeader";
 
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
+  // console.log(cast);
   if (isCollapsed === null) return null;
 
   return (

@@ -6,9 +6,9 @@ import MultiPageListItems from "../components/lists/MultiPageListItems";
 export default function UserList() {
   const { listName } = useParams();
   const userList = useUserList(listName);
-  console.log(listName);
+  // console.log(listName);
   if (userList.isLoading) return <LoadingSpinnerPage />;
-  console.log(userList);
+  // console.log(userList);
   if (userList.data) {
     return (
       <div className="flex flex-col max-w-list-page w-full gap-4 mt-7 ">

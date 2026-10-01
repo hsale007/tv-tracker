@@ -9,13 +9,14 @@ export default function MediaItemPage() {
   const { type, tmdbIdSlug, season, episode } = useParams();
   const navigate = useNavigate();
   const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
+  console.log({ type, tmdbIdSlug, season, episode });
   console.log(parts);
   if (!parts || isNaN(parts[0]))
     throw new Response("Not Found", { status: 404 });
-  const tmdbId = parts[0];
+  const tmdbId = parseInt(parts[0]);
 
   const mediaItem = useMediaItem(type, tmdbId);
-  console.log(mediaItem);
+  // console.log(mediaItem);
   useEffect(() => {
     if (!mediaItem.data) return;
     const badSlug =

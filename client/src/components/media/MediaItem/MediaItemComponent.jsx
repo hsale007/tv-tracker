@@ -13,7 +13,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   const { userSettings } = useContext(UserSettingsContext);
 
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-  const slug = generateSlug(mediaData.title, mediaData.id);
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">

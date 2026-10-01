@@ -83,7 +83,7 @@ function useMediaItem(type, id) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),
-    staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 1000 * 60 * 60 * 60 * 24,
     retry: (failureCount) => failureCount < 3,
   });
 
@@ -94,7 +94,7 @@ function useCollectionList(id) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["collection", id],
     queryFn: () => collectionList(id),
-    staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 1000 * 60 * 60 * 60 * 24,
     retry: (failureCount) => failureCount < 3,
   });
 

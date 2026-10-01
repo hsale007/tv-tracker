@@ -84,7 +84,7 @@ export default function EpisodeInfo({
           <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">
             Overview
           </h3>
-          <div className="flex items-center justify-center relative">
+          <div className="flex items-center relative">
             {isRedacted && isUnredacted && (
               <button
                 className="absolute cursor-pointer -bottom-6 left-0 opacity-70 text-[0.82rem] hover:opacity-100"
@@ -105,7 +105,7 @@ export default function EpisodeInfo({
                 className="absolute cursor-pointer"
                 onClick={() => setIsUnRedacted(true)}
               >
-                <span className="text-content font-content text-md hover:text-primary transition-all ">
+                <span className="text-content font-content text-md px-4 hover:text-primary transition-all ">
                   Click to reveal episode overview
                 </span>
               </button>

@@ -34,6 +34,6 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, (err) => {
-  console.log("Server connected...");
+  // console.log("Server connected...");
   if (err) console.error(err);
 });

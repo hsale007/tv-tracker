@@ -30,14 +30,14 @@ export default function MultiPageListItems({ listData }) {
   }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage, userLists]);
 
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-  console.log(listItems, hasNextPage);
+  // console.log(listItems, hasNextPage);
   return (
     <>
       {listItems.length !== 0 && (
         <>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] px-10 gap-8 max-w-full">
             {listItems.map((item) => {
-              // console.log(item);
+              // // console.log(item);
               return (
                 <MediaCard
                   key={`${item.tmdbId}-${item.type}`}

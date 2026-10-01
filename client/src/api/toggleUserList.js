@@ -16,7 +16,7 @@ async function toggleUserList({ type, mediaId, inList, slug }) {
   }
   const data = await response.json();
   if (!response.ok) throw new Error(data.message);
-  console.log(data, method);
+  // console.log(data, method);
   return { data, method };
 }
 

@@ -92,7 +92,7 @@ export default function EpisodeListRow({ mediaData, season, slug, isBlured }) {
           .episodes.map((e) => (
             <div key={e.id}>
               <Link
-                to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.id)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
+                to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
               >
                 <div className="flex flex-col gap-2">
                   <div className="relative overflow-hidden">

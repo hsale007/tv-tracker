@@ -39,7 +39,7 @@ export default function SearchPage() {
     ) ?? [];
 
   if (userAuth.isLoading) return <LoadingSpinnerPage />;
-  console.log(userAuth);
+  // console.log(userAuth);
   return (
     <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
       <SearchBar

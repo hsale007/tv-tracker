@@ -6,7 +6,7 @@ import EpisodeListRow from "../shared/EpisodeListRow";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
-import { mergeAndDedupe } from "../../../../utils/mergeAndDedupe";
+import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 import { ScrollRestoration } from "react-router";
 
 export default function EpisodeItem({
@@ -18,7 +18,7 @@ export default function EpisodeItem({
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
   );
-  const slug = generateSlug(mediaData.title, mediaData.id);
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const episodeData = seasonItems.episodes.find(
     ({ episodeNumber }) => episodeNumber === parseInt(episode),
   );
@@ -35,11 +35,11 @@ export default function EpisodeItem({
   return (
     <>
       <ScrollRestoration />
-      <div className="grid grid-cols-[auto_1fr] gap-8 xl:gap-12 items-center">
+      <div className="grid grid-cols-[auto_1fr] 2xl:grid-cols-[auto_1fr_1fr] gap-8 xl:gap-12 items-center">
         <div className={`w-episode my-auto`}>
           <MediaPoster
             posterUrl={episodeData.stillPath}
-            id={episodeData.id}
+            id={episodeData.tmdbId}
             type={"episode"}
             isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
           />
@@ -58,8 +58,11 @@ export default function EpisodeItem({
       </div>
 
       <CastList
-        cast={mergeAndDedupe([...mediaData.cast, ...episodeData.guestStars])}
-        slug={`${mediaData.id}-${episodeData.id}`}
+        cast={mergeAndDedupeCast([
+          ...mediaData.cast,
+          ...episodeData.guestStars,
+        ])}
+        slug={`${mediaData.tmdbId}-${episodeData.tmdbId}`}
       />
       <EpisodeListRow
         mediaData={mediaData}
