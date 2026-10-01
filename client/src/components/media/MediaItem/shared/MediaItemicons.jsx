@@ -2,16 +2,19 @@ import { FaBookmark, FaHeart } from "react-icons/fa";
 import TrailerButton from "./TrailerButton";
 
 export default function MediaItemIcons({
-  listStatus,
+  mediaLists,
   handleToggleList,
   trailer,
+  mutatePending,
 }) {
-  const isWatchlist = listStatus["watchlist"];
-  const isFavorite = listStatus["favorites"];
+  const isWatchlist = mediaLists.find((list) => list.slug === "watchlist");
+  const isFavorite = mediaLists.find((list) => list.slug === "favorites");
+  console.log(mutatePending);
   return (
     <div className="bg-black/50 min-w-max w-3xs justify-around flex py-4 rounded-2xl group-hover/card:flex">
       <button
-        className={`hover:${!isWatchlist && "fill-primary"} hover:${isWatchlist && "bg-white"} py-2 cursor-pointer`}
+        disabled={mutatePending}
+        className={`hover:${!isWatchlist && "fill-primary"} hover:${isWatchlist && "bg-white"} py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
         onClick={() => handleToggleList("watchlist")}
         title={isWatchlist ? "Remove from watchlist" : "Add to watchlist"}
       >
@@ -23,9 +26,10 @@ export default function MediaItemIcons({
       </button>
 
       <button
-        className={`hover:${!isFavorite && "fill-primary"} hover:${isFavorite && "bg-white"}py-2 cursor-pointer`}
+        disabled={mutatePending}
+        className={`hover:${!isFavorite && "fill-primary"} hover:${isFavorite && "bg-white"}py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
         onClick={() => handleToggleList("favorites")}
-        title={isFavorite ? "Remove from watchlist" : "Add to watchlist"}
+        title={isFavorite ? "Remove from favorites" : "Add to favorites"}
       >
         {isFavorite ? (
           <FaHeart size={28} className="fill-primary" />

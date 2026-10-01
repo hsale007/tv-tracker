@@ -66,7 +66,6 @@ export default function ListRow({
             <MediaCard
               key={`${list.title}-${item.tmdbId}`}
               item={item}
-              userLists={userLists.data?.data}
               mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
             />
           ))}

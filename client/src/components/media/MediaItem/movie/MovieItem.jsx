@@ -4,7 +4,7 @@ import MovieInfo from "./MovieInfo";
 import CollectionList from "../shared/CollectionList";
 import MediaPoster from "../../shared/MediaPoster";
 
-export default function MovieItem({ mediaData, userLists, slug }) {
+export default function MovieItem({ mediaData, mediaLists, slug }) {
   return (
     <>
       <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12">
@@ -16,7 +16,7 @@ export default function MovieItem({ mediaData, userLists, slug }) {
             title={mediaData.title}
           />
         </div>
-        <MovieInfo mediaData={mediaData} userLists={userLists} />
+        <MovieInfo mediaData={mediaData} mediaLists={mediaLists} />
         <MovieDetails mediaData={mediaData} />
       </div>
 
@@ -24,7 +24,7 @@ export default function MovieItem({ mediaData, userLists, slug }) {
       {mediaData.collection && (
         <CollectionList
           collection={mediaData.collection}
-          userLists={userLists}
+          mediaLists={mediaLists}
           slug={slug}
         />
       )}

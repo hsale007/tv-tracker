@@ -1,26 +1,23 @@
 import { convertDate, timeConverter } from "../../../../utils/converters";
-import { useListStatus } from "../../../../hooks/useListStatus";
 import MediaItemIcons from "../shared/MediaItemicons";
 import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
 import { loginToast } from "../../../../helpers/toast";
 import { useLocation } from "react-router";
 
-export default function MovieInfo({ mediaData, userLists }) {
+export default function MovieInfo({ mediaData, mediaLists }) {
   const cast = mediaData.cast;
-  const { listStatus, toggleList } = useListStatus(userLists, mediaData);
-  const { mutate } = useToggleWatchlist();
+  const { mutate, isPending } = useToggleWatchlist();
   const location = useLocation();
 
   function handleToggleList(slug) {
-    if (!userLists) {
+    if (!mediaLists) {
       loginToast(location);
       return;
     }
-    toggleList(slug);
     mutate({
       type: mediaData.type,
-      mediaId: mediaData.id,
-      inList: listStatus[slug],
+      mediaId: mediaData.tmdbId,
+      inList: mediaLists.some((list) => list.slug === slug),
       slug,
     });
   }
@@ -77,9 +74,10 @@ export default function MovieInfo({ mediaData, userLists }) {
         </div>
         <div className="mt-auto">
           <MediaItemIcons
-            listStatus={listStatus}
+            mediaLists={mediaLists || []}
             handleToggleList={handleToggleList}
             trailer={mediaData.trailer}
+            mutatePending={isPending}
           />
         </div>
       </div>

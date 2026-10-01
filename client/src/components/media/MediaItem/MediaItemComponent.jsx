@@ -6,6 +6,7 @@ import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
 import { UserSettingsContext } from "../../../contexts/UserSettings";
+import { mediaLists } from "../../../utils/isInList";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
   const userLists = useUserLists();
@@ -21,6 +22,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           mediaData={mediaData}
           userLists={userLists.data?.data}
           slug={slug}
+          mediaLists={mediaLists(userLists, mediaData.tmdbId, mediaData.type)}
         />
       )}
       {mediaData.type === "show" && season && episode && (
@@ -28,18 +30,18 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           mediaData={mediaData}
           season={season}
           episode={episode}
-          userLists={userLists.data?.data}
           slug={slug}
           userSettings={userSettings}
+          mediaLists={mediaLists(userLists, mediaData.tmdbId, mediaData.type)}
         />
       )}
       {mediaData.type === "show" && !episode && (
         <ShowItem
           mediaData={mediaData}
-          userLists={userLists.data?.data}
           slug={slug}
           userSettings={userSettings}
           season={season}
+          mediaLists={mediaLists(userLists, mediaData.tmdbId, mediaData.type)}
         />
       )}
     </div>
