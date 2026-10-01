@@ -7,7 +7,10 @@ import {
 import DetailContentTruncate from "../shared/DetailContentTruncate";
 import DetailsContentBasic from "../shared/DetailsContentBasic";
 import DetailsRow from "../shared/DetailsRow";
-import { mergeAndDedupe } from "../../../../utils/mergeAndDedupe";
+import {
+  mergeAndDedupe,
+  mergeAndDedupeStudios,
+} from "../../../../utils/mergeAndDedupe";
 
 export default function MovieDetails({ mediaData }) {
   const cast = mediaData.cast;
@@ -93,10 +96,8 @@ export default function MovieDetails({ mediaData }) {
         {mediaData.productionCompanies.length > 0 && (
           <DetailContentTruncate
             title={"Studio"}
-            details={mergeAndDedupe(
-              mediaData.productionCompanies.map(
-                (productionCompany) => productionCompany.name,
-              ),
+            details={mergeAndDedupeStudios(mediaData.productionCompanies).map(
+              (productionCompany) => productionCompany.name,
             )}
           ></DetailContentTruncate>
         )}

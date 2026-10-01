@@ -5,6 +5,7 @@ import CollectionList from "../shared/CollectionList";
 import MediaPoster from "../../shared/MediaPoster";
 
 export default function MovieItem({ mediaData, mediaLists, slug }) {
+  console.log(mediaData);
   return (
     <>
       <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12">
