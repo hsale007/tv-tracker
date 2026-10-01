@@ -41,7 +41,7 @@ export default function MovieInfo({ mediaData, userLists }) {
             </h2>
           </div>
           <div>
-            <p className="text-muted font-content text-[.92rem] -mb-5 flex gap-1 items-center">
+            <p className="text-muted font-content text-[.92rem] -mb-5 mt-0.5 flex gap-1 items-center flex-wrap">
               {mediaData.ageRating} <span className="font-bold text-lg">·</span>
               {convertDate(mediaData.releaseDate)}
               <span className="font-bold text-lg">·</span>
@@ -57,7 +57,7 @@ export default function MovieInfo({ mediaData, userLists }) {
         </div>
         <div>
           {director && (
-            <div className="flex gap-3">
+            <div className="flex gap-2 flex-wrap">
               <h3 className="text-primary font-heading text-lg font-bold">
                 Directed By:
               </h3>
