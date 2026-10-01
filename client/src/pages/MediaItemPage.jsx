@@ -18,12 +18,12 @@ export default function MediaItemPage() {
   const mediaItem = useMediaItem(type, tmdbId);
   // console.log(mediaItem);
   useEffect(() => {
-    if (!mediaItem.data) return;
-    const badSlug =
+    if (mediaItem.isError || !mediaItem.data) return;
+    const isBadSlug =
       parts.length !== 2 ||
       tmdbIdSlug !== generateSlug(mediaItem.data?.data.title, tmdbId);
     // generate proper slug if mistyped title but id + type exist
-    if (badSlug || (type === "movie" && (season || episode)))
+    if (isBadSlug || (type === "movie" && (season || episode)))
       navigate(`/${type}/${generateSlug(mediaItem.data?.data.title, tmdbId)}`, {
         replace: true,
       });
@@ -40,18 +40,16 @@ export default function MediaItemPage() {
 
   if (mediaItem.isLoading) return <LoadingSpinnerPage />;
 
-  if (!mediaItem.isLoading && mediaItem.error)
+  if (!mediaItem.isLoading && (mediaItem.isError || !mediaItem.data?.data))
     throw new Response("Not Found", { status: 404 });
 
   return (
     <>
-      {!mediaItem.isLoading && mediaItem.data && (
-        <MediaItemComponent
-          mediaData={mediaItem.data?.data}
-          season={season}
-          episode={episode}
-        />
-      )}
+      <MediaItemComponent
+        mediaData={mediaItem.data?.data}
+        season={season}
+        episode={episode}
+      />
     </>
   );
 }
