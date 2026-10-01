@@ -23,7 +23,8 @@ export default function EpisodeInfo({
   return (
     <>
       <div className="flex flex-col gap-6 mt-1 max-w-[750px]">
-        <div className="flex gap-3 items-center text-[0.9rem]">
+        {/* breacrumbs */}
+        <div className="flex gap-3 items-center text-[0.9rem] flex-wrap">
           <div>
             <Link to={`/${showLink}`}>
               <div className="flex text-md gap-2 items-center font-heading text-content hover:text-primary">
@@ -44,6 +45,7 @@ export default function EpisodeInfo({
             <p>Episode {episodeData.episodeNumber}</p>
           </div>
         </div>
+
         <div className="flex flex-col">
           <div className="text-content font-heading text-3xl tracking-wider flex gap-3 ">
             <h2 className="font-bold">
@@ -52,7 +54,7 @@ export default function EpisodeInfo({
             </h2>
           </div>
           <div>
-            <p className="text-muted font-content text-[.92rem] -mb-5 flex gap-1 items-center">
+            <p className="text-muted font-content text-[.92rem] -mb-5 mt-1 flex gap-1 items-center flex-wrap">
               {mediaData.ageRating} <span className="font-bold text-lg">·</span>
               {convertDate(episodeData.airDate)}
               <span className="font-bold text-lg">·</span>
@@ -68,7 +70,7 @@ export default function EpisodeInfo({
         </div>
         <div>
           {director && (
-            <div className="flex gap-3">
+            <div className="flex gap-2 flex-wrap">
               <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold">
                 Directed By:
               </h3>

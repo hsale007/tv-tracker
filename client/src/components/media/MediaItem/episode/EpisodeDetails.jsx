@@ -16,7 +16,7 @@ export default function EpisodeDetails({ mediaData, episodeData }) {
     .filter((crew) => crew.job.toLowerCase() === "writer" && crew.name)
     .map((writer) => writer.name);
   return (
-    <div className="flex flex-col gap-4 max-w-[400px]">
+    <div className="flex flex-col gap-4 w-full col-span-2 xl:col-span-1">
       <h1 className="font-heading text-content border-b-2 border-b-primary font-bold text-xl tracking-wider">
         Details
       </h1>

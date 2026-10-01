@@ -23,7 +23,7 @@ export default function MediaPoster({
 
   const shouldBlur = isBlured && type === "episode";
   return (
-    <div className={`relative overflow-hidden`}>
+    <div className={`relative overflow-hidden h-fit`}>
       {posterUrl ? (
         <>
           <figure

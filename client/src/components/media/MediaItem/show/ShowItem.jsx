@@ -42,7 +42,7 @@ export default function ShowItem({
 
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
+      <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12">
         <div className={`w-show`}>
           <MediaPoster
             posterUrl={posterData.posterPath}

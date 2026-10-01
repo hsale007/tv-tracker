@@ -56,7 +56,7 @@ export default function ShowInfo({ mediaData, userLists, seasonData, slug }) {
             </h2>
           </div>
           <div>
-            <p className="text-muted font-content text-[.92rem] -mb-5 flex gap-1 items-center">
+            <p className="text-muted font-content text-[.92rem] -mb-5 mt-1 flex gap-1 items-center flex-wrap">
               {mediaData.ageRating} <span className="font-bold text-lg">·</span>
               {convertDate(releaseDate)}
               <span className="font-bold text-lg">·</span>
@@ -75,7 +75,7 @@ export default function ShowInfo({ mediaData, userLists, seasonData, slug }) {
           </div>
         </div>
         <div>
-          <div className="flex gap-3">
+          <div className="flex gap-2 flex-wrap">
             <h3 className="text-primary font-heading text-lg font-bold">
               Created By:
             </h3>
