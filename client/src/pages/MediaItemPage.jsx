@@ -4,11 +4,13 @@ import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import MediaItemComponent from "../components/media/MediaItem/MediaItemComponent";
 import { generateSlug } from "../utils/generateSlug";
 import { useEffect } from "react";
+import useAuth from "../hooks/useAuth";
 
 export default function MediaItemPage() {
   const { type, tmdbIdSlug, season, episode } = useParams();
   const navigate = useNavigate();
   const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
+  const userAuth = useAuth();
   console.log({ type, tmdbIdSlug, season, episode });
   if (!parts || isNaN(parts[0]))
     throw new Response("Not Found", { status: 404 });
@@ -37,7 +39,7 @@ export default function MediaItemPage() {
     type,
   ]);
 
-  if (mediaItem.isLoading) return <LoadingSpinnerPage />;
+  if (mediaItem.isLoading || userAuth.isLoading) return <LoadingSpinnerPage />;
 
   if (!mediaItem.isLoading && (mediaItem.isError || !mediaItem.data?.data))
     throw new Response("Not Found", { status: 404 });

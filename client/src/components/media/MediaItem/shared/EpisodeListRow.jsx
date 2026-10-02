@@ -90,7 +90,7 @@ export default function EpisodeListRow({ mediaData, season, slug, isBlured }) {
         {mediaData.seasons
           .find((season) => season.seasonNumber === currSeason)
           .episodes.map((e) => (
-            <div key={e.id}>
+            <div key={e.tmdbId}>
               <Link
                 to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
               >
@@ -98,7 +98,7 @@ export default function EpisodeListRow({ mediaData, season, slug, isBlured }) {
                   <div className="relative overflow-hidden">
                     <MediaPoster
                       posterUrl={e.stillPath}
-                      id={e.id}
+                      id={e.tmdbId}
                       type="episode"
                       isBlured={isBlured}
                     />

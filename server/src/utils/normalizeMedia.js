@@ -250,7 +250,7 @@ const normalizeShowSeasons = (seasons, episodes) => {
               profilePath: profile_path,
             }),
           ),
-          id,
+          tmdbId: id,
           title: name,
           overview,
           runtime,

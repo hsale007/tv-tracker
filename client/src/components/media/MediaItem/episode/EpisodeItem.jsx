@@ -31,13 +31,14 @@ export default function EpisodeItem({
     if (!episode || !episodeData)
       navigate(`/show/${slug}/season/${season}/episode/1`);
   }, []);
-
+  console.log(episodeData);
   return (
     <>
       <ScrollRestoration />
       <div className="grid grid-cols-[auto_1fr] 2xl:grid-cols-[auto_1fr_1fr] gap-8 xl:gap-12 items-center">
         <div className={`w-episode my-auto`}>
           <MediaPoster
+            key={episodeData.tmdbId}
             posterUrl={episodeData.stillPath}
             id={episodeData.tmdbId}
             type={"episode"}

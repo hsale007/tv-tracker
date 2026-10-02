@@ -9,9 +9,14 @@ export default function MediaPoster({
   isBlured = false,
 }) {
   const [isUnblurImage, setIsUnblurImage] = useState(false);
+
   useEffect(() => {
-    setIsUnblurImage(false);
-  }, [id]);
+    console.log("MediaPoster mounted");
+
+    return () => {
+      console.log("MediaPoster unmounted");
+    };
+  }, []);
 
   const aspectMap = {
     episode: "aspect-[16/9]",
