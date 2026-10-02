@@ -6,6 +6,7 @@ export default function MediaPoster({
   title,
   isBlured = false,
   setIsBlured,
+  id,
 }) {
   const aspectMap = {
     episode: "aspect-[16/9]",
@@ -40,7 +41,7 @@ export default function MediaPoster({
               title="Episode Image hidden to avoid spoilers"
               onClick={(e) => {
                 e.preventDefault();
-                setIsBlured();
+                setIsBlured(id);
               }}
             >
               {isBlured ? "Reveal Image" : "Hide Image"}

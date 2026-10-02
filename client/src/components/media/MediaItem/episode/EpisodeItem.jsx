@@ -86,10 +86,10 @@ export default function EpisodeItem({
         season={parseInt(season)}
         slug={slug}
         isBlured={isBlured}
-        setIsBlured={() =>
+        setIsBlured={(id) =>
           setIsBlured((prevBlured) => ({
             ...prevBlured,
-            [episodeData.tmdbId]: !prevBlured[episodeData.tmdbId],
+            [id]: !prevBlured[id],
           }))
         }
       />
