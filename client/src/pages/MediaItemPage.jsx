@@ -15,13 +15,13 @@ export default function MediaItemPage() {
   const tmdbId = parseInt(parts[0]);
 
   const mediaItem = useMediaItem(type, tmdbId);
-  // console.log(mediaItem);
+
+  // generate proper slug if mistyped title but id + type exist
   useEffect(() => {
     if (mediaItem.isError || !mediaItem.data) return;
     const isBadSlug =
       parts.length !== 2 ||
       tmdbIdSlug !== generateSlug(mediaItem.data?.data.title, tmdbId);
-    // generate proper slug if mistyped title but id + type exist
     if (isBadSlug || (type === "movie" && (season || episode)))
       navigate(`/${type}/${generateSlug(mediaItem.data?.data.title, tmdbId)}`, {
         replace: true,

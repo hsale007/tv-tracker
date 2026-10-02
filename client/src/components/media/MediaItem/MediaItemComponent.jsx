@@ -30,7 +30,6 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           mediaData={mediaData}
           season={season}
           episode={episode}
-          slug={slug}
           userSettings={userSettings}
         />
       )}

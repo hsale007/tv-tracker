@@ -10,7 +10,6 @@ export default function MediaPoster({
 }) {
   const [isUnblurImage, setIsUnblurImage] = useState(false);
   useEffect(() => {
-    if (type !== "episode") return;
     setIsUnblurImage(false);
   }, [id]);
 
@@ -21,18 +20,25 @@ export default function MediaPoster({
     history: "aspect-[16/9]",
   };
 
+  const widthMap = {
+    episode: "max-w-[500px]",
+    show: "max-w-[350px]",
+    movie: "max-w-[350px]",
+    history: "max-w-[500px]",
+  };
+
   const shouldBlur = isBlured && type === "episode";
   return (
-    <div className={`relative overflow-hidden h-fit`}>
+    <div className="relative">
       {posterUrl ? (
         <>
           <figure
-            className={`my-auto bg-gray-950 rounded-2xl ${aspectMap[type]}`}
+            className={`my-auto w-full overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} ${widthMap[type]}`}
           >
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
-              alt={`Image of ${title}`}
-              className={`w-full block rounded-2xl object-cover overflow-hidden transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : ""}`}
+              alt={`Poster for ${title}`}
+              className={`w-full h-full rounded-2xl object-cover transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : "scale-100"}`}
             />
           </figure>
           {shouldBlur && (
