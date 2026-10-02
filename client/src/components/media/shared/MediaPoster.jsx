@@ -1,23 +1,12 @@
-import { useEffect, useState } from "react";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 
 export default function MediaPoster({
   posterUrl,
-  id,
   type,
   title,
   isBlured = false,
+  setIsBlured,
 }) {
-  const [isUnblurImage, setIsUnblurImage] = useState(false);
-
-  useEffect(() => {
-    console.log("MediaPoster mounted");
-
-    return () => {
-      console.log("MediaPoster unmounted");
-    };
-  }, []);
-
   const aspectMap = {
     episode: "aspect-[16/9]",
     show: "aspect-[2/3]",
@@ -32,7 +21,6 @@ export default function MediaPoster({
     history: "max-w-[500px]",
   };
 
-  const shouldBlur = isBlured && type === "episode";
   return (
     <div className="relative">
       {posterUrl ? (
@@ -43,19 +31,19 @@ export default function MediaPoster({
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
               alt={`Poster for ${title}`}
-              className={`w-full h-full rounded-2xl object-cover transition-all duration-300 ${shouldBlur && !isUnblurImage ? "blur-xl scale-105" : "scale-100"}`}
+              className={`w-full h-full rounded-2xl object-cover transition-all duration-300 ${isBlured ? "blur-xl scale-105" : "scale-100"}`}
             />
           </figure>
-          {shouldBlur && (
+          {type === "episode" && (
             <button
               className="absolute bottom-0 right-0 mr-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1 cursor-pointer hover:opacity-70"
               title="Episode Image hidden to avoid spoilers"
               onClick={(e) => {
                 e.preventDefault();
-                setIsUnblurImage(!isUnblurImage);
+                setIsBlured();
               }}
             >
-              {!isUnblurImage ? "Reveal Image" : "Hide Image"}
+              {isBlured ? "Reveal Image" : "Hide Image"}
             </button>
           )}
         </>

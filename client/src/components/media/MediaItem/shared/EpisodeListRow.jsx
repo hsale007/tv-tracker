@@ -11,7 +11,13 @@ import { Link } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MediaPoster from "../../shared/MediaPoster";
 
-export default function EpisodeListRow({ mediaData, season, slug, isBlured }) {
+export default function EpisodeListRow({
+  mediaData,
+  season,
+  slug,
+  isBlured,
+  setIsBlured,
+}) {
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
   const [seasonData, setSeasonData] = useState(null);
@@ -100,7 +106,8 @@ export default function EpisodeListRow({ mediaData, season, slug, isBlured }) {
                       posterUrl={e.stillPath}
                       id={e.tmdbId}
                       type="episode"
-                      isBlured={isBlured}
+                      isBlured={isBlured[e.tmdbId]}
+                      setIsBlured={setIsBlured}
                     />
                     <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
                       {timeConverter(e.runtime)}

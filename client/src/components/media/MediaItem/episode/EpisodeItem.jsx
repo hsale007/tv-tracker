@@ -3,7 +3,7 @@ import CastList from "../shared/CastList";
 import EpisodeInfo from "./EpisodeInfo";
 import EpisodeDetails from "./EpisodeDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
@@ -18,6 +18,16 @@ export default function EpisodeItem({
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
   );
+  const [isBlured, setIsBlured] = useState(
+    seasonItems.episodes.reduce(
+      (acc, item) => ({
+        ...acc,
+        [item.tmdbId]: userSettings?.spoilerSettings.hideEpisodeImage,
+      }),
+      {},
+    ),
+  );
+
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const episodeData = seasonItems.episodes.find(
     ({ episodeNumber }) => episodeNumber === parseInt(episode),
@@ -31,7 +41,7 @@ export default function EpisodeItem({
     if (!episode || !episodeData)
       navigate(`/show/${slug}/season/${season}/episode/1`);
   }, []);
-  console.log(episodeData);
+  console.log(isBlured);
   return (
     <>
       <ScrollRestoration />
@@ -42,7 +52,13 @@ export default function EpisodeItem({
             posterUrl={episodeData.stillPath}
             id={episodeData.tmdbId}
             type={"episode"}
-            isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
+            isBlured={isBlured[episodeData.tmdbId]}
+            setIsBlured={() =>
+              setIsBlured((prevBlured) => ({
+                ...prevBlured,
+                [episodeData.tmdbId]: !prevBlured[episodeData.tmdbId],
+              }))
+            }
           />
         </div>
         <EpisodeInfo
@@ -69,7 +85,13 @@ export default function EpisodeItem({
         mediaData={mediaData}
         season={parseInt(season)}
         slug={slug}
-        isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
+        isBlured={isBlured}
+        setIsBlured={() =>
+          setIsBlured((prevBlured) => ({
+            ...prevBlured,
+            [episodeData.tmdbId]: !prevBlured[episodeData.tmdbId],
+          }))
+        }
       />
     </>
   );
