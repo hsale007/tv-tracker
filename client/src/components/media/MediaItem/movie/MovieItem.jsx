@@ -8,7 +8,7 @@ export default function MovieItem({ mediaData, mediaLists, slug }) {
   console.log(mediaData);
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12">
+      <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12 ">
         <div className={`w-movie`}>
           <MediaPoster
             posterUrl={mediaData.posterPath}
