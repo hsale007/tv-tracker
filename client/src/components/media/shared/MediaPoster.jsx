@@ -50,7 +50,7 @@ export default function MediaPoster({
         </>
       ) : (
         <div
-          className={`bg-gray-950 rounded-2xl flex justify-center items-center w-full ${aspectMap[type]}`}
+          className={`bg-gray-950 rounded-2xl flex justify-center items-center w-full ${aspectMap[type]} ${widthMap[type]}`}
         >
           <div
             className={`flex items-center justify-between gap-1 overflow-hidden`}
