@@ -26,7 +26,7 @@ function timeConverter(time) {
   if (!time) return "N/A";
   const hours = Math.floor(time / 60);
   const mins = time % 60;
-  return `${hours !== 0 ? `${hours}h ` : ""}${`${mins}m`} `;
+  return `${hours !== 0 ? `${hours}h ` : ""}${mins !== 0 ? `${mins}m` : ""} `;
 }
 
 function formatNumber(num) {

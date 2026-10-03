@@ -5,6 +5,8 @@ import { useLocation } from "react-router";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaAttribution";
 import MediaOverview from "../shared/MediaOverview";
+import MediaInfo from "../shared/MediaInfo";
+import { timeConverter } from "../../../../utils/converters";
 
 export default function MovieInfo({ mediaData, mediaLists }) {
   const { mutate, isPending } = useToggleWatchlist();
@@ -29,8 +31,17 @@ export default function MovieInfo({ mediaData, mediaLists }) {
     .join(", ");
 
   return (
-    <section className="flex flex-col gap-10 mt-6">
-      <MediaHeaderBlock mediaData={mediaData} />
+    <MediaInfo>
+      <MediaHeaderBlock
+        title={mediaData.title}
+        releaseDate={mediaData.releaseDate}
+        runtime={{
+          runtime: timeConverter(mediaData.runtime),
+          label: "Movie Duration",
+        }}
+        genres={mediaData.genres}
+        ageRating={mediaData.ageRating}
+      />
       <MediaAttribution director={director} />
       <MediaOverview overview={mediaData.overview} />
       <div className="mt-auto">
@@ -41,6 +52,6 @@ export default function MovieInfo({ mediaData, mediaLists }) {
           mutatePending={isPending}
         />
       </div>
-    </section>
+    </MediaInfo>
   );
 }

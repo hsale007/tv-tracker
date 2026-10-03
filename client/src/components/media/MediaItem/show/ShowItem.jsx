@@ -3,7 +3,7 @@ import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import { useEffect, useState } from "react";
-import { replace, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import MediaPoster from "../../shared/MediaPoster";
 

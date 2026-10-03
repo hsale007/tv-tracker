@@ -1,4 +1,4 @@
-import { convertDate, timeConverter } from "../../../../../utils/converters";
+import { convertDate } from "../../../../../utils/converters";
 
 export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
   return (
@@ -12,12 +12,12 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
       {releaseDate && (
         <>
           <span>{convertDate(releaseDate)}</span>
-          <span className="font-bold text-lg">·</span>{" "}
+          <span className="font-bold text-lg">·</span>
         </>
       )}
       {runtime && (
         <>
-          <span>{timeConverter(runtime)}</span>
+          <span title={runtime?.label || ""}>{runtime?.runtime}</span>
           <span className="font-bold text-lg">·</span>
         </>
       )}
