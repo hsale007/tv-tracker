@@ -2,9 +2,9 @@ import MediaItemIcons from "../shared/MediaItemicons";
 import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
 import { loginToast } from "../../../../helpers/toast";
 import { useLocation } from "react-router";
-import MediaMeta from "../shared/MediaHeader/MediaMeta";
-import MediaHeader from "../shared/MediaHeader/MediaHeader";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
+import MediaAttribution from "../shared/MediaAttribution";
+import MediaOverview from "../shared/MediaOverview";
 
 export default function MovieInfo({ mediaData, mediaLists }) {
   const { mutate, isPending } = useToggleWatchlist();
@@ -31,26 +31,8 @@ export default function MovieInfo({ mediaData, mediaLists }) {
   return (
     <section className="flex flex-col gap-10 mt-6">
       <MediaHeaderBlock mediaData={mediaData} />
-      <div>
-        {director && (
-          <div className="flex gap-2 flex-wrap">
-            <h3 className="text-primary font-heading text-lg font-bold">
-              Directed By:
-            </h3>
-            <p className="text-content font-heading text-lg font-semibold">
-              {director}
-            </p>
-          </div>
-        )}
-      </div>
-      <div className="flex flex-col gap-3">
-        <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">
-          Overview
-        </h3>
-        <p className="text-content font-content text-md">
-          {mediaData.overview}
-        </p>
-      </div>
+      <MediaAttribution director={director} />
+      <MediaOverview overview={mediaData.overview} />
       <div className="mt-auto">
         <MediaItemIcons
           mediaLists={mediaLists || []}

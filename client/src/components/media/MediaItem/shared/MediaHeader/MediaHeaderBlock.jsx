@@ -5,7 +5,7 @@ export default function MediaHeaderBlock({ mediaData }) {
   const { ageRating, runtime, genres, title, releaseDate } = mediaData;
 
   return (
-    <section className="flex flex-col">
+    <div className="flex flex-col">
       <MediaHeader title={title} releaseDate={releaseDate}></MediaHeader>
       <MediaMeta
         ageRating={ageRating}
@@ -13,6 +13,6 @@ export default function MediaHeaderBlock({ mediaData }) {
         runtime={runtime}
         genres={genres}
       ></MediaMeta>
-    </section>
+    </div>
   );
 }
