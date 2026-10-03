@@ -20,12 +20,14 @@ export default function MediaPoster({
     show: "max-w-[350px]",
     movie: "max-w-[350px]",
     history: "max-w-[500px]",
+    placeHolderPortrait: "w-[350px]",
+    placeHolderLandscape: "w-[500px]",
   };
 
   return (
-    <div className="relative">
+    <>
       {posterUrl ? (
-        <>
+        <div className="relative">
           <figure
             className={`my-auto w-full overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} ${widthMap[type]}`}
           >
@@ -47,22 +49,23 @@ export default function MediaPoster({
               {isBlured ? "Reveal Image" : "Hide Image"}
             </button>
           )}
-        </>
+        </div>
       ) : (
         <div
-          className={`bg-gray-950 rounded-2xl flex justify-center items-center w-full ${aspectMap[type]} ${widthMap[type]}`}
+          className={`bg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]} 
+          ${type === "movie" || type === "show" ? widthMap["placeHolderPortrait"] : widthMap["placeHolderLandscape"]}`}
         >
           <div
             className={`flex items-center justify-between gap-1 overflow-hidden`}
           >
-            <PiTelevisionBold size={26} className="text-content" />
-            <h1 className="text-xl font-bold text-branding font-branding">
+            <PiTelevisionBold size={32} className="text-content" />
+            <h1 className="text-2xl font-bold text-branding font-branding">
               Tracker
             </h1>
-            <PiFilmReelFill size={26} className="text-content" />
+            <PiFilmReelFill size={32} className="text-content" />
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
