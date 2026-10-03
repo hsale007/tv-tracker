@@ -10,9 +10,8 @@ export default function MovieItem({ mediaData, mediaLists, slug }) {
     <>
       <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12 ">
         <MediaPoster
-          key={mediaData.id}
+          key={mediaData.tmdbId}
           posterUrl={mediaData.posterPath}
-          id={mediaData.id}
           type={"movie"}
           title={mediaData.title}
         />

@@ -55,9 +55,7 @@ export default function MediaPoster({
           className={`bg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]} 
           ${type === "movie" || type === "show" ? widthMap["placeHolderPortrait"] : widthMap["placeHolderLandscape"]}`}
         >
-          <div
-            className={`flex items-center justify-between gap-1 overflow-hidden`}
-          >
+          <div className={`flex items-center gap-1.5 overflow-hidden`}>
             <PiTelevisionBold size={32} className="text-content" />
             <h1 className="text-2xl font-bold text-branding font-branding">
               Tracker

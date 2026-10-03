@@ -29,7 +29,6 @@ export function mergeAndDedupeCast(listA, listB) {
 }
 
 export function mergeAndDedupeStudios(listA, listB) {
-  console.log(listA, listB);
   const map = new Map();
   if (listA)
     listA

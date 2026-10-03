@@ -14,6 +14,7 @@ const months = [
 ];
 
 function convertDate(date) {
+  console.log(date);
   if (!date) return "N/A";
   const [year, month, day] = date.split("-");
   if (isNaN(month) || parseInt(month) < 1 || parseInt(month) > 12) return "N/A";
@@ -21,6 +22,8 @@ function convertDate(date) {
 }
 
 function timeConverter(time) {
+  console.log(time);
+  if (!time) return "N/A";
   const hours = Math.floor(time / 60);
   const mins = time % 60;
   return `${hours !== 0 ? `${hours}h ` : ""}${`${mins}m`} `;
