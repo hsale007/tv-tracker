@@ -2,9 +2,9 @@ import { timeConverter } from "../../../../utils/converters";
 import { useState } from "react";
 import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
-import MediaAttribution from "../shared/MediaAttribution";
-import MediaOverview from "../shared/MediaOverview";
-import MediaInfo from "../shared/MediaInfo";
+import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
+import MediaOverview from "../shared/MediaInfo/MediaOverview";
+import MediaInfo from "../shared/MediaInfo/MediaInfo";
 
 export default function EpisodeInfo({
   episodeData,

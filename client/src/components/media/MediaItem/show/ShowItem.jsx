@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import MediaPoster from "../../shared/MediaPoster";
+import MediaContainer from "../shared/MediaContainer";
 
 export default function ShowItem({
   mediaData,
@@ -42,16 +43,13 @@ export default function ShowItem({
 
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12">
-        <div className={`w-show`}>
-          <MediaPoster
-            posterUrl={posterData.posterPath}
-            title={posterData.title}
-            id={posterData.id}
-            type={"show"}
-          />
-        </div>
-
+      <MediaContainer>
+        <MediaPoster
+          posterUrl={posterData.posterPath}
+          title={posterData.title}
+          id={posterData.id}
+          type={"show"}
+        />
         <ShowInfo
           mediaData={mediaData}
           mediaLists={mediaLists}
@@ -59,7 +57,7 @@ export default function ShowItem({
           slug={slug}
         />
         <ShowDetails mediaData={mediaData} seasonData={seasonData} />
-      </div>
+      </MediaContainer>
 
       <CastList cast={mediaData.cast} slug={slug} />
       <EpisodeListRow

@@ -3,11 +3,12 @@ import MovieDetails from "./MovieDetails";
 import MovieInfo from "./MovieInfo";
 import CollectionList from "../shared/CollectionList";
 import MediaPoster from "../../shared/MediaPoster";
+import MediaContainer from "../shared/MediaContainer";
 
 export default function MovieItem({ mediaData, mediaLists, slug }) {
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] gap-8 xl:gap-12 ">
+      <MediaContainer>
         <MediaPoster
           key={mediaData.tmdbId}
           posterUrl={mediaData.posterPath}
@@ -16,7 +17,7 @@ export default function MovieItem({ mediaData, mediaLists, slug }) {
         />
         <MovieInfo mediaData={mediaData} mediaLists={mediaLists} />
         <MovieDetails mediaData={mediaData} />
-      </div>
+      </MediaContainer>
 
       <CastList cast={mediaData.cast} slug={slug} />
 

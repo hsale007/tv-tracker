@@ -12,7 +12,7 @@ export default function MediaOverview({
       <h3 className="text-content border-b-2 border-b-primary font-heading text-xl font-bold max-w-max tracking-wider">
         Overview
       </h3>
-      <div className="flex items-center justify-center relative">
+      <div className="flex items-center relative">
         {hideOverview && !isRedacted && (
           <button
             className="absolute cursor-pointer -bottom-6 left-0 opacity-70 text-[0.82rem] hover:opacity-100"

@@ -32,7 +32,7 @@ export default function MediaCard({ item, mediaLists }) {
     mutate({
       type: item.type,
       mediaId: tmdbId,
-      inList: mediaLists.some((list) => list.slug === slug),
+      inList: mediaLists.has(slug),
       slug,
     });
   }

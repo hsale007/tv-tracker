@@ -1,14 +1,14 @@
 import { convertDate } from "../../../../utils/converters";
-import MediaItemActions from "../shared/MediaItemActions";
+import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
 import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
 import { getTotalLength } from "../../../../utils/showInfo";
 import { loginToast } from "../../../../helpers/toast";
 import { useLocation } from "react-router";
-import MediaInfo from "../shared/MediaInfo";
+import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
-import MediaAttribution from "../shared/MediaAttribution";
-import MediaOverview from "../shared/MediaOverview";
+import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
+import MediaOverview from "../shared/MediaInfo/MediaOverview";
 
 export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
   const { mutate, isPending } = useToggleWatchlist();
@@ -22,7 +22,7 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
     mutate({
       type: mediaData.type,
       mediaId: mediaData.tmdbId,
-      inList: mediaLists.some((list) => list.slug === slug),
+      inList: mediaLists.has(slug),
       slug,
     });
   }

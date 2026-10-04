@@ -1,4 +1,4 @@
-async function toggleUserList({ type, mediaId, inList, slug }) {
+async function toggleUserList({ type, tmdbId, inList, slug }) {
   let method;
   if (inList) method = "DELETE";
   else method = "POST";
@@ -6,7 +6,7 @@ async function toggleUserList({ type, mediaId, inList, slug }) {
   let response;
 
   try {
-    response = await fetch(`/api/lists/${slug}/items/${type}/${mediaId}`, {
+    response = await fetch(`/api/lists/${slug}/items/${type}/${tmdbId}`, {
       method: method,
     });
   } catch {

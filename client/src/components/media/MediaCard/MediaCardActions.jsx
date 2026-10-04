@@ -5,8 +5,8 @@ export default function MediaCardActions({
   handleToggleList,
   mutatePending,
 }) {
-  const isWatchlist = mediaLists.find((list) => list.slug === "watchlist");
-  const isFavorite = mediaLists.find((list) => list.slug === "favorites");
+  const isWatchlist = mediaLists.has("watchlist");
+  const isFavorite = mediaLists.has("favorites");
 
   return (
     <div className="absolute bottom-0 w-full bg-black/75 hidden justify-center  group-hover/card:flex group-focus-within/card:flex">

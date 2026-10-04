@@ -26,7 +26,7 @@ export default function MediaPoster({
   };
 
   return (
-    <>
+    <section>
       {posterUrl ? (
         <div className="relative">
           <figure
@@ -65,6 +65,6 @@ export default function MediaPoster({
           </div>
         </div>
       )}
-    </>
+    </section>
   );
 }

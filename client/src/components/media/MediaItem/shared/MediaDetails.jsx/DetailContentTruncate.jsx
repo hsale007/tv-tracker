@@ -1,4 +1,4 @@
-import { createRef, useEffect, useLayoutEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useState, useRef } from "react";
 import DetailsRowHeader from "./DetailsRowHeader";
 
@@ -7,7 +7,7 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
   const [truncatedMap, setTruncatedMap] = useState({});
   const truncateElements = useRef(new Array(details.length));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const elems = truncateElements.current;
     if (!elems) return;
 

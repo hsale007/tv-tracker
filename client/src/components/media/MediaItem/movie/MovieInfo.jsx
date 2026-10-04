@@ -1,11 +1,11 @@
-import MediaItemActions from "../shared/MediaItemActions";
+import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
 import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
 import { loginToast } from "../../../../helpers/toast";
 import { useLocation } from "react-router";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
-import MediaAttribution from "../shared/MediaAttribution";
-import MediaOverview from "../shared/MediaOverview";
-import MediaInfo from "../shared/MediaInfo";
+import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
+import MediaOverview from "../shared/MediaInfo/MediaOverview";
+import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
 
 export default function MovieInfo({ mediaData, mediaLists }) {
@@ -19,8 +19,8 @@ export default function MovieInfo({ mediaData, mediaLists }) {
     }
     mutate({
       type: mediaData.type,
-      mediaId: mediaData.tmdbId,
-      inList: mediaLists.some((list) => list.slug === slug),
+      tmdbId: mediaData.tmdbId,
+      inList: mediaLists.has(slug),
       slug,
     });
   }

@@ -13,21 +13,28 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
 
   const userLists = useUserLists();
   const { userSettings } = useContext(UserSettingsContext);
-
   if (userLists.isLoading) return <LoadingSpinnerPage />;
+
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+  const type = mediaData.type;
+  const inLists = mediaLists(userLists, mediaData.tmdbId, type);
+  console.log(inLists);
+
+  // TODO: PROBABLY NOT NEEDED REMOVE LATER
+  if (type !== "movie" && type !== "show" && type !== "episode")
+    throw new Response("Not Found", { status: 404 });
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
-      {mediaData.type === "movie" && (
+      {type === "movie" && (
         <MovieItem
           mediaData={mediaData}
           userLists={userLists.data?.data}
           slug={slug}
-          mediaLists={mediaLists(userLists, mediaData.tmdbId, mediaData.type)}
+          mediaLists={inLists}
         />
       )}
-      {mediaData.type === "show" && season && episode && (
+      {type === "show" && season && episode && (
         <EpisodeItem
           mediaData={mediaData}
           season={season}
@@ -35,13 +42,13 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           userSettings={userSettings}
         />
       )}
-      {mediaData.type === "show" && !episode && (
+      {type === "show" && !episode && (
         <ShowItem
           mediaData={mediaData}
           slug={slug}
           userSettings={userSettings}
           season={season}
-          mediaLists={mediaLists(userLists, mediaData.tmdbId, mediaData.type)}
+          mediaLists={inLists}
         />
       )}
     </div>
