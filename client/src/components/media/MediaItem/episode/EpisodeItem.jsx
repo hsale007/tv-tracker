@@ -45,12 +45,13 @@ export default function EpisodeItem({
   return (
     <>
       <ScrollRestoration />
-      <div className="grid grid-cols-[auto_1fr] 2xl:grid-cols-[auto_1fr_1fr] gap-8 xl:gap-12 items-center">
-        <div className={`w-episode my-auto`}>
+      <div className="grid grid-cols-[auto_1fr] 2xl:grid-cols-[auto_1fr_1fr] gap-8 xl:gap-12 items-start">
+        <div className="mt-10">
           <MediaPoster
             key={episodeData.tmdbId}
             posterUrl={episodeData.stillPath}
             id={episodeData.tmdbId}
+            type={"episode"}
             hideSpoilers={hideSpoilers}
             isBlured={isBlured[episodeData.tmdbId]}
             setIsBlured={() =>
@@ -61,9 +62,10 @@ export default function EpisodeItem({
             }
           />
         </div>
+
         <EpisodeInfo
           episodeData={episodeData}
-          showLink={`${mediaData.type}/${slug}`}
+          slug={slug}
           mediaData={{
             title: mediaData.title,
             genres: mediaData.genres,

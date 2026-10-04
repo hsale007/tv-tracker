@@ -1,6 +1,6 @@
 import { timeConverter } from "../../../../utils/converters";
 import { useState } from "react";
-import MediaBreadcrumbs from "../shared/MediaBreadcrumbs";
+import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaAttribution";
 import MediaOverview from "../shared/MediaOverview";
@@ -9,7 +9,7 @@ import MediaInfo from "../shared/MediaInfo";
 export default function EpisodeInfo({
   episodeData,
   mediaData,
-  showLink,
+  slug,
   hideOverview,
 }) {
   const seasonItems = mediaData.seasons?.find(
@@ -31,13 +31,6 @@ export default function EpisodeInfo({
   console.log(isRedacted);
   return (
     <MediaInfo>
-      {/* breacrumbs */}
-      <MediaBreadcrumbs
-        slug={showLink}
-        title={mediaData.title}
-        seasonNumber={episodeData.seasonNumber}
-        episodeNumber={episodeData.episodeNumber}
-      />
       <MediaHeaderBlock
         ageRating={mediaData.ageRating}
         title={episodeData.title}
@@ -47,7 +40,14 @@ export default function EpisodeInfo({
           label: "Episode Duration",
         }}
         genres={mediaData.genres}
-      />
+      >
+        <MediaBreadcrumbs
+          slug={slug}
+          title={mediaData.title}
+          seasonNumber={episodeData.seasonNumber}
+          episodeNumber={episodeData.episodeNumber}
+        />
+      </MediaHeaderBlock>
       <MediaAttribution director={director} />
       <MediaOverview
         overview={episodeData.overview}

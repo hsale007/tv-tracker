@@ -8,7 +8,7 @@ export default function MediaBreadcrumbs({
   episodeNumber,
 }) {
   return (
-    <div className="flex gap-3 items-center text-[0.9rem] flex-wrap">
+    <div className="flex gap-3 items-center text-[0.9rem] -mt-5 mb-5 flex-wrap">
       <div>
         <Link to={`/show/${slug}`}>
           <div className="flex text-md gap-2 items-center font-heading text-content hover:text-primary">

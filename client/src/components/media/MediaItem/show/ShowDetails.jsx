@@ -1,7 +1,7 @@
 import { convertDate, getLanguageName } from "../../../../utils/converters";
-import DetailContentTruncate from "../shared/DetailContentTruncate";
-import DetailsContentBasic from "../shared/DetailsContentBasic";
-import DetailsRow from "../shared/DetailsRow";
+import DetailContentTruncate from "../shared/MediaDetails.jsx/DetailContentTruncate";
+import DetailsContentBasic from "../shared/MediaDetails.jsx/DetailsContentBasic";
+import DetailsRow from "../shared/MediaDetails.jsx/DetailsRowHeader";
 import { mergeAndDedupe } from "../../../../utils/mergeAndDedupe";
 import { getTotalLength } from "../../../../utils/showInfo";
 

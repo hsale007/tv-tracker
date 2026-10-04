@@ -5,7 +5,7 @@ import { getTotalLength } from "../../../../utils/showInfo";
 import { loginToast } from "../../../../helpers/toast";
 import { useLocation } from "react-router";
 import MediaInfo from "../shared/MediaInfo";
-import MediaBreadcrumbs from "../shared/MediaBreadcrumbs";
+import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaAttribution";
 import MediaOverview from "../shared/MediaOverview";
@@ -39,20 +39,21 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
 
   return (
     <MediaInfo>
-      {seasonData && (
-        <MediaBreadcrumbs
-          slug={slug}
-          title={mediaData.title}
-          seasonNumber={seasonData.seasonNumber}
-        />
-      )}
       <MediaHeaderBlock
         title={mediaData.title}
         releaseDate={releaseDate}
         runtime={{ runtime: totalRuntime, label: runTimeLabel }}
         genres={mediaData.genres}
         ageRating={mediaData.ageRating}
-      />
+      >
+        {seasonData && (
+          <MediaBreadcrumbs
+            slug={slug}
+            title={mediaData.title}
+            seasonNumber={seasonData.seasonNumber}
+          />
+        )}
+      </MediaHeaderBlock>
       <MediaAttribution creator={creator} />
       <MediaOverview overview={seasonData?.overview || mediaData.overview} />
       <div className="mt-auto">

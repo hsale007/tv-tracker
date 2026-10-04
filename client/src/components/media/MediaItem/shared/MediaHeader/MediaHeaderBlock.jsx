@@ -7,9 +7,11 @@ export default function MediaHeaderBlock({
   genres,
   title,
   releaseDate,
+  children,
 }) {
   return (
     <div className="flex flex-col">
+      {children}
       <MediaHeader title={title} releaseDate={releaseDate}></MediaHeader>
       <MediaMeta
         ageRating={ageRating}
