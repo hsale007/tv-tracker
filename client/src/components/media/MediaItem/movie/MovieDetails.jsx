@@ -5,11 +5,11 @@ import {
   timeConverter,
 } from "../../../../utils/converters";
 import DetailContentTruncate from "../shared/MediaDetails.jsx/DetailContentTruncate";
-import { mergeAndDedupeStudios } from "../../../../utils/mergeAndDedupe";
 import MediaDetailsWrapper from "../shared/MediaDetails.jsx/MediaDetailsWrapper";
 
 export default function MovieDetails({ mediaData }) {
   const cast = mediaData.cast;
+
   const directors = cast
     .filter((item) => item.job && item.job.toLowerCase() === "director")
     .map((d) => d.name);
@@ -21,6 +21,7 @@ export default function MovieDetails({ mediaData }) {
         item.job?.toLowerCase() === "screenplay",
     )
     .map((w) => w.name);
+
   return (
     <MediaDetailsWrapper>
       {directors.length > 0 && (
@@ -86,7 +87,7 @@ export default function MovieDetails({ mediaData }) {
       {mediaData.productionCompanies.length > 0 && (
         <DetailContentTruncate
           title={"Studio"}
-          details={mergeAndDedupeStudios(mediaData.productionCompanies).map(
+          details={mediaData.productionCompanies.map(
             (productionCompany) => productionCompany.name,
           )}
         ></DetailContentTruncate>

@@ -4,8 +4,11 @@ import MovieInfo from "./MovieInfo";
 import CollectionList from "../shared/CollectionList";
 import MediaPoster from "../../shared/MediaPoster";
 import MediaContainer from "../shared/MediaContainer";
+import { generateSlug } from "../../../../utils/generateSlug";
 
-export default function MovieItem({ mediaData, mediaLists, slug }) {
+export default function MovieItem({ mediaData, mediaLists }) {
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+
   return (
     <>
       <MediaContainer>

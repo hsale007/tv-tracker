@@ -1,4 +1,5 @@
 import { convertDate } from "../../../../../utils/converters";
+import Tooltip from "../../../../shared/Tooltip";
 
 export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
   return (
@@ -17,7 +18,11 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
       )}
       {runtime && (
         <>
-          <span title={runtime?.label || ""}>{runtime?.runtime}</span>
+          <span className="relative group/tooltip">
+            <span>{runtime?.runtime}</span>
+            {runtime?.label && <Tooltip label={runtime?.label} />}
+          </span>
+
           <span className="font-bold text-lg">·</span>
         </>
       )}

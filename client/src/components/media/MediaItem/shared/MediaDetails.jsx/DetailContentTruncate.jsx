@@ -1,11 +1,15 @@
 import { useLayoutEffect } from "react";
 import { useState, useRef } from "react";
 import DetailsRowHeader from "./DetailsRowHeader";
+import Tooltip from "../../../../shared/Tooltip";
 
 export default function DetailContentTruncate({ title, details, tooltip }) {
   const [viewMore, setViewMore] = useState(false);
   const [truncatedMap, setTruncatedMap] = useState({});
-  const truncateElements = useRef(new Array(details.length));
+
+  const removeDups = (list) => [...new Set(list)];
+  const truncateElements = useRef(new Array(removeDups(details)?.length));
+  const MAX_ITEMS = 3;
 
   useLayoutEffect(() => {
     const elems = truncateElements.current;
@@ -37,7 +41,8 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
     return () => observer.disconnect();
   }, [details]);
 
-  const MAX_ITEMS = 2;
+  if (!details || details.length === 0) return null;
+
   return (
     <div className="flex flex-col">
       <DetailsRowHeader
@@ -47,9 +52,9 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
         setViewMore={setViewMore}
       />
       <div className="text-muted flex flex-col font-content text-lg font-semibold">
-        {details.map((detail, index) => {
+        {removeDups(details)?.map((detail, index) => {
           return (
-            <div key={detail} className="flex relative group/content">
+            <div key={detail} className="flex relative group/tooltip">
               <p
                 className={`truncate ${index < MAX_ITEMS || viewMore ? "visible" : "invisible"}`}
                 ref={(elem) => {
@@ -60,9 +65,7 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
               </p>
               {(tooltip ||
                 (truncatedMap[index] && (index < MAX_ITEMS || viewMore))) && (
-                <div className="z-100 invisible absolute whitespace-nowrap text-content px-3 py-1 font-content text-sm group-hover/content:visible top-full bg-black/75 rounded-lg transition-all duration-75">
-                  {tooltip || detail}
-                </div>
+                <Tooltip label={tooltip || detail} />
               )}
             </div>
           );

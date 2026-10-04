@@ -1,4 +1,4 @@
-export default function MediaAttribution({ director, creator, type }) {
+export default function MediaAttribution({ director, creator }) {
   let label, person;
   if (director) {
     label = "Directed By:";
