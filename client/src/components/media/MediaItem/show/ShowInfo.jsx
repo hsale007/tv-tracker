@@ -1,5 +1,5 @@
 import { convertDate } from "../../../../utils/converters";
-import MediaItemIcons from "../shared/MediaItemicons";
+import MediaItemActions from "../shared/MediaItemActions";
 import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
 import { getTotalLength } from "../../../../utils/showInfo";
 import { loginToast } from "../../../../helpers/toast";
@@ -56,7 +56,8 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
       <MediaAttribution creator={creator} />
       <MediaOverview overview={seasonData?.overview || mediaData.overview} />
       <div className="mt-auto">
-        <MediaItemIcons
+        <MediaItemActions
+          title={mediaData.title}
           mediaLists={mediaLists || []}
           handleToggleList={handleToggleList}
           trailer={mediaData.trailer}

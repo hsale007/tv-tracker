@@ -63,6 +63,7 @@ export default function EpisodeItem({
           />
         </div>
         <EpisodeInfo
+          key={episodeData.tmdbId}
           episodeData={episodeData}
           showLink={`${mediaData.type}/${slug}`}
           mediaData={{

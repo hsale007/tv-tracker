@@ -11,7 +11,7 @@ export default function MediaOverview({
       <h3 className="text-content border-b-2 border-b-primary font-heading text-xl font-bold max-w-max tracking-wider">
         Overview
       </h3>
-      <div className="flex items-center relative">
+      <div className="flex items-center justify-center relative">
         {isRedacted && isUnredacted && (
           <button
             className="absolute cursor-pointer -bottom-6 left-0 opacity-70 text-[0.82rem] hover:opacity-100"
@@ -23,7 +23,8 @@ export default function MediaOverview({
           </button>
         )}
         <p
-          className={`text-content font-content text-md transition-all duration-300 ${isRedacted && !isUnredacted && "bg-black text-transparent px-1 rounded cursor-pointer select-none"}`}
+          className={`text-content font-content text-md transition-all duration-300 
+            ${isRedacted && !isUnredacted && "bg-black py-3 text-transparent px-1 rounded cursor-pointer select-none"}`}
         >
           {overview}
         </p>
@@ -32,7 +33,7 @@ export default function MediaOverview({
             className="absolute cursor-pointer"
             onClick={() => setIsUnRedacted(true)}
           >
-            <span className="text-content font-content text-md px-4 hover:text-primary transition-all ">
+            <span className="text-content font-content text-md px-4 hover:text-primary transition-all duration-500">
               Click to reveal episode overview
             </span>
           </button>

@@ -9,7 +9,6 @@ export default function useToggleWatchlist() {
     onSuccess: (data) => {
       const selectedItem = data?.data?.data[0];
       const method = data?.method;
-      // console.log(selectedItem.listId);
       const updateList = (list) => {
         if (method === "POST") {
           successToast(`Added to ${list.title.toLowerCase()}`);

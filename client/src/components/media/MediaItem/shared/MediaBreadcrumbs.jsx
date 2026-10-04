@@ -10,7 +10,7 @@ export default function MediaBreadcrumbs({
   return (
     <div className="flex gap-3 items-center text-[0.9rem] flex-wrap">
       <div>
-        <Link to={`/${slug}`}>
+        <Link to={`/show/${slug}`}>
           <div className="flex text-md gap-2 items-center font-heading text-content hover:text-primary">
             <IoArrowBack className="" />
             <p className="">{title}</p>
@@ -20,7 +20,7 @@ export default function MediaBreadcrumbs({
       <span className="text-content font-heading">/</span>
       <div className="flex gap-2 text-md text-content items-center font-heading">
         {seasonNumber && (
-          <Link to={`/${slug}/season/${seasonNumber}`}>
+          <Link to={`/show/${slug}/season/${seasonNumber}`}>
             <p className="hover:text-primary">Season {seasonNumber}</p>
           </Link>
         )}

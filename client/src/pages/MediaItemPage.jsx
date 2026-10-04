@@ -8,14 +8,14 @@ import useAuth from "../hooks/useAuth";
 
 export default function MediaItemPage() {
   const { type, tmdbIdSlug, season, episode } = useParams();
-  const navigate = useNavigate();
-  const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
   const userAuth = useAuth();
+  const navigate = useNavigate();
+
+  const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
   console.log({ type, tmdbIdSlug, season, episode });
   if (!parts || isNaN(parts[0]))
     throw new Response("Not Found", { status: 404 });
   const tmdbId = parseInt(parts[0]);
-
   const mediaItem = useMediaItem(type, tmdbId);
 
   // generate proper slug if mistyped title but id + type exist

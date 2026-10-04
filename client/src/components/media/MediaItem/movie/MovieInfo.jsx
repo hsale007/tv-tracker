@@ -1,4 +1,4 @@
-import MediaItemIcons from "../shared/MediaItemicons";
+import MediaItemActions from "../shared/MediaItemActions";
 import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
 import { loginToast } from "../../../../helpers/toast";
 import { useLocation } from "react-router";
@@ -27,7 +27,7 @@ export default function MovieInfo({ mediaData, mediaLists }) {
 
   const director = mediaData.cast
     ?.filter((cast) => cast.job && cast.job.toLowerCase() === "director")
-    .map((d) => d.name)
+    ?.map((d) => d.name)
     .join(", ");
 
   return (
@@ -45,7 +45,8 @@ export default function MovieInfo({ mediaData, mediaLists }) {
       <MediaAttribution director={director} />
       <MediaOverview overview={mediaData.overview} />
       <div className="mt-auto">
-        <MediaItemIcons
+        <MediaItemActions
+          title={mediaData.title}
           mediaLists={mediaLists || []}
           handleToggleList={handleToggleList}
           trailer={mediaData.trailer}

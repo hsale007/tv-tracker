@@ -9,6 +9,8 @@ import { UserSettingsContext } from "../../../contexts/UserSettings";
 import { mediaLists } from "../../../utils/isInList";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
+  console.log(mediaData);
+
   const userLists = useUserLists();
   const { userSettings } = useContext(UserSettingsContext);
 

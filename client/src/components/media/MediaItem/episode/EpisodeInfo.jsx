@@ -50,7 +50,7 @@ export default function EpisodeInfo({
         setIsUnRedacted={setIsUnRedacted}
       />
       {/* <div className="mt-auto">
-          <MediaItemIcons
+          <MediaItemActions
             listStatus={listStatus}
             handleToggleList={handleToggleList}
           />

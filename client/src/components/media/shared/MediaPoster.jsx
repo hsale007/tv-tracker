@@ -44,7 +44,7 @@ export default function MediaPoster({
               title="Episode Image hidden to avoid spoilers"
               onClick={(e) => {
                 e.preventDefault();
-                setIsBlured(id);
+                if (id) setIsBlured(id);
               }}
             >
               {isBlured ? "Reveal Image" : "Hide Image"}
