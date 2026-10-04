@@ -5,10 +5,8 @@ import {
   timeConverter,
 } from "../../../../utils/converters";
 import DetailContentTruncate from "../shared/MediaDetails.jsx/DetailContentTruncate";
-import DetailsContentBasic from "../shared/MediaDetails.jsx/DetailsContentBasic";
 import { mergeAndDedupeStudios } from "../../../../utils/mergeAndDedupe";
 import MediaDetailsWrapper from "../shared/MediaDetails.jsx/MediaDetailsWrapper";
-import DetailsRow from "../shared/MediaDetails.jsx/DetailsRowHeader";
 
 export default function MovieDetails({ mediaData }) {
   const cast = mediaData.cast;

@@ -10,11 +10,31 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
   useEffect(() => {
     const elems = truncateElements.current;
     if (!elems) return;
-    const newTruncatedMap = {};
-    elems.forEach((elem, index) => {
-      if (elem) newTruncatedMap[index] = elem.offsetWidth < elem.scrollWidth;
+
+    const observer = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        setTruncatedMap((prev) => {
+          const newMap = { ...prev };
+          let hasChanged = false;
+          const elem = entry.target;
+          const index = elems.indexOf(elem);
+          if (index !== -1) {
+            const isTruncated = elem.offsetWidth < elem.scrollWidth;
+            if (isTruncated !== newMap[index]) {
+              newMap[index] = isTruncated;
+              hasChanged = true;
+            }
+          }
+          return hasChanged ? newMap : prev;
+        });
+      });
     });
-    setTruncatedMap(newTruncatedMap);
+
+    elems.forEach((elem) => {
+      if (elem) observer.observe(elem);
+    });
+
+    return () => observer.disconnect();
   }, [details]);
 
   const MAX_ITEMS = 2;
