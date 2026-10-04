@@ -32,7 +32,7 @@ export default async function getMediaItem(tmdbId, type) {
 
     const mediaItem = await prisma.mediaItems.create({
       data: {
-        tmdbId: id,
+        tmdbId,
         title,
         type: finalType,
         releaseDate,
