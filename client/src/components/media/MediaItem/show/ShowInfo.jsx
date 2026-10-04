@@ -1,31 +1,17 @@
-import { convertDate } from "../../../../utils/converters";
 import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
-import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
 import { getTotalLength } from "../../../../utils/showInfo";
-import { loginToast } from "../../../../helpers/toast";
-import { useLocation } from "react-router";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
+import useListItemToggleHandler from "../../../../hooks/useToggleWatchlist";
 
 export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
-  const { mutate, isPending } = useToggleWatchlist();
-  const location = useLocation();
+  const { handleToggle, isPending } = useListItemToggleHandler(
+    mediaLists !== null,
+  );
 
-  function handleToggleList(slug) {
-    if (!mediaLists) {
-      loginToast(location);
-      return;
-    }
-    mutate({
-      type: mediaData.type,
-      mediaId: mediaData.tmdbId,
-      inList: mediaLists.has(slug),
-      slug,
-    });
-  }
   const totalRuntime = getTotalLength(
     seasonData ? [seasonData] : mediaData.seasons,
   );
@@ -59,10 +45,17 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
       <div className="mt-auto">
         <MediaItemActions
           title={mediaData.title}
-          mediaLists={mediaLists || []}
-          handleToggleList={handleToggleList}
+          mediaLists={mediaLists}
           trailer={mediaData.trailer}
           mutatePending={isPending}
+          handleToggle={(listSlug) =>
+            handleToggle(
+              mediaData.type,
+              mediaData.tmdbId,
+              mediaLists?.has(listSlug),
+              listSlug,
+            )
+          }
         />
       </div>
     </MediaInfo>

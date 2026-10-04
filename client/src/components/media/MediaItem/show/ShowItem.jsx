@@ -30,7 +30,6 @@ export default function ShowItem({
       navigate(`/show/${slug}`, { replace: true });
     }
   }, [season]);
-  console.log(userSettings.spoilerSettings.hideEpisodeImage);
   if (season && !seasonData) return <LoadingSpinnerPage />;
   const posterData = {
     id: mediaData.id,

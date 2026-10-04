@@ -2,18 +2,18 @@ import { FaBookmark, FaHeart } from "react-icons/fa";
 
 export default function MediaCardActions({
   mediaLists,
-  handleToggleList,
+  handleToggle,
   mutatePending,
 }) {
-  const isWatchlist = mediaLists.has("watchlist");
-  const isFavorite = mediaLists.has("favorites");
+  const isWatchlist = mediaLists?.has("watchlist");
+  const isFavorite = mediaLists?.has("favorites");
 
   return (
     <div className="absolute bottom-0 w-full bg-black/75 hidden justify-center  group-hover/card:flex group-focus-within/card:flex">
       <button
         disabled={mutatePending}
         className={`hover:${!isWatchlist && "fill-primary"} hover:${isWatchlist && "bg-white"}  flex justify-center w-full h-full py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggleList("watchlist")}
+        onClick={() => handleToggle("watchlist")}
         title={isWatchlist ? "Remove from watchlist" : "Add to watchlist"}
       >
         {isWatchlist ? (
@@ -26,7 +26,7 @@ export default function MediaCardActions({
       <button
         disabled={mutatePending}
         className={`hover:${!isFavorite && "fill-primary"} hover:${isFavorite && "bg-white"}  flex justify-center w-full h-full py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggleList("favorites")}
+        onClick={() => handleToggle("favorites")}
         title={isFavorite ? "Remove from favorites" : "Add to favorites"}
       >
         {isFavorite ? (

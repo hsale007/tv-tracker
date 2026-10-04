@@ -3,19 +3,19 @@ import TrailerButton from "./TrailerButton";
 
 export default function MediaItemActions({
   mediaLists,
-  handleToggleList,
+  handleToggle,
   trailer,
   mutatePending,
   title,
 }) {
-  const isWatchlist = mediaLists.has("watchlist");
-  const isFavorite = mediaLists.has("favorites");
+  const isWatchlist = mediaLists?.has("watchlist");
+  const isFavorite = mediaLists?.has("favorites");
   return (
     <div className="bg-black/50 min-w-max w-3xs justify-around flex py-4 rounded-2xl group-hover/card:flex">
       <button
         disabled={mutatePending}
         className={`hover:${!isWatchlist && "fill-primary"} hover:${isWatchlist && "bg-white"} py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggleList("watchlist")}
+        onClick={() => handleToggle("watchlist")}
         title={
           isWatchlist
             ? `Remove "${title}" from Watchlist`
@@ -32,7 +32,7 @@ export default function MediaItemActions({
       <button
         disabled={mutatePending}
         className={`hover:${!isFavorite && "fill-primary"} hover:${isFavorite && "bg-white"}py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggleList("favorites")}
+        onClick={() => handleToggle("favorites")}
         title={
           isFavorite
             ? `Remove "${title}" from Favorites`
