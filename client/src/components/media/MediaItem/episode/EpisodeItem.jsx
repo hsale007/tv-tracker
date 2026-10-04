@@ -19,6 +19,7 @@ export default function EpisodeItem({
     (curr) => curr.seasonNumber === parseInt(season),
   );
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
+  const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
   const [isBlured, setIsBlured] = useState(
     seasonItems.episodes.reduce(
       (acc, item) => ({
@@ -28,7 +29,6 @@ export default function EpisodeItem({
       {},
     ),
   );
-
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const episodeData = seasonItems.episodes.find(
     ({ episodeNumber }) => episodeNumber === parseInt(episode),
@@ -42,7 +42,6 @@ export default function EpisodeItem({
     if (!episode || !episodeData)
       navigate(`/show/${slug}/season/${season}/episode/1`);
   }, []);
-  console.log(isBlured);
   return (
     <>
       <ScrollRestoration />
@@ -63,15 +62,15 @@ export default function EpisodeItem({
           />
         </div>
         <EpisodeInfo
-          key={episodeData.tmdbId}
           episodeData={episodeData}
           showLink={`${mediaData.type}/${slug}`}
           mediaData={{
             title: mediaData.title,
             genres: mediaData.genres,
             ageRating: mediaData.ageRating,
+            seasons: mediaData.seasons,
           }}
-          isRedacted={userSettings?.spoilerSettings.hideEpisodeOverview}
+          hideOverview={hideOverview}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
       </div>

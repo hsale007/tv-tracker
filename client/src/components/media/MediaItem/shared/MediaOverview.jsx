@@ -1,8 +1,9 @@
 export default function MediaOverview({
   overview,
-  isRedacted = false,
-  isUnredacted,
-  setIsUnRedacted,
+  hideOverview = false,
+  isRedacted,
+  setIsRedacted,
+  id,
 }) {
   if (!overview) return null;
 
@@ -12,10 +13,10 @@ export default function MediaOverview({
         Overview
       </h3>
       <div className="flex items-center justify-center relative">
-        {isRedacted && isUnredacted && (
+        {hideOverview && !isRedacted && (
           <button
             className="absolute cursor-pointer -bottom-6 left-0 opacity-70 text-[0.82rem] hover:opacity-100"
-            onClick={() => setIsUnRedacted(false)}
+            onClick={() => setIsRedacted(id, true)}
           >
             <span className="text-content font-content text-md hover:text-primary transition-all ">
               Hide Overview
@@ -24,14 +25,14 @@ export default function MediaOverview({
         )}
         <p
           className={`text-content font-content text-md transition-all duration-300 
-            ${isRedacted && !isUnredacted && "bg-black py-3 text-transparent px-1 rounded cursor-pointer select-none"}`}
+            ${hideOverview && isRedacted && "bg-black py-3 text-transparent px-1 rounded cursor-pointer select-none"}`}
         >
           {overview}
         </p>
-        {isRedacted && !isUnredacted && (
+        {hideOverview && isRedacted && (
           <button
             className="absolute cursor-pointer"
-            onClick={() => setIsUnRedacted(true)}
+            onClick={() => setIsRedacted(id, false)}
           >
             <span className="text-content font-content text-md px-4 hover:text-primary transition-all duration-500">
               Click to reveal episode overview
