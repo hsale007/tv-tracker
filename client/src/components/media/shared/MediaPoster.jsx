@@ -4,6 +4,7 @@ export default function MediaPoster({
   posterUrl,
   type,
   title,
+  hideSpoilers = false,
   isBlured = false,
   setIsBlured,
   id,
@@ -34,10 +35,10 @@ export default function MediaPoster({
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
               alt={`Poster for ${title}`}
-              className={`w-full h-full rounded-2xl object-cover transition-all duration-300 ${isBlured ? "blur-xl scale-105" : "scale-100"}`}
+              className={`w-full h-full rounded-2xl object-cover transition-all duration-300 ${hideSpoilers && isBlured ? "blur-xl scale-105" : "scale-100"}`}
             />
           </figure>
-          {type === "episode" && (
+          {hideSpoilers && (
             <button
               className="absolute bottom-0 right-0 mr-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1 cursor-pointer hover:opacity-70"
               title="Episode Image hidden to avoid spoilers"

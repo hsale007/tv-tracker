@@ -18,11 +18,12 @@ export default function EpisodeItem({
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
   );
+  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
   const [isBlured, setIsBlured] = useState(
     seasonItems.episodes.reduce(
       (acc, item) => ({
         ...acc,
-        [item.tmdbId]: userSettings?.spoilerSettings.hideEpisodeImage,
+        [item.tmdbId]: hideSpoilers,
       }),
       {},
     ),
@@ -51,7 +52,7 @@ export default function EpisodeItem({
             key={episodeData.tmdbId}
             posterUrl={episodeData.stillPath}
             id={episodeData.tmdbId}
-            type={"episode"}
+            hideSpoilers={hideSpoilers}
             isBlured={isBlured[episodeData.tmdbId]}
             setIsBlured={() =>
               setIsBlured((prevBlured) => ({
@@ -86,6 +87,7 @@ export default function EpisodeItem({
         season={parseInt(season)}
         slug={slug}
         isBlured={isBlured}
+        hideSpoilers={hideSpoilers}
         setIsBlured={(id) =>
           setIsBlured((prevBlured) => ({
             ...prevBlured,

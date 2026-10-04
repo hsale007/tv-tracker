@@ -29,7 +29,7 @@ export default function ShowItem({
       navigate(`/show/${slug}`, { replace: true });
     }
   }, [season]);
-
+  console.log(userSettings.spoilerSettings.hideEpisodeImage);
   if (season && !seasonData) return <LoadingSpinnerPage />;
   const posterData = {
     id: mediaData.id,
@@ -65,6 +65,7 @@ export default function ShowItem({
       <EpisodeListRow
         mediaData={mediaData}
         slug={slug}
+        hideSpoilers={userSettings?.spoilerSettings.hideEpisodeImage}
         isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
         season={seasonData ? seasonData.seasonNumber : 1}
       />

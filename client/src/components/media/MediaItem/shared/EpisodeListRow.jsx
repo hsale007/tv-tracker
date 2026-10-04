@@ -17,6 +17,7 @@ export default function EpisodeListRow({
   slug,
   isBlured,
   setIsBlured,
+  hideSpoilers,
 }) {
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
@@ -39,6 +40,7 @@ export default function EpisodeListRow({
     "episodes",
   );
   if (isCollapsed === null) return null;
+  console.log(hideSpoilers, isBlured);
 
   return (
     <div className="flex flex-col gap-2">
@@ -106,8 +108,13 @@ export default function EpisodeListRow({
                       posterUrl={e.stillPath}
                       id={e.tmdbId}
                       type="episode"
-                      isBlured={isBlured[e.tmdbId]}
+                      isBlured={
+                        typeof isBlured === "object"
+                          ? isBlured[e.tmdbId]
+                          : isBlured
+                      }
                       setIsBlured={setIsBlured}
+                      hideSpoilers={hideSpoilers}
                     />
                     <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
                       {timeConverter(e.runtime)}
