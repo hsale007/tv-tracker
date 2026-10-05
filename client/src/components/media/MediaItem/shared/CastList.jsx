@@ -5,18 +5,17 @@ import ListRowHeader from "../../../shared/ListRowHeader";
 
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
-  // console.log(cast);
+  console.log(cast);
   if (isCollapsed === null) return null;
 
   return (
-    <div className="flex flex-col gap-2">
+    <section className="flex flex-col gap-2 px-5 group/row">
       <ListRowHeader
         title={"Top Cast"}
         hasItems={cast.length !== 0}
         toggleCollapsed={toggleCollapsed}
         isCollapsed={isCollapsed}
       />
-
       <HorizontalScrollableContainer
         isCollapsed={isCollapsed}
         type={"cast"}
@@ -57,6 +56,6 @@ export default function CastList({ cast, slug }) {
           </div>
         ))}
       </HorizontalScrollableContainer>
-    </div>
+    </section>
   );
 }

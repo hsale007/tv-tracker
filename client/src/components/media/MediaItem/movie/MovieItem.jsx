@@ -22,7 +22,7 @@ export default function MovieItem({ mediaData, mediaLists }) {
         <MovieDetails mediaData={mediaData} />
       </MediaContainer>
 
-      <CastList cast={mediaData.cast} slug={slug} />
+      {/* <CastList cast={mediaData.cast} slug={slug} /> */}
 
       {mediaData.collection && (
         <CollectionList
