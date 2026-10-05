@@ -9,7 +9,7 @@ export default function CastList({ cast, slug }) {
   if (isCollapsed === null) return null;
 
   return (
-    <section className="flex flex-col gap-2 px-5 group/row">
+    <section className="flex flex-col gap-2 group/row">
       <ListRowHeader
         title={"Top Cast"}
         hasItems={cast.length !== 0}
@@ -27,14 +27,14 @@ export default function CastList({ cast, slug }) {
             className="flex flex-col gap-2"
           >
             {c.profilePath ? (
-              <figure className="aspect-2/3 bg-black/20 snap-start rounded-xl w-[150px]">
+              <figure className="aspect-2/3 bg-black/20 snap-start rounded-xl w-full">
                 <img
                   src={`https://image.tmdb.org/t/p/w200/${c.profilePath}`}
                   className="w-full h-auto block rounded-2xl object-cover"
                 />
               </figure>
             ) : (
-              <div className="bg-gray-950 aspect-2/3 rounded-2xl flex justify-center items-center w-[150px]">
+              <div className="bg-gray-950 aspect-2/3 rounded-2xl flex justify-center items-center w-full">
                 <div className="flex items-center justify-between gap-1 max-w-full overflow-hidden">
                   <PiTelevisionBold size={26} className="text-content" />
                   <h1 className="text-xl font-bold text-branding font-branding">
@@ -44,8 +44,8 @@ export default function CastList({ cast, slug }) {
                 </div>
               </div>
             )}
-            <div className="flex flex-col text-[.93rem]">
-              <p className="text-content font-content font-bold font-offset truncate">
+            <div className="flex flex-col gap-0.5 text-[.93rem]">
+              <p className="text-content font-content font-bold font-offset truncate tracking-wide">
                 {c.name}
               </p>
 
