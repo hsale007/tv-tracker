@@ -28,7 +28,7 @@ export default function EpisodeInfo({
       {},
     ),
   );
-  console.log(isRedacted);
+  // console.log(isRedacted);
   return (
     <MediaInfo>
       <MediaHeaderBlock

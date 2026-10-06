@@ -6,9 +6,9 @@ import Tooltip from "../../../../shared/Tooltip";
 export default function DetailContentTruncate({ title, details, tooltip }) {
   const [viewMore, setViewMore] = useState(false);
   const [truncatedMap, setTruncatedMap] = useState({});
-
+  const finalDetails = !Array.isArray(details) ? [details] : details;
   const removeDups = (list) => [...new Set(list)];
-  const truncateElements = useRef(new Array(removeDups(details)?.length));
+  const truncateElements = useRef(new Array(removeDups(finalDetails)?.length));
   const MAX_ITEMS = 3;
 
   useLayoutEffect(() => {
@@ -39,20 +39,20 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
     });
 
     return () => observer.disconnect();
-  }, [details]);
+  }, [finalDetails]);
 
-  if (!details || details.length === 0) return null;
+  if (!finalDetails || finalDetails.length === 0) return null;
 
   return (
     <div className="flex flex-col">
       <DetailsRowHeader
         title={title}
-        isExpand={details.length > MAX_ITEMS}
+        isExpand={finalDetails.length > MAX_ITEMS}
         viewMore={viewMore}
         setViewMore={setViewMore}
       />
       <div className="text-muted flex flex-col font-content text-lg font-semibold">
-        {removeDups(details)?.map((detail, index) => {
+        {removeDups(finalDetails)?.map((detail, index) => {
           return (
             <div key={detail} className="flex relative group/tooltip">
               <p

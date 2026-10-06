@@ -6,7 +6,7 @@ export default function useTruncateTooltip({ elemsLength }) {
 
   useLayoutEffect(() => {
     const elems = truncateElems.current;
-    console.log(truncatedMap);
+    // console.log(truncatedMap);
 
     if (!elems) return;
 

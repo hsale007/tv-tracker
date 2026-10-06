@@ -47,7 +47,7 @@ export default function useListItemToggleHandler(loggedIn) {
   const location = useLocation();
 
   const handleToggle = (type, tmdbId, inList, slug) => {
-    console.log(type, tmdbId, inList, slug);
+    // console.log(type, tmdbId, inList, slug);
     if (!loggedIn) {
       loginToast(location);
       return null;

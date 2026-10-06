@@ -7,7 +7,7 @@ import { encodeCursor, decodeCursor } from "../utils/cursorHelper.js";
 async function getLists(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
-  // console.log("User ID: ", id);
+  // // console.log("User ID: ", id);
   try {
     const lists = await prisma.lists.findMany({
       where: { userId: id },
@@ -19,7 +19,7 @@ async function getLists(req, res) {
         },
       },
     });
-    // console.log(lists);
+    // // console.log(lists);
     if (!lists) return res.status(404).json({ message: "Lists not found" });
     return res.status(200).json({
       message: "Successfully retrived lists",
@@ -43,9 +43,9 @@ async function getList(req, res) {
   const limit = 24;
   const cursorToken = req.query.cursor;
   const userCursor = cursorToken ? decodeCursor(cursorToken) : null;
-  // console.log(cursorToken, userCursor);
+  // // console.log(cursorToken, userCursor);
   const results = cursorSchema.safeParse(userCursor);
-  // console.log(results);
+  // // console.log(results);
 
   if (!results.success && userCursor) {
     return res.status(400).json({
@@ -57,7 +57,7 @@ async function getList(req, res) {
     results.success && results.data.id && results.data.createdAt
       ? results.data
       : null;
-  // console.log(cursor);
+  // // console.log(cursor);
 
   try {
     const list = await prisma.lists.findUnique({
@@ -99,7 +99,7 @@ async function getList(req, res) {
     const listItems = normalizeUserLists(list["listItems"].slice(0, limit));
     const lastItem = listItems.at(-1);
     const hasMore = list["listItems"].length > limit;
-    // console.log(lastItem);
+    // // console.log(lastItem);
     delete list._count;
     return res.status(200).json({
       message: "Successfully retrived list",

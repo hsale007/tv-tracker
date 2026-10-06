@@ -3,7 +3,7 @@ import { defaultUserSettings } from "../constants/defaultSettings.js";
 
 async function main() {
   const users = await prisma.user.findMany();
-  // console.log(`Resetting settings for ${users.length} users`);
+  // // console.log(`Resetting settings for ${users.length} users`);
 
   for (const user of users)
     await prisma.userSettings.upsert({
@@ -19,7 +19,7 @@ async function main() {
       },
     });
 
-  // console.log("Reset Complete");
+  // // console.log("Reset Complete");
 }
 
 main()

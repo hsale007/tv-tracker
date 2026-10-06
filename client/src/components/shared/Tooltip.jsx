@@ -21,9 +21,8 @@ export default function Tooltip({ label, elem }) {
   }, [elem]);
 
   useLayoutEffect(() => {
-    console.log("in here");
     if (isHovered) {
-      console.log(elem.scrollWidth, elem.offsetWidth);
+      // console.log(elem.scrollWidth, elem.offsetWidth);
       setIsTruncated(elem.scrollWidth > elem.offsetWidth);
     }
   }, [isHovered]);

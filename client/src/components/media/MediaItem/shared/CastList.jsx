@@ -8,9 +8,9 @@ import { useRef } from "react";
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
   const truncMap = useRef({});
-  console.log(cast);
+  // console.log(cast);
   if (isCollapsed === null) return null;
-  console.log(truncMap?.current);
+  // console.log(truncMap?.current);
   return (
     <section className="flex flex-col gap-2 group/row">
       <ListRowHeader

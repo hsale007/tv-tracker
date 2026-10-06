@@ -31,22 +31,18 @@ export default function ShowItem({
     }
   }, [season]);
   if (season && !seasonData) return <LoadingSpinnerPage />;
-  const posterData = {
-    id: mediaData.id,
-    title: mediaData.title,
-    posterPath:
-      seasonData && seasonData.posterPath
-        ? seasonData.posterPath
-        : mediaData.posterPath,
-  };
+  const posterUrl =
+    seasonData && seasonData.posterPath
+      ? seasonData.posterPath
+      : mediaData.posterPath;
 
   return (
     <>
       <MediaContainer>
         <MediaPoster
-          posterUrl={posterData.posterPath}
-          title={posterData.title}
-          id={posterData.id}
+          posterUrl={posterUrl}
+          title={mediaData.title}
+          id={mediaData.id}
           type={"show"}
         />
         <ShowInfo
