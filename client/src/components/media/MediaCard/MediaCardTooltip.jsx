@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 
 export default function MediaCardTooltip({ children, card }) {
   const [tooltipSize, setToolTipSize] = useState({ height: 0, width: 0 });

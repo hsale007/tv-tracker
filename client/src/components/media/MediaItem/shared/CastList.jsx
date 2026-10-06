@@ -2,9 +2,15 @@ import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableC
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import ListRowHeader from "../../../shared/ListRowHeader";
+import useTruncateTooltip from "../../../../hooks/useTruncateTooltip";
+import Tooltip from "../../../shared/Tooltip";
+import MediaCardTooltip from "../../MediaCard/MediaCardTooltip";
 
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
+  const { truncatedMap, setRef, truncateElems } = useTruncateTooltip(
+    cast.length,
+  );
   console.log(cast);
   if (isCollapsed === null) return null;
 
@@ -21,7 +27,7 @@ export default function CastList({ cast, slug }) {
         type={"cast"}
         data={cast}
       >
-        {cast.map((c) => (
+        {cast.map((c, index) => (
           <div
             key={`${c.id}-${c.job || c.character}`}
             className="flex flex-col gap-2"
@@ -44,14 +50,24 @@ export default function CastList({ cast, slug }) {
                 </div>
               </div>
             )}
-            <div className="flex flex-col gap-0.5 text-[.93rem]">
+            <div className="flex flex-col gap-0.5 text-[.93rem] group/tooltip">
               <p className="text-content font-content font-bold font-offset truncate tracking-wide">
                 {c.name}
               </p>
-
-              <p className="text-muted font-content font-offset truncate -mt-1">
+              <p
+                className="text-muted font-content font-offset truncate -mt-1"
+                ref={(elem) => {
+                  if (elem) setRef(index, elem);
+                }}
+              >
                 {c.character}
               </p>
+              {truncatedMap[index] && (
+                <Tooltip
+                  label={c.character}
+                  elem={truncateElems.current[index]}
+                />
+              )}
             </div>
           </div>
         ))}

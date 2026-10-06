@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-export default function TruncateTooltip({ truncateElements, elemsLength }) {
+export default function useTruncateTooltip({ elemsLength }) {
   const [truncatedMap, setTruncatedMap] = useState({});
   const truncateElems = useRef(new Array(elemsLength));
 
   useLayoutEffect(() => {
-    const elems = truncateElements.current;
+    const elems = truncateElems.current;
     if (!elems) return;
 
     const observer = new ResizeObserver((entries) => {
@@ -32,12 +32,12 @@ export default function TruncateTooltip({ truncateElements, elemsLength }) {
     });
 
     return () => observer.disconnect();
-  }, [details]);
+  }, []);
 
-  const setRef = (index = (elem) => {
-    if (elem) truncateElements[index] = elem;
-    else truncateElements[index] = null;
-  });
-
-  return { truncatedMap, setRef };
+  const setRef = (index, elem) => {
+    if (elem) truncateElems.current[index] = elem;
+    else truncateElems.current[index] = null;
+  };
+  console.log(truncateElems);
+  return { truncatedMap, setRef, truncateElems };
 }
