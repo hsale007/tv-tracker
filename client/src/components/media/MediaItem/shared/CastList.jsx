@@ -3,12 +3,27 @@ import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import ListRowHeader from "../../../shared/ListRowHeader";
 import Tooltip from "../../../shared/Tooltip";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
+  const [hoveredElem, setHoveredElem] = useState(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  const handleMouseEnter = (elem, index, field) => {
+    const target = elem?.target;
+    if (!elem || !index || elem.scrollWidth <= elem.offsetWidth) return;
+    setHoveredIndex(index);
+    setIsTruncated(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsTruncated(false);
+    setHoveredIndex(null);
+  };
+
   const truncMap = useRef({});
-  // console.log(cast);
+  // // console.log(cast);
   if (isCollapsed === null) return null;
   // console.log(truncMap?.current);
   return (
@@ -55,6 +70,8 @@ export default function CastList({ cast, slug }) {
                     truncMap.current[`${c.id}-${c.job || c.character}-actor`] =
                       elem;
                 }}
+                onMouseEnter={(e) => handleMouseEnter(e, index)}
+                onMouseLeave={handleMouseLeave}
               >
                 {c.name}
               </p>
@@ -70,6 +87,8 @@ export default function CastList({ cast, slug }) {
                       `${c.id}-${c.job || c.character}-character`
                     ] = elem;
                 }}
+                onMouseEnter={(e) => handleMouseEnter(e, index)}
+                onMouseLeave={handleMouseLeave}
               >
                 {c.character}
               </p>

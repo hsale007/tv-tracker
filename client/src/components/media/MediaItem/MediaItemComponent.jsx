@@ -9,7 +9,7 @@ import { UserSettingsContext } from "../../../contexts/UserSettings";
 import { mediaLists } from "../../../utils/isInList";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
-  console.log(mediaData);
+  // console.log(mediaData);
 
   const userLists = useUserLists();
   const { userSettings } = useContext(UserSettingsContext);
@@ -18,7 +18,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
   const inLists = mediaLists(userLists, mediaData.tmdbId, type);
-  console.log(inLists);
+  // console.log(inLists);
 
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")

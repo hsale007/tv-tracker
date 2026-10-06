@@ -11,7 +11,7 @@ export default function MediaItemActions({
   const isWatchlist = mediaLists?.has("watchlist");
   const isFavorite = mediaLists?.has("favorites");
   return (
-    <div className="bg-black/50 w-3xs justify-around flex py-2 rounded-3xl">
+    <div className="bg-black/50 w-3xs justify-around flex py-2 rounded-3xl mt-10">
       <button
         disabled={mutatePending}
         className={`hover:bg-white/20 p-3 rounded-xl ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}

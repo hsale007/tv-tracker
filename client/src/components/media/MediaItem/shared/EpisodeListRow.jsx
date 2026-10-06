@@ -40,7 +40,7 @@ export default function EpisodeListRow({
     "episodes",
   );
   if (isCollapsed === null) return null;
-  // console.log(hideSpoilers, isBlured);
+  // // console.log(hideSpoilers, isBlured);
 
   return (
     <div className="flex flex-col gap-2">

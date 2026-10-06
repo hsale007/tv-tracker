@@ -42,22 +42,20 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
       </MediaHeaderBlock>
       <MediaAttribution creator={creator} />
       <MediaOverview overview={seasonData?.overview || mediaData.overview} />
-      <div className="mt-auto">
-        <MediaItemActions
-          title={mediaData.title}
-          mediaLists={mediaLists}
-          trailer={mediaData.trailer}
-          mutatePending={isPending}
-          handleToggle={(listSlug) =>
-            handleToggle(
-              mediaData.type,
-              mediaData.tmdbId,
-              mediaLists?.has(listSlug),
-              listSlug,
-            )
-          }
-        />
-      </div>
+      <MediaItemActions
+        title={mediaData.title}
+        mediaLists={mediaLists}
+        trailer={mediaData.trailer}
+        mutatePending={isPending}
+        handleToggle={(listSlug) =>
+          handleToggle(
+            mediaData.type,
+            mediaData.tmdbId,
+            mediaLists?.has(listSlug),
+            listSlug,
+          )
+        }
+      />
     </MediaInfo>
   );
 }

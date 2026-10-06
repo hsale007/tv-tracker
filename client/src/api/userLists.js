@@ -7,7 +7,7 @@ async function getUserLists() {
 
 async function getUserList(slug, token) {
   const url = `/api/lists/${slug}/items?cursor=${token}`;
-  // // console.log(token, url);
+  // // // console.log(token, url);
   return getFromApi(url);
 }
 
