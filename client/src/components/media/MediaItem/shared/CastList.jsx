@@ -2,18 +2,15 @@ import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableC
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import ListRowHeader from "../../../shared/ListRowHeader";
-import useTruncateTooltip from "../../../../hooks/useTruncateTooltip";
 import Tooltip from "../../../shared/Tooltip";
-import MediaCardTooltip from "../../MediaCard/MediaCardTooltip";
+import { useRef } from "react";
 
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
-  const { truncatedMap, setRef, truncateElems } = useTruncateTooltip(
-    cast.length,
-  );
+  const truncMap = useRef({});
   console.log(cast);
   if (isCollapsed === null) return null;
-
+  console.log(truncMap?.current);
   return (
     <section className="flex flex-col gap-2 group/row">
       <ListRowHeader
@@ -51,23 +48,38 @@ export default function CastList({ cast, slug }) {
               </div>
             )}
             <div className="flex flex-col gap-0.5 text-[.93rem] group/tooltip">
-              <p className="text-content font-content font-bold font-offset truncate tracking-wide">
+              <p
+                className="text-content font-content font-bold font-offset truncate tracking-wide"
+                ref={(elem) => {
+                  if (elem)
+                    truncMap.current[`${c.id}-${c.job || c.character}-actor`] =
+                      elem;
+                }}
+              >
                 {c.name}
               </p>
+              <Tooltip
+                label={c.name}
+                elem={truncMap.current[`${c.id}-${c.job || c.character}-actor`]}
+              />
               <p
                 className="text-muted font-content font-offset truncate -mt-1"
                 ref={(elem) => {
-                  if (elem) setRef(index, elem);
+                  if (elem)
+                    truncMap.current[
+                      `${c.id}-${c.job || c.character}-character`
+                    ] = elem;
                 }}
               >
                 {c.character}
               </p>
-              {truncatedMap[index] && (
-                <Tooltip
-                  label={c.character}
-                  elem={truncateElems.current[index]}
-                />
-              )}
+
+              <Tooltip
+                label={c.character}
+                elem={
+                  truncMap.current[`${c.id}-${c.job || c.character}-character`]
+                }
+              />
             </div>
           </div>
         ))}

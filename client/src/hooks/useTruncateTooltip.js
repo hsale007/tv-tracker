@@ -6,6 +6,8 @@ export default function useTruncateTooltip({ elemsLength }) {
 
   useLayoutEffect(() => {
     const elems = truncateElems.current;
+    console.log(truncatedMap);
+
     if (!elems) return;
 
     const observer = new ResizeObserver((entries) => {
@@ -38,6 +40,5 @@ export default function useTruncateTooltip({ elemsLength }) {
     if (elem) truncateElems.current[index] = elem;
     else truncateElems.current[index] = null;
   };
-  console.log(truncateElems);
   return { truncatedMap, setRef, truncateElems };
 }
