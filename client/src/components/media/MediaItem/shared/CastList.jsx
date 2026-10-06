@@ -12,14 +12,15 @@ export default function CastList({ cast, slug }) {
 
   const handleMouseEnter = (elem, index, field) => {
     const target = elem?.target;
-    if (!elem || !index || elem.scrollWidth <= elem.offsetWidth) return;
-    setHoveredIndex(index);
+    if (!target || !index || !field || elem.scrollWidth <= elem.offsetWidth)
+      return;
+    setHoveredElem({ index, field });
     setIsTruncated(true);
   };
 
   const handleMouseLeave = () => {
     setIsTruncated(false);
-    setHoveredIndex(null);
+    setHoveredElem(null);
   };
 
   const truncMap = useRef({});
@@ -70,7 +71,7 @@ export default function CastList({ cast, slug }) {
                     truncMap.current[`${c.id}-${c.job || c.character}-actor`] =
                       elem;
                 }}
-                onMouseEnter={(e) => handleMouseEnter(e, index)}
+                onMouseEnter={(e) => handleMouseEnter(e, index, "actor")}
                 onMouseLeave={handleMouseLeave}
               >
                 {c.name}
@@ -87,7 +88,7 @@ export default function CastList({ cast, slug }) {
                       `${c.id}-${c.job || c.character}-character`
                     ] = elem;
                 }}
-                onMouseEnter={(e) => handleMouseEnter(e, index)}
+                onMouseEnter={(e) => handleMouseEnter(e, index, "character")}
                 onMouseLeave={handleMouseLeave}
               >
                 {c.character}
