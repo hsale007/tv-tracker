@@ -41,7 +41,7 @@ export default function MediaCard({ item, mediaLists }) {
             id={tmdbId}
             posterUrl={item.posterPath}
             title={item.title}
-            type={item.type}
+            type={"card"}
           />
         </Link>
 

@@ -31,7 +31,7 @@ export default function Tooltip({ label, elem }) {
   // }, [isHovered]);
 
   // if (!elem || !isTruncated || !isHovered) return null;
-  console.log(elem);
+  console.log(label, elem);
   if (!elem) return null;
   const rect = elem.getBoundingClientRect();
   console.log(rect);

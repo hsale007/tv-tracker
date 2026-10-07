@@ -107,7 +107,7 @@ export default function EpisodeListRow({
                     <MediaPoster
                       posterUrl={e.stillPath}
                       id={e.tmdbId}
-                      type="episode"
+                      type="episodeCard"
                       isBlured={
                         typeof isBlured === "object"
                           ? isBlured[e.tmdbId]

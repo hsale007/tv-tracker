@@ -1,45 +1,28 @@
-import { useLayoutEffect } from "react";
 import { useState, useRef } from "react";
 import DetailsRowHeader from "./DetailsRowHeader";
 import Tooltip from "../../../../shared/Tooltip";
 
 export default function DetailContentTruncate({ title, details, tooltip }) {
   const [viewMore, setViewMore] = useState(false);
-  const [truncatedMap, setTruncatedMap] = useState({});
-  const finalDetails = !Array.isArray(details) ? [details] : details;
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+  const hoveredRef = useRef(null);
   const removeDups = (list) => [...new Set(list)];
-  const truncateElements = useRef(new Array(removeDups(finalDetails)?.length));
+  const finalDetails = !Array.isArray(details) ? [details] : details;
   const MAX_ITEMS = 3;
 
-  useLayoutEffect(() => {
-    const elems = truncateElements.current;
-    if (!elems) return;
+  const handleMouseEnter = (elem, index) => {
+    const target = elem?.target;
+    hoveredRef.current = target;
+    setHoveredIndex(index);
+    if (target && target.scrollWidth > target.offsetWidth) setIsTruncated(true);
+  };
 
-    const observer = new ResizeObserver((entries) => {
-      entries.forEach((entry) => {
-        setTruncatedMap((prev) => {
-          const newMap = { ...prev };
-          let hasChanged = false;
-          const elem = entry.target;
-          const index = elems.indexOf(elem);
-          if (index !== -1) {
-            const isTruncated = elem.offsetWidth < elem.scrollWidth;
-            if (isTruncated !== newMap[index]) {
-              newMap[index] = isTruncated;
-              hasChanged = true;
-            }
-          }
-          return hasChanged ? newMap : prev;
-        });
-      });
-    });
-
-    elems.forEach((elem) => {
-      if (elem) observer.observe(elem);
-    });
-
-    return () => observer.disconnect();
-  }, [finalDetails]);
+  const handleMouseLeave = () => {
+    setIsTruncated(false);
+    setHoveredIndex(null);
+    hoveredRef.current = null;
+  };
 
   if (!finalDetails || finalDetails.length === 0) return null;
 
@@ -57,15 +40,13 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
             <div key={detail} className="flex relative group/tooltip">
               <p
                 className={`truncate ${index < MAX_ITEMS || viewMore ? "visible" : "invisible"}`}
-                ref={(elem) => {
-                  if (elem) truncateElements.current[index] = elem;
-                }}
+                onMouseEnter={(e) => handleMouseEnter(e, index)}
+                onMouseLeave={handleMouseLeave}
               >
                 {detail}
               </p>
-              {(tooltip ||
-                (truncatedMap[index] && (index < MAX_ITEMS || viewMore))) && (
-                <Tooltip label={tooltip || detail} />
+              {hoveredIndex === index && (tooltip || isTruncated) && (
+                <Tooltip label={tooltip || detail} elem={hoveredRef.current} />
               )}
             </div>
           );

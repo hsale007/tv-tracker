@@ -73,7 +73,7 @@ export default function CastList({ cast, slug }) {
                 </div>
               </div>
             )}
-            <div className="flex flex-col gap-0.5 text-[.93rem] group/tooltip">
+            <div className="flex flex-col gap-0.5 text-[.93em] group/tooltip ml-1">
               <p
                 className="text-content font-content font-bold font-offset truncate tracking-wide"
                 onMouseEnter={(e) => handleMouseEnter(e, index, "actor")}

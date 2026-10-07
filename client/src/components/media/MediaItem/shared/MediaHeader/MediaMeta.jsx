@@ -1,7 +1,10 @@
+import { useRef, useState } from "react";
 import { convertDate } from "../../../../../utils/converters";
 import Tooltip from "../../../../shared/Tooltip";
 
 export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
+  const [isHovered, setIsHovered] = useState(false);
+  const elemRef = useRef(null);
   return (
     <p className="text-muted font-content text-[.95rem] -mb-5 mt-0.5 flex gap-1 items-center flex-wrap">
       {ageRating && (
@@ -18,9 +21,16 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
       )}
       {runtime && (
         <>
-          <span className="relative group/tooltip">
+          <span
+            className="relative"
+            ref={elemRef}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
             <span>{runtime?.runtime}</span>
-            {runtime?.label && <Tooltip label={runtime?.label} />}
+            {runtime?.label && isHovered && (
+              <Tooltip label={runtime?.label} elem={elemRef?.current} />
+            )}
           </span>
 
           <span className="font-bold text-lg">·</span>
