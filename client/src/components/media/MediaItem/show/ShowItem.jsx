@@ -23,7 +23,6 @@ export default function ShowItem({
     if (!seasonData) navigate(`/show/${slug}`, { replace: true });
   }, [season, mediaData, slug, navigate, seasonData]);
 
-  if (season && !seasonData) return <LoadingSpinnerPage />;
   const posterUrl =
     seasonData && seasonData.posterPath
       ? seasonData.posterPath
