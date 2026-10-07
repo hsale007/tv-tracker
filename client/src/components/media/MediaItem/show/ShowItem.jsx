@@ -2,7 +2,7 @@ import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import MediaPoster from "../../shared/MediaPoster";
@@ -15,21 +15,14 @@ export default function ShowItem({
   userSettings,
   season,
 }) {
-  const [seasonData, setSeasonData] = useState(null);
   const navigate = useNavigate();
+  const seasonData = mediaData.seasons?.find(
+    ({ seasonNumber }) => seasonNumber === parseInt(season),
+  );
   useEffect(() => {
-    let findSeason;
-    if (season) {
-      findSeason = mediaData.seasons.find(
-        ({ seasonNumber }) => seasonNumber === parseInt(season),
-      );
-    }
-    if (findSeason) setSeasonData(findSeason);
-    else {
-      setSeasonData(null);
-      navigate(`/show/${slug}`, { replace: true });
-    }
-  }, [season]);
+    if (!seasonData) navigate(`/show/${slug}`, { replace: true });
+  }, [season, mediaData, slug, navigate, seasonData]);
+
   if (season && !seasonData) return <LoadingSpinnerPage />;
   const posterUrl =
     seasonData && seasonData.posterPath
