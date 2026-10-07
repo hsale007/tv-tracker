@@ -9,18 +9,28 @@ export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
   const [hoveredElem, setHoveredElem] = useState(null);
   const [isTruncated, setIsTruncated] = useState(false);
-
+  const hoveredRef = useRef(null);
   const handleMouseEnter = (elem, index, field) => {
     const target = elem?.target;
-    if (!target || !index || !field || elem.scrollWidth <= elem.offsetWidth)
+    // console.log(target.scrollWidth, target.offsetWidth);
+    console.log(target.scrollWidth > target.offsetWidth, index, field);
+    if (
+      !target ||
+      isNaN(index) ||
+      !field ||
+      target.scrollWidth <= target.offsetWidth
+    )
       return;
+    console.log("in here");
     setHoveredElem({ index, field });
     setIsTruncated(true);
+    hoveredRef.current = target;
   };
 
   const handleMouseLeave = () => {
     setIsTruncated(false);
     setHoveredElem(null);
+    hoveredRef.current = null;
   };
 
   const truncMap = useRef({});
@@ -66,40 +76,29 @@ export default function CastList({ cast, slug }) {
             <div className="flex flex-col gap-0.5 text-[.93rem] group/tooltip">
               <p
                 className="text-content font-content font-bold font-offset truncate tracking-wide"
-                ref={(elem) => {
-                  if (elem)
-                    truncMap.current[`${c.id}-${c.job || c.character}-actor`] =
-                      elem;
-                }}
                 onMouseEnter={(e) => handleMouseEnter(e, index, "actor")}
                 onMouseLeave={handleMouseLeave}
               >
                 {c.name}
               </p>
-              <Tooltip
-                label={c.name}
-                elem={truncMap.current[`${c.id}-${c.job || c.character}-actor`]}
-              />
+              {hoveredElem?.field === "actor" &&
+                hoveredElem?.index === index &&
+                isTruncated && (
+                  <Tooltip label={c.name} elem={hoveredRef.current} />
+                )}
               <p
                 className="text-muted font-content font-offset truncate -mt-1"
-                ref={(elem) => {
-                  if (elem)
-                    truncMap.current[
-                      `${c.id}-${c.job || c.character}-character`
-                    ] = elem;
-                }}
                 onMouseEnter={(e) => handleMouseEnter(e, index, "character")}
                 onMouseLeave={handleMouseLeave}
               >
                 {c.character}
               </p>
 
-              <Tooltip
-                label={c.character}
-                elem={
-                  truncMap.current[`${c.id}-${c.job || c.character}-character`]
-                }
-              />
+              {hoveredElem?.field === "character" &&
+                hoveredElem?.index === index &&
+                isTruncated && (
+                  <Tooltip label={c.character} elem={hoveredRef.current} />
+                )}
             </div>
           </div>
         ))}
