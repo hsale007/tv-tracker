@@ -12,8 +12,6 @@ export default function CastList({ cast, slug }) {
   const hoveredRef = useRef(null);
   const handleMouseEnter = (elem, index, field) => {
     const target = elem?.target;
-    // console.log(target.scrollWidth, target.offsetWidth);
-    console.log(target.scrollWidth > target.offsetWidth, index, field);
     if (
       !target ||
       isNaN(index) ||
@@ -21,7 +19,6 @@ export default function CastList({ cast, slug }) {
       target.scrollWidth <= target.offsetWidth
     )
       return;
-    console.log("in here");
     setHoveredElem({ index, field });
     setIsTruncated(true);
     hoveredRef.current = target;
@@ -33,10 +30,6 @@ export default function CastList({ cast, slug }) {
     hoveredRef.current = null;
   };
 
-  const truncMap = useRef({});
-  // // console.log(cast);
-  if (isCollapsed === null) return null;
-  // console.log(truncMap?.current);
   return (
     <section className="flex flex-col gap-2 group/row">
       <ListRowHeader

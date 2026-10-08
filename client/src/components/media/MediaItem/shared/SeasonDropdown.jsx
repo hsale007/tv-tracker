@@ -3,19 +3,14 @@ import { useRef, useEffect } from "react";
 
 export default function SeasonDropdown({
   children,
-  headerRef,
+  headerElem,
   setIsSeasonPickerOpen,
 }) {
   const dropDownRef = useRef(null);
 
-  if (!headerRef) return null;
-  const rect = headerRef.current.getBoundingClientRect();
-
   useEffect(() => {
     function closeDropdown(e) {
-      if (!dropDownRef.current) return;
-
-      if (headerRef.current.contains(e.target)) return;
+      if (!dropDownRef.current || headerElem.contains(e.target)) return;
       if (!dropDownRef.current.contains(e.target)) setIsSeasonPickerOpen(false);
     }
 
@@ -24,7 +19,10 @@ export default function SeasonDropdown({
     return () => {
       document.removeEventListener("mousedown", closeDropdown);
     };
-  }, []);
+  }, [headerElem, setIsSeasonPickerOpen]);
+
+  if (!headerElem) return null;
+  const rect = headerElem.getBoundingClientRect();
 
   return createPortal(
     <div
@@ -32,9 +30,9 @@ export default function SeasonDropdown({
       style={{
         top: rect.bottom + window.scrollY,
         left: rect.left + window.scrollX - 20,
-        minWidth: rect.width + 35,
+        width: rect.width + 35,
       }}
-      className="absolute flex flex-col gap-4 max-h-[200px] overflow-y-auto custom-scrollbar bg-black px-5 py-3 rounded-2xl transition-all duration-75 text-offset font-content"
+      className="absolute flex flex-col gap-4 max-h-[200px] overflow-y-auto custom-scrollbar bg-black px-5 py-3 rounded-2xl text-offset font-content"
     >
       {children}
     </div>,

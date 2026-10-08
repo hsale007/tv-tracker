@@ -52,7 +52,10 @@ export default function EpisodeListRow({
         <div ref={headerRef}>
           <button
             className="text-content flex gap-1.5 items-center hover:opacity-70 cursor-pointer"
-            onClick={() => setIsSeasonPickerOpen(!isSeasonPickerOpen)}
+            onClick={() => {
+              if (isCollapsed) toggleCollapsed();
+              setIsSeasonPickerOpen((prev) => !prev);
+            }}
           >
             <h2 className="text-2xl text-primary font-heading font-bold">
               Season {currSeason}
@@ -60,12 +63,12 @@ export default function EpisodeListRow({
 
             <TiArrowSortedDown
               size={24}
-              className={`${!isSeasonPickerOpen ? "rotate-0" : "rotate-180"}`}
+              className={`${!isSeasonPickerOpen ? "rotate-0" : "rotate-180"} transition-transform duration-250`}
             />
           </button>
           {isSeasonPickerOpen && (
             <SeasonDropdown
-              headerRef={headerRef}
+              headerElem={headerRef.current}
               setIsSeasonPickerOpen={setIsSeasonPickerOpen}
             >
               {mediaData.seasons.map(({ seasonNumber }) => (
@@ -75,10 +78,9 @@ export default function EpisodeListRow({
                   onClick={() => {
                     updateSeason(seasonNumber);
                     setIsSeasonPickerOpen(false);
-                    if (isCollapsed) toggleCollapsed();
                   }}
                 >
-                  <span key={seasonNumber}>Season {seasonNumber}</span>
+                  <span>Season {seasonNumber}</span>
                   {seasonNumber === currSeason && (
                     <GoDotFill className="text-primary" />
                   )}
@@ -108,6 +110,7 @@ export default function EpisodeListRow({
           .episodes.map((e) => (
             <div key={e.tmdbId}>
               <Link
+                state={{ scrollToTop: true }}
                 to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
               >
                 <div className="flex flex-col gap-2">
