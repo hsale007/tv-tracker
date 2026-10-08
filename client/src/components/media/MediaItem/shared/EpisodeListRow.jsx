@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FaChevronCircleDown, FaChevronCircleRight } from "react-icons/fa";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { useRef } from "react";
@@ -19,14 +19,13 @@ export default function EpisodeListRow({
   setIsBlured,
   hideSpoilers,
 }) {
+  console.log(season);
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
-  const [seasonData, setSeasonData] = useState(null);
+  const [seasonData, setSeasonData] = useState(
+    mediaData.seasons.find((s) => s.seasonNumber === season),
+  );
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
-
-  useEffect(() => {
-    if (season) updateSeason(season);
-  }, [season]);
 
   function updateSeason(newSeason) {
     setCurrSeason(newSeason);
@@ -90,12 +89,13 @@ export default function EpisodeListRow({
           )}
         </div>
         <Link
+          className={`${currSeason === season ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
           to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${currSeason}`}
         >
           <FaChevronCircleRight
             size={20}
-            className={`cursor-pointer text-content`}
+            className={`${currSeason === season ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
           />
         </Link>
       </div>

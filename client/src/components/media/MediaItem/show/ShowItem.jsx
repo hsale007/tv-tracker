@@ -4,7 +4,6 @@ import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
-import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import MediaPoster from "../../shared/MediaPoster";
 import MediaContainer from "../shared/MediaContainer";
 
@@ -52,7 +51,7 @@ export default function ShowItem({
         slug={slug}
         hideSpoilers={userSettings?.spoilerSettings.hideEpisodeImage}
         isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
-        season={seasonData ? seasonData.seasonNumber : 1}
+        season={seasonData?.seasonNumber}
       />
     </>
   );

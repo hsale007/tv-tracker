@@ -9,6 +9,7 @@ function App() {
   useEffect(() => {
     if (location.state?.scrollToTop) {
       window.scrollTo(0, 0);
+      window.history.replaceState({ ...window.history.state, usr: null }, "");
     }
   }, [location]);
 
