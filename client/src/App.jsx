@@ -1,16 +1,27 @@
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Toaster } from "react-hot-toast";
 import Navbar from "./components/navbar/Navbar.jsx";
+import { useEffect } from "react";
 
 function App() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.scrollToTop) {
+      window.scrollTo(0, 0);
+    }
+  }, [location]);
+
   return (
-    <div className="flex flex-col min-h-screen bg-background app">
-      <Toaster position="bottom-right" reverseOrder={false} />
-      <Navbar />
-      <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center">
-        <Outlet />
-      </main>
-    </div>
+    <>
+      <div className="flex flex-col min-h-screen bg-background app">
+        <Toaster position="bottom-right" reverseOrder={false} />
+        <Navbar />
+        <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center">
+          <Outlet />
+        </main>
+      </div>
+    </>
   );
 }
 

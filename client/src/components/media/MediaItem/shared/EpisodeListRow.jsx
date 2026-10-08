@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FaChevronCircleDown } from "react-icons/fa";
+import { FaChevronCircleDown, FaChevronCircleRight } from "react-icons/fa";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { useRef } from "react";
 import { TiArrowSortedDown } from "react-icons/ti";
@@ -44,7 +44,7 @@ export default function EpisodeListRow({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-3 w-full">
+      <div className="flex gap-3 w-full items-center">
         <button
           onClick={toggleCollapsed}
           className={`text-content font-heading text-2xl transition-all ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
@@ -89,6 +89,15 @@ export default function EpisodeListRow({
             </SeasonDropdown>
           )}
         </div>
+        <Link
+          state={{ scrollToTop: true }}
+          to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${currSeason}`}
+        >
+          <FaChevronCircleRight
+            size={20}
+            className={`cursor-pointer text-content`}
+          />
+        </Link>
       </div>
       <HorizontalScrollableContainer
         isCollapsed={isCollapsed}
