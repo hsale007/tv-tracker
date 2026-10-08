@@ -51,19 +51,19 @@ function HorizontalScrollableContainer({
       </div>
       {isScrollable && (
         <>
-          <div className="absolute -left-13 z-10">
+          <div className="absolute -left-13 z-10 group/button h-full flex items-center">
             <button
               disabled={!scrollStatus.left}
-              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollLeft)}
             >
               <FaChevronLeft size={40} className="mb-7 text-content" />
             </button>
           </div>
-          <div className="absolute -right-13 z-10">
+          <div className="absolute -right-13 z-10 group/button h-full flex items-center">
             <button
               disabled={!scrollStatus.right}
-              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollRight)}
             >
               <FaChevronRight size={40} className="mb-7 text-content" />

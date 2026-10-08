@@ -19,13 +19,16 @@ export default function EpisodeListRow({
   setIsBlured,
   hideSpoilers,
 }) {
-  console.log(season);
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
   const [seasonData, setSeasonData] = useState(
     mediaData.seasons.find((s) => s.seasonNumber === season),
   );
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
+  const { isCollapsed, toggleCollapsed } = useCollapsibleState(
+    slug,
+    "episodes",
+  );
 
   function updateSeason(newSeason) {
     setCurrSeason(newSeason);
@@ -34,15 +37,11 @@ export default function EpisodeListRow({
     );
   }
 
-  const { isCollapsed, toggleCollapsed } = useCollapsibleState(
-    slug,
-    "episodes",
-  );
   if (isCollapsed === null) return null;
   // // console.log(hideSpoilers, isBlured);
 
   return (
-    <div className="flex flex-col gap-2">
+    <section className="flex flex-col gap-2 group/row">
       <div className="flex gap-3 w-full items-center">
         <button
           onClick={toggleCollapsed}
@@ -142,6 +141,6 @@ export default function EpisodeListRow({
             </div>
           ))}
       </HorizontalScrollableContainer>
-    </div>
+    </section>
   );
 }
