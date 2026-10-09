@@ -25,7 +25,7 @@ export default function MediaOverview({
         )}
         <p
           className={`text-content font-content text-md transition-all duration-300 
-            ${hideOverview && isRedacted && "bg-black py-3 text-transparent px-1 rounded cursor-pointer select-none"}`}
+            ${hideOverview && isRedacted && "bg-black py-3 text-transparent px-1 rounded cursor-pointer select-none w-full"}`}
         >
           {overview}
         </p>

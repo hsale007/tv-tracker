@@ -19,7 +19,7 @@ export default function EpisodeItem({
   );
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
   const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
-  const [isBlured, setIsBlured] = useState(
+  const [isBlurred, setIsBlurred] = useState(
     seasonItems.episodes.reduce(
       (acc, item) => ({
         ...acc,
@@ -51,11 +51,11 @@ export default function EpisodeItem({
             id={episodeData.tmdbId}
             type={"episode"}
             hideSpoilers={hideSpoilers}
-            isBlured={isBlured[episodeData.tmdbId]}
-            setIsBlured={() =>
-              setIsBlured((prevBlured) => ({
-                ...prevBlured,
-                [episodeData.tmdbId]: !prevBlured[episodeData.tmdbId],
+            isBlurred={isBlurred[episodeData.tmdbId]}
+            setIsBlurred={() =>
+              setIsBlurred((prevBlurred) => ({
+                ...prevBlurred,
+                [episodeData.tmdbId]: !prevBlurred[episodeData.tmdbId],
               }))
             }
           />
@@ -86,12 +86,12 @@ export default function EpisodeItem({
         mediaData={mediaData}
         season={parseInt(season)}
         slug={slug}
-        isBlured={isBlured}
+        isBlurred={isBlurred}
         hideSpoilers={hideSpoilers}
-        setIsBlured={(id) =>
-          setIsBlured((prevBlured) => ({
-            ...prevBlured,
-            [id]: !prevBlured[id],
+        setIsBlurred={(id) =>
+          setIsBlurred((prevBlurred) => ({
+            ...prevBlurred,
+            [id]: !prevBlurred[id],
           }))
         }
       />
