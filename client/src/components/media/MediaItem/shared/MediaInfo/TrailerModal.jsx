@@ -3,8 +3,6 @@ import { createPortal } from "react-dom";
 import { MdClose } from "react-icons/md";
 
 export default function TrailerModalComp({ id, isOpen, onClose }) {
-  console.log("Modal Open Status:", isOpen);
-
   useEffect(() => {
     if (!isOpen) return;
 
@@ -38,6 +36,7 @@ export default function TrailerModalComp({ id, isOpen, onClose }) {
             <button
               className="absolute -top-13 right-0 z-10 md:top-0 md:-right-13 cursor-pointer group/button"
               onClick={onClose}
+              aria-label="Close Modal "
             >
               <MdClose
                 size={42}

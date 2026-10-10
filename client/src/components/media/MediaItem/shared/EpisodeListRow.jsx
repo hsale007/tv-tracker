@@ -15,30 +15,23 @@ export default function EpisodeListRow({
   mediaData,
   season,
   slug,
-  isBlured,
-  setIsBlured,
+  isBlurred,
+  setIsBlurred,
   hideSpoilers,
 }) {
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
-  const [seasonData, setSeasonData] = useState(
-    mediaData.seasons.find((s) => s.seasonNumber === season),
-  );
+
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
   );
-
-  function updateSeason(newSeason) {
-    setCurrSeason(newSeason);
-    setSeasonData(
-      mediaData.seasons.find((season) => season.seasonNumber === newSeason),
-    );
-  }
-
+  const seasonData = mediaData.seasons.find(
+    (s) => s.seasonNumber === currSeason,
+  );
   if (isCollapsed === null) return null;
-  // // console.log(hideSpoilers, isBlured);
+  // // console.log(hideSpoilers, isBlurred);
 
   return (
     <section className="flex flex-col gap-2 group/row">
@@ -76,7 +69,7 @@ export default function EpisodeListRow({
                   key={seasonNumber}
                   className="flex items-center text-lg justify-between cursor-pointer hover:text-primary"
                   onClick={() => {
-                    updateSeason(seasonNumber);
+                    setCurrSeason(seasonNumber);
                     setIsSeasonPickerOpen(false);
                   }}
                 >
@@ -105,44 +98,42 @@ export default function EpisodeListRow({
         data={seasonData}
         type={"episode"}
       >
-        {mediaData.seasons
-          .find((season) => season.seasonNumber === currSeason)
-          .episodes.map((e) => (
-            <div key={e.tmdbId}>
-              <Link
-                state={{ scrollToTop: true }}
-                to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
-              >
-                <div className="flex flex-col gap-2">
-                  <div className="relative overflow-hidden">
-                    <MediaPoster
-                      posterUrl={e.stillPath}
-                      id={e.tmdbId}
-                      type="episodeCard"
-                      isBlured={
-                        typeof isBlured === "object"
-                          ? isBlured[e.tmdbId]
-                          : isBlured
-                      }
-                      setIsBlured={setIsBlured}
-                      hideSpoilers={hideSpoilers}
-                    />
-                    <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
-                      {timeConverter(e.runtime)}
-                    </p>
-                  </div>
-                  <div className="flex flex-col text-[.93rem]">
-                    <p className="text-content font-heading font-bold font-offset truncate text-lg">
-                      {e.episodeNumber}. {e.title}
-                    </p>
-                    <p className="text-muted font-content font-offset truncate text-md -mt-1">
-                      {convertDate(e.airDate)}
-                    </p>
-                  </div>
+        {seasonData.episodes.map((e) => (
+          <div key={e.tmdbId}>
+            <Link
+              state={{ scrollToTop: true }}
+              to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
+            >
+              <div className="flex flex-col gap-2">
+                <div className="relative overflow-hidden">
+                  <MediaPoster
+                    posterUrl={e.stillPath}
+                    id={e.tmdbId}
+                    type="episodeCard"
+                    isBlurred={
+                      typeof isBlurred === "object"
+                        ? isBlurred[e.tmdbId]
+                        : isBlurred
+                    }
+                    setIsBlurred={setIsBlurred}
+                    hideSpoilers={hideSpoilers}
+                  />
+                  <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
+                    {timeConverter(e.runtime)}
+                  </p>
                 </div>
-              </Link>
-            </div>
-          ))}
+                <div className="flex flex-col text-[.93rem]">
+                  <p className="text-content font-heading font-bold font-offset truncate text-lg">
+                    {e.episodeNumber}. {e.title}
+                  </p>
+                  <p className="text-muted font-content font-offset truncate text-md -mt-1">
+                    {convertDate(e.airDate)}
+                  </p>
+                </div>
+              </div>
+            </Link>
+          </div>
+        ))}
       </HorizontalScrollableContainer>
     </section>
   );
