@@ -34,19 +34,22 @@ export default function EpisodeDetails({ mediaData, episodeData }) {
           ></DetailContentTruncate>
         )}
         {episodeData.seasonNumber && (
-          <DetailsRow title={"Season"}>
-            <DetailsContentBasic content={episodeData.seasonNumber} />
-          </DetailsRow>
+          <DetailContentTruncate
+            title={"Season"}
+            details={episodeData.seasonNumber}
+          />
         )}
         {episodeData.episodeNumber && (
-          <DetailsRow title={"Episode"}>
-            <DetailsContentBasic content={episodeData.episodeNumber} />
-          </DetailsRow>
+          <DetailContentTruncate
+            title={"Episode"}
+            details={episodeData.episodeNumber}
+          />
         )}
         {episodeData.airDate && (
-          <DetailsRow title={"Release Date"}>
-            <DetailsContentBasic content={convertDate(episodeData.airDate)} />
-          </DetailsRow>
+          <DetailContentTruncate
+            title={"Release Date"}
+            details={convertDate(episodeData.airDate)}
+          />
         )}
         {mediaData.networks.length > 0 && (
           <DetailContentTruncate
@@ -55,16 +58,16 @@ export default function EpisodeDetails({ mediaData, episodeData }) {
           ></DetailContentTruncate>
         )}
         {mediaData.language && (
-          <DetailsRow title={"Language"}>
-            <DetailsContentBasic
-              content={getLanguageName(mediaData.language)}
-            />
-          </DetailsRow>
+          <DetailContentTruncate
+            title={"Language"}
+            details={getLanguageName(mediaData.language)}
+          ></DetailContentTruncate>
         )}
         {episodeData.runtime && (
-          <DetailsRow title={"Runtime"}>
-            <DetailsContentBasic content={timeConverter(episodeData.runtime)} />
-          </DetailsRow>
+          <DetailContentTruncate
+            title={"Runtime"}
+            details={timeConverter(episodeData.runtime)}
+          />
         )}
         {mediaData.genres.length > 0 && (
           <DetailContentTruncate

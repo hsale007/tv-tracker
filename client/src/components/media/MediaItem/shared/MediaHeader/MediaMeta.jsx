@@ -58,7 +58,7 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
           <span className="font-bold text-lg">·</span>
         </>
       )}
-      {genres?.length > 0 && <>{genres[0].name}</>}
+      {genres?.length > 0 && <span>{genres[0].name}</span>}
     </p>
   );
 }
