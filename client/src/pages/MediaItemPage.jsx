@@ -10,7 +10,7 @@ export default function MediaItemPage() {
   const userAuth = useAuth();
 
   const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
-  console.log({ type, tmdbIdSlug, season, episode });
+
   if (!parts || parts.length === 0 || isNaN(parts[0]))
     throw new Response("Not Found", { status: 404 });
   const tmdbId = parseInt(parts[0]);

@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 export default function Tooltip({ label, elem }) {
   // const [isTruncated, setIsTruncated] = useState(false);
   // const [isHovered, setIsHovered] = useState(false);
-  // // console.log(isHovered);
+  // //
   // useEffect(() => {
   //   if (!elem) return;
 
@@ -23,9 +23,9 @@ export default function Tooltip({ label, elem }) {
   // }, [elem]);
 
   // useEffect(() => {
-  //   // console.log("in here");
+  //   //
   //   if (isHovered) {
-  //     // console.log(elem.scrollWidth, elem.offsetWidth);
+  //     //
   //     setIsTruncated(elem.scrollWidth > elem.offsetWidth);
   //   }
   // }, [isHovered]);

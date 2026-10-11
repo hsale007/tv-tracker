@@ -107,7 +107,7 @@ const handleMovie = async (res, userId, type, tmdbId) => {
 
     const tx = await prisma.$transaction(async (tx) => {
       const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
-      // // // console.log(userHistory);
+      // // //
 
       const watchItems = await tx.watchItem.create({
         data: {
@@ -188,7 +188,7 @@ const handleEpisode = async (
   episodeNumber,
   showData,
 ) => {
-  // // // console.log(tmdbId, seasonNumber, episodeNumber);
+  // // //
   try {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) return res.status(401).json({ message: "Unauthorized" });
@@ -199,7 +199,7 @@ const handleEpisode = async (
       episodeNumber,
       seasonNumber,
     );
-    // // // console.log(episodeInfo);
+    // // //
 
     if (!mediaItem || !showData || !episodeInfo)
       return res.status(400).json({ message: "Incomplete data" });

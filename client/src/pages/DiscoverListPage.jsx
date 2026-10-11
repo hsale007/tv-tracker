@@ -9,7 +9,7 @@ export default function DiscoverListPage() {
   const discoverList = useDiscoverList(type, listName);
 
   if (discoverList.isLoading) return <LoadingSpinnerPage />;
-  // // // console.log(discoverList);
+  // // //
   if (discoverList.isError && discoverList.error?.status === 404)
     throw data(
       { message: discoverList.error.message || "List not found" },

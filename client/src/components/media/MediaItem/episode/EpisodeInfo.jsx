@@ -27,7 +27,6 @@ export default function EpisodeInfo({
     });
   };
 
-  console.log(isUnredactedSet);
   return (
     <MediaInfo>
       <MediaHeaderBlock

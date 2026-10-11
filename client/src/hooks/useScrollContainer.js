@@ -29,7 +29,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
         const isScrollable = elem.scrollWidth > elem.clientWidth;
         setScrollStatus((prev) => {
           if ((prev.left || prev.right) === isScrollable) return prev;
-          // // console.log("in here");
+          // //
           return { left: false, right: isScrollable };
         });
       });

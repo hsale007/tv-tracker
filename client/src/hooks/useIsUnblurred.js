@@ -2,7 +2,7 @@ import { useState } from "react";
 
 export default function useIsUnblurred() {
   const [isUnblurredSet, setIsUnblurredSet] = useState(new Set());
-  console.log(isUnblurredSet);
+
   const toggleBlur = (episodeId) => {
     setIsUnblurredSet((prevSet) => {
       const updatedSet = new Set(prevSet);

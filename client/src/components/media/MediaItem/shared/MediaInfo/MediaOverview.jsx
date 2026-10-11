@@ -5,7 +5,7 @@ export default function MediaOverview({
   setIsUnredacted,
 }) {
   if (!overview) return null;
-  console.log(hideOverview, isUnredacted);
+
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-content border-b-2 border-b-primary font-heading text-xl font-bold max-w-max tracking-wider">

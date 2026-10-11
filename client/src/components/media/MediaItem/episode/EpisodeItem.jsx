@@ -71,8 +71,8 @@ export default function EpisodeItem({
         mediaData={mediaData}
         season={parseInt(season)}
         slug={slug}
-        isUnblurred={(episodeId) => isUnblurred(episodeId)}
         hideSpoilers={hideSpoilers}
+        isUnblurred={(episodeId) => isUnblurred(episodeId)}
         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
       />
     </>

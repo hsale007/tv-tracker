@@ -31,10 +31,10 @@ export default function EpisodeListRow({
     (s) => s.seasonNumber === currSeason,
   );
   if (isCollapsed === null) return null;
-  // // console.log(hideSpoilers, isUnblurred);
+  // //
 
   return (
-    <section className="flex flex-col gap-2 group/row">
+    <section className="flex flex-col gap-2 group/row ml-3">
       <div className="flex gap-3 w-full items-center">
         <button
           onClick={toggleCollapsed}
@@ -85,7 +85,7 @@ export default function EpisodeListRow({
         <Link
           className={`${currSeason === season ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
-          to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${currSeason}`}
+          to={`/${mediaData.type}/${slug}/season/${currSeason}`}
         >
           <FaChevronCircleRight
             size={20}
