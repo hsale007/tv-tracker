@@ -5,8 +5,8 @@ export default function MediaPoster({
   type,
   title,
   hideSpoilers = false,
-  isBlurred = false,
-  setIsBlurred,
+  isUnblurred = false,
+  setIsUnblurred,
   id,
 }) {
   const aspectMap = {
@@ -39,7 +39,7 @@ export default function MediaPoster({
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
               alt={`Poster for ${title}`}
-              className={`w-full h-full rounded-2xl object-cover transition-all duration-300 ${hideSpoilers && isBlurred ? "blur-xl scale-105" : "scale-100"}`}
+              className={`w-full h-full rounded-2xl object-cover transition-all duration-300 ${hideSpoilers && !isUnblurred ? "blur-xl scale-105" : "scale-100"}`}
             />
           </figure>
           {hideSpoilers && (
@@ -48,10 +48,10 @@ export default function MediaPoster({
               title="Episode Image hidden to avoid spoilers"
               onClick={(e) => {
                 e.preventDefault();
-                if (id) setIsBlurred(id);
+                if (id) setIsUnblurred(id);
               }}
             >
-              {isBlurred ? "Reveal Image" : "Hide Image"}
+              {!isUnblurred ? "Reveal Image" : "Hide Image"}
             </button>
           )}
         </div>

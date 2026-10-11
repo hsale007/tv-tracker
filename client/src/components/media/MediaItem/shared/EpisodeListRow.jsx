@@ -15,8 +15,8 @@ export default function EpisodeListRow({
   mediaData,
   season,
   slug,
-  isBlurred,
-  setIsBlurred,
+  isUnblurred,
+  setIsUnblurred,
   hideSpoilers,
 }) {
   const headerRef = useRef(null);
@@ -31,7 +31,7 @@ export default function EpisodeListRow({
     (s) => s.seasonNumber === currSeason,
   );
   if (isCollapsed === null) return null;
-  // // console.log(hideSpoilers, isBlurred);
+  // // console.log(hideSpoilers, isUnblurred);
 
   return (
     <section className="flex flex-col gap-2 group/row">
@@ -110,12 +110,8 @@ export default function EpisodeListRow({
                     posterUrl={e.stillPath}
                     id={e.tmdbId}
                     type="episodeCard"
-                    isBlurred={
-                      typeof isBlurred === "object"
-                        ? isBlurred[e.tmdbId]
-                        : isBlurred
-                    }
-                    setIsBlurred={setIsBlurred}
+                    isUnblurred={isUnblurred(e.tmdbId)}
+                    setIsUnblurred={setIsUnblurred}
                     hideSpoilers={hideSpoilers}
                   />
                   <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">

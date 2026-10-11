@@ -3,10 +3,11 @@ import CastList from "../shared/CastList";
 import EpisodeInfo from "./EpisodeInfo";
 import EpisodeDetails from "./EpisodeDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
+import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 
 export default function EpisodeItem({
   mediaData,
@@ -19,15 +20,9 @@ export default function EpisodeItem({
   );
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
   const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
-  const [isBlurred, setIsBlurred] = useState(
-    seasonItems.episodes.reduce(
-      (acc, item) => ({
-        ...acc,
-        [item.tmdbId]: hideSpoilers,
-      }),
-      {},
-    ),
-  );
+
+  const { isUnblurred, toggleBlur } = useIsUnblurred();
+
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const episodeData = seasonItems.episodes.find(
     ({ episodeNumber }) => episodeNumber === parseInt(episode),
@@ -41,6 +36,7 @@ export default function EpisodeItem({
     if (!episode || !episodeData)
       navigate(`/show/${slug}/season/${season}/episode/1`);
   }, []);
+
   return (
     <>
       <div className="grid grid-cols-[auto_1fr] 2xl:grid-cols-[auto_1fr_1fr] gap-8 xl:gap-12 items-start">
@@ -50,14 +46,9 @@ export default function EpisodeItem({
             posterUrl={episodeData.stillPath}
             id={episodeData.tmdbId}
             type={"episode"}
+            isUnblurred={isUnblurred(episodeData.tmdbId)}
             hideSpoilers={hideSpoilers}
-            isBlurred={isBlurred[episodeData.tmdbId]}
-            setIsBlurred={() =>
-              setIsBlurred((prevBlurred) => ({
-                ...prevBlurred,
-                [episodeData.tmdbId]: !prevBlurred[episodeData.tmdbId],
-              }))
-            }
+            setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           />
         </div>
 
@@ -86,14 +77,9 @@ export default function EpisodeItem({
         mediaData={mediaData}
         season={parseInt(season)}
         slug={slug}
-        isBlurred={isBlurred}
+        isUnblurred={(episodeId) => isUnblurred(episodeId)}
         hideSpoilers={hideSpoilers}
-        setIsBlurred={(id) =>
-          setIsBlurred((prevBlurred) => ({
-            ...prevBlurred,
-            [id]: !prevBlurred[id],
-          }))
-        }
+        setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
       />
     </>
   );
