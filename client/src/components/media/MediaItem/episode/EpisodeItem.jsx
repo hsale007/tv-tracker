@@ -3,8 +3,7 @@ import CastList from "../shared/CastList";
 import EpisodeInfo from "./EpisodeInfo";
 import EpisodeDetails from "./EpisodeDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { useEffect } from "react";
-import { useNavigate } from "react-router";
+import { Navigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
@@ -15,27 +14,23 @@ export default function EpisodeItem({
   episode,
   userSettings,
 }) {
+  const { isUnblurred, toggleBlur } = useIsUnblurred();
+
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
   );
-  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
-  const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
-
-  const { isUnblurred, toggleBlur } = useIsUnblurred();
-
-  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const episodeData = seasonItems.episodes.find(
     ({ episodeNumber }) => episodeNumber === parseInt(episode),
   );
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!seasonItems) {
-      navigate(`/show/${slug}`);
-    }
 
-    if (!episode || !episodeData)
-      navigate(`/show/${slug}/season/${season}/episode/1`);
-  }, []);
+  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
+  const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
+
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+
+  if (!seasonItems) return <Navigate to={`/show/${slug}`} replace />;
+  if (!episode || !episodeData)
+    return <Navigate to={`/show/${slug}/season/${season}`} replace />;
 
   return (
     <>

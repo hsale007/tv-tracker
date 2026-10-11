@@ -94,6 +94,7 @@ export default function EpisodeListRow({
         </Link>
       </div>
       <HorizontalScrollableContainer
+        key={currSeason}
         isCollapsed={isCollapsed}
         data={seasonData}
         type={"episode"}

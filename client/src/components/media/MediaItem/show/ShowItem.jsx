@@ -2,8 +2,7 @@ import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { useEffect } from "react";
-import { useNavigate } from "react-router";
+import { Navigate } from "react-router";
 import MediaPoster from "../../shared/MediaPoster";
 import MediaContainer from "../shared/MediaContainer";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
@@ -15,15 +14,14 @@ export default function ShowItem({
   userSettings,
   season,
 }) {
-  const navigate = useNavigate();
+  const { toggleBlur, isUnblurred } = useIsUnblurred();
+
   const seasonData = mediaData.seasons?.find(
     ({ seasonNumber }) => seasonNumber === parseInt(season),
   );
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
-  const { toggleBlur, isUnblurred } = useIsUnblurred();
-  useEffect(() => {
-    if (!seasonData) navigate(`/show/${slug}`, { replace: true });
-  }, [season, mediaData, slug, navigate, seasonData]);
+
+  if (season && !seasonData) return <Navigate to={`/show/${slug}`} replace />;
 
   const posterUrl =
     seasonData && seasonData.posterPath
