@@ -7,6 +7,7 @@ import { Navigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
+import MediaContainer from "../shared/MediaContainer";
 
 export default function EpisodeItem({
   mediaData,
@@ -34,10 +35,9 @@ export default function EpisodeItem({
 
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr] 2xl:grid-cols-[auto_1fr_1fr] gap-8 xl:gap-12 items-start">
-        <div className="mt-10">
+      <MediaContainer>
+        <div className="mt-3">
           <MediaPoster
-            key={episodeData.tmdbId}
             posterUrl={episodeData.stillPath}
             id={episodeData.tmdbId}
             type={"episode"}
@@ -59,7 +59,7 @@ export default function EpisodeItem({
           hideOverview={hideOverview}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
-      </div>
+      </MediaContainer>
 
       <CastList
         cast={mergeAndDedupeCast([
