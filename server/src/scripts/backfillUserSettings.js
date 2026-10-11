@@ -8,7 +8,7 @@ async function main() {
     },
   });
 
-  console.log(`Found ${usersWithoutSettings.length} users without settings`);
+  // // //
 
   for (const user of usersWithoutSettings) {
     await prisma.userSettings.create({
@@ -18,7 +18,7 @@ async function main() {
       },
     });
   }
-  console.log("Backfill Complete");
+  // // //
 }
 
 main()

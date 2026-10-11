@@ -7,11 +7,11 @@ export default function TrailerButton({ trailer }) {
   return (
     <>
       <button
-        className="text-content cursor-pointer hover:text-primary"
+        className="hover:bg-white/20 p-3 rounded-xl text-content cursor-pointer"
         onClick={() => setIsOpen(true)}
         title={`Play ${trailer.type || "Trailer"}`}
       >
-        <GoVideo size={32} />
+        <GoVideo size={36} />
       </button>
       <TrailerModal
         isOpen={isOpen}

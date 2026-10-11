@@ -27,7 +27,7 @@ export default function CollectionListRow({ list, userLists, slug }) {
       >
         {list.listItems.map((item) => (
           <MediaCard
-            key={`${list.title}-${item.id}`}
+            key={`${list.title}-${item.tmdbId}`}
             item={item}
             userLists={userLists}
           />

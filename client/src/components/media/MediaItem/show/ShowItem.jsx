@@ -2,71 +2,58 @@ import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { useEffect, useState } from "react";
-import { replace, useNavigate } from "react-router";
-import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
+import { Navigate } from "react-router";
 import MediaPoster from "../../shared/MediaPoster";
+import MediaContainer from "../shared/MediaContainer";
+import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 
 export default function ShowItem({
   mediaData,
-  userLists,
+  mediaLists,
   slug,
   userSettings,
   season,
 }) {
-  const [seasonData, setSeasonData] = useState(null);
-  const navigate = useNavigate();
-  useEffect(() => {
-    let findSeason;
-    if (season) {
-      findSeason = mediaData.seasons.find(
-        ({ seasonNumber }) => seasonNumber === parseInt(season),
-      );
-    }
-    if (findSeason) setSeasonData(findSeason);
-    else {
-      setSeasonData(null);
-      navigate(`/show/${slug}`, { replace: true });
-    }
-  }, [season]);
+  const { toggleBlur, isUnblurred } = useIsUnblurred();
 
-  if (season && !seasonData) return <LoadingSpinnerPage />;
-  const posterData = {
-    id: mediaData.id,
-    title: mediaData.title,
-    posterPath:
-      seasonData && seasonData.posterPath
-        ? seasonData.posterPath
-        : mediaData.posterPath,
-  };
+  const seasonData = mediaData.seasons?.find(
+    ({ seasonNumber }) => seasonNumber === parseInt(season),
+  );
+  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
+
+  if (season && !seasonData) return <Navigate to={`/show/${slug}`} replace />;
+
+  const posterUrl =
+    seasonData && seasonData.posterPath
+      ? seasonData.posterPath
+      : mediaData.posterPath;
 
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
-        <div className={`w-show`}>
-          <MediaPoster
-            posterUrl={posterData.posterPath}
-            title={posterData.title}
-            id={posterData.id}
-            type={"show"}
-          />
-        </div>
-
+      <MediaContainer>
+        <MediaPoster
+          posterUrl={posterUrl}
+          title={mediaData.title}
+          id={mediaData.id}
+          type={"show"}
+        />
         <ShowInfo
           mediaData={mediaData}
-          userLists={userLists}
+          mediaLists={mediaLists}
           seasonData={seasonData}
           slug={slug}
         />
         <ShowDetails mediaData={mediaData} seasonData={seasonData} />
-      </div>
+      </MediaContainer>
 
       <CastList cast={mediaData.cast} slug={slug} />
       <EpisodeListRow
         mediaData={mediaData}
         slug={slug}
-        isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
-        season={seasonData ? seasonData.seasonNumber : 1}
+        season={seasonData?.seasonNumber}
+        isUnblurred={(episodeId) => isUnblurred(episodeId)}
+        hideSpoilers={hideSpoilers}
+        setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
       />
     </>
   );

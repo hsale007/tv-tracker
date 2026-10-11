@@ -1,4 +1,3 @@
-import { error } from "node:console";
 import {
   normalizeTMDBMediaCard,
   normalizeTMDBType,
@@ -185,10 +184,8 @@ async function getMediaItem(id, type) {
   }
 
   const data = await response.json();
-  // console.log(data.seasons);
+  // // //
   return {
-    id,
-    type,
     ...(finalType === "movie"
       ? normalizeTMDBMovieDetails([data], normalizeType(finalType))
       : finalType === "tv"
@@ -280,7 +277,7 @@ async function getList(key, page = 1) {
     errorStatus(response.status);
   }
   const data = await response.json();
-  // console.log(data);
+  // // // //
   return {
     title: endpoint.title,
     type: endpoint.type,

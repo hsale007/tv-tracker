@@ -1,40 +1,43 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import {
   getScrollPosition,
   saveScrollPosition,
 } from "../utils/scrollMemory.js";
 
 export default function useScrollContainer(scrollContainer, id, data) {
-  const [hasOverFlow, setHasOverFlow] = useState(false);
-  const [isScrollable, setIsScrollable] = useState({
+  const [scrollStatus, setScrollStatus] = useState({
     left: false,
     right: true,
   });
 
-  useEffect(() => {
-    if (!scrollContainer.current) return;
-    if (id)
-      setTimeout(() => {
-        const scrollPosition = getScrollPosition(id);
-        scrollRow(scrollPosition);
-        const container = scrollContainer.current;
-        setIsScrollable({
-          left: scrollPosition > 0,
-          right: container.scrollWidth > scrollPosition + container.clientWidth,
+  useLayoutEffect(() => {
+    const scrollElem = scrollContainer.current;
+    if (!scrollElem) return;
+    // reset scroll position to prev scroll position
+    if (id) {
+      const scrollPosition = getScrollPosition(id);
+      scrollRow(scrollPosition);
+      setScrollStatus({
+        left: scrollPosition > 0,
+        right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
+      });
+    } else resetScrollPosition();
+
+    const observer = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        const elem = entry.target;
+        const isScrollable = elem.scrollWidth > elem.clientWidth;
+        setScrollStatus((prev) => {
+          if ((prev.left || prev.right) === isScrollable) return prev;
+          // //
+          return { left: false, right: isScrollable };
         });
-      }, 300);
-    else resetScrollPosition();
-    const handleOverFlow = () => {
-      setHasOverFlow(
-        scrollContainer.current.scrollWidth >
-          scrollContainer.current.clientWidth,
-      );
-    };
-    handleOverFlow();
+      });
+    });
 
-    window.addEventListener("resize", handleOverFlow);
+    observer.observe(scrollElem);
 
-    return () => window.removeEventListener("resize", handleOverFlow);
+    return () => observer.disconnect();
   }, [data]);
 
   function scrollRight() {
@@ -51,7 +54,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
       );
     });
     scrollRow(nextCard.offsetLeft - container.scrollLeft);
-    setIsScrollable({
+    setScrollStatus({
       left: true,
       right:
         container.scrollWidth > nextCard.offsetLeft + container.clientWidth,
@@ -62,7 +65,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
     if (!scrollContainer?.current) return;
     const container = scrollContainer.current;
     scrollRow(-container.clientWidth);
-    setIsScrollable({
+    setScrollStatus({
       left: container.scrollLeft - container.clientWidth > 0,
       right: true,
     });
@@ -92,10 +95,9 @@ export default function useScrollContainer(scrollContainer, id, data) {
 
   return {
     handleScroll,
-    hasOverFlow,
     resetScrollPosition,
     scrollLeft,
     scrollRight,
-    isScrollable,
+    scrollStatus,
   };
 }

@@ -1,44 +1,38 @@
-import { useNavigate, useParams } from "react-router";
+import { Navigate, useParams } from "react-router";
 import { useMediaItem } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import MediaItemComponent from "../components/media/MediaItem/MediaItemComponent";
 import { generateSlug } from "../utils/generateSlug";
-import { useEffect } from "react";
+import useAuth from "../hooks/useAuth";
 
 export default function MediaItemPage() {
-  const { type, idSlug, season, episode } = useParams();
-  const navigate = useNavigate();
-  const parts = idSlug.split(/-(.+)/).filter(Boolean);
-  if (!parts || isNaN(parts[0]))
+  const { type, tmdbIdSlug, season, episode } = useParams();
+  const userAuth = useAuth();
+
+  const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
+
+  if (!parts || parts.length === 0 || isNaN(parts[0]))
     throw new Response("Not Found", { status: 404 });
-  const id = parts[0];
+  const tmdbId = parseInt(parts[0]);
+  const mediaItem = useMediaItem(type, tmdbId);
 
-  const mediaItem = useMediaItem(type, id);
-  useEffect(() => {
-    if (!mediaItem.data) return;
-    const badSlug =
-      parts.length !== 2 ||
-      idSlug !== generateSlug(mediaItem.data?.data.title, id);
-    if (badSlug || (type === "movie" && (season || episode)))
-      navigate(`/${type}/${generateSlug(mediaItem.data?.data.title, id)}`, {
-        replace: true,
-      });
-  }, [mediaItem.data]);
+  if (mediaItem.isLoading || userAuth.isLoading) return <LoadingSpinnerPage />;
 
-  if (mediaItem.isLoading) return <LoadingSpinnerPage />;
-
-  if (!mediaItem.isLoading && mediaItem.error)
+  if (!mediaItem.isLoading && (mediaItem.isError || !mediaItem.data?.data))
     throw new Response("Not Found", { status: 404 });
+
+  // generate proper slug if mistyped title but id + type exist
+  const slug = generateSlug(mediaItem.data?.data.title, tmdbId);
+  if (!slug) throw new Response("Not Found", { status: 404 });
+  const isBadSlug = parts.length !== 2 || tmdbIdSlug !== slug;
+  if (isBadSlug || (type === "movie" && (season || episode)))
+    return <Navigate to={`/${type}/${slug}`} replace />;
 
   return (
-    <>
-      {!mediaItem.isLoading && mediaItem.data && (
-        <MediaItemComponent
-          mediaData={mediaItem.data?.data}
-          season={season}
-          episode={episode}
-        />
-      )}
-    </>
+    <MediaItemComponent
+      mediaData={mediaItem.data.data}
+      season={season}
+      episode={episode}
+    />
   );
 }

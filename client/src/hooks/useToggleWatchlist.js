@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toggleUserList } from "../api/toggleUserList";
-import { successToast } from "../helpers/toast";
+import { loginToast, successToast } from "../helpers/toast";
+import { useLocation } from "react-router";
 
-export default function useToggleWatchlist() {
+function useListItemToggle() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: toggleUserList,
     onSuccess: (data) => {
       const selectedItem = data?.data?.data[0];
       const method = data?.method;
-      console.log(selectedItem.listId);
       const updateList = (list) => {
         if (method === "POST") {
           successToast(`Added to ${list.title.toLowerCase()}`);
@@ -40,4 +40,25 @@ export default function useToggleWatchlist() {
   });
 
   return { mutate, isPending, error, isError };
+}
+
+export default function useListItemToggleHandler(loggedIn) {
+  const { isPending, mutate, isError, error } = useListItemToggle();
+  const location = useLocation();
+
+  const handleToggle = (type, tmdbId, inList, slug) => {
+    // //
+    if (!loggedIn) {
+      loginToast(location);
+      return null;
+    }
+    mutate({
+      type,
+      tmdbId,
+      inList,
+      slug,
+    });
+  };
+
+  return { handleToggle, isPending };
 }

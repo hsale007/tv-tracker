@@ -80,21 +80,21 @@ function useSearch(type, query) {
 }
 
 function useMediaItem(type, id) {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, isError } = useQuery({
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),
-    staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 1000 * 60 * 60 * 60 * 24,
     retry: (failureCount) => failureCount < 3,
   });
 
-  return { data, isLoading, error };
+  return { data, isLoading, error, isError };
 }
 
 function useCollectionList(id) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["collection", id],
     queryFn: () => collectionList(id),
-    staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 1000 * 60 * 60 * 60 * 24,
     retry: (failureCount) => failureCount < 3,
   });
 

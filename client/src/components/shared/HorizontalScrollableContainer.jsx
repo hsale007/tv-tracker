@@ -12,7 +12,7 @@ function HorizontalScrollableContainer({
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
 
-  const { hasOverFlow, handleScroll, scrollLeft, scrollRight, isScrollable } =
+  const { handleScroll, scrollLeft, scrollRight, scrollStatus } =
     useScrollContainer(scrollContainer, id, data);
 
   const SIZE_CONFIG = {
@@ -29,7 +29,7 @@ function HorizontalScrollableContainer({
       col: "auto-cols-(--history-width)",
     },
   };
-
+  const isScrollable = scrollStatus.left || scrollStatus.right;
   function handleScrollClick(scrollFunc) {
     if (isScrollingRef.current !== null) return;
     scrollFunc();
@@ -37,7 +37,6 @@ function HorizontalScrollableContainer({
       isScrollingRef.current = null;
     }, 300);
   }
-
   return (
     <div
       className={`flex w-full relative items-center gap-2 ease-in-out transition-[max-height, opacity] duration-500 mt-2 px-2
@@ -50,21 +49,21 @@ function HorizontalScrollableContainer({
       >
         {children}
       </div>
-      {hasOverFlow && (
+      {isScrollable && (
         <>
-          <div className="absolute -left-16 z-10">
+          <div className="absolute -left-13 z-10 group/button h-full flex items-center">
             <button
-              disabled={!isScrollable.left}
-              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              disabled={!scrollStatus.left}
+              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollLeft)}
             >
               <FaChevronLeft size={40} className="mb-7 text-content" />
             </button>
           </div>
-          <div className="absolute -right-16 z-10">
+          <div className="absolute -right-13 z-10 group/button h-full flex items-center">
             <button
-              disabled={!isScrollable.right}
-              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              disabled={!scrollStatus.right}
+              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollRight)}
             >
               <FaChevronRight size={40} className="mb-7 text-content" />

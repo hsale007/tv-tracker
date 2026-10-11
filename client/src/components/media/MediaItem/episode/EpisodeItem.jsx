@@ -3,10 +3,11 @@ import CastList from "../shared/CastList";
 import EpisodeInfo from "./EpisodeInfo";
 import EpisodeDetails from "./EpisodeDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { useEffect } from "react";
-import { useNavigate } from "react-router";
+import { Navigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
-import { mergeAndDedupe } from "../../../../utils/mergeAndDedupe";
+import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
+import useIsUnblurred from "../../../../hooks/useIsUnblurred";
+import MediaContainer from "../shared/MediaContainer";
 
 export default function EpisodeItem({
   mediaData,
@@ -14,56 +15,65 @@ export default function EpisodeItem({
   episode,
   userSettings,
 }) {
+  const { isUnblurred, toggleBlur } = useIsUnblurred();
+
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
   );
-  const slug = generateSlug(mediaData.title, mediaData.id);
   const episodeData = seasonItems.episodes.find(
     ({ episodeNumber }) => episodeNumber === parseInt(episode),
   );
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!seasonItems) {
-      navigate(`/show/${slug}`);
-    }
 
-    if (!episode || !episodeData)
-      navigate(`/show/${slug}/season/${season}/episode/1`);
-  }, []);
+  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
+  const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
+
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+
+  if (!seasonItems) return <Navigate to={`/show/${slug}`} replace />;
+  if (!episode || !episodeData)
+    return <Navigate to={`/show/${slug}/season/${season}`} replace />;
 
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr_auto] gap-10 max-w-[1550px]">
-        <div className={`w-episode my-auto`}>
+      <MediaContainer>
+        <div className="mt-3">
           <MediaPoster
             posterUrl={episodeData.stillPath}
-            id={episodeData.id}
+            id={episodeData.tmdbId}
             type={"episode"}
-            isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
+            isUnblurred={isUnblurred(episodeData.tmdbId)}
+            hideSpoilers={hideSpoilers}
+            setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           />
         </div>
         <EpisodeInfo
           episodeData={episodeData}
-          showLink={`${mediaData.type}/${slug}`}
+          slug={slug}
           mediaData={{
             title: mediaData.title,
             genres: mediaData.genres,
             ageRating: mediaData.ageRating,
+            seasons: mediaData.seasons,
           }}
-          isRedacted={userSettings?.spoilerSettings.hideEpisodeOverview}
+          hideOverview={hideOverview}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
-      </div>
+      </MediaContainer>
 
       <CastList
-        cast={mergeAndDedupe([...mediaData.cast, ...episodeData.guestStars])}
-        slug={`${mediaData.id}-${episodeData.id}`}
+        cast={mergeAndDedupeCast([
+          ...mediaData.cast,
+          ...episodeData.guestStars,
+        ])}
+        slug={`${mediaData.tmdbId}-${episodeData.tmdbId}`}
       />
       <EpisodeListRow
         mediaData={mediaData}
         season={parseInt(season)}
         slug={slug}
-        isBlured={userSettings?.spoilerSettings.hideEpisodeImage}
+        hideSpoilers={hideSpoilers}
+        isUnblurred={(episodeId) => isUnblurred(episodeId)}
+        setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
       />
     </>
   );

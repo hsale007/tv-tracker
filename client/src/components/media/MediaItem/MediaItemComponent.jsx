@@ -6,40 +6,42 @@ import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
 import { UserSettingsContext } from "../../../contexts/UserSettings";
+import { mediaLists } from "../../../utils/isInList";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
   const userLists = useUserLists();
   const { userSettings } = useContext(UserSettingsContext);
-
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-  const slug = generateSlug(mediaData.title, mediaData.id);
+
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+  const type = mediaData.type;
+  const inLists = mediaLists(userLists, mediaData.tmdbId, type);
+  //
+
+  // TODO: PROBABLY NOT NEEDED, REMOVE LATER
+  if (type !== "movie" && type !== "show" && type !== "episode")
+    throw new Response("Not Found", { status: 404 });
 
   return (
-    <div className="mx-10 px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
-      {mediaData.type === "movie" && (
-        <MovieItem
-          mediaData={mediaData}
-          userLists={userLists.data?.data}
-          slug={slug}
-        />
+    <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
+      {type === "movie" && (
+        <MovieItem mediaData={mediaData} mediaLists={inLists} />
       )}
-      {mediaData.type === "show" && season && episode && (
+      {type === "show" && season && episode && (
         <EpisodeItem
           mediaData={mediaData}
           season={season}
           episode={episode}
-          userLists={userLists.data?.data}
-          slug={slug}
           userSettings={userSettings}
         />
       )}
-      {mediaData.type === "show" && !episode && (
+      {type === "show" && !episode && (
         <ShowItem
           mediaData={mediaData}
-          userLists={userLists.data?.data}
           slug={slug}
           userSettings={userSettings}
           season={season}
+          mediaLists={inLists}
         />
       )}
     </div>

@@ -3,28 +3,31 @@ import MovieDetails from "./MovieDetails";
 import MovieInfo from "./MovieInfo";
 import CollectionList from "../shared/CollectionList";
 import MediaPoster from "../../shared/MediaPoster";
+import MediaContainer from "../shared/MediaContainer";
+import { generateSlug } from "../../../../utils/generateSlug";
 
-export default function MovieItem({ mediaData, userLists, slug }) {
+export default function MovieItem({ mediaData, mediaLists }) {
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+
   return (
     <>
-      <div className="grid grid-cols-[auto_1fr_auto] gap-10">
-        <div className={`w-movie`}>
-          <MediaPoster
-            posterUrl={mediaData.posterPath}
-            id={mediaData.id}
-            type={"movie"}
-            title={mediaData.title}
-          />
-        </div>
-        <MovieInfo mediaData={mediaData} userLists={userLists} />
+      <MediaContainer>
+        <MediaPoster
+          key={mediaData.tmdbId}
+          posterUrl={mediaData.posterPath}
+          type={"movie"}
+          title={mediaData.title}
+        />
+        <MovieInfo mediaData={mediaData} mediaLists={mediaLists} />
         <MovieDetails mediaData={mediaData} />
-      </div>
+      </MediaContainer>
 
       <CastList cast={mediaData.cast} slug={slug} />
+
       {mediaData.collection && (
         <CollectionList
           collection={mediaData.collection}
-          userLists={userLists}
+          mediaLists={mediaLists}
           slug={slug}
         />
       )}

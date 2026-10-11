@@ -1,105 +1,61 @@
-import { convertDate } from "../../../../utils/converters";
-import { useListStatus } from "../../../../hooks/useListStatus";
-import MediaItemIcons from "../shared/MediaItemicons";
-import useToggleWatchlist from "../../../../hooks/useToggleWatchlist";
+import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
 import { getTotalLength } from "../../../../utils/showInfo";
-import { loginToast } from "../../../../helpers/toast";
-import { Link, useLocation } from "react-router";
-import { IoArrowBack } from "react-icons/io5";
+import MediaInfo from "../shared/MediaInfo/MediaInfo";
+import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
+import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
+import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
+import MediaOverview from "../shared/MediaInfo/MediaOverview";
+import useListItemToggleHandler from "../../../../hooks/useToggleWatchlist";
 
-export default function ShowInfo({ mediaData, userLists, seasonData, slug }) {
-  const { listStatus, toggleList } = useListStatus(userLists, mediaData);
-  const { mutate } = useToggleWatchlist();
-  const location = useLocation();
+export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
+  const { handleToggle, isPending } = useListItemToggleHandler(
+    mediaLists !== null,
+  );
 
-  function handleToggleList(slug) {
-    if (!userLists) {
-      loginToast(location);
-      return;
-    }
-    toggleList(slug);
-    mutate({
-      type: mediaData.type,
-      mediaId: mediaData.id,
-      inList: listStatus[slug],
-      slug,
-    });
-  }
   const totalRuntime = getTotalLength(
     seasonData ? [seasonData] : mediaData.seasons,
   );
 
+  const runTimeLabel = seasonData
+    ? `Total time to watch S${seasonData.seasonNumber.toString().padStart(2, "0")} from start to finish`
+    : "Total time to watch the entire series from start to finish";
+
   const releaseDate = seasonData?.airDate || mediaData.releaseDate;
+  const creator = mediaData.createdBy.map((creator) => creator.name).join(", ");
 
   return (
-    <>
-      <div className="flex flex-col gap-10 mt-2 max-w-[750px]">
+    <MediaInfo>
+      <MediaHeaderBlock
+        title={mediaData.title}
+        releaseDate={releaseDate}
+        runtime={{ runtime: totalRuntime, label: runTimeLabel }}
+        genres={mediaData.genres}
+        ageRating={mediaData.ageRating}
+      >
         {seasonData && (
-          <div className="flex gap-3 items-center -mb-5 text-[0.9rem]">
-            <Link to={`/show/${slug}`}>
-              <div className="flex text-md gap-2 items-center font-heading text-content hover:text-primary">
-                <IoArrowBack className="" />
-                <p className="">{mediaData.title}</p>
-              </div>
-            </Link>
-            <span className="text-content font-heading">/</span>
-            <div className="flex gap-2 text-md text-content items-center font-heading">
-              <p>Season {seasonData.seasonNumber}</p>
-            </div>
-          </div>
-        )}
-        <div className="flex flex-col">
-          <div className="text-content font-heading text-3xl tracking-wider flex gap-3 ">
-            <h2 className="font-bold">
-              {mediaData.title}{" "}
-              {`${mediaData.releaseDate ? `(${new Date(mediaData.releaseDate).getFullYear()})` : ""}`}
-            </h2>
-          </div>
-          <div>
-            <p className="text-muted font-content text-[.92rem] -mb-5 flex gap-1 items-center">
-              {mediaData.ageRating} <span className="font-bold text-lg">·</span>
-              {convertDate(releaseDate)}
-              <span className="font-bold text-lg">·</span>
-              <span
-                title={`${seasonData ? `Total time to watch S${seasonData.seasonNumber.toString().padStart(2, "0")} from start to finish` : "Total time to watch the entire series from start to finish"}`}
-              >
-                {totalRuntime}
-              </span>
-              {mediaData.genres?.length > 0 && (
-                <>
-                  <span className="font-bold text-lg">·</span>
-                  {mediaData.genres[0].name}
-                </>
-              )}
-            </p>
-          </div>
-        </div>
-        <div>
-          <div className="flex gap-3">
-            <h3 className="text-primary font-heading text-lg font-bold">
-              Created By:
-            </h3>
-            <p className="text-content font-heading text-lg font-semibold">
-              {mediaData.createdBy.map((creator) => creator.name).join(", ")}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-3">
-          <h3 className="text-content border-b-2 border-b-primary font-heading text-lg font-bold max-w-max tracking-wider">
-            Overview
-          </h3>
-          <p className="text-content font-content text-md">
-            {seasonData?.overview || mediaData.overview}
-          </p>
-        </div>
-        <div className="mt-auto">
-          <MediaItemIcons
-            listStatus={listStatus}
-            handleToggleList={handleToggleList}
-            trailer={mediaData.trailer}
+          <MediaBreadcrumbs
+            slug={slug}
+            title={mediaData.title}
+            seasonNumber={seasonData.seasonNumber}
           />
-        </div>
-      </div>
-    </>
+        )}
+      </MediaHeaderBlock>
+      <MediaAttribution creator={creator} />
+      <MediaOverview overview={seasonData?.overview || mediaData.overview} />
+      <MediaItemActions
+        title={mediaData.title}
+        mediaLists={mediaLists}
+        trailer={mediaData.trailer}
+        mutatePending={isPending}
+        handleToggle={(listSlug) =>
+          handleToggle(
+            mediaData.type,
+            mediaData.tmdbId,
+            mediaLists?.has(listSlug),
+            listSlug,
+          )
+        }
+      />
+    </MediaInfo>
   );
 }

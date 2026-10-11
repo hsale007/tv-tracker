@@ -28,7 +28,7 @@ const filterList = (listItems) => {
 
 function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   if (!listItems) return [];
-  console.log(listItems);
+  // // //
   return filterList(
     listItems.map((item) => ({
       tmdbId: item.id,
@@ -250,7 +250,7 @@ const normalizeShowSeasons = (seasons, episodes) => {
               profilePath: profile_path,
             }),
           ),
-          id,
+          tmdbId: id,
           title: name,
           overview,
           runtime,

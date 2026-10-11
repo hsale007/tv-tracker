@@ -1,19 +1,21 @@
 import MediaCardActions from "./MediaCardActions.jsx";
 import { useState, useRef, useEffect } from "react";
-import { Link, useLocation } from "react-router";
-import useToggleWatchlist from "../../../hooks/useToggleWatchlist.js";
+import { Link } from "react-router";
 import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
-import { loginToast } from "../../../helpers/toast.jsx";
 import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
+import useListItemToggleHandler from "../../../hooks/useToggleWatchlist.js";
 
 export default function MediaCard({ item, mediaLists }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const tmdbId = item.tmdbId;
-  const { mutate, isPending } = useToggleWatchlist();
-  const location = useLocation();
+
+  const { handleToggle, isPending } = useListItemToggleHandler(
+    mediaLists !== null,
+  );
+
   useEffect(() => {
     if (!showTooltip) return;
 
@@ -23,19 +25,6 @@ export default function MediaCard({ item, mediaLists }) {
 
     return () => window.removeEventListener("scroll", handleScroll, true);
   }, [showTooltip]);
-
-  function handleToggleList(slug) {
-    if (!mediaLists) {
-      loginToast(location);
-      return;
-    }
-    mutate({
-      type: item.type,
-      mediaId: tmdbId,
-      inList: mediaLists.some((list) => list.slug === slug),
-      slug,
-    });
-  }
 
   return (
     <div
@@ -52,13 +41,20 @@ export default function MediaCard({ item, mediaLists }) {
             id={tmdbId}
             posterUrl={item.posterPath}
             title={item.title}
-            type={item.type}
+            type={"card"}
           />
         </Link>
 
         <MediaCardActions
-          handleToggleList={handleToggleList}
-          mediaLists={mediaLists || []}
+          handleToggle={(listSlug) =>
+            handleToggle(
+              item.type,
+              item.tmdbId,
+              mediaLists?.has(listSlug),
+              listSlug,
+            )
+          }
+          mediaLists={mediaLists}
           mutatePending={isPending}
         />
       </div>
