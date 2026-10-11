@@ -22,13 +22,13 @@ export default function SearchBar({
   }, [query, setSearchParams]);
 
   return (
-    <div className="flex items-center relative self-center w-full max-w-xl px-4">
-      <span className="absolute top-[50%] mt-[-4px] left-8">
-        <BsSearch fill="text-content" size={26} />
+    <div className="flex items-center relative max-w-xl ">
+      <span className="absolute top-[50%] translate-y-[-50%] left-3">
+        <BsSearch fill="text-content" size={22} />
       </span>
       <label htmlFor="query"></label>
       <input
-        className="w-full bg-white py-3 px-15 rounded-full mt-5 text-secondary font-content text-xl border-black border-2  
+        className="rounded-2xl w-full bg-white py-3 px-12 text-secondary font-content text-xl border-black border-2  
         focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
         type="text"
         name="query"

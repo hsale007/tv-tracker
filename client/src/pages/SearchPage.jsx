@@ -10,6 +10,8 @@ import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
 import useAuth from "../hooks/useAuth.js";
 import LoadingSpinnerPage from "./LoadingSpinnerPage.jsx";
+import SearchBarBlock from "../components/search/SearchBarBlock.jsx";
+import SearchFilter from "../components/search/SearchFilter.jsx";
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams({
@@ -42,11 +44,15 @@ export default function SearchPage() {
   // // //
   return (
     <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
-      <SearchBar
-        searchParams={searchParams}
-        setSearchParams={setSearchParams}
-        isLoading={searchResults.isLoading}
-      />
+      <SearchBarBlock>
+        <SearchFilter />
+        <SearchBar
+          searchParams={searchParams}
+          setSearchParams={setSearchParams}
+          isLoading={searchResults.isLoading}
+        />
+      </SearchBarBlock>
+
       {searchParams.get("query") === "" && !trendingSearches.isLoading && (
         <>
           <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
