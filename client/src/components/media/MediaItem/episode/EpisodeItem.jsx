@@ -46,7 +46,6 @@ export default function EpisodeItem({
             setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           />
         </div>
-
         <EpisodeInfo
           episodeData={episodeData}
           slug={slug}

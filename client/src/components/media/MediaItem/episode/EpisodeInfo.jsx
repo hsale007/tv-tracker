@@ -12,23 +12,22 @@ export default function EpisodeInfo({
   slug,
   hideOverview,
 }) {
-  const seasonItems = mediaData.seasons?.find(
-    (curr) => curr.seasonNumber === parseInt(episodeData.seasonNumber),
-  );
+  const episodeId = episodeData.tmdbId;
   const director = episodeData.crew
     .filter((crew) => crew.job.toLowerCase() === "director")
     .map((director) => director.name)
     .join(", ");
-  const [isRedacted, setIsRedacted] = useState(
-    seasonItems.episodes.reduce(
-      (acc, item) => ({
-        ...acc,
-        [item.tmdbId]: hideOverview,
-      }),
-      {},
-    ),
-  );
-  // // console.log(isRedacted);
+  const [isUnredactedSet, setIsUnredactedSet] = useState(new Set());
+  const toggleUnredacted = (state) => {
+    setIsUnredactedSet((prevSet) => {
+      const updatedSet = new Set(prevSet);
+      if (state) updatedSet.add(episodeId);
+      else updatedSet.delete(episodeId);
+      return updatedSet;
+    });
+  };
+
+  console.log(isUnredactedSet);
   return (
     <MediaInfo>
       <MediaHeaderBlock
@@ -51,15 +50,9 @@ export default function EpisodeInfo({
       <MediaAttribution director={director} />
       <MediaOverview
         overview={episodeData.overview}
-        id={episodeData.tmdbId}
         hideOverview={hideOverview}
-        isRedacted={isRedacted[episodeData.tmdbId]}
-        setIsRedacted={(id, state) =>
-          setIsRedacted((prevRedacted) => ({
-            ...prevRedacted,
-            [id]: state,
-          }))
-        }
+        isUnredacted={isUnredactedSet.has(episodeId)}
+        setIsUnredacted={(state) => toggleUnredacted(state)}
       />
       {/* <div className="mt-auto">
           <MediaItemActions
