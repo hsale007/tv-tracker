@@ -1,7 +1,7 @@
 import SearchBar from "../components/search/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import { errorToast } from "../helpers/toast.jsx";
@@ -18,17 +18,25 @@ export default function SearchPage() {
     type: "media",
     query: "",
   });
-  const [typeFilter, setTypeFilter] = useState("media");
+
+  const type = searchParams.get("type");
+
+  if (type !== "media" && type !== "show" && type !== "movie")
+    setSearchParams((prevParams) => {
+      const updatedParams = new URLSearchParams(prevParams);
+      updatedParams.set("type", "media");
+      return updatedParams;
+    });
 
   const userAuth = useAuth();
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const trendingSearches = useDiscoverList(
-    searchParams.get("type"),
+    type,
     "trending",
     "week",
     searchParams.get("query") === "",
   );
-  const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
+  const searchResults = useSearch(type, debouncedQuery);
 
   useEffect(() => {
     toast.dismiss();
@@ -78,12 +86,12 @@ export default function SearchPage() {
         break;
     }
   };
-  console.log(searchParams.get("type"));
+  console.log(type);
   return (
     <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
       <SearchBarBlock>
         <SearchFilter
-          typeFilter={searchParams.get("type")}
+          typeFilter={type}
           changeFilter={(filter) => changeFilter(filter)}
         />
         <SearchBar

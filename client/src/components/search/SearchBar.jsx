@@ -15,6 +15,15 @@ export default function SearchBar({
 }) {
   const [query, setQuery] = useState(searchParams.get("query"));
 
+  const placeHolderLabel =
+    searchParams.get("type") === "media"
+      ? "Search shows/movies"
+      : searchParams.get("type") === "show"
+        ? "Search shows"
+        : searchParams.get("type") === "movie"
+          ? "Search movies"
+          : "Search...";
+
   useEffect(() => {
     setSearchParams(
       (prevParams) => {
@@ -34,12 +43,12 @@ export default function SearchBar({
       <label htmlFor="query"></label>
       <input
         className="rounded-2xl w-full bg-surface py-2 px-10 text-content font-content text-lg border-[#4a393d] border-2  
-        focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
+        focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary placeholder:text-placeholder/70"
         type="text"
         name="query"
         id="query"
         value={query}
-        placeholder="Search movies/shows"
+        placeholder={placeHolderLabel}
         autoFocus
         onChange={(e) => setQuery(e.target.value)}
       />
