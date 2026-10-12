@@ -59,7 +59,7 @@ function useSearch(type, query) {
     isFetchingNextPage,
     hasNextPage,
   } = useInfiniteQuery({
-    queryKey: ["search", query],
+    queryKey: ["search", type, query],
     queryFn: ({ pageParam }) => search(type, query, pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) =>

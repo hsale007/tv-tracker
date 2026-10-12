@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import { errorToast } from "../helpers/toast.jsx";
-import { filterByType, sortByPopularity } from "../utils/filterLists.js";
+import { sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
 import useAuth from "../hooks/useAuth.js";
@@ -43,23 +43,45 @@ export default function SearchPage() {
       sortByPopularity(page.data.listItems),
     ) ?? [];
 
-  if (userAuth.isLoading || trendingSearches.isLoading)
+  if (
+    userAuth.isLoading ||
+    trendingSearches.isLoading ||
+    searchResults.isLoading
+  )
     return <LoadingSpinnerPage />;
 
   const changeFilter = (filter) => {
     switch (filter) {
       case "media":
         setTypeFilter("media");
+        setSearchParams((prevParams) => {
+          const newParams = new URLSearchParams(prevParams);
+          newParams.set("type", "media");
+          console.log(newParams);
+          return newParams;
+        });
         break;
       case "movie":
         setTypeFilter("movie");
+        setSearchParams((prevParams) => {
+          const newParams = new URLSearchParams(prevParams);
+          newParams.set("type", "movie");
+          console.log(newParams);
+          return newParams;
+        });
         break;
       case "show":
         setTypeFilter("show");
+        setSearchParams((prevParams) => {
+          const newParams = new URLSearchParams(prevParams);
+          newParams.set("type", "show");
+          console.log(newParams);
+          return newParams;
+        });
         break;
     }
   };
-  console.log(typeFilter, trendingItems);
+  // console.log(typeFilter, trendingItems);
   return (
     <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
       <SearchBarBlock>

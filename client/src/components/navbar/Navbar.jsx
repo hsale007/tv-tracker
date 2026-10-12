@@ -19,8 +19,8 @@ export default function Navbar() {
   }, [location.pathname]);
 
   return (
-    <header className="sticky z-50 top-0 bg-background text-content shadow-sm/15 px-10">
-      <div className="flex justify-around  mx-auto h-20 items-stretch">
+    <header className="sticky z-50 top-0 border-b border-[#2d2426] shadow-[0_4px_20px_rgba(0,0,0,0.4)] text-content shadow-sm/15 px-10">
+      <div className="flex justify-around mx-auto h-20 items-stretch">
         <Link to={"/"}>
           <div className="logo-section flex gap-3 items-center h-full">
             <PiTelevisionBold size={32} className="text-content" />
