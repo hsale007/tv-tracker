@@ -1,13 +1,25 @@
-export default function SearchFilter() {
+export default function SearchFilter({ typeFilter, changeFilter }) {
   return (
     <div className="flex justify-around  rounded-2xl py-1">
-      <button className="text-content font-content tracking-wider text-lg">
+      <button
+        disabled={typeFilter === "media"}
+        onClick={() => changeFilter("media")}
+        className="cursor-pointer text-content font-content tracking-wider text-lg"
+      >
         Media
       </button>
-      <button className="text-content font-content tracking-wider text-lg">
+      <button
+        disabled={typeFilter === "show"}
+        onClick={() => changeFilter("show")}
+        className="cursor-pointer text-content font-content tracking-wider text-lg"
+      >
         Shows
       </button>
-      <button className="text-content font-content tracking-wider text-lg">
+      <button
+        disabled={typeFilter === "movie"}
+        onClick={() => changeFilter("movie")}
+        className="cursor-pointer text-content font-content tracking-wider text-lg"
+      >
         Movies
       </button>
     </div>

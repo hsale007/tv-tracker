@@ -1,11 +1,11 @@
 import SearchBar from "../components/search/SearchBar";
 import { useSearchParams } from "react-router";
 import useDebounce from "../hooks/useDebounce.js";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
 import { errorToast } from "../helpers/toast.jsx";
-import { sortByPopularity } from "../utils/filterLists.js";
+import { filterByType, sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
 import useAuth from "../hooks/useAuth.js";
@@ -18,6 +18,8 @@ export default function SearchPage() {
     type: "multi",
     query: "",
   });
+  const [typeFilter, setTypeFilter] = useState("media");
+
   const userAuth = useAuth();
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const trendingSearches = useDiscoverList(
@@ -41,11 +43,28 @@ export default function SearchPage() {
     ) ?? [];
 
   if (userAuth.isLoading) return <LoadingSpinnerPage />;
-  // // //
+
+  const changeFilter = (filter) => {
+    switch (filter) {
+      case "media":
+        setTypeFilter("media");
+        break;
+      case "movie":
+        setTypeFilter("movie");
+        break;
+      case "show":
+        setTypeFilter("show");
+        break;
+    }
+  };
+  console.log(typeFilter, trendingItems);
   return (
     <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
       <SearchBarBlock>
-        <SearchFilter />
+        <SearchFilter
+          typeFilter={typeFilter}
+          changeFilter={(filter) => changeFilter(filter)}
+        />
         <SearchBar
           searchParams={searchParams}
           setSearchParams={setSearchParams}
@@ -60,7 +79,7 @@ export default function SearchPage() {
           </h2>
           <MultiPageListItems
             listData={{
-              listItems: removeDuplicates(trendingItems),
+              listItems: filterByType(typeFilter, trendingItems),
               isLoading: trendingSearches.isLoading,
               fetchNextPage: trendingSearches.fetchNextPage,
               hasNextPage: trendingSearches.hasNextPage,
