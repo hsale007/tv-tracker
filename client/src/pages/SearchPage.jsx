@@ -15,7 +15,7 @@ import SearchFilter from "../components/search/SearchFilter.jsx";
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams({
-    type: "multi",
+    type: "media",
     query: "",
   });
   const [typeFilter, setTypeFilter] = useState("media");
@@ -23,7 +23,7 @@ export default function SearchPage() {
   const userAuth = useAuth();
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const trendingSearches = useDiscoverList(
-    typeFilter,
+    searchParams.get("type"),
     "trending",
     "week",
     searchParams.get("query") === "",
@@ -53,7 +53,6 @@ export default function SearchPage() {
   const changeFilter = (filter) => {
     switch (filter) {
       case "media":
-        setTypeFilter("media");
         setSearchParams((prevParams) => {
           const newParams = new URLSearchParams(prevParams);
           newParams.set("type", "media");
@@ -62,7 +61,6 @@ export default function SearchPage() {
         });
         break;
       case "movie":
-        setTypeFilter("movie");
         setSearchParams((prevParams) => {
           const newParams = new URLSearchParams(prevParams);
           newParams.set("type", "movie");
@@ -71,7 +69,6 @@ export default function SearchPage() {
         });
         break;
       case "show":
-        setTypeFilter("show");
         setSearchParams((prevParams) => {
           const newParams = new URLSearchParams(prevParams);
           newParams.set("type", "show");
@@ -81,12 +78,12 @@ export default function SearchPage() {
         break;
     }
   };
-  // console.log(typeFilter, trendingItems);
+  console.log(searchParams.get("type"));
   return (
     <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
       <SearchBarBlock>
         <SearchFilter
-          typeFilter={typeFilter}
+          typeFilter={searchParams.get("type")}
           changeFilter={(filter) => changeFilter(filter)}
         />
         <SearchBar

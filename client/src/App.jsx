@@ -15,7 +15,7 @@ function App() {
 
   return (
     <>
-      <div className="relative flex flex-col min-h-screen bg-[#1c1617] app">
+      <div className="relative flex flex-col min-h-screen bg-background app">
         <Toaster position="bottom-right" reverseOrder={false} />
         <Navbar />
         <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">

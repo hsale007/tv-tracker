@@ -33,7 +33,7 @@ export default function SearchBar({
       </span>
       <label htmlFor="query"></label>
       <input
-        className="rounded-2xl w-full bg-[#121212] py-2 px-10 text-content font-content text-lg border-[#404040]/30 border-2  
+        className="rounded-2xl w-full bg-surface py-2 px-10 text-content font-content text-lg border-[#4a393d] border-2  
         focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
         type="text"
         name="query"
