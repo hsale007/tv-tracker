@@ -23,8 +23,9 @@ export default function SearchPage() {
   const userAuth = useAuth();
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
   const trendingSearches = useDiscoverList(
-    "search",
+    typeFilter,
     "trending",
+    "week",
     searchParams.get("query") === "",
   );
   const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
@@ -42,7 +43,8 @@ export default function SearchPage() {
       sortByPopularity(page.data.listItems),
     ) ?? [];
 
-  if (userAuth.isLoading) return <LoadingSpinnerPage />;
+  if (userAuth.isLoading || trendingSearches.isLoading)
+    return <LoadingSpinnerPage />;
 
   const changeFilter = (filter) => {
     switch (filter) {
@@ -79,7 +81,7 @@ export default function SearchPage() {
           </h2>
           <MultiPageListItems
             listData={{
-              listItems: filterByType(typeFilter, trendingItems),
+              listItems: removeDuplicates(trendingItems),
               isLoading: trendingSearches.isLoading,
               fetchNextPage: trendingSearches.fetchNextPage,
               hasNextPage: trendingSearches.hasNextPage,

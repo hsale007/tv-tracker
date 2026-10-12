@@ -28,7 +28,7 @@ async function getLists(req, res) {
 }
 
 async function getList(req, res) {
-  const { type, list } = req.params;
+  const { type, list, time } = req.params;
   const key =
     list +
     "_" +
@@ -36,7 +36,9 @@ async function getList(req, res) {
       ? "movies"
       : type === "show" || type === "tv"
         ? "shows"
-        : type);
+        : type) +
+    (time ? `_${time}` : "");
+  console.log(key);
   const page =
     req.query.page && !isNaN(req.query.page) ? parseInt(req.query.page) : 1;
   try {

@@ -57,11 +57,23 @@ const discoveryEndpoints = {
   },
 };
 
-const searchEndpoint = {
-  trending_search: {
+const topSearchEndpoints = {
+  trending_media_week: {
     endpoint: "trending/all/week",
     title: "Trending Searches",
     type: "multi",
+    slug: "search/trending",
+  },
+  trending_movies_week: {
+    endpoint: "trending/movie/week",
+    title: "Trending Searches",
+    type: "movie",
+    slug: "search/trending",
+  },
+  trending_shows_week: {
+    endpoint: "trending/tv/week",
+    title: "Trending Searches",
+    type: "tv",
     slug: "search/trending",
   },
 };
@@ -255,7 +267,7 @@ async function getLists() {
 }
 
 async function getList(key, page = 1) {
-  const endpoint = discoveryEndpoints[key] || searchEndpoint[key];
+  const endpoint = discoveryEndpoints[key] || topSearchEndpoints[key];
   if (!endpoint) {
     const error = new Error("Could not find this list");
     error.status = 404;
