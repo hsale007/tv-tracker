@@ -15,19 +15,16 @@ import SearchFilter from "../components/search/SearchFilter.jsx";
 import LoadingSpinner from "../components/LoadingSpinner.jsx";
 
 export default function SearchPage() {
-  const [searchParams, setSearchParams] = useSearchParams({
-    type: "media",
-    query: "",
-  });
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const type = searchParams.get("type");
 
-  if (type !== "media" && type !== "show" && type !== "movie")
-    setSearchParams((prevParams) => {
-      const updatedParams = new URLSearchParams(prevParams);
-      updatedParams.set("type", "media");
-      return updatedParams;
-    });
+  // if (type !== "media" && type !== "show" && type !== "movie")
+  //   setSearchParams((prevParams) => {
+  //     const updatedParams = new URLSearchParams(prevParams);
+  //     updatedParams.set("type", "media");
+  //     return updatedParams;
+  //   });
 
   const userAuth = useAuth();
   const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
@@ -82,9 +79,9 @@ export default function SearchPage() {
         break;
     }
   };
-  console.log(type);
+
   return (
-    <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
+    <div className="flex flex-col gap-10 w-full max-w-list-page mt-3 justify-center">
       <SearchBarBlock>
         <SearchFilter
           typeFilter={type}
@@ -99,7 +96,9 @@ export default function SearchPage() {
 
       {searchParams.get("query") === "" &&
         (trendingSearches.isLoading ? (
-          <LoadingSpinner />
+          <div className="self-center">
+            <LoadingSpinner />
+          </div>
         ) : (
           <>
             <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
