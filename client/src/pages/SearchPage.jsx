@@ -12,6 +12,7 @@ import useAuth from "../hooks/useAuth.js";
 import LoadingSpinnerPage from "./LoadingSpinnerPage.jsx";
 import SearchBarBlock from "../components/search/SearchBarBlock.jsx";
 import SearchFilter from "../components/search/SearchFilter.jsx";
+import LoadingSpinner from "../components/LoadingSpinner.jsx";
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams({
@@ -51,12 +52,7 @@ export default function SearchPage() {
       sortByPopularity(page.data.listItems),
     ) ?? [];
 
-  if (
-    userAuth.isLoading ||
-    trendingSearches.isLoading ||
-    searchResults.isLoading
-  )
-    return <LoadingSpinnerPage />;
+  if (userAuth.isLoading) return <LoadingSpinnerPage />;
 
   const changeFilter = (filter) => {
     switch (filter) {
@@ -101,22 +97,25 @@ export default function SearchPage() {
         />
       </SearchBarBlock>
 
-      {searchParams.get("query") === "" && !trendingSearches.isLoading && (
-        <>
-          <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
-            {trendingSearches.data?.pages[0].data.title}
-          </h2>
-          <MultiPageListItems
-            listData={{
-              listItems: removeDuplicates(trendingItems),
-              isLoading: trendingSearches.isLoading,
-              fetchNextPage: trendingSearches.fetchNextPage,
-              hasNextPage: trendingSearches.hasNextPage,
-              isFetchingNextPage: trendingSearches.isFetchingNextPage,
-            }}
-          />
-        </>
-      )}
+      {searchParams.get("query") === "" &&
+        (trendingSearches.isLoading ? (
+          <LoadingSpinner />
+        ) : (
+          <>
+            <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
+              {trendingSearches.data?.pages[0].data.title}
+            </h2>
+            <MultiPageListItems
+              listData={{
+                listItems: removeDuplicates(trendingItems),
+                isLoading: trendingSearches.isLoading,
+                fetchNextPage: trendingSearches.fetchNextPage,
+                hasNextPage: trendingSearches.hasNextPage,
+                isFetchingNextPage: trendingSearches.isFetchingNextPage,
+              }}
+            />
+          </>
+        ))}
 
       {searchParams.get("query") !== "" && !searchResults.isLoading && (
         <MultiPageListItems

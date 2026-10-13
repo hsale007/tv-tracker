@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
 import LoadingSpinner from "../LoadingSpinner";
-import { BsSearch } from "react-icons/bs";
-import { FaSearch } from "react-icons/fa";
-import { TbSearch } from "react-icons/tb";
-import { GrSearch } from "react-icons/gr";
 import { BiSearch } from "react-icons/bi";
 
 import { MdClose } from "react-icons/md";
@@ -36,14 +32,17 @@ export default function SearchBar({
   }, [query, setSearchParams]);
 
   return (
-    <div className="flex items-center relative">
+    <div className="group flex items-center relative w-full">
       <span className="absolute top-[50%] translate-y-[-50%] left-3">
-        <BiSearch fill="white" className="text-white" size={22} />
+        <BiSearch
+          className="text-white group-focus-within:text-primary transition-colors duration-150"
+          size={22}
+        />
       </span>
       <label htmlFor="query"></label>
       <input
-        className="rounded-2xl w-full bg-surface py-2 px-10 text-content font-content text-lg border-[#4a393d] border-2  
-        focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary placeholder:text-placeholder/70"
+        className="rounded-2xl w-full bg-surface py-2 px-10 text-content font-content text-lg border-[#4a393d] border-t-2
+        focus:outline-3 transition-colors duration-150 focus:-outline-offset-2 focus:outline-solid focus:outline-primary placeholder:text-placeholder/70"
         type="text"
         name="query"
         id="query"
@@ -54,7 +53,7 @@ export default function SearchBar({
       />
       {isLoading && (
         <span className="absolute top-[50%] translate-y-[-50%] right-10">
-          <LoadingSpinner color="black" size={24} />
+          <LoadingSpinner className="text-content" size={24} />
         </span>
       )}
 
