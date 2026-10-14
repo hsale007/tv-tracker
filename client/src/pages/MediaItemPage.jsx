@@ -8,7 +8,7 @@ import useAuth from "../hooks/useAuth";
 export default function MediaItemPage() {
   const { type, tmdbIdSlug, season, episode } = useParams();
   const userAuth = useAuth();
-
+  console.log(type, tmdbIdSlug, season, episode);
   const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
 
   if (!parts || parts.length === 0 || isNaN(parts[0]))

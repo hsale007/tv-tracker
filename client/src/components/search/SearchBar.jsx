@@ -19,7 +19,6 @@ export default function SearchBar({
           : "Search...";
 
   const handleQueryChange = (newQuery) => {
-    console.log(searchQuery);
     setSearchParams(
       (prevParams) => {
         const nextParams = new URLSearchParams(prevParams);
@@ -61,7 +60,7 @@ export default function SearchBar({
         </span>
       )}
 
-      {!isLoading && searchQuery !== "" && (
+      {!isLoading && searchQuery && searchQuery !== "" && (
         <button
           className="absolute top-[50%] translate-y-[-50%] right-2 cursor-pointer"
           onClick={() => handleQueryChange("")}

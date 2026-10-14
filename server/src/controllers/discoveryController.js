@@ -28,6 +28,7 @@ async function getLists(req, res) {
 }
 
 async function getList(req, res) {
+  console.log("in route getList");
   const { type, list, time } = req.params;
   const key =
     list +
@@ -58,8 +59,12 @@ async function getList(req, res) {
 
 async function getMediaItem(req, res) {
   const { id, type } = req.params;
-  if (!type || !id || isNaN(id))
+  console.log({ id, type });
+  if (!type || !id || isNaN(id)) {
     return res.status(400).json({ message: "Invalid Data Sent" });
+  }
+
+  console.log("in here");
 
   try {
     const mediaItemDetails = await getMediaItemFromTMDB(id, type);
@@ -84,6 +89,7 @@ async function getMediaItem(req, res) {
 }
 
 async function getCollectionList(req, res) {
+  console.log("in getCollection");
   const { id } = req.params;
   if (!id || isNaN(id))
     return res.status(400).json({ message: "Invalid Data Sent" });
