@@ -18,21 +18,15 @@ export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const type = searchParams.get("type");
-
-  // if (type !== "media" && type !== "show" && type !== "movie")
-  //   setSearchParams((prevParams) => {
-  //     const updatedParams = new URLSearchParams(prevParams);
-  //     updatedParams.set("type", "media");
-  //     return updatedParams;
-  //   });
-
+  const query = searchParams.get("query");
+  console.log(query);
   const userAuth = useAuth();
-  const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
+  const debouncedQuery = useDebounce(query || "", 300);
   const trendingSearches = useDiscoverList(
     type,
     "trending",
     "week",
-    searchParams.get("query") === "",
+    query === "" || query === null,
   );
   const searchResults = useSearch(type, debouncedQuery);
 
@@ -57,7 +51,6 @@ export default function SearchPage() {
         setSearchParams((prevParams) => {
           const newParams = new URLSearchParams(prevParams);
           newParams.set("type", "media");
-          console.log(newParams);
           return newParams;
         });
         break;
@@ -65,7 +58,6 @@ export default function SearchPage() {
         setSearchParams((prevParams) => {
           const newParams = new URLSearchParams(prevParams);
           newParams.set("type", "movie");
-          console.log(newParams);
           return newParams;
         });
         break;
@@ -73,7 +65,6 @@ export default function SearchPage() {
         setSearchParams((prevParams) => {
           const newParams = new URLSearchParams(prevParams);
           newParams.set("type", "show");
-          console.log(newParams);
           return newParams;
         });
         break;
@@ -88,15 +79,17 @@ export default function SearchPage() {
           changeFilter={(filter) => changeFilter(filter)}
         />
         <SearchBar
-          searchParams={searchParams}
+          searchParams={{ type, query }}
           setSearchParams={setSearchParams}
           isLoading={searchResults.isLoading}
+          debouncedQuery={debouncedQuery}
         />
       </SearchBarBlock>
 
-      {searchParams.get("query") === "" &&
+      {(query === "" || query === null) &&
         (trendingSearches.isLoading ? (
           <div className="self-center">
+            <span>test</span>
             <LoadingSpinner />
           </div>
         ) : (
@@ -116,7 +109,7 @@ export default function SearchPage() {
           </>
         ))}
 
-      {searchParams.get("query") !== "" && !searchResults.isLoading && (
+      {query !== "" && !searchResults.isLoading && (
         <MultiPageListItems
           listData={{
             listItems: removeDuplicates(searchItems),

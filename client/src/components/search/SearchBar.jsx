@@ -1,35 +1,39 @@
-import { useEffect, useState } from "react";
 import LoadingSpinner from "../LoadingSpinner";
 import { BiSearch } from "react-icons/bi";
-
 import { MdClose } from "react-icons/md";
 
 export default function SearchBar({
   isLoading,
   searchParams,
   setSearchParams,
+  debouncedQuery,
 }) {
-  const [query, setQuery] = useState(searchParams.get("query"));
-
+  const { type: searchType, query: searchQuery } = searchParams;
   const placeHolderLabel =
-    searchParams.get("type") === "media"
+    searchType === "media"
       ? "Search shows/movies"
-      : searchParams.get("type") === "show"
+      : searchType === "show"
         ? "Search shows"
-        : searchParams.get("type") === "movie"
+        : searchType === "movie"
           ? "Search movies"
           : "Search...";
 
-  useEffect(() => {
+  const handleQueryChange = (newQuery) => {
+    console.log(searchQuery);
     setSearchParams(
       (prevParams) => {
         const nextParams = new URLSearchParams(prevParams);
-        nextParams.set("query", query);
+        nextParams.set("query", newQuery);
         return nextParams;
       },
-      { replace: true },
+      {
+        replace:
+          searchQuery !== "" &&
+          searchQuery !== null &&
+          searchQuery !== debouncedQuery,
+      },
     );
-  }, [query, setSearchParams]);
+  };
 
   return (
     <div className="group flex items-center relative w-full">
@@ -46,10 +50,10 @@ export default function SearchBar({
         type="text"
         name="query"
         id="query"
-        value={query}
+        value={searchQuery || ""}
         placeholder={placeHolderLabel}
         autoFocus
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => handleQueryChange(e.target.value)}
       />
       {isLoading && (
         <span className="absolute top-[50%] translate-y-[-50%] right-10">
@@ -57,10 +61,10 @@ export default function SearchBar({
         </span>
       )}
 
-      {!isLoading && query !== "" && (
+      {!isLoading && searchQuery !== "" && (
         <button
-          className="absolute top-[50%] translate-y-[-50%] right-10 cursor-pointer"
-          onClick={() => setQuery("")}
+          className="absolute top-[50%] translate-y-[-50%] right-2 cursor-pointer"
+          onClick={() => handleQueryChange("")}
         >
           <MdClose color="red" size={32} />
         </button>

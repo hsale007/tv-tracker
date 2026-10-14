@@ -54,12 +54,13 @@ const router = createBrowserRouter([
         loader: ({ request }) => {
           const url = new URL(request.url);
           const type = url.searchParams.get("type");
-          const ALLOWED_TYPES = ["media", "movies", "shows"];
+          const ALLOWED_TYPES = ["media", "movie", "show"];
 
-          // if (type && !ALLOWED_TYPES.includes(type)) {
-          //   url.searchParams.set("type", "media");
-          //   return redirect(`${url.pathname}${url.search}`);
-          // }
+          if (!type || !ALLOWED_TYPES.includes(type)) {
+            url.searchParams.set("type", "media");
+            return redirect(`${url.pathname}${url.search}`);
+          }
+
           return null;
         },
       },

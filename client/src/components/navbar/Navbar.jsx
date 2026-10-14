@@ -31,7 +31,7 @@ export default function Navbar() {
           </div>
         </Link>
         <div className="flex gap-8 text-xl font-heading text-content">
-          <Link to={"/search?type=multi"}>
+          <Link to={"/search"}>
             <div className="flex flex-col gap-2 justify-center items-center h-full hover:text-primary">
               <FaSearch size={20} />
               <span>Search</span>
