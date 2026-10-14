@@ -10,20 +10,25 @@ import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
 import useAuth from "../hooks/useAuth.js";
 import LoadingSpinnerPage from "./LoadingSpinnerPage.jsx";
+import SearchBarBlock from "../components/search/SearchBarBlock.jsx";
+import SearchFilter from "../components/search/SearchFilter.jsx";
+import LoadingSpinner from "../components/LoadingSpinner.jsx";
 
 export default function SearchPage() {
-  const [searchParams, setSearchParams] = useSearchParams({
-    type: "multi",
-    query: "",
-  });
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const type = searchParams.get("type");
+  const query = searchParams.get("query");
+  console.log(query);
   const userAuth = useAuth();
-  const debouncedQuery = useDebounce(searchParams.get("query") || "", 300);
+  const debouncedQuery = useDebounce(query || "", 300);
   const trendingSearches = useDiscoverList(
-    "search",
+    type,
     "trending",
-    searchParams.get("query") === "",
+    "week",
+    query === "" || query === null,
   );
-  const searchResults = useSearch(searchParams.get("type"), debouncedQuery);
+  const searchResults = useSearch(type, debouncedQuery);
 
   useEffect(() => {
     toast.dismiss();
@@ -39,32 +44,72 @@ export default function SearchPage() {
     ) ?? [];
 
   if (userAuth.isLoading) return <LoadingSpinnerPage />;
-  // // //
-  return (
-    <div className="flex flex-col gap-10 w-full max-w-list-page mt-3">
-      <SearchBar
-        searchParams={searchParams}
-        setSearchParams={setSearchParams}
-        isLoading={searchResults.isLoading}
-      />
-      {searchParams.get("query") === "" && !trendingSearches.isLoading && (
-        <>
-          <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
-            {trendingSearches.data?.pages[0].data.title}
-          </h2>
-          <MultiPageListItems
-            listData={{
-              listItems: removeDuplicates(trendingItems),
-              isLoading: trendingSearches.isLoading,
-              fetchNextPage: trendingSearches.fetchNextPage,
-              hasNextPage: trendingSearches.hasNextPage,
-              isFetchingNextPage: trendingSearches.isFetchingNextPage,
-            }}
-          />
-        </>
-      )}
 
-      {searchParams.get("query") !== "" && !searchResults.isLoading && (
+  const changeFilter = (filter) => {
+    switch (filter) {
+      case "media":
+        setSearchParams((prevParams) => {
+          const newParams = new URLSearchParams(prevParams);
+          newParams.set("type", "media");
+          return newParams;
+        });
+        break;
+      case "movie":
+        setSearchParams((prevParams) => {
+          const newParams = new URLSearchParams(prevParams);
+          newParams.set("type", "movie");
+          return newParams;
+        });
+        break;
+      case "show":
+        setSearchParams((prevParams) => {
+          const newParams = new URLSearchParams(prevParams);
+          newParams.set("type", "show");
+          return newParams;
+        });
+        break;
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-10 w-full max-w-list-page mt-3 justify-center">
+      <SearchBarBlock>
+        <SearchFilter
+          typeFilter={type}
+          changeFilter={(filter) => changeFilter(filter)}
+        />
+        <SearchBar
+          searchParams={{ type, query }}
+          setSearchParams={setSearchParams}
+          isLoading={searchResults.isLoading}
+          debouncedQuery={debouncedQuery}
+        />
+      </SearchBarBlock>
+
+      {(query === "" || query === null) &&
+        (trendingSearches.isLoading ? (
+          <div className="self-center">
+            <span>test</span>
+            <LoadingSpinner />
+          </div>
+        ) : (
+          <>
+            <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
+              {trendingSearches.data?.pages[0].data.title}
+            </h2>
+            <MultiPageListItems
+              listData={{
+                listItems: removeDuplicates(trendingItems),
+                isLoading: trendingSearches.isLoading,
+                fetchNextPage: trendingSearches.fetchNextPage,
+                hasNextPage: trendingSearches.hasNextPage,
+                isFetchingNextPage: trendingSearches.isFetchingNextPage,
+              }}
+            />
+          </>
+        ))}
+
+      {query !== "" && !searchResults.isLoading && (
         <MultiPageListItems
           listData={{
             listItems: removeDuplicates(searchItems),

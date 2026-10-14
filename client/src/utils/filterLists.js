@@ -5,4 +5,9 @@ function sortByPopularity(listItems) {
   );
 }
 
-export { sortByPopularity };
+function filterByType(type, listItems) {
+  if (type === "media") return listItems;
+  else return listItems.filter((item) => item.type === type);
+}
+
+export { sortByPopularity, filterByType };

@@ -1,53 +1,69 @@
-import { useEffect, useState } from "react";
 import LoadingSpinner from "../LoadingSpinner";
-import { BsSearch } from "react-icons/bs";
+import { BiSearch } from "react-icons/bi";
 import { MdClose } from "react-icons/md";
 
 export default function SearchBar({
   isLoading,
   searchParams,
   setSearchParams,
+  debouncedQuery,
 }) {
-  const [query, setQuery] = useState(searchParams.get("query"));
+  const { type: searchType, query: searchQuery } = searchParams;
+  const placeHolderLabel =
+    searchType === "media"
+      ? "Search shows/movies"
+      : searchType === "show"
+        ? "Search shows"
+        : searchType === "movie"
+          ? "Search movies"
+          : "Search...";
 
-  useEffect(() => {
+  const handleQueryChange = (newQuery) => {
     setSearchParams(
       (prevParams) => {
         const nextParams = new URLSearchParams(prevParams);
-        nextParams.set("query", query);
+        nextParams.set("query", newQuery);
         return nextParams;
       },
-      { replace: true },
+      {
+        replace:
+          searchQuery !== "" &&
+          searchQuery !== null &&
+          searchQuery !== debouncedQuery,
+      },
     );
-  }, [query, setSearchParams]);
+  };
 
   return (
-    <div className="flex items-center relative self-center w-full max-w-xl px-4">
-      <span className="absolute top-[50%] mt-[-4px] left-8">
-        <BsSearch fill="text-content" size={26} />
+    <div className="group flex items-center relative w-full">
+      <span className="absolute top-[50%] translate-y-[-50%] left-3">
+        <BiSearch
+          className="text-white group-focus-within:text-primary transition-colors duration-150"
+          size={22}
+        />
       </span>
       <label htmlFor="query"></label>
       <input
-        className="w-full bg-white py-3 px-15 rounded-full mt-5 text-secondary font-content text-xl border-black border-2  
-        focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary"
+        className="rounded-2xl w-full bg-surface py-2 px-10 text-content font-content text-lg border-[#4a393d] border-t-2
+        focus:outline-3 transition-colors duration-150 focus:-outline-offset-2 focus:outline-solid focus:outline-primary placeholder:text-placeholder/70"
         type="text"
         name="query"
         id="query"
-        value={query}
-        placeholder="Search movies/shows"
+        value={searchQuery || ""}
+        placeholder={placeHolderLabel}
         autoFocus
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => handleQueryChange(e.target.value)}
       />
       {isLoading && (
-        <span className="absolute top-[50%] translate-y-[-50%] right-10 mt-2">
-          <LoadingSpinner color="black" size={24} />
+        <span className="absolute top-[50%] translate-y-[-50%] right-10">
+          <LoadingSpinner className="text-content" size={24} />
         </span>
       )}
 
-      {!isLoading && query !== "" && (
+      {!isLoading && searchQuery && searchQuery !== "" && (
         <button
-          className="absolute top-[50%] translate-y-[-50%] right-10 mt-2 cursor-pointer"
-          onClick={() => setQuery("")}
+          className="absolute top-[50%] translate-y-[-50%] right-2 cursor-pointer"
+          onClick={() => handleQueryChange("")}
         >
           <MdClose color="red" size={32} />
         </button>

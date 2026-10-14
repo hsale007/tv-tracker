@@ -18,7 +18,7 @@ function useDiscoverLists() {
   return { data, isLoading, error };
 }
 
-function useDiscoverList(type, listName, enabled = true) {
+function useDiscoverList(type, listName, time = "", enabled = true) {
   const {
     data,
     isLoading,
@@ -28,8 +28,8 @@ function useDiscoverList(type, listName, enabled = true) {
     isFetchingNextPage,
     hasNextPage,
   } = useInfiniteQuery({
-    queryKey: ["discover-lists", listName, type],
-    queryFn: ({ pageParam }) => discoverList(type, listName, pageParam),
+    queryKey: ["discover-lists", listName, type, time],
+    queryFn: ({ pageParam }) => discoverList(type, listName, time, pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) =>
       lastPage.data.hasMore ? allPages.length + 1 : undefined,
@@ -59,7 +59,7 @@ function useSearch(type, query) {
     isFetchingNextPage,
     hasNextPage,
   } = useInfiniteQuery({
-    queryKey: ["search", query],
+    queryKey: ["search", type, query],
     queryFn: ({ pageParam }) => search(type, query, pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) =>

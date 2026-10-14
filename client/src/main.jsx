@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, redirect, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import App from "./App.jsx";
@@ -51,6 +51,18 @@ const router = createBrowserRouter([
       {
         path: "/search",
         element: <SearchPage />,
+        loader: ({ request }) => {
+          const url = new URL(request.url);
+          const type = url.searchParams.get("type");
+          const ALLOWED_TYPES = ["media", "movie", "show"];
+
+          if (!type || !ALLOWED_TYPES.includes(type)) {
+            url.searchParams.set("type", "media");
+            return redirect(`${url.pathname}${url.search}`);
+          }
+
+          return null;
+        },
       },
       {
         path: "/discover/:type/:listName",

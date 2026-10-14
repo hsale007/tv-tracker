@@ -15,10 +15,10 @@ function App() {
 
   return (
     <>
-      <div className="flex flex-col min-h-screen bg-background app">
+      <div className="relative flex flex-col min-h-screen bg-background app">
         <Toaster position="bottom-right" reverseOrder={false} />
         <Navbar />
-        <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center">
+        <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">
           <Outlet />
         </main>
       </div>

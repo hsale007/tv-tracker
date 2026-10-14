@@ -5,8 +5,8 @@ async function discoverLists() {
   return getFromApi(url);
 }
 
-async function discoverList(type, listName, page = 1) {
-  const url = `/api/discovery/${type}/${listName}?page=${page}`;
+async function discoverList(type, listName, time, page = 1) {
+  const url = `/api/discovery/${type}/${listName}/${time}?page=${page}`;
   return getFromApi(url);
 }
 

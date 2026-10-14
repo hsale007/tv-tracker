@@ -12,7 +12,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   const userLists = useUserLists();
   const { userSettings } = useContext(UserSettingsContext);
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-
+  console.log(mediaData);
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
   const inLists = mediaLists(userLists, mediaData.tmdbId, type);

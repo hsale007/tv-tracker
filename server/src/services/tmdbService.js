@@ -57,11 +57,23 @@ const discoveryEndpoints = {
   },
 };
 
-const searchEndpoint = {
-  trending_search: {
+const topSearchEndpoints = {
+  trending_media_week: {
     endpoint: "trending/all/week",
     title: "Trending Searches",
     type: "multi",
+    slug: "search/trending",
+  },
+  trending_movies_week: {
+    endpoint: "trending/movie/week",
+    title: "Trending Searches",
+    type: "movie",
+    slug: "search/trending",
+  },
+  trending_shows_week: {
+    endpoint: "trending/tv/week",
+    title: "Trending Searches",
+    type: "tv",
     slug: "search/trending",
   },
 };
@@ -167,6 +179,7 @@ const getAllShowEpisodes = async (id, type, seasons) => {
 
 async function getMediaItem(id, type) {
   const finalType = normalizeTMDBType(type);
+  console.log(id, finalType);
   let response;
   try {
     // TMDB stores age ratings in content_ratings for shows and release_dates for movies
@@ -255,7 +268,7 @@ async function getLists() {
 }
 
 async function getList(key, page = 1) {
-  const endpoint = discoveryEndpoints[key] || searchEndpoint[key];
+  const endpoint = discoveryEndpoints[key] || topSearchEndpoints[key];
   if (!endpoint) {
     const error = new Error("Could not find this list");
     error.status = 404;
