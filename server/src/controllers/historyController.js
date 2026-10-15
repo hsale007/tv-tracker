@@ -63,9 +63,9 @@ async function getNextUp(req, res) {
 
     console.log(nextUpEpisodes);
 
-    res.json({
-      title: "Next Up",
-      data: nextUpEpisodes,
+    return res.status(200).json({
+      message: "Successfully retrived next up items",
+      data: { title: "Next Up", data: nextUpEpisodes },
     });
   } catch (error) {
     console.error(error);
