@@ -111,8 +111,6 @@ const handleMovie = async (res, userId, type, tmdbId) => {
       };
     });
 
-    console.log(results);
-
     res.status(201).json({
       message: "Successfully added media item to history",
       data: results,
@@ -125,33 +123,50 @@ const handleMovie = async (res, userId, type, tmdbId) => {
 
 const handleShow = async (res, userId, type, tmdbId, showData) => {
   try {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
-
     const mediaItem = await getMediaItem(tmdbId, type);
     if (!mediaItem || !showData)
       return res.status(400).json({ message: "Incomplete data" });
 
-    const tx = await prisma.$transaction(async (tx) => {
+    const results = await prisma.$transaction(async (tx) => {
       const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
-      const episodeInfo = showData.seasons.map((season) =>
-        season.episodes
-          .map((episode) => {
-            const { id, seasonNumber, episodeNumber, title } = episode;
-            if (!id || !seasonNumber || !episodeNumber)
-              throw new Error("Incomplete Data, Action Aborted");
-            return {
-              userHistoryId: userHistory.id,
-              episodeId: episode.id,
-              seasonNumber: episode.seasonNumber,
-              episodeNumber: episode.episodeNumber,
-              title,
-            };
-          })
-          .map((episode) => episode),
+      const episodeList = showData.seasons.flatMap((season) =>
+        season?.episodes.map((episode) => {
+          const { tmdbId, seasonNumber, episodeNumber, title } = episode;
+          if (!tmdbId || !seasonNumber || !episodeNumber)
+            throw new Error("Incomplete Data, Action Aborted");
+          return {
+            userHistoryId: userHistory.id,
+            episodeId: tmdbId,
+            seasonNumber: seasonNumber,
+            episodeNumber: episodeNumber,
+            title,
+          };
+        }),
       );
-      let watchItems = await tx.episodeWatch.createMany({
-        data: episodeInfo.flat(),
+
+      if (!episodeList)
+        throw new Error("Incomplete Episode List, Action Aborted");
+
+      const incomingIds = episodeList.map((e) => e.episodeId);
+
+      const existingWatchedItems = await tx.episodeWatch.findMany({
+        where: {
+          userHistoryId: userHistory.id,
+          episodeId: { in: incomingIds },
+        },
+      });
+
+      const existingIds = new Set(
+        existingWatchedItems.map((item) => item.episodeId),
+      );
+
+      const newEpisodeList = episodeList.filter(
+        (e) => !existingIds.has(e.episodeId),
+      );
+
+      const watchItems = await tx.episodeWatch.createMany({
+        data: newEpisodeList,
+        skipDuplicates: true,
       });
 
       return {
@@ -162,7 +177,7 @@ const handleShow = async (res, userId, type, tmdbId, showData) => {
 
     res.status(201).json({
       message: "Successfully added media item to history",
-      data: tx,
+      data: results,
     });
   } catch (error) {
     console.error(error);
@@ -171,10 +186,8 @@ const handleShow = async (res, userId, type, tmdbId, showData) => {
 };
 
 const addNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
-  console.log(seasonNo, episodeNo);
   const nextSeasonNo = userHistory?.nextEpisodeSeasonNumber;
   const nextEpisodeNo = userHistory?.nextEpisodeNumber;
-  console.log(nextSeasonNo, nextEpisodeNo);
   if (
     nextSeasonNo !== null &&
     nextEpisodeNo !== null &&
@@ -223,7 +236,6 @@ const handleEpisode = async (
 
     if (!mediaItem || !showData || !episodeInfo)
       return res.status(400).json({ message: "Incomplete data" });
-    console.log(mediaItem, episodeInfo);
 
     const results = await prisma.$transaction(async (tx) => {
       let userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
@@ -250,7 +262,6 @@ const handleEpisode = async (
         watchItems,
       };
     });
-    console.log({ ...results });
     res.status(201).json({
       message: "Successfully added media item to history",
       data: results,
