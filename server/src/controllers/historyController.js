@@ -5,7 +5,6 @@ import {
 } from "../services/tmdbService.js";
 import getMediaItem from "../utils/getMediaItem.js";
 import normalizeHistoryItems from "../utils/normalizeHistory.js";
-import { normalizeEpisodeInfo } from "../utils/normalizeMedia.js";
 
 async function getHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
@@ -32,6 +31,41 @@ async function getHistory(req, res) {
       data: {
         historyItems: normalizeHistoryItems(userHistory.history),
       },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+async function getNextUp(req, res) {
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
+  const { id: userId } = req.user;
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
+
+    const nextUpEpisodes = await prisma.userHistory.findMany({
+      where: {
+        userId: user.id,
+        nextEpisodeId: { not: null },
+        nextEpisodeTitle: { not: null },
+        nextEpisodeSeasonNumber: { not: null },
+        nextEpisodeNumber: { not: null },
+      },
+      include: {
+        media: true,
+      },
+      orderBy: {
+        updatedAt: "desc",
+      },
+    });
+
+    console.log(nextUpEpisodes);
+
+    res.json({
+      title: "Next Up",
+      data: nextUpEpisodes,
     });
   } catch (error) {
     console.error(error);
@@ -68,7 +102,7 @@ async function addToHistory(req, res) {
     return handleEpisode(
       res,
       userId,
-      tmdbId,
+      parseInt(tmdbId),
       parseInt(seasonNumber),
       parseInt(episodeNumber),
       showData,
@@ -295,4 +329,4 @@ const handleEpisode = async (
   }
 };
 
-export { getHistory, addToHistory };
+export { getHistory, addToHistory, getNextUp };
