@@ -4,7 +4,6 @@ import { generateSlug } from "../utils/generateSlug.js";
 import { normalizeType } from "../utils/normalizeMedia.js";
 
 export default async function getMediaItem(tmdbId, type) {
-  // //
   try {
     const foundMediaItem = await prisma.mediaItems.findUnique({
       where: {
@@ -20,7 +19,6 @@ export default async function getMediaItem(tmdbId, type) {
     if (!mediaData) throw new Error("Something wrong with media data");
 
     const {
-      id,
       title,
       type: finalType,
       releaseDate,

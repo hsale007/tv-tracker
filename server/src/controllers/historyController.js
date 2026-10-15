@@ -40,7 +40,7 @@ async function getHistory(req, res) {
 
 async function addToHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
-  const { id } = req.user;
+  const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
   const { episodeNumber, seasonNumber } = req.body || {};
   if (
@@ -50,18 +50,23 @@ async function addToHistory(req, res) {
   )
     return res.status(400).json({ message: "Incomplete data" });
 
-  if (type === "movie") return handleMovie(res, id, "movie", tmdbId);
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) return res.status(401).json({ message: "Unauthorized" });
+
+  if (type === "movie")
+    return handleMovie(res, userId, "movie", parseInt(tmdbId));
 
   let showData;
   if (type === "show" || type === "episode")
-    showData = await getMediaItemFromTmdb(tmdbId, "show");
+    showData = await getMediaItemFromTmdb(parseInt(tmdbId), "show");
 
-  if (type === "show") return handleShow(res, id, "show", tmdbId, showData);
+  if (type === "show")
+    return handleShow(res, userId, "show", parseInt(tmdbId), showData);
 
   if (type === "episode")
     return handleEpisode(
       res,
-      id,
+      userId,
       "episode",
       tmdbId,
       seasonNumber,
@@ -71,44 +76,28 @@ async function addToHistory(req, res) {
 }
 
 const handleAddToHistory = async (userId, mediaId, tx) => {
-  let userHistory = await tx.userHistory.findUnique({
+  const userHistory = await tx.userHistory.upsert({
     where: {
       userId_mediaId: {
         userId,
         mediaId,
       },
     },
-    include: {
-      media: true,
-    },
+    update: {},
+    create: { userId, mediaId },
+    include: { media: true },
   });
-
-  if (!userHistory)
-    userHistory = await tx.userHistory.create({
-      data: {
-        userId,
-        mediaId,
-      },
-      include: {
-        media: true,
-      },
-    });
 
   return userHistory;
 };
 
 const handleMovie = async (res, userId, type, tmdbId) => {
   try {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
-
     const mediaItem = await getMediaItem(tmdbId, type);
     if (!mediaItem) return res.status(400).json({ message: "Incomplete data" });
 
-    const tx = await prisma.$transaction(async (tx) => {
+    const results = await prisma.$transaction(async (tx) => {
       const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
-      // // //
-
       const watchItems = await tx.watchItem.create({
         data: {
           userHistoryId: userHistory.id,
@@ -122,9 +111,11 @@ const handleMovie = async (res, userId, type, tmdbId) => {
       };
     });
 
+    console.log(results);
+
     res.status(201).json({
       message: "Successfully added media item to history",
-      data: tx,
+      data: results,
     });
   } catch (error) {
     console.error(error);
