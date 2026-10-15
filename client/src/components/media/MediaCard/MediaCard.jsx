@@ -7,7 +7,7 @@ import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
 import useListItemToggleHandler from "../../../hooks/useToggleWatchlist.js";
 
-export default function MediaCard({ item, mediaLists }) {
+export default function MediaCard({ item, mediaLists, type = "card" }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const tmdbId = item.tmdbId;
@@ -39,9 +39,9 @@ export default function MediaCard({ item, mediaLists }) {
         <Link to={`/${item.type}/${generateSlug(item.title, tmdbId)}`}>
           <MediaPoster
             id={tmdbId}
-            posterUrl={item.posterPath}
+            posterUrl={type === "card" ? item.posterPath : item.backdropPath}
             title={item.title}
-            type={"card"}
+            type={type}
           />
         </Link>
 

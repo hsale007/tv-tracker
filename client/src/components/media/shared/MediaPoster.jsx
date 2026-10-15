@@ -22,7 +22,7 @@ export default function MediaPoster({
     episode: "w-[500px]",
     show: "w-[350px]",
     movie: "w-[350px]",
-    history: "w-[500px]",
+    history: "max-w-[500px]",
     placeHolderPortrait: "w-[350px]",
     placeHolderLandscape: "w-[500px]",
     card: "w-full",

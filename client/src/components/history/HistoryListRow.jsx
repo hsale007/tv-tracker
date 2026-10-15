@@ -31,18 +31,22 @@ export default function HistoryListRow({
           <EmptyUserList type={"history"} isCollapsed={isCollapsed} />
         ) : (
           <HorizontalScrollableContainer
+            key="history"
             isCollapsed={isCollapsed}
-            id={"history"}
             data={history}
-            type={"history"}
+            type={"episode"}
           >
-            {history.historyItems.map((item) => (
-              <MediaCard
-                key={`history-${item.id}`}
-                item={item}
-                userLists={userLists}
-              />
-            ))}
+            {history.historyItems.map((item) => {
+              console.log(item);
+              return (
+                <MediaCard
+                  key={`history-${item.id}`}
+                  item={item}
+                  userLists={userLists}
+                  type={"history"}
+                />
+              );
+            })}
           </HorizontalScrollableContainer>
         )}
       </div>
