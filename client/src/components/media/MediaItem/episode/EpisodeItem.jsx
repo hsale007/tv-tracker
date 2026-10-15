@@ -61,10 +61,7 @@ export default function EpisodeItem({
       </MediaContainer>
 
       <CastList
-        cast={mergeAndDedupeCast([
-          ...mediaData.cast,
-          ...episodeData.guestStars,
-        ])}
+        cast={[...mediaData.cast, ...episodeData.guestStars]}
         slug={`${mediaData.tmdbId}-${episodeData.tmdbId}`}
       />
       <EpisodeListRow

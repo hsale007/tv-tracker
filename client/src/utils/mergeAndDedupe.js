@@ -13,17 +13,11 @@ export function mergeAndDedupe(listA, listB) {
   return [...map.values()];
 }
 
-export function mergeAndDedupeCast(listA, listB) {
+export function mergeAndDedupeCast(list) {
   const map = new Map();
-  if (listA)
-    listA
-      .map((item) => [`${item.id}`, item])
-      .forEach(([key, value]) => map.set(key, value));
-
-  if (listB)
-    listB
-      .map((item) => [`${item.id}`, item])
-      .forEach(([key, value]) => map.set(key, value));
+  list
+    .map((item) => [`${item.id}`, item])
+    .forEach(([key, value]) => map.set(key, value));
 
   return [...map.values()];
 }

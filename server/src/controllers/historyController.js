@@ -5,6 +5,7 @@ import {
 } from "../services/tmdbService.js";
 import getMediaItem from "../utils/getMediaItem.js";
 import normalizeHistoryItems from "../utils/normalizeHistory.js";
+import { normalizeEpisodeInfo } from "../utils/normalizeMedia.js";
 
 async function getHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
@@ -67,10 +68,9 @@ async function addToHistory(req, res) {
     return handleEpisode(
       res,
       userId,
-      "episode",
       tmdbId,
-      seasonNumber,
-      episodeNumber,
+      parseInt(seasonNumber),
+      parseInt(episodeNumber),
       showData,
     );
 }
@@ -170,33 +170,70 @@ const handleShow = async (res, userId, type, tmdbId, showData) => {
   }
 };
 
+const addNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
+  console.log(seasonNo, episodeNo);
+  const nextSeasonNo = userHistory?.nextEpisodeSeasonNumber;
+  const nextEpisodeNo = userHistory?.nextEpisodeNumber;
+  console.log(nextSeasonNo, nextEpisodeNo);
+  if (
+    nextSeasonNo !== null &&
+    nextEpisodeNo !== null &&
+    (nextSeasonNo > seasonNo ||
+      (nextSeasonNo === seasonNo && nextEpisodeNo >= episodeNo))
+  )
+    return;
+
+  let nextEpisode =
+    seasons
+      .find((season) => season.seasonNumber === seasonNo)
+      ?.episodes.find((episode) => episode.episodeNumber === episodeNo + 1) ??
+    seasons.find((season) => season.seasonNumber === seasonNo + 1)?.episodes[0];
+  const { tmdbId, seasonNumber, episodeNumber, title } = nextEpisode;
+  try {
+    const updatedUserHistory = await tx.userHistory.update({
+      where: { id: userHistory.id },
+      data: {
+        nextEpisodeId: tmdbId ?? null,
+        nextEpisodeNumber: episodeNumber ?? null,
+        nextEpisodeSeasonNumber: seasonNumber ?? null,
+        nextEpisodeTitle: title ?? null,
+      },
+    });
+    return updatedUserHistory;
+  } catch (error) {
+    throw error;
+  }
+};
+
 const handleEpisode = async (
   res,
   userId,
-  type,
   tmdbId,
   seasonNumber,
   episodeNumber,
   showData,
 ) => {
-  // // //
   try {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
-
     const mediaItem = await getMediaItem(tmdbId, "show");
     const episodeInfo = await getEpisodeInfo(
       tmdbId,
       episodeNumber,
       seasonNumber,
     );
-    // // //
 
     if (!mediaItem || !showData || !episodeInfo)
       return res.status(400).json({ message: "Incomplete data" });
+    console.log(mediaItem, episodeInfo);
 
-    const tx = await prisma.$transaction(async (tx) => {
-      const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
+    const results = await prisma.$transaction(async (tx) => {
+      let userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
+      const updatedUserHistory = await addNextUp(
+        userHistory,
+        seasonNumber,
+        episodeNumber,
+        showData?.seasons,
+        tx,
+      );
       const watchItems = await tx.episodeWatch.create({
         data: {
           userHistoryId: userHistory.id,
@@ -207,16 +244,16 @@ const handleEpisode = async (
           stillPath: episodeInfo.stillPath,
         },
       });
-
+      if (updatedUserHistory) userHistory = updatedUserHistory;
       return {
         userHistory,
         watchItems,
       };
     });
-
+    console.log({ ...results });
     res.status(201).json({
       message: "Successfully added media item to history",
-      data: tx,
+      data: results,
     });
   } catch (error) {
     console.error(error);

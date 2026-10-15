@@ -4,6 +4,7 @@ import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import ListRowHeader from "../../../shared/ListRowHeader";
 import Tooltip from "../../../shared/Tooltip";
 import { useRef, useState } from "react";
+import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 
 export default function CastList({ cast, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(slug, "cast");
@@ -43,7 +44,7 @@ export default function CastList({ cast, slug }) {
         type={"cast"}
         data={cast}
       >
-        {cast.map((c, index) => (
+        {mergeAndDedupeCast(cast).map((c, index) => (
           <div
             key={`${c.id}-${c.job || c.character}`}
             className="flex flex-col gap-2"

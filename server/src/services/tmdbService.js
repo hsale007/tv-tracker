@@ -197,7 +197,6 @@ async function getMediaItem(id, type) {
   }
 
   const data = await response.json();
-  // // //
   return {
     ...(finalType === "movie"
       ? normalizeTMDBMovieDetails([data], normalizeType(finalType))
