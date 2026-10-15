@@ -128,7 +128,7 @@ const handleShow = async (res, userId, type, tmdbId, showData) => {
       return res.status(400).json({ message: "Incomplete data" });
 
     const results = await prisma.$transaction(async (tx) => {
-      const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
+      let userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
       const episodeList = showData.seasons.flatMap((season) =>
         season?.episodes.map((episode) => {
           const { tmdbId, seasonNumber, episodeNumber, title } = episode;
@@ -166,8 +166,31 @@ const handleShow = async (res, userId, type, tmdbId, showData) => {
 
       const watchItems = await tx.episodeWatch.createMany({
         data: newEpisodeList,
-        skipDuplicates: true,
       });
+
+      const {
+        nextEpisodeId,
+        nextEpisodeTitle,
+        nextEpisodeSeasonNumber,
+        nextEpisodeNumber,
+      } = userHistory;
+
+      if (
+        nextEpisodeId ||
+        nextEpisodeTitle ||
+        nextEpisodeSeasonNumber ||
+        nextEpisodeNumber
+      ) {
+        userHistory = await tx.userHistory.update({
+          where: { id: userHistory.id },
+          data: {
+            nextEpisodeId: null,
+            nextEpisodeTitle: null,
+            nextEpisodeSeasonNumber: null,
+            nextEpisodeNumber: null,
+          },
+        });
+      }
 
       return {
         userHistory,
