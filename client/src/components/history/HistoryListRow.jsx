@@ -18,7 +18,7 @@ export default function HistoryListRow({
   if (isCollapsed === null) return null;
 
   return (
-    <div className=" flex flex-col px-10 mx-auto mt-8 gap-5 ">
+    <div className="flex flex-col mx-auto mt-8 gap-5 max-w-list-rows w-full ">
       <div className="flex flex-col gap-2 group/row w-full px-15">
         <ListRowHeader
           title={"Recently Watched"}

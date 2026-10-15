@@ -18,12 +18,7 @@ export default function UserListsPage() {
       );
   }, [userLists.isLoading]);
 
-  if (
-    userLists.isLoading ||
-    !userLists.data ||
-    userHistory.isLoading ||
-    !userHistory.data
-  )
+  if (userLists.isLoading || userHistory.isLoading)
     return <LoadingSpinnerPage />;
 
   return (
