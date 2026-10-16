@@ -262,7 +262,7 @@ const addShowToHistory = async (res, userId, userWatchlist, tmdbId) => {
   }
 };
 
-const addNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
+const updateNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
   const nextSeasonNo = userHistory?.nextEpisodeSeasonNumber;
   const nextEpisodeNo = userHistory?.nextEpisodeNumber;
   if (
@@ -316,7 +316,7 @@ const handleEpisode = async (
 
     const results = await prisma.$transaction(async (tx) => {
       let userHistory = await addHistoryItem(userId, mediaItem.id, tx);
-      const updatedUserHistory = await addNextUp(
+      const updatedUserHistory = await updateNextUp(
         userHistory,
         seasonNumber,
         episodeNumber,
