@@ -5,7 +5,16 @@ const router = express.Router();
 
 router.get("/", authMiddleware, historyController.getHistory);
 router.get("/next-up", authMiddleware, historyController.getNextUp);
-router.post("/:type/:tmdbId", authMiddleware, historyController.addToHistory);
+router.post(
+  "/:type/:tmdbId",
+  authMiddleware,
+  historyController.addMediaToHistory,
+);
+router.post(
+  "/:type/show/:tmdbId/season/:seasonNo/episode/:epiosdeNo",
+  authMiddleware,
+  historyController.addEpisodeToHistory,
+);
 router.delete(
   "/:type/:tmdbId",
   authMiddleware,

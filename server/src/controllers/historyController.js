@@ -8,28 +8,25 @@ import normalizeHistoryItems from "../utils/normalizeHistory.js";
 
 async function getHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
-  const { id } = req.user;
+  const { id: userId } = req.user;
 
   try {
-    const userHistory = await prisma.user.findUnique({
-      where: {
-        id,
-      },
+    const userHistory = await prisma.userHistory.findMany({
+      where: { userId },
       select: {
-        history: {
-          include: {
-            media: true,
-            watchItems: true,
-            episodeHistory: true,
-          },
-        },
+        media: true,
+        watchItems: true,
+        episodeHistory: true,
+      },
+      orderBy: {
+        updatedAt: "desc",
       },
     });
     if (!userHistory) return res.status(401).json({ message: "Unauthorized" });
     return res.status(200).json({
       message: "Successfully retrived history",
       data: {
-        historyItems: normalizeHistoryItems(userHistory.history),
+        historyItems: normalizeHistoryItems(userHistory),
       },
     });
   } catch (error) {
@@ -73,30 +70,36 @@ async function getNextUp(req, res) {
   }
 }
 
-async function addToHistory(req, res) {
+async function addMediaToHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
-  const { episodeNumber, seasonNumber } = req.body || {};
-  if (
-    !type ||
-    !tmdbId ||
-    (type === "episode" && (!episodeNumber || !seasonNumber))
-  )
+  if (!type || !tmdbId)
     return res.status(400).json({ message: "Incomplete data" });
 
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) return res.status(401).json({ message: "Unauthorized" });
+  let userWatchlist;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { lists: true },
+    });
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
+    userWatchlist = user.lists.find((list) => list.type === "watchlist");
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
 
   if (type === "movie")
-    return handleMovie(res, userId, "movie", parseInt(tmdbId));
+    return addMovieToHistory(res, userId, userWatchlist, parseInt(tmdbId));
 
   let showData;
   if (type === "show" || type === "episode")
     showData = await getMediaItemFromTmdb(parseInt(tmdbId), "show");
 
   if (type === "show")
-    return handleShow(res, userId, "show", parseInt(tmdbId), showData);
+    return addShowToHistory(res, userId, userWatchlist, parseInt(tmdbId));
 
   if (type === "episode")
     return handleEpisode(
@@ -109,7 +112,7 @@ async function addToHistory(req, res) {
     );
 }
 
-const handleAddToHistory = async (userId, mediaId, tx) => {
+const addHistoryItem = async (userId, mediaId, tx) => {
   const userHistory = await tx.userHistory.upsert({
     where: {
       userId_mediaId: {
@@ -125,19 +128,32 @@ const handleAddToHistory = async (userId, mediaId, tx) => {
   return userHistory;
 };
 
-const handleMovie = async (res, userId, type, tmdbId) => {
+const removeFromWatchList = async (listId, mediaId, tx) => {
+  const { count: deleteItemsCount } = await tx.listItems.deleteMany({
+    where: {
+      listId,
+      mediaId,
+    },
+  });
+  console.log(deleteItemsCount);
+};
+
+const addMovieToHistory = async (res, userId, userWatchlist, tmdbId) => {
   try {
-    const mediaItem = await getMediaItem(tmdbId, type);
+    const mediaItem = await getMediaItem(tmdbId, "movie");
     if (!mediaItem) return res.status(400).json({ message: "Incomplete data" });
 
     const results = await prisma.$transaction(async (tx) => {
-      const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
+      const userHistory = await addHistoryItem(userId, mediaItem.id, tx);
       const watchItems = await tx.watchItem.create({
         data: {
           userHistoryId: userHistory.id,
           watchedAt: new Date(),
         },
       });
+      // in watchlist
+      if (userWatchlist)
+        await removeFromWatchList(userWatchlist.id, mediaItem.id, tx);
 
       return {
         userHistory,
@@ -155,14 +171,15 @@ const handleMovie = async (res, userId, type, tmdbId) => {
   }
 };
 
-const handleShow = async (res, userId, type, tmdbId, showData) => {
+const addShowToHistory = async (res, userId, userWatchlist, tmdbId) => {
   try {
-    const mediaItem = await getMediaItem(tmdbId, type);
+    const mediaItem = await getMediaItem(tmdbId, "show");
+    const showData = await getMediaItemFromTmdb(parseInt(tmdbId), "show");
     if (!mediaItem || !showData)
       return res.status(400).json({ message: "Incomplete data" });
 
     const results = await prisma.$transaction(async (tx) => {
-      let userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
+      let userHistory = await addHistoryItem(userId, mediaItem.id, tx);
       const episodeList = showData.seasons.flatMap((season) =>
         season?.episodes.map((episode) => {
           const { tmdbId, seasonNumber, episodeNumber, title } = episode;
@@ -225,6 +242,9 @@ const handleShow = async (res, userId, type, tmdbId, showData) => {
           },
         });
       }
+
+      if (userWatchlist)
+        await removeFromWatchList(userWatchlist.id, mediaItem.id, tx);
 
       return {
         userHistory,
@@ -295,7 +315,7 @@ const handleEpisode = async (
       return res.status(400).json({ message: "Incomplete data" });
 
     const results = await prisma.$transaction(async (tx) => {
-      let userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
+      let userHistory = await addHistoryItem(userId, mediaItem.id, tx);
       const updatedUserHistory = await addNextUp(
         userHistory,
         seasonNumber,
@@ -352,12 +372,10 @@ async function deleteFromHistory(req, res) {
 
     console.log(deletedHistoryItem);
 
-    res
-      .status(200)
-      .json({
-        message: "Successfully removed item from history",
-        data: { item: deletedHistoryItem },
-      });
+    res.status(200).json({
+      message: "Successfully removed item from history",
+      data: { item: deletedHistoryItem },
+    });
   } catch (error) {
     console.error(error);
     if (error.code === "P2025")
@@ -368,4 +386,12 @@ async function deleteFromHistory(req, res) {
   }
 }
 
-export { getHistory, addToHistory, getNextUp, deleteFromHistory };
+async function addEpisodeToHistory(req, res) {}
+
+export {
+  getHistory,
+  addMediaToHistory,
+  getNextUp,
+  deleteFromHistory,
+  addEpisodeToHistory,
+};
