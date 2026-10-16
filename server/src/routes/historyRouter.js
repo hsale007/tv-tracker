@@ -6,5 +6,10 @@ const router = express.Router();
 router.get("/", authMiddleware, historyController.getHistory);
 router.get("/next-up", authMiddleware, historyController.getNextUp);
 router.post("/:type/:tmdbId", authMiddleware, historyController.addToHistory);
+router.delete(
+  "/:type/:tmdbId",
+  authMiddleware,
+  historyController.deleteFromHistory,
+);
 
 export default router;

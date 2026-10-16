@@ -64,8 +64,6 @@ async function getMediaItem(req, res) {
     return res.status(400).json({ message: "Invalid Data Sent" });
   }
 
-  console.log("in here");
-
   try {
     const mediaItemDetails = await getMediaItemFromTMDB(id, type);
     const mediaItemCast = await getMediaItemCastFromTMDB(id, type);

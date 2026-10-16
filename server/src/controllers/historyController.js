@@ -329,4 +329,43 @@ const handleEpisode = async (
   }
 };
 
-export { getHistory, addToHistory, getNextUp };
+async function deleteFromHistory(req, res) {
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
+  const { id: userId } = req.user;
+  const { type, tmdbId } = req.params;
+  if (!type || !tmdbId)
+    return res.status(400).json({ message: "Incomplete data" });
+
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
+
+    const mediaItem = await getMediaItem(tmdbId, type);
+    const deletedHistoryItem = await prisma.userHistory.delete({
+      where: {
+        userId_mediaId: { userId, mediaId: mediaItem.id },
+      },
+      select: {
+        media: true,
+      },
+    });
+
+    console.log(deletedHistoryItem);
+
+    res
+      .status(200)
+      .json({
+        message: "Successfully removed item from history",
+        data: { item: deletedHistoryItem },
+      });
+  } catch (error) {
+    console.error(error);
+    if (error.code === "P2025")
+      return res
+        .status(404)
+        .json({ message: "Record does not exist, nothing was deleted" });
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export { getHistory, addToHistory, getNextUp, deleteFromHistory };
