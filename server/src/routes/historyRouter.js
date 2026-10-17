@@ -11,7 +11,7 @@ router.post(
   historyController.addMediaToHistory,
 );
 router.post(
-  "/:type/show/:tmdbId/season/:seasonNo/episode/:epiosdeNo",
+  "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
   authMiddleware,
   historyController.addEpisodeToHistory,
 );

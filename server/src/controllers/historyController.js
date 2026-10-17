@@ -1,3 +1,4 @@
+import { response } from "express";
 import { prisma } from "../lib/prisma.js";
 import {
   getEpisodeInfo,
@@ -74,45 +75,65 @@ async function addMediaToHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
+  console.log(type, tmdbId);
   if (!type || !tmdbId)
     return res.status(400).json({ message: "Incomplete data" });
-
+  if (type !== "show" && type !== "movie")
+    return res
+      .status(400)
+      .json({ message: "Type must either be show or movie" });
   let userWatchlist;
-
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { lists: true },
     });
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
     userWatchlist = user.lists.find((list) => list.type === "watchlist");
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+
+  if (type === "movie")
+    return addMovieToHistory(res, userId, parseInt(tmdbId), userWatchlist);
+
+  if (type === "show")
+    return addShowToHistory(res, userId, parseInt(tmdbId), userWatchlist);
+}
+
+async function addEpisodeToHistory(req, res) {
+  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo, episodeNo } = req.params;
+  console.log(tmdbId, seasonNo, episodeNo);
+
+  if (!tmdbId || isNaN(seasonNo) || isNaN(episodeNo))
+    return res.status(400).json({ message: "Incomplete data" });
+
+  let userWatchlist;
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { lists: true },
+    });
+    userWatchlist = user.lists.find((list) => list.type === "watchlist");
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 
-  if (type === "movie")
-    return addMovieToHistory(res, userId, userWatchlist, parseInt(tmdbId));
-
-  let showData;
-  if (type === "show" || type === "episode")
-    showData = await getMediaItemFromTmdb(parseInt(tmdbId), "show");
-
-  if (type === "show")
-    return addShowToHistory(res, userId, userWatchlist, parseInt(tmdbId));
-
-  if (type === "episode")
-    return handleEpisode(
-      res,
-      userId,
-      parseInt(tmdbId),
-      parseInt(seasonNumber),
-      parseInt(episodeNumber),
-      showData,
-    );
+  return handleEpisode(
+    res,
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+    parseInt(episodeNo),
+  );
 }
 
-const addHistoryItem = async (userId, mediaId, tx) => {
+const addHistoryItem = async (userId, mediaId, userWatchlist, tx) => {
   const userHistory = await tx.userHistory.upsert({
     where: {
       userId_mediaId: {
@@ -124,7 +145,7 @@ const addHistoryItem = async (userId, mediaId, tx) => {
     create: { userId, mediaId },
     include: { media: true },
   });
-
+  await removeFromWatchList(userWatchlist, mediaId, tx);
   return userHistory;
 };
 
@@ -138,22 +159,24 @@ const removeFromWatchList = async (listId, mediaId, tx) => {
   console.log(deleteItemsCount);
 };
 
-const addMovieToHistory = async (res, userId, userWatchlist, tmdbId) => {
+const addMovieToHistory = async (res, userId, tmdbId, userWatchlist) => {
   try {
     const mediaItem = await getMediaItem(tmdbId, "movie");
     if (!mediaItem) return res.status(400).json({ message: "Incomplete data" });
 
     const results = await prisma.$transaction(async (tx) => {
-      const userHistory = await addHistoryItem(userId, mediaItem.id, tx);
+      const userHistory = await addHistoryItem(
+        userId,
+        mediaItem.id,
+        userWatchlist,
+        tx,
+      );
       const watchItems = await tx.watchItem.create({
         data: {
           userHistoryId: userHistory.id,
           watchedAt: new Date(),
         },
       });
-      // in watchlist
-      if (userWatchlist)
-        await removeFromWatchList(userWatchlist.id, mediaItem.id, tx);
 
       return {
         userHistory,
@@ -161,25 +184,30 @@ const addMovieToHistory = async (res, userId, userWatchlist, tmdbId) => {
       };
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Successfully added media item to history",
       data: results,
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
-const addShowToHistory = async (res, userId, userWatchlist, tmdbId) => {
+const addShowToHistory = async (res, userId, tmdbId, userWatchlist) => {
   try {
     const mediaItem = await getMediaItem(tmdbId, "show");
-    const showData = await getMediaItemFromTmdb(parseInt(tmdbId), "show");
+    const showData = await getMediaItemFromTmdb(tmdbId, "show");
     if (!mediaItem || !showData)
       return res.status(400).json({ message: "Incomplete data" });
 
     const results = await prisma.$transaction(async (tx) => {
-      let userHistory = await addHistoryItem(userId, mediaItem.id, tx);
+      let userHistory = await addHistoryItem(
+        userId,
+        mediaItem.id,
+        userWatchlist,
+        tx,
+      );
       const episodeList = showData.seasons.flatMap((season) =>
         season?.episodes.map((episode) => {
           const { tmdbId, seasonNumber, episodeNumber, title } = episode;
@@ -243,22 +271,19 @@ const addShowToHistory = async (res, userId, userWatchlist, tmdbId) => {
         });
       }
 
-      if (userWatchlist)
-        await removeFromWatchList(userWatchlist.id, mediaItem.id, tx);
-
       return {
         userHistory,
         watchItems,
       };
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Successfully added media item to history",
       data: results,
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
@@ -301,10 +326,11 @@ const handleEpisode = async (
   tmdbId,
   seasonNumber,
   episodeNumber,
-  showData,
+  userWatchlist,
 ) => {
   try {
     const mediaItem = await getMediaItem(tmdbId, "show");
+    const showData = await getMediaItemFromTmdb(tmdbId, "show");
     const episodeInfo = await getEpisodeInfo(
       tmdbId,
       episodeNumber,
@@ -315,7 +341,12 @@ const handleEpisode = async (
       return res.status(400).json({ message: "Incomplete data" });
 
     const results = await prisma.$transaction(async (tx) => {
-      let userHistory = await addHistoryItem(userId, mediaItem.id, tx);
+      let userHistory = await addHistoryItem(
+        userId,
+        mediaItem.id,
+        userWatchlist,
+        tx,
+      );
       const updatedUserHistory = await updateNextUp(
         userHistory,
         seasonNumber,
@@ -385,8 +416,6 @@ async function deleteFromHistory(req, res) {
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
-
-async function addEpisodeToHistory(req, res) {}
 
 export {
   getHistory,
