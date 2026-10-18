@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { prisma } from "../lib/prisma";
+import { prisma } from "../lib/prisma.js";
 
 export default async function authMiddleware(req, res, next) {
   const token = req.cookies?.token;
