@@ -67,7 +67,7 @@ export default function EpisodeListRow({
               {mediaData.seasons.map(({ seasonNumber }) => (
                 <button
                   key={seasonNumber}
-                  className="flex items-center text-lg justify-between cursor-pointer hover:text-primary"
+                  className="flex items-center text-lg justify-between cursor-pointer hover:text-branding"
                   onClick={() => {
                     setCurrSeason(seasonNumber);
                     setIsSeasonPickerOpen(false);
@@ -75,7 +75,7 @@ export default function EpisodeListRow({
                 >
                   <span>Season {seasonNumber}</span>
                   {seasonNumber === currSeason && (
-                    <GoDotFill className="text-primary" />
+                    <GoDotFill className="text-branding" />
                   )}
                 </button>
               ))}

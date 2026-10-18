@@ -32,7 +32,7 @@ export default function SeasonDropdown({
         left: rect.left + window.scrollX - 20,
         width: rect.width + 35,
       }}
-      className="absolute flex flex-col gap-4 max-h-[200px] overflow-y-auto custom-scrollbar bg-black px-5 py-3 rounded-2xl text-offset font-content"
+      className="z-10 absolute flex flex-col gap-4 max-h-[200px] overflow-y-auto custom-scrollbar bg-black px-5 py-3 rounded-2xl text-offset font-content"
     >
       {children}
     </div>,

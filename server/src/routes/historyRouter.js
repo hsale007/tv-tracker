@@ -11,6 +11,11 @@ router.post(
   historyController.addMediaToHistory,
 );
 router.post(
+  "/:type/:tmdbId/season/:seasonNo",
+  authMiddleware,
+  historyController.addMediaToHistory,
+);
+router.post(
   "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
   authMiddleware,
   historyController.addEpisodeToHistory,
@@ -18,7 +23,12 @@ router.post(
 router.delete(
   "/:type/:tmdbId",
   authMiddleware,
-  historyController.deleteFromHistory,
+  historyController.deleteMediaFromHistory,
+);
+router.delete(
+  "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
+  authMiddleware,
+  historyController.deleteEpisodeFromHistory,
 );
 
 export default router;

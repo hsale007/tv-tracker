@@ -62,6 +62,7 @@ model UserHistory {
   nextEpisodeTitle String? @map("next_episode_title")
   nextEpisodeSeasonNumber Int? @map("next_episode_season_number")
   nextEpisodeNumber Int? @map("next_episode_number")
+  nextEpisodeStillPath String? @map("next_episode_still_path")
 
   watchItems WatchItem[] 
   episodeHistory EpisodeWatch[]

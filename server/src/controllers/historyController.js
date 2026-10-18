@@ -14,7 +14,7 @@ async function getHistory(req, res) {
   try {
     const userHistory = await prisma.userHistory.findMany({
       where: { userId },
-      select: {
+      include: {
         media: true,
         watchItems: true,
         episodeHistory: true,
@@ -74,7 +74,7 @@ async function getNextUp(req, res) {
 async function addMediaToHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id: userId } = req.user;
-  const { type, tmdbId } = req.params;
+  const { type, tmdbId, seasonNo } = req.params;
   console.log(type, tmdbId);
   if (!type || !tmdbId)
     return res.status(400).json({ message: "Incomplete data" });
@@ -99,7 +99,13 @@ async function addMediaToHistory(req, res) {
     return addMovieToHistory(res, userId, parseInt(tmdbId), userWatchlist);
 
   if (type === "show")
-    return addShowToHistory(res, userId, parseInt(tmdbId), userWatchlist);
+    return addShowToHistory(
+      res,
+      userId,
+      parseInt(tmdbId),
+      parseInt(seasonNo),
+      userWatchlist,
+    );
 }
 
 async function addEpisodeToHistory(req, res) {
@@ -111,13 +117,11 @@ async function addEpisodeToHistory(req, res) {
   if (!tmdbId || isNaN(seasonNo) || isNaN(episodeNo))
     return res.status(400).json({ message: "Incomplete data" });
 
-  let userWatchlist;
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { lists: true },
     });
-    userWatchlist = user.lists.find((list) => list.type === "watchlist");
     if (!user) return res.status(401).json({ message: "Unauthorized" });
   } catch (error) {
     console.error(error);
@@ -168,7 +172,7 @@ const addMovieToHistory = async (res, userId, tmdbId, userWatchlist) => {
       const userHistory = await addHistoryItem(
         userId,
         mediaItem.id,
-        userWatchlist,
+        userWatchlist.id,
         tx,
       );
       const watchItems = await tx.watchItem.create({
@@ -194,7 +198,13 @@ const addMovieToHistory = async (res, userId, tmdbId, userWatchlist) => {
   }
 };
 
-const addShowToHistory = async (res, userId, tmdbId, userWatchlist) => {
+const addShowToHistory = async (
+  res,
+  userId,
+  tmdbId,
+  seasonNo = null,
+  userWatchlist,
+) => {
   try {
     const mediaItem = await getMediaItem(tmdbId, "show");
     const showData = await getMediaItemFromTmdb(tmdbId, "show");
@@ -205,10 +215,14 @@ const addShowToHistory = async (res, userId, tmdbId, userWatchlist) => {
       let userHistory = await addHistoryItem(
         userId,
         mediaItem.id,
-        userWatchlist,
+        userWatchlist.id,
         tx,
       );
-      const episodeList = showData.seasons.flatMap((season) =>
+      const seasons = isNaN(seasonNo)
+        ? showData.seasons
+        : showData.seasons.filter((season) => season.seasonNumber === seasonNo);
+      if (!seasons) return res.status(400).json({ message: "Incomplete data" });
+      const episodeList = seasons.flatMap((season) =>
         season?.episodes.map((episode) => {
           const { tmdbId, seasonNumber, episodeNumber, title } = episode;
           if (!tmdbId || !seasonNumber || !episodeNumber)
@@ -222,7 +236,7 @@ const addShowToHistory = async (res, userId, tmdbId, userWatchlist) => {
           };
         }),
       );
-
+      console.log(episodeList);
       if (!episodeList)
         throw new Error("Incomplete Episode List, Action Aborted");
 
@@ -247,29 +261,13 @@ const addShowToHistory = async (res, userId, tmdbId, userWatchlist) => {
         data: newEpisodeList,
       });
 
-      const {
-        nextEpisodeId,
-        nextEpisodeTitle,
-        nextEpisodeSeasonNumber,
-        nextEpisodeNumber,
-      } = userHistory;
-
-      if (
-        nextEpisodeId ||
-        nextEpisodeTitle ||
-        nextEpisodeSeasonNumber ||
-        nextEpisodeNumber
-      ) {
-        userHistory = await tx.userHistory.update({
-          where: { id: userHistory.id },
-          data: {
-            nextEpisodeId: null,
-            nextEpisodeTitle: null,
-            nextEpisodeSeasonNumber: null,
-            nextEpisodeNumber: null,
-          },
-        });
-      }
+      userHistory = await updateNextUp(
+        userHistory,
+        seasonNo,
+        episodeList[episodeList.length - 1].episodeNumber,
+        showData.seasons,
+        tx,
+      );
 
       return {
         userHistory,
@@ -290,34 +288,39 @@ const addShowToHistory = async (res, userId, tmdbId, userWatchlist) => {
 const updateNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
   const nextSeasonNo = userHistory?.nextEpisodeSeasonNumber;
   const nextEpisodeNo = userHistory?.nextEpisodeNumber;
+  console.log(seasonNo, episodeNo);
   if (
     nextSeasonNo !== null &&
     nextEpisodeNo !== null &&
     (nextSeasonNo > seasonNo ||
       (nextSeasonNo === seasonNo && nextEpisodeNo >= episodeNo))
   )
-    return;
+    return userHistory;
 
   let nextEpisode =
-    seasons
-      .find((season) => season.seasonNumber === seasonNo)
-      ?.episodes.find((episode) => episode.episodeNumber === episodeNo + 1) ??
-    seasons.find((season) => season.seasonNumber === seasonNo + 1)?.episodes[0];
-  const { tmdbId, seasonNumber, episodeNumber, title } = nextEpisode;
-  try {
-    const updatedUserHistory = await tx.userHistory.update({
-      where: { id: userHistory.id },
-      data: {
-        nextEpisodeId: tmdbId ?? null,
-        nextEpisodeNumber: episodeNumber ?? null,
-        nextEpisodeSeasonNumber: seasonNumber ?? null,
-        nextEpisodeTitle: title ?? null,
-      },
-    });
-    return updatedUserHistory;
-  } catch (error) {
-    throw error;
-  }
+    seasonNo === null || episodeNo === null
+      ? {}
+      : (seasons
+          .find((season) => season.seasonNumber === seasonNo)
+          ?.episodes.find(
+            (episode) => episode.episodeNumber === episodeNo + 1,
+          ) ??
+        seasons.find((season) => season.seasonNumber === seasonNo + 1)
+          ?.episodes[0]);
+  console.log(nextEpisode);
+  const { tmdbId, seasonNumber, episodeNumber, title, stillPath } = nextEpisode;
+  console.log(stillPath);
+  const updatedUserHistory = await tx.userHistory.update({
+    where: { id: userHistory.id },
+    data: {
+      nextEpisodeId: tmdbId ?? null,
+      nextEpisodeNumber: episodeNumber ?? null,
+      nextEpisodeSeasonNumber: seasonNumber ?? null,
+      nextEpisodeTitle: title ?? null,
+      nextEpisodeStillPath: stillPath,
+    },
+  });
+  return updatedUserHistory;
 };
 
 const handleEpisode = async (
@@ -347,7 +350,7 @@ const handleEpisode = async (
         userWatchlist,
         tx,
       );
-      const updatedUserHistory = await updateNextUp(
+      userHistory = await updateNextUp(
         userHistory,
         seasonNumber,
         episodeNumber,
@@ -364,7 +367,6 @@ const handleEpisode = async (
           stillPath: episodeInfo.stillPath,
         },
       });
-      if (updatedUserHistory) userHistory = updatedUserHistory;
       return {
         userHistory,
         watchItems,
@@ -380,7 +382,7 @@ const handleEpisode = async (
   }
 };
 
-async function deleteFromHistory(req, res) {
+async function deleteMediaFromHistory(req, res) {
   if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
@@ -417,10 +419,13 @@ async function deleteFromHistory(req, res) {
   }
 }
 
+async function deleteEpisodeFromHistory(req, res) {}
+
 export {
   getHistory,
   addMediaToHistory,
   getNextUp,
-  deleteFromHistory,
+  deleteMediaFromHistory,
   addEpisodeToHistory,
+  deleteEpisodeFromHistory,
 };
