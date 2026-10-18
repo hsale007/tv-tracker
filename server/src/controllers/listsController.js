@@ -5,9 +5,7 @@ import * as z from "zod";
 import { encodeCursor, decodeCursor } from "../utils/cursorHelper.js";
 
 async function getLists(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
-  // // //
   try {
     const lists = await prisma.lists.findMany({
       where: { userId: id },
@@ -35,7 +33,6 @@ async function getLists(req, res) {
 }
 
 async function getList(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   const { slug } = req.params;
   if (!slug)
@@ -43,9 +40,7 @@ async function getList(req, res) {
   const limit = 24;
   const cursorToken = req.query.cursor;
   const userCursor = cursorToken ? decodeCursor(cursorToken) : null;
-  // // //
   const results = cursorSchema.safeParse(userCursor);
-  // // //
 
   if (!results.success && userCursor) {
     return res.status(400).json({

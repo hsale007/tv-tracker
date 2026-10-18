@@ -129,7 +129,6 @@ async function logout(req, res) {
 }
 
 async function whoami(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   try {
     const findUser = await prisma.user.findUnique({
@@ -138,7 +137,6 @@ async function whoami(req, res) {
         userSettings: true,
       },
     });
-    if (!findUser) return res.status(401).json({ message: "Unauthorized" });
     const {
       id: settingsId,
       userId,
@@ -164,12 +162,9 @@ async function whoami(req, res) {
 }
 
 async function deleteUser(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
 
   try {
-    const findUser = await prisma.user.findUnique({ where: { id: id } });
-    if (!findUser) res.status(401).json({ message: "Unauthorized" });
     await prisma.user.delete({ where: { id: id } });
     res.status(200).json({ message: "User deleted successfully" });
   } catch (error) {
@@ -179,7 +174,6 @@ async function deleteUser(req, res) {
 }
 
 function oauthLogin(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   generateToken(id, res);
   res.redirect(`${process.env.CLIENT_URL}/login/success`);

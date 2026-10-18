@@ -17,7 +17,6 @@ async function getNextRank(watchlistId) {
 }
 
 async function addListItem(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   const { slug, type, tmdbId } = req.params;
   if (!slug || !type || !tmdbId)
@@ -63,8 +62,8 @@ async function addListItem(req, res) {
   }
 }
 
+// TODO: CHECK IF THIS DOESNT DO WEIRD THINGS
 async function removeFromList(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   const { itemId } = req.params;
   if (!itemId) return res.status(400).json({ message: "Incomplete data" });
@@ -91,7 +90,6 @@ async function removeFromList(req, res) {
 }
 
 async function removeFromListMediaId(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   const { slug, type, tmdbId } = req.params;
   if (!slug || !type || !tmdbId)

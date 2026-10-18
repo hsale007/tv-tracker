@@ -1,7 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 
 async function getSettings(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
 
   try {
@@ -22,7 +21,6 @@ async function getSettings(req, res) {
   }
 }
 async function updateSettings(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   if (!req.body)
     return res.status(400).json({
