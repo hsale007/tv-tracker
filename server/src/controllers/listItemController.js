@@ -1,5 +1,5 @@
 import { prisma } from "../lib/prisma.js";
-import getMediaItem from "../utils/getMediaItem.js";
+import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
 import { normalizeUserLists } from "../utils/normalizeMedia.js";
 
 async function getNextRank(watchlistId) {
@@ -37,7 +37,7 @@ async function addListItem(req, res) {
     if (!list)
       return res.status(400).json({ message: "Unable to get requested list" });
 
-    const mediaItem = await getMediaItem(parseInt(tmdbId), type);
+    const mediaItem = await getOrCreateMediaItem(parseInt(tmdbId), type);
     const rank = await getNextRank(list.id);
     const listItem = await prisma.listItems.create({
       data: {

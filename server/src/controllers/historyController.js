@@ -1,5 +1,7 @@
+import { nextTick } from "node:process";
 import { prisma } from "../lib/prisma.js";
-import getMediaItem from "../utils/getMediaItem.js";
+import { AppError } from "../utils/AppError.js";
+import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
 import normalizeHistoryItems from "../utils/normalizeHistory.js";
 import { addMovie, addShow, addEpisode, addSeason } from "./historyService.js";
 
@@ -63,16 +65,21 @@ async function getNextUp(req, res) {
 async function addMediaToHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
-  if (!type || !tmdbId)
-    return res.status(400).json({ message: "Incomplete data" });
+  if (!type || isNaN(tmdbId))
+    throw new AppError(
+      "Please provide valid type and tmdb ID",
+      400,
+      "BAD_PARAMS",
+    );
   if (type !== "show" && type !== "movie")
-    return res
-      .status(400)
-      .json({ message: "Type must either be show or movie" });
+    throw new AppError("Type must either be show or movie", 400, "BAD_PARAMS");
 
-  if (type === "movie") return addMovie(res, userId, parseInt(tmdbId));
+  let body;
+  if (type === "movie") body = await addMovie(userId, parseInt(tmdbId));
 
-  if (type === "show") return addShow(res, userId, parseInt(tmdbId));
+  if (type === "show") body = await addShow(userId, parseInt(tmdbId));
+
+  return res.status(201).json(body);
 }
 
 async function addEpisodeToHistory(req, res) {
@@ -80,26 +87,34 @@ async function addEpisodeToHistory(req, res) {
   const { tmdbId, seasonNo, episodeNo } = req.params;
   console.log(tmdbId, seasonNo, episodeNo);
 
-  if (!tmdbId || isNaN(seasonNo) || isNaN(episodeNo))
-    return res.status(400).json({ message: "Incomplete data" });
-
-  return addEpisode(
-    res,
+  if (isNaN(tmdbId) || isNaN(seasonNo) || isNaN(episodeNo))
+    throw new AppError(
+      "Please provide valid type and tmdb ID",
+      400,
+      "BAD_PARAMS",
+    );
+  const body = await addEpisode(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
     parseInt(episodeNo),
   );
+
+  return res.status(201).json(body);
 }
 
 async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
-  if (!type || !tmdbId)
-    return res.status(400).json({ message: "Incomplete data" });
+  if (!type || isNaN(tmdbId))
+    throw new AppError(
+      "Please provide valid type and tmdb ID",
+      400,
+      "BAD_PARAMS",
+    );
 
   try {
-    const mediaItem = await getMediaItem(tmdbId, type);
+    const mediaItem = await getOrCreateMediaItem(tmdbId, type);
     const deletedHistoryItem = await prisma.userHistory.delete({
       where: {
         userId_mediaId: { userId, mediaId: mediaItem.id },
@@ -116,12 +131,13 @@ async function deleteMediaFromHistory(req, res) {
       data: { item: deletedHistoryItem },
     });
   } catch (error) {
-    console.error(error);
-    if (error.code === "P2025")
+    if (error.code === "P2025") {
+      console.error(error);
       return res
         .status(404)
         .json({ message: "Record does not exist, nothing was deleted" });
-    res.status(500).json({ message: "Internal Server Error" });
+    }
+    return nextTick(error);
   }
 }
 
@@ -130,7 +146,7 @@ async function deleteEpisodeFromHistory(req, res) {}
 async function addSeasonToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo } = req.params;
-  if (!tmdbId || isNaN(seasonNo))
+  if (isNaN(tmdbId) || isNaN(seasonNo))
     return res
       .status(400)
       .json({ message: "Please provide tmdb ID and season number" });

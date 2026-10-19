@@ -3,9 +3,10 @@ import {
   getMediaItem as getMediaItemFromTmdb,
 } from "../services/tmdbService.js";
 import { prisma } from "../lib/prisma.js";
-import getMediaItem from "../utils/getMediaItem.js";
+import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
+import { AppError } from "../utils/AppError.js";
 
-const addHistoryItem = async (userId, mediaId, tx) => {
+const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
   const userHistory = await tx.userHistory.upsert({
     where: {
       userId_mediaId: {
@@ -35,110 +36,101 @@ const removeFromWatchList = async (userId, mediaId, tx) => {
   console.log(deleteItemsCount);
 };
 
-const addMovie = async (res, userId, tmdbId) => {
-  try {
-    const mediaItem = await getMediaItem(tmdbId, "movie");
-    if (!mediaItem) return res.status(400).json({ message: "Incomplete data" });
+const addMovie = async (userId, tmdbId) => {
+  const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
 
-    const results = await prisma.$transaction(async (tx) => {
-      const userHistory = await addHistoryItem(userId, mediaItem.id, tx);
-      const watchItems = await tx.watchItem.create({
-        data: {
-          userHistoryId: userHistory.id,
-          watchedAt: new Date(),
-        },
-      });
-
-      return {
-        userHistory,
-        watchItems,
-      };
+  const results = await prisma.$transaction(async (tx) => {
+    const userHistory = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+    const watchItems = await tx.watchItem.create({
+      data: {
+        userHistoryId: userHistory.id,
+        watchedAt: new Date(),
+      },
     });
 
-    return res.status(201).json({
-      message: "Successfully added media item to history",
-      data: results,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: "Internal Server Error" });
-  }
+    return {
+      userHistory,
+      watchItems,
+    };
+  });
+
+  return {
+    message: "Successfully added media item to history",
+    data: results,
+  };
 };
 
-const addShow = async (res, userId, tmdbId) => {
-  try {
-    const mediaItem = await getMediaItem(tmdbId, "show");
-    const showData = await getMediaItemFromTmdb(tmdbId, "show");
-    if (!mediaItem || !showData)
-      return res.status(400).json({ message: "Incomplete data" });
+const addShow = async (userId, tmdbId) => {
+  const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
+  const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
-    const results = await prisma.$transaction(async (tx) => {
-      let userHistory = await addHistoryItem(
-        userId,
-        mediaItem.id,
+  const results = await prisma.$transaction(async (tx) => {
+    let userHistory = await getOrCreateHistoryItem(
+      userId,
+      mediaItem.id,
 
-        tx,
-      );
-      const episodeList = showData.seasons.flatMap((season) =>
-        season?.episodes.map((episode) => {
-          const { tmdbId, seasonNumber, episodeNumber, title } = episode;
-          if (!tmdbId || !seasonNumber || !episodeNumber)
-            throw new Error("Incomplete Data, Action Aborted");
-          return {
-            userHistoryId: userHistory.id,
-            episodeId: tmdbId,
-            seasonNumber: seasonNumber,
-            episodeNumber: episodeNumber,
-            title,
-          };
-        }),
-      );
-      if (!episodeList)
-        throw new Error("Incomplete Episode List, Action Aborted");
-
-      const incomingIds = episodeList.map((e) => e.episodeId);
-
-      const existingWatchedItems = await tx.episodeWatch.findMany({
-        where: {
+      tx,
+    );
+    const episodeList = showData.seasons.flatMap((season) =>
+      season?.episodes.map((episode) => {
+        const { tmdbId, seasonNumber, episodeNumber, title } = episode;
+        if (!tmdbId || !seasonNumber || !episodeNumber)
+          throw new Error("Incomplete Data, Action Aborted");
+        return {
           userHistoryId: userHistory.id,
-          episodeId: { in: incomingIds },
-        },
-      });
-
-      const existingIds = new Set(
-        existingWatchedItems.map((item) => item.episodeId),
+          episodeId: tmdbId,
+          seasonNumber: seasonNumber,
+          episodeNumber: episodeNumber,
+          title,
+        };
+      }),
+    );
+    if (!episodeList)
+      throw new AppError(
+        "Incomplete Episode List, Action Aborted",
+        404,
+        "EPISODES_NOT_FOUND",
       );
 
-      const newEpisodeList = episodeList.filter(
-        (e) => !existingIds.has(e.episodeId),
-      );
+    const incomingIds = episodeList.map((e) => e.episodeId);
 
-      const watchItems = await tx.episodeWatch.createMany({
-        data: newEpisodeList,
-      });
-
-      userHistory = await updateNextUp(
-        userHistory,
-        episodeList[episodeList.length - 1].seasonNumber,
-        episodeList[episodeList.length - 1].episodeNumber,
-        showData.seasons,
-        tx,
-      );
-
-      return {
-        userHistory,
-        watchItems,
-      };
+    const existingWatchedItems = await tx.episodeWatch.findMany({
+      where: {
+        userHistoryId: userHistory.id,
+        episodeId: { in: incomingIds },
+      },
     });
 
-    return res.status(201).json({
-      message: "Successfully added media item to history",
-      data: results,
+    const existingIds = new Set(
+      existingWatchedItems.map((item) => item.episodeId),
+    );
+
+    const newEpisodeList = episodeList.filter(
+      (e) => !existingIds.has(e.episodeId),
+    );
+
+    const watchItems = await tx.episodeWatch.createMany({
+      data: newEpisodeList,
     });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: "Internal Server Error" });
-  }
+
+    userHistory = await updateNextUp(
+      userHistory,
+      episodeList[episodeList.length - 1].seasonNumber,
+      episodeList[episodeList.length - 1].episodeNumber,
+      showData.seasons,
+      tx,
+    );
+
+    return {
+      userHistory,
+      watchItems,
+    };
+  });
+
+  return {
+    message: "Successfully added media item to history",
+    data: results,
+  };
 };
 
 const updateNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
@@ -176,52 +168,44 @@ const updateNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
   return updatedUserHistory;
 };
 
-const addEpisode = async (res, userId, tmdbId, seasonNumber, episodeNumber) => {
-  try {
-    const mediaItem = await getMediaItem(tmdbId, "show");
-    const showData = await getMediaItemFromTmdb(tmdbId, "show");
-    const episodeInfo = await getEpisodeInfo(
-      tmdbId,
-      episodeNumber,
+const addEpisode = async (userId, tmdbId, seasonNumber, episodeNumber) => {
+  const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
+  const showData = await getMediaItemFromTmdb(tmdbId, "show");
+  const episodeInfo = await getEpisodeInfo(tmdbId, episodeNumber, seasonNumber);
+
+  const results = await prisma.$transaction(async (tx) => {
+    let userHistory = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+    userHistory = await updateNextUp(
+      userHistory,
       seasonNumber,
+      episodeNumber,
+      showData?.seasons,
+      tx,
     );
-
-    if (!mediaItem || !showData || !episodeInfo)
-      return res.status(400).json({ message: "Incomplete data" });
-
-    const results = await prisma.$transaction(async (tx) => {
-      let userHistory = await addHistoryItem(userId, mediaItem.id, tx);
-      userHistory = await updateNextUp(
-        userHistory,
-        seasonNumber,
-        episodeNumber,
-        showData?.seasons,
-        tx,
-      );
-      const watchItems = await tx.episodeWatch.create({
-        data: {
-          userHistoryId: userHistory.id,
-          episodeId: episodeInfo.id,
-          seasonNumber: episodeInfo.seasonNumber,
-          episodeNumber: episodeInfo.episodeNumber,
-          title: episodeInfo.title,
-          stillPath: episodeInfo.stillPath,
-        },
-      });
-      return {
-        userHistory,
-        watchItems,
-      };
+    const watchItems = await tx.episodeWatch.create({
+      data: {
+        userHistoryId: userHistory.id,
+        episodeId: episodeInfo.id,
+        seasonNumber: episodeInfo.seasonNumber,
+        episodeNumber: episodeInfo.episodeNumber,
+        title: episodeInfo.title,
+        stillPath: episodeInfo.stillPath,
+      },
     });
-    res.status(201).json({
-      message: "Successfully added media item to history",
-      data: results,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
+    return {
+      userHistory,
+      watchItems,
+    };
+  });
+  return {
+    message: "Successfully added media item to history",
+    data: results,
+  };
 };
 
-const addSeason = async (res, userId, tmdbId, seasonNumber) => {};
+const addSeason = async (userId, tmdbId, seasonNumber) => {
+  const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
+  const showData = await getMediaItemFromTmdb(tmdbId, "show");
+};
+
 export { addMovie, addShow, addEpisode, addSeason };

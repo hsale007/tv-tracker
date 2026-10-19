@@ -30,7 +30,9 @@ app.use((_, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ message: "Something went wrong" });
+  res
+    .status(err.status || 500)
+    .json({ message: err.message || "Something went wrong" });
 });
 
 app.listen(PORT, (err) => {
