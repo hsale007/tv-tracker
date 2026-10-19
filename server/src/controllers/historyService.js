@@ -6,6 +6,8 @@ import { prisma } from "../lib/prisma.js";
 import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
 import { AppError } from "../utils/AppError.js";
 
+const errorStatus = (code) => {};
+
 const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
   const userHistory = await tx.userHistory.upsert({
     where: {
@@ -65,17 +67,16 @@ const addShow = async (userId, tmdbId) => {
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
   const results = await prisma.$transaction(async (tx) => {
-    let userHistory = await getOrCreateHistoryItem(
-      userId,
-      mediaItem.id,
-
-      tx,
-    );
+    let userHistory = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
     const episodeList = showData.seasons.flatMap((season) =>
       season?.episodes.map((episode) => {
         const { tmdbId, seasonNumber, episodeNumber, title } = episode;
         if (!tmdbId || !seasonNumber || !episodeNumber)
-          throw new Error("Incomplete Data, Action Aborted");
+          throw new AppError(
+            "Incomplete Data, Action Aborted",
+            404,
+            "TMDB_BAD_DATA",
+          );
         return {
           userHistoryId: userHistory.id,
           episodeId: tmdbId,
@@ -206,6 +207,57 @@ const addEpisode = async (userId, tmdbId, seasonNumber, episodeNumber) => {
 const addSeason = async (userId, tmdbId, seasonNumber) => {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
+  const season = showData.seasons.find(
+    (season) => season.seasonNumber === seasonNumber,
+  );
+  if (!season)
+    throw new AppError(
+      `Can't fetch selected season, please select season from 1 - ${showData.seasons[showData.seasons.length - 1].seasonNumber}`,
+      404,
+      "TMDB_BAD_DATA",
+    );
+  const episodeList = season?.episodes.map((episode) => {
+    const { tmdbId, seasonNumber, episodeNumber, title } = episode;
+    if (!tmdbId || !seasonNumber || !episodeNumber)
+      throw new AppError(
+        "Incomplete Data, Action Aborted",
+        404,
+        "TMDB_BAD_DATA",
+      );
+    return {
+      episodeId: tmdbId,
+      seasonNumber: seasonNumber,
+      episodeNumber: episodeNumber,
+      title,
+    };
+  });
+  if (!episodeList || episodeList.length !== season?.episodes?.length)
+    throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
+
+  const results = await prisma.$transaction(async (tx) => {
+    let userHistory = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+    console.log(userHistory);
+    const epiosdesAdded = await tx.episodeWatch.createMany({
+      data: episodeList.map((episode) => ({
+        ...episode,
+        userHistoryId: userHistory.id,
+      })),
+    });
+    console.log(epiosdesAdded.count);
+    userHistory = await updateNextUp(
+      userHistory,
+      seasonNumber,
+      episodeList[episodeList.length - 1].episodeNumber,
+      showData.seasons,
+      tx,
+    );
+    return { userHistory, epiosdesAdded };
+  });
+
+  return {
+    message: "Successfully added media item to history",
+    data: results,
+  };
 };
 
 export { addMovie, addShow, addEpisode, addSeason };

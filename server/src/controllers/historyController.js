@@ -146,11 +146,13 @@ async function deleteEpisodeFromHistory(req, res) {}
 async function addSeasonToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo } = req.params;
+  console.log(tmdbId, seasonNo);
   if (isNaN(tmdbId) || isNaN(seasonNo))
     return res
       .status(400)
       .json({ message: "Please provide tmdb ID and season number" });
-  return addSeason(res, userId, tmdbId, seasonNo);
+  const body = await addSeason(userId, parseInt(tmdbId), parseInt(seasonNo));
+  return res.status(201).json(body);
 }
 
 async function addEpisodesThrough(req, res) {}
