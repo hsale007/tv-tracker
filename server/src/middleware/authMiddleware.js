@@ -7,7 +7,6 @@ export default async function authMiddleware(req, res, next) {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    console.log(payload);
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
       select: { id: true },

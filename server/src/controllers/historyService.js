@@ -35,7 +35,7 @@ const removeFromWatchList = async (userId, mediaId, tx) => {
   console.log(deleteItemsCount);
 };
 
-const addMovieToHistory = async (res, userId, tmdbId) => {
+const addMovie = async (res, userId, tmdbId) => {
   try {
     const mediaItem = await getMediaItem(tmdbId, "movie");
     if (!mediaItem) return res.status(400).json({ message: "Incomplete data" });
@@ -65,7 +65,7 @@ const addMovieToHistory = async (res, userId, tmdbId) => {
   }
 };
 
-const addShowToHistory = async (res, userId, tmdbId) => {
+const addShow = async (res, userId, tmdbId) => {
   try {
     const mediaItem = await getMediaItem(tmdbId, "show");
     const showData = await getMediaItemFromTmdb(tmdbId, "show");
@@ -176,13 +176,7 @@ const updateNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
   return updatedUserHistory;
 };
 
-const handleEpisode = async (
-  res,
-  userId,
-  tmdbId,
-  seasonNumber,
-  episodeNumber,
-) => {
+const addEpisode = async (res, userId, tmdbId, seasonNumber, episodeNumber) => {
   try {
     const mediaItem = await getMediaItem(tmdbId, "show");
     const showData = await getMediaItemFromTmdb(tmdbId, "show");
@@ -229,4 +223,5 @@ const handleEpisode = async (
   }
 };
 
-export { addMovieToHistory, addShowToHistory, handleEpisode };
+const addSeason = async (res, userId, tmdbId, seasonNumber) => {};
+export { addMovie, addShow, addEpisode, addSeason };

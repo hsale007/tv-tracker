@@ -1,11 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import getMediaItem from "../utils/getMediaItem.js";
 import normalizeHistoryItems from "../utils/normalizeHistory.js";
-import {
-  addMovieToHistory,
-  addShowToHistory,
-  handleEpisode,
-} from "./historyService.js";
+import { addMovie, addShow, addEpisode, addSeason } from "./historyService.js";
 
 async function getHistory(req, res) {
   const { id: userId } = req.user;
@@ -74,9 +70,9 @@ async function addMediaToHistory(req, res) {
       .status(400)
       .json({ message: "Type must either be show or movie" });
 
-  if (type === "movie") return addMovieToHistory(res, userId, parseInt(tmdbId));
+  if (type === "movie") return addMovie(res, userId, parseInt(tmdbId));
 
-  if (type === "show") return addShowToHistory(res, userId, parseInt(tmdbId));
+  if (type === "show") return addShow(res, userId, parseInt(tmdbId));
 }
 
 async function addEpisodeToHistory(req, res) {
@@ -87,7 +83,7 @@ async function addEpisodeToHistory(req, res) {
   if (!tmdbId || isNaN(seasonNo) || isNaN(episodeNo))
     return res.status(400).json({ message: "Incomplete data" });
 
-  return handleEpisode(
+  return addEpisode(
     res,
     userId,
     parseInt(tmdbId),
@@ -132,9 +128,13 @@ async function deleteMediaFromHistory(req, res) {
 async function deleteEpisodeFromHistory(req, res) {}
 
 async function addSeasonToHistory(req, res) {
-  const user = req.user;
-  console.log(user);
-  res.status(200).json({ message: "TESTING" });
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo } = req.params;
+  if (!tmdbId || isNaN(seasonNo))
+    return res
+      .status(400)
+      .json({ message: "Please provide tmdb ID and season number" });
+  return addSeason(res, userId, tmdbId, seasonNo);
 }
 
 async function addEpisodesThrough(req, res) {}

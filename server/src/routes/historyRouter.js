@@ -12,7 +12,7 @@ router.post(
   historyController.addMediaToHistory,
 );
 router.post(
-  "/:type/:tmdbId/season/:seasonNo",
+  "/show/:tmdbId/season/:seasonNo",
   authMiddleware,
   historyController.addSeasonToHistory,
 );
