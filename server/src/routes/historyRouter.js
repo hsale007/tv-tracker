@@ -17,14 +17,14 @@ router.post(
   historyController.addSeasonToHistory,
 );
 router.post(
-  "/:type/show/:tmdbId/episodes/through/:seasonNo/:episodeNo",
-  authMiddleware,
-  historyController.addEpisodesThrough,
-);
-router.post(
   "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
   authMiddleware,
   historyController.addEpisodeToHistory,
+);
+router.post(
+  "/show/:tmdbId/episodes/through/season/:seasonNo/episode/:episodeNo",
+  authMiddleware,
+  historyController.addEpisodesThroughToHistory,
 );
 
 router.delete(

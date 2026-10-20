@@ -3,7 +3,13 @@ import { prisma } from "../lib/prisma.js";
 import { AppError } from "../utils/AppError.js";
 import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
 import normalizeHistoryItems from "../utils/normalizeHistory.js";
-import { addMovie, addShow, addEpisode, addSeason } from "./historyService.js";
+import {
+  addMovie,
+  addShow,
+  addEpisode,
+  addSeason,
+  addEpisodesThrough,
+} from "./historyService.js";
 
 async function getHistory(req, res) {
   const { id: userId } = req.user;
@@ -103,6 +109,20 @@ async function addEpisodeToHistory(req, res) {
   return res.status(201).json(body);
 }
 
+async function addSeasonToHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo } = req.params;
+  console.log(tmdbId, seasonNo);
+  if (isNaN(tmdbId) || isNaN(seasonNo))
+    throw new AppError(
+      "Please provide valid tmdb ID and season number",
+      400,
+      "BAD_PARAMS",
+    );
+  const body = await addSeason(userId, parseInt(tmdbId), parseInt(seasonNo));
+  return res.status(201).json(body);
+}
+
 async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
@@ -143,19 +163,26 @@ async function deleteMediaFromHistory(req, res) {
 
 async function deleteEpisodeFromHistory(req, res) {}
 
-async function addSeasonToHistory(req, res) {
+async function addEpisodesThroughToHistory(req, res) {
   const { id: userId } = req.user;
-  const { tmdbId, seasonNo } = req.params;
-  console.log(tmdbId, seasonNo);
-  if (isNaN(tmdbId) || isNaN(seasonNo))
-    return res
-      .status(400)
-      .json({ message: "Please provide tmdb ID and season number" });
-  const body = await addSeason(userId, parseInt(tmdbId), parseInt(seasonNo));
+  const { tmdbId, seasonNo, episodeNo } = req.params;
+  console.log(tmdbId, seasonNo, episodeNo);
+  if (isNaN(tmdbId) || isNaN(seasonNo) || isNaN(episodeNo))
+    throw new AppError(
+      "Please provide valid tmdb ID, season and episode number",
+      400,
+      "BAD_PARAMS",
+    );
+
+  const body = await addEpisodesThrough(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+    parseInt(episodeNo),
+  );
+
   return res.status(201).json(body);
 }
-
-async function addEpisodesThrough(req, res) {}
 
 export {
   getHistory,
@@ -165,5 +192,5 @@ export {
   addEpisodeToHistory,
   deleteEpisodeFromHistory,
   addSeasonToHistory,
-  addEpisodesThrough,
+  addEpisodesThroughToHistory,
 };

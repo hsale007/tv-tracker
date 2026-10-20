@@ -10,6 +10,7 @@ import discoveryRouter from "./routes/discoveryRoutes.js";
 import searchRouter from "./routes/searchRoutes.js";
 import userSettingRouter from "./routes/userSettingsRoutes.js";
 import historyRouter from "./routes/historyRouter.js";
+import { AppError } from "./utils/AppError.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -30,12 +31,15 @@ app.use((_, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res
-    .status(err.status || 500)
-    .json({ message: err.message || "Something went wrong" });
+
+  if (err instanceof AppError)
+    return res
+      .status(err.status)
+      .json({ message: err.message, code: err.code });
+
+  return res.status(500).json({ message: "Something went wrong" });
 });
 
-app.listen(PORT, (err) => {
-  // // //
-  if (err) console.error(err);
+app.listen(PORT, () => {
+  console.log(`Server listening on port ${PORT}`);
 });
