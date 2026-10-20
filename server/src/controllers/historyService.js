@@ -292,4 +292,23 @@ const addEpisodesThrough = async (userId, tmdbId, seasonNo, episodeNo) => {
   };
 };
 
-export { addMovie, addShow, addEpisode, addSeason, addEpisodesThrough };
+const getMediaStatus = async (userId, type, tmdbId) => {
+  console.log(userId, tmdbId, type);
+  const mediaItem = await getOrCreateMediaItem(tmdbId, type);
+  const userHistory = await prisma.userHistory.findUnique({
+    where: {
+      userId_mediaId: { userId, mediaId: mediaItem.id },
+    },
+  });
+  if (!userHistory) {
+  }
+};
+
+export {
+  addMovie,
+  addShow,
+  addEpisode,
+  addSeason,
+  addEpisodesThrough,
+  getMediaStatus,
+};

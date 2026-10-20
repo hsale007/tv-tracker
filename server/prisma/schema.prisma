@@ -58,19 +58,34 @@ model UserHistory {
   mediaId String
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @default(now()) @map("updated_at")
-  nextEpisodeId Int? @map("next_episode_id")
-  nextEpisodeTitle String? @map("next_episode_title")
-  nextEpisodeSeasonNumber Int? @map("next_episode_season_number")
-  nextEpisodeNumber Int? @map("next_episode_number")
-  nextEpisodeStillPath String? @map("next_episode_still_path")
 
   watchItems WatchItem[] 
   episodeHistory EpisodeWatch[]
   media MediaItems @relation(fields: [mediaId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showProgress ShowProgress?
 
   @@unique([userId, mediaId])
   @@map("user_history")
+}
+
+model ShowProgress {
+  id Int @id @default(autoincrement())
+  userHistoryId String @unique
+
+  nextEpisodeId Int? @map("next_episode_id")
+  nextEpisodeTitle String? @map("next_episode_title")
+  nextEpisodeSeasonNumber Int? @map("next_episode_season_number")
+  nextEpisodeNumber Int? @map("next_episode_number")
+  nextEpisodeStillPath String? @map("next_episode_still_path")
+  caughtUp Boolean @default(false)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @default(now()) @map("updated_at")
+
+  userHistory UserHistory @relation(fields: [userHistoryId], references: [id], onDelete: Cascade)
+
+  @@map("show_progress")
 }
 
 model WatchItem {

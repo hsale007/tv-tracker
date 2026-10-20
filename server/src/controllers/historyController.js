@@ -9,7 +9,29 @@ import {
   addEpisode,
   addSeason,
   addEpisodesThrough,
+  getMediaStatus,
 } from "./historyService.js";
+
+const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
+  const message = "";
+  switch (mediaType) {
+    case "media":
+      if (!type || isNaN(tmdbId))
+        message = "Please provide valid type and tmdb ID";
+      if (type !== "show" && type !== "movie")
+        message = "Type must either be show or movie";
+      break;
+    case "season":
+      if (isNaN(tmdbId) || isNaN(seasonNo))
+        message = "Please provide valid tmdb ID and season number";
+      break;
+    case "episode":
+      if (isNaN(tmdbId) || isNaN(seasonNo) || isNaN(episodeNo))
+        message = "Please provide valid tmdb ID, season and episode number";
+      break;
+  }
+  if (message) throw new AppError(message, 400, "BAD_PARAMS");
+};
 
 async function getHistory(req, res) {
   const { id: userId } = req.user;
@@ -71,14 +93,7 @@ async function getNextUp(req, res) {
 async function addMediaToHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
-  if (!type || isNaN(tmdbId))
-    throw new AppError(
-      "Please provide valid type and tmdb ID",
-      400,
-      "BAD_PARAMS",
-    );
-  if (type !== "show" && type !== "movie")
-    throw new AppError("Type must either be show or movie", 400, "BAD_PARAMS");
+  errorStatus({ mediaType: "media", type, tmdbId });
 
   let body;
   if (type === "movie") body = await addMovie(userId, parseInt(tmdbId));
@@ -92,13 +107,7 @@ async function addEpisodeToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
   console.log(tmdbId, seasonNo, episodeNo);
-
-  if (isNaN(tmdbId) || isNaN(seasonNo) || isNaN(episodeNo))
-    throw new AppError(
-      "Please provide valid type and tmdb ID",
-      400,
-      "BAD_PARAMS",
-    );
+  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
   const body = await addEpisode(
     userId,
     parseInt(tmdbId),
@@ -112,13 +121,7 @@ async function addEpisodeToHistory(req, res) {
 async function addSeasonToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo } = req.params;
-  console.log(tmdbId, seasonNo);
-  if (isNaN(tmdbId) || isNaN(seasonNo))
-    throw new AppError(
-      "Please provide valid tmdb ID and season number",
-      400,
-      "BAD_PARAMS",
-    );
+  errorStatus({ mediaType: "season", tmdbId, seasonNo });
   const body = await addSeason(userId, parseInt(tmdbId), parseInt(seasonNo));
   return res.status(201).json(body);
 }
@@ -166,13 +169,7 @@ async function deleteEpisodeFromHistory(req, res) {}
 async function addEpisodesThroughToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
-  console.log(tmdbId, seasonNo, episodeNo);
-  if (isNaN(tmdbId) || isNaN(seasonNo) || isNaN(episodeNo))
-    throw new AppError(
-      "Please provide valid tmdb ID, season and episode number",
-      400,
-      "BAD_PARAMS",
-    );
+  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
 
   const body = await addEpisodesThrough(
     userId,
@@ -184,6 +181,14 @@ async function addEpisodesThroughToHistory(req, res) {
   return res.status(201).json(body);
 }
 
+async function getMediaHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { type, tmdbId } = req.params;
+  errorStatus({ mediaType: "media", type, tmdbId });
+  const body = await getMediaStatus(userId, tmdbId, type);
+  return res.send(200);
+}
+
 export {
   getHistory,
   addMediaToHistory,
@@ -193,4 +198,5 @@ export {
   deleteEpisodeFromHistory,
   addSeasonToHistory,
   addEpisodesThroughToHistory,
+  getMediaHistoryStatus,
 };
