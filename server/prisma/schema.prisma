@@ -157,6 +157,9 @@ model MediaItems {
   posterPath String?
   backdropPath String?
 
+  status ShowStatus?
+  tmdbLastCheckedAt DateTime?
+
 
   listItems ListItems[]
   userHistory UserHistory[]
@@ -164,6 +167,15 @@ model MediaItems {
   @@unique([type, slug])
   @@unique([tmdbId, type])
   @@map("media_items")
+}
+
+enum ShowStatus {
+  returning // TMDB: "Returning Series"
+  planned // TMDB: "Planned"
+  in_production //TMDB: "In Production"
+  ended //TMDB: "Ended"
+  cancelled // TMDB: "Canceled"
+  pilot // "Pilot"
 }
 
 enum Type {

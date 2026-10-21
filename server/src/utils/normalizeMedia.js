@@ -338,6 +338,23 @@ function normalizeUserLists(listItems) {
   });
 }
 
+function normalizeShowStatus(status) {
+  switch (status) {
+    case "Returning Series":
+      return "returning";
+    case "Planned":
+      return "planned";
+    case "In Production":
+      return "in_production";
+    case "Ended":
+      return "ended";
+    case "Pilot":
+      return "pilot";
+    default:
+      return null;
+  }
+}
+
 export {
   normalizeTMDBMediaCard,
   normalizeTMDBType,
@@ -347,4 +364,5 @@ export {
   normalizeTMDBMediaCast,
   normalizeTMDBShowDetails,
   normalizeEpisodeInfo,
+  normalizeShowStatus,
 };
