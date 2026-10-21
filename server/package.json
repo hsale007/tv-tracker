@@ -7,7 +7,8 @@
     "dev": "nodemon src/server.js",
     "backfill:settings": "node src/scripts/backfillUserSettings.js",
     "reset:settings": "node src/scripts/resetUserSettings.js",
-    "media:settings": "node src/scripts/backfillMediaStatus.js"
+    "media:settings": "node src/scripts/backfillMediaStatus.js",
+    "history:showProgress": "node src/scripts/backfillShowProgress.js"
   },
   "keywords": [],
   "author": "",
