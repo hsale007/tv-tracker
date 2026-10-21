@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { getMediaItem as getMediaItemFromTMDB } from "../services/tmdbService.js";
 import { generateSlug } from "./generateSlug.js";
-import { normalizeType } from "./normalizeMedia.js";
+import { normalizeShowStatus, normalizeType } from "./normalizeMedia.js";
 import { AppError } from "./AppError.js";
 
 export default async function getOrCreateMediaItem(tmdbId, type) {
@@ -26,6 +26,7 @@ export default async function getOrCreateMediaItem(tmdbId, type) {
     releaseDate,
     posterPath,
     backdropPath,
+    status,
   } = mediaData;
 
   const slug = generateSlug(title, tmdbId);
@@ -39,6 +40,8 @@ export default async function getOrCreateMediaItem(tmdbId, type) {
       slug,
       posterPath,
       backdropPath,
+      status: finalType === "show" ? normalizeShowStatus(status) : null,
+      tmdbLastCheckedAt: new Date(),
     },
   });
   return mediaItem;
