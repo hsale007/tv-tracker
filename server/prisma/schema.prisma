@@ -20,7 +20,7 @@ model User{
   password String?
   createdAt DateTime @default(now()) @map("created_at")
   lists Lists[]
-  history UserHistory[]
+  historyItems HistoryItem[]
   oauthAccount UserOauthAccounts? 
   userSettings UserSettings?
 
@@ -52,7 +52,7 @@ model UserSettings {
   @@map("user_settings")
 }
 
-model UserHistory {
+model HistoryItem {
   id String @id @default(uuid())
   userId String
   mediaId String
@@ -66,12 +66,12 @@ model UserHistory {
   showProgress ShowProgress?
 
   @@unique([userId, mediaId])
-  @@map("user_history")
+  @@map("history_items")
 }
 
 model ShowProgress {
   id Int @id @default(autoincrement())
-  userHistoryId String @unique
+  historyItemId String @unique
 
   nextEpisodeId Int? @map("next_episode_id")
   nextEpisodeTitle String? @map("next_episode_title")
@@ -83,24 +83,24 @@ model ShowProgress {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @default(now()) @map("updated_at")
 
-  userHistory UserHistory @relation(fields: [userHistoryId], references: [id], onDelete: Cascade)
+  historyItem HistoryItem @relation(fields: [historyItemId], references: [id], onDelete: Cascade)
 
   @@map("show_progress")
 }
 
 model WatchItem {
   id Int @id @default(autoincrement())
-  userHistoryId String
+  historyItemId String
   watchedAt DateTime @default(now()) @map("watched_at")
   createdAt DateTime @default(now()) @map("created_at")
 
-  userHistory UserHistory @relation(fields: [userHistoryId], references: [id], onDelete: Cascade)
+  historyItem HistoryItem @relation(fields: [historyItemId], references: [id], onDelete: Cascade)
   @@map("watch_item")
 }
 
 model EpisodeWatch {
   id Int @id @default(autoincrement())
-  userHistoryId String
+  historyItemId String
   episodeId Int
   seasonNumber Int  @map("season_number")
   episodeNumber Int @map("episode_number")
@@ -110,9 +110,9 @@ model EpisodeWatch {
   createdAt DateTime @default(now()) @map("created_at")
 
 
-  userHistory UserHistory @relation(fields: [userHistoryId], references: [id], onDelete: Cascade)
+  historyItem HistoryItem @relation(fields: [historyItemId], references: [id], onDelete: Cascade)
   @@map("episode_watch")
-  @@unique([episodeId, userHistoryId, watchedAt])
+  @@unique([episodeId, historyItemId, watchedAt])
 }
 
 model Lists {
@@ -162,7 +162,7 @@ model MediaItems {
 
 
   listItems ListItems[]
-  userHistory UserHistory[]
+  historyItems HistoryItem[]
 
   @@unique([type, slug])
   @@unique([tmdbId, type])
