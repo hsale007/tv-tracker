@@ -24,7 +24,34 @@ function calculateNextEpisode(episodes, watchedEpisodes) {
     nextEpisodeNumber,
     nextEpisodeTitle,
     nextEpisodeStillPath,
+    caughtUp: nextEpisodeId === null,
   };
 }
 
-export { calculateNextEpisode };
+function getNextEpisode(episodes, watchedSeasonNo, watchedEpisodeNo) {
+  const sortedEpisodes = episodes.toSorted(
+    (a, b) =>
+      a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber,
+  );
+  const {
+    tmdbId: nextEpisodeId = null,
+    seasonNumber: nextEpisodeSeasonNumber = null,
+    episodeNumber: nextEpisodeNumber = null,
+    title: nextEpisodeTitle = null,
+    stillPath: nextEpisodeStillPath = null,
+  } = sortedEpisodes.find(
+    (e) =>
+      e.seasonNumber > watchedSeasonNo || e.episodeNumber > watchedEpisodeNo,
+  ) || {};
+
+  return {
+    nextEpisodeId,
+    nextEpisodeSeasonNumber,
+    nextEpisodeNumber,
+    nextEpisodeTitle,
+    nextEpisodeStillPath,
+    caughtUp: nextEpisodeId === null,
+  };
+}
+
+export { calculateNextEpisode, getNextEpisode };

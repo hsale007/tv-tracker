@@ -185,8 +185,8 @@ async function getMediaHistoryStatus(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
-  const body = await getMediaStatus(userId, tmdbId, type);
-  return res.send(200);
+  const body = await getMediaStatus(userId, type, parseInt(tmdbId));
+  return res.status(200).json(body);
 }
 
 export {
