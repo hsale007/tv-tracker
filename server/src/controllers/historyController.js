@@ -37,7 +37,7 @@ async function getHistory(req, res) {
   const { id: userId } = req.user;
 
   try {
-    const userHistory = await prisma.userHistory.findMany({
+    const historyItems = await prisma.historyItem.findMany({
       where: { userId },
       include: {
         media: true,
@@ -48,11 +48,11 @@ async function getHistory(req, res) {
         updatedAt: "desc",
       },
     });
-    if (!userHistory) return res.status(401).json({ message: "Unauthorized" });
+    if (!historyItems) return res.status(401).json({ message: "Unauthorized" });
     return res.status(200).json({
       message: "Successfully retrived history",
       data: {
-        historyItems: normalizeHistoryItems(userHistory),
+        historyItems: normalizeHistoryItems(historyItems),
       },
     });
   } catch (error) {
@@ -64,7 +64,7 @@ async function getHistory(req, res) {
 async function getNextUp(req, res) {
   const { id: userId } = req.user;
   try {
-    const nextUpEpisodes = await prisma.userHistory.findMany({
+    const nextUpEpisodes = await prisma.historyItem.findMany({
       where: {
         userId,
         nextEpisodeId: { not: null },
@@ -138,7 +138,7 @@ async function deleteMediaFromHistory(req, res) {
 
   try {
     const mediaItem = await getOrCreateMediaItem(tmdbId, type);
-    const deletedHistoryItem = await prisma.userHistory.delete({
+    const deletedHistoryItem = await prisma.historyItem.delete({
       where: {
         userId_mediaId: { userId, mediaId: mediaItem.id },
       },
