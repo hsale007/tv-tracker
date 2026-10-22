@@ -6,7 +6,7 @@ async function main() {
   console.log(
     "=============================CREATE SHOWPROGRESS RECORD FOR HISTORY ITEMS================================",
   );
-  const historyItems = await prisma.userHistory.findMany({
+  const historyItems = await prisma.historyItem.findMany({
     where: {
       media: {
         type: "show",
@@ -30,12 +30,12 @@ async function main() {
     historyItems.map(async (item) => {
       const {
         media: { tmdbId, type },
-        id: userHistoryId,
+        id: historyItemId,
       } = item;
 
       const watchedEpisodes = await prisma.episodeWatch.findMany({
         where: {
-          userHistoryId,
+          historyItemId,
         },
       });
       const nextEpisode =
@@ -51,9 +51,9 @@ async function main() {
         stillPath: nextEpisodeStillPath = null,
       } = nextEpisode;
 
-      const updatedUserHistory = await prisma.showProgress.upsert({
+      const updatedHistoryItem = await prisma.showProgress.upsert({
         where: {
-          userHistoryId: item.id,
+          historyItemId,
         },
         update: {
           nextEpisodeId,
@@ -64,7 +64,7 @@ async function main() {
           caughtUp: nextEpisodeId === null,
         },
         create: {
-          userHistoryId: item.id,
+          historyItemId,
           nextEpisodeId,
           nextEpisodeSeasonNumber,
           nextEpisodeNumber,
@@ -74,10 +74,10 @@ async function main() {
         },
 
         include: {
-          userHistory: true,
+          historyItem: true,
         },
       });
-      console.log(updatedUserHistory);
+      console.log(updatedHistoryItem);
     }),
   );
 }
