@@ -26,7 +26,7 @@ async function main() {
     }),
   );
 
-  const updatedHistoryItems = await Promise.all(
+  await Promise.all(
     historyItems.map(async (item) => {
       const {
         media: { tmdbId, type },
@@ -38,39 +38,23 @@ async function main() {
           historyItemId,
         },
       });
-      const nextEpisode =
-        calculateNextEpisode(
-          showData.get(tmdbId).seasons.flatMap((season) => season.episodes),
-          watchedEpisodes,
-        ) || {};
-      const {
-        tmdbId: nextEpisodeId = null,
-        seasonNumber: nextEpisodeSeasonNumber = null,
-        episodeNumber: nextEpisodeNumber = null,
-        title: nextEpisodeTitle = null,
-        stillPath: nextEpisodeStillPath = null,
-      } = nextEpisode;
+      const nextEpisode = calculateNextEpisode(
+        showData.get(tmdbId).seasons.flatMap((season) => season.episodes),
+        watchedEpisodes,
+      );
 
       const updatedHistoryItem = await prisma.showProgress.upsert({
         where: {
           historyItemId,
         },
         update: {
-          nextEpisodeId,
-          nextEpisodeSeasonNumber,
-          nextEpisodeNumber,
-          nextEpisodeTitle,
-          nextEpisodeStillPath,
-          caughtUp: nextEpisodeId === null,
+          ...nextEpisode,
+          caughtUp: nextEpisode.nextEpisodeId === null,
         },
         create: {
           historyItemId,
-          nextEpisodeId,
-          nextEpisodeSeasonNumber,
-          nextEpisodeNumber,
-          nextEpisodeTitle,
-          nextEpisodeStillPath,
-          caughtUp: nextEpisodeId === null,
+          ...nextEpisode,
+          caughtUp: nextEpisode.nextEpisodeId === null,
         },
 
         include: {

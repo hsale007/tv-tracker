@@ -9,7 +9,7 @@ import listRouter from "./routes/listRoutes.js";
 import discoveryRouter from "./routes/discoveryRoutes.js";
 import searchRouter from "./routes/searchRoutes.js";
 import userSettingRouter from "./routes/userSettingsRoutes.js";
-import historyRouter from "./routes/historyRouter.js";
+import historyRouter from "./routes/historyRoutes.js";
 import { AppError } from "./utils/AppError.js";
 
 const app = express();

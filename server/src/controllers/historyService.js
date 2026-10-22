@@ -63,21 +63,15 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
   )
     return historyItem;
 
-  const nextEpisode =
-    calculateNextEpisode(seasons.flatMap((season) => season.epsodes)) ?? {};
-  console.log(nextEpisode);
-  const { tmdbId, seasonNumber, episodeNumber, title, stillPath } = nextEpisode;
+  const nextEpisode = calculateNextEpisode(
+    seasons.flatMap((season) => season.epsodes),
+  );
   const updatedhistoryItem = await tx.historyItem.update({
     where: { id: historyItem.id },
-    data: {
-      nextEpisodeId: tmdbId ?? null,
-      nextEpisodeNumber: episodeNumber ?? null,
-      nextEpisodeSeasonNumber: seasonNumber ?? null,
-      nextEpisodeTitle: title ?? null,
-      nextEpisodeStillPath: stillPath,
-    },
+    data: { ...nextEpisode },
     include: { media: true },
   });
+
   return updatedhistoryItem;
 };
 

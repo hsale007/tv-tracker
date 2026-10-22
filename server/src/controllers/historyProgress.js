@@ -8,9 +8,23 @@ function calculateNextEpisode(episodes, watchedEpisodes) {
     watchedMap.add(`${e.seasonNumber}-${e.episodeNumber}`),
   );
 
-  return sortedEpisodes.find(
+  const {
+    tmdbId: nextEpisodeId = null,
+    seasonNumber: nextEpisodeSeasonNumber = null,
+    episodeNumber: nextEpisodeNumber = null,
+    title: nextEpisodeTitle = null,
+    stillPath: nextEpisodeStillPath = null,
+  } = sortedEpisodes.find(
     (e) => !watchedMap.has(`${e.seasonNumber}-${e.episodeNumber}`),
-  );
+  ) || {};
+
+  return {
+    nextEpisodeId,
+    nextEpisodeSeasonNumber,
+    nextEpisodeNumber,
+    nextEpisodeTitle,
+    nextEpisodeStillPath,
+  };
 }
 
 export { calculateNextEpisode };
