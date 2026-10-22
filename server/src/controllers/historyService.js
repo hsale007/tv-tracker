@@ -5,6 +5,7 @@ import {
 import { prisma } from "../lib/prisma.js";
 import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
 import { AppError } from "../utils/AppError.js";
+import { calculateNextEpisode } from "./historyProgress.js";
 
 const errorStatus = (code) => {};
 
@@ -62,13 +63,8 @@ const updateNextUp = async (userHistory, seasonNo, episodeNo, seasons, tx) => {
   )
     return userHistory;
 
-  let nextEpisode =
-    seasons
-      .find((season) => season.seasonNumber === seasonNo)
-      ?.episodes.find((episode) => episode.episodeNumber === episodeNo + 1) ??
-    seasons.find((season) => season.seasonNumber === seasonNo + 1)
-      ?.episodes[0] ??
-    {};
+  const nextEpisode =
+    calculateNextEpisode(seasons.flatMap((season) => season.epsodes)) ?? {};
   console.log(nextEpisode);
   const { tmdbId, seasonNumber, episodeNumber, title, stillPath } = nextEpisode;
   const updatedUserHistory = await tx.userHistory.update({
