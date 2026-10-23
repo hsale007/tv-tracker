@@ -344,13 +344,29 @@ const getSeasonStatus = async (userId, tmdbId, seasonNo) => {
       seasonNumber: seasonNo,
     },
   });
+  let watchStatus = "none";
+  // if (watchedEpisodes.length === 0)
+  //   return { message, data: { inHistory: true, watchStatus } };
+
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   const uniqueWatchedEpisodes = new Set(
     watchedEpisodes.map((e) => e.episodeId),
   );
-  const episodeList = showData.seasons
-    .find((season) => season.seasonNumber === seasonNo)
-    ?.episodes.map((e) => e.tmdbId);
+  const episodeList = new Set(
+    showData.seasons
+      .find((season) => season.seasonNumber === seasonNo)
+      ?.episodes.map((e) => e.tmdbId),
+  );
+
+  if (!episodeList || episodeList.size === 0)
+    throw new AppError("NADA", 400, "SEASON_NOT_FOUND");
+
+  if (episodeList.size === uniqueWatchedEpisodes.size)
+    watchStatus = "completed";
+  else watchStatus = "partial";
+
+  return { message, data: { inHistory: true, watchStatus } };
+
   console.log(episodeList);
   console.log(uniqueWatchedEpisodes);
 };

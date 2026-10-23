@@ -199,7 +199,7 @@ async function getSeasonHistoryStatus(req, res) {
     parseInt(tmdbId),
     parseInt(seasonNo),
   );
-  return res.send(200);
+  return res.status(200).json(body);
 }
 
 async function getEpisodeHistoryStatus(req, res) {}

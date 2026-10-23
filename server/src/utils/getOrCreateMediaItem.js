@@ -5,7 +5,6 @@ import { normalizeShowStatus, normalizeType } from "./normalizeMedia.js";
 import { AppError } from "./AppError.js";
 
 export default async function getOrCreateMediaItem(tmdbId, type) {
-  console.log(tmdbId);
   const foundMediaItem = await prisma.mediaItems.findUnique({
     where: {
       tmdbId_type: {
