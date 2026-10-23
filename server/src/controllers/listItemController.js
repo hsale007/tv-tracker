@@ -1,5 +1,5 @@
 import { prisma } from "../lib/prisma.js";
-import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
+import { getOrCreateMediaItem } from "../services/mediaItemService.js";
 import { normalizeUserLists } from "../utils/normalizeMedia.js";
 
 async function getNextRank(watchlistId) {

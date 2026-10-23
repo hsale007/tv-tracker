@@ -1,10 +1,10 @@
 import { prisma } from "../lib/prisma.js";
-import { getMediaItem as getMediaItemFromTMDB } from "../services/tmdbService.js";
-import { generateSlug } from "./generateSlug.js";
-import { normalizeShowStatus, normalizeType } from "./normalizeMedia.js";
-import { AppError } from "./AppError.js";
+import { getMediaItem as getMediaItemFromTMDB } from "./tmdbService.js";
+import { generateSlug } from "../utils/generateSlug.js";
+import { normalizeShowStatus, normalizeType } from "../utils/normalizeMedia.js";
+import { AppError } from "../utils/AppError.js";
 
-export default async function getOrCreateMediaItem(tmdbId, type) {
+async function getOrCreateMediaItem(tmdbId, type) {
   const foundMediaItem = await prisma.mediaItems.findUnique({
     where: {
       tmdbId_type: {
@@ -46,3 +46,17 @@ export default async function getOrCreateMediaItem(tmdbId, type) {
   });
   return mediaItem;
 }
+
+async function getMediaItem(tmdbId, type) {
+  const mediaItem = await prisma.mediaItems.findUnique({
+    where: {
+      tmdbId_type: {
+        tmdbId,
+        type,
+      },
+    },
+  });
+  return mediaItem;
+}
+
+export { getOrCreateMediaItem, getMediaItem };

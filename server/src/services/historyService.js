@@ -1,11 +1,17 @@
 import {
   getEpisodeInfo,
   getMediaItem as getMediaItemFromTmdb,
-} from "../services/tmdbService.js";
+} from "./tmdbService.js";
 import { prisma } from "../lib/prisma.js";
-import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
+import {
+  getOrCreateMediaItem,
+  getMediaItem,
+} from "../services/mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
-import { calculateNextEpisode, getNextEpisode } from "./historyProgress.js";
+import {
+  calculateNextEpisode,
+  getNextEpisode,
+} from "../controllers/historyProgress.js";
 
 const errorStatus = (code) => {};
 
@@ -80,7 +86,7 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
   return updatedShowProgress;
 };
 
-const addMovie = async (userId, tmdbId) => {
+async function addMovie(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
 
   const results = await prisma.$transaction(async (tx) => {
@@ -102,9 +108,9 @@ const addMovie = async (userId, tmdbId) => {
     message: "Successfully added media item to history",
     data: results,
   };
-};
+}
 
-const addShow = async (userId, tmdbId) => {
+async function addShow(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
@@ -159,9 +165,9 @@ const addShow = async (userId, tmdbId) => {
     message: "Successfully added media item to history",
     data: results,
   };
-};
+}
 
-const addEpisode = async (userId, tmdbId, seasonNumber, episodeNumber) => {
+async function addEpisode(userId, tmdbId, seasonNumber, episodeNumber) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   const episodeInfo = await getEpisodeInfo(tmdbId, episodeNumber, seasonNumber);
@@ -194,9 +200,9 @@ const addEpisode = async (userId, tmdbId, seasonNumber, episodeNumber) => {
     message: "Successfully added media item to history",
     data: results,
   };
-};
+}
 
-const addSeason = async (userId, tmdbId, seasonNumber) => {
+async function addSeason(userId, tmdbId, seasonNumber) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   const season = showData.seasons.find(
@@ -238,9 +244,9 @@ const addSeason = async (userId, tmdbId, seasonNumber) => {
     message: "Successfully added media item to history",
     data: results,
   };
-};
+}
 
-const addEpisodesThrough = async (userId, tmdbId, seasonNo, episodeNo) => {
+async function addEpisodesThrough(userId, tmdbId, seasonNo, episodeNo) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   console.log(mediaItem.title);
@@ -285,23 +291,27 @@ const addEpisodesThrough = async (userId, tmdbId, seasonNo, episodeNo) => {
     message: "Successfully added media item to history",
     data: results,
   };
-};
+}
 
-const getMediaStatus = async (userId, type, tmdbId) => {
-  const mediaItem = await getOrCreateMediaItem(tmdbId, type);
+async function getMediaStatus(userId, type, tmdbId) {
+  const mediaItem = await getMediaItem(tmdbId, type);
+  const message = "Successfully retrieved history status of media";
+  if (!mediaItem)
+    return {
+      message,
+      data: { inHistory: false, watchStatus: "none" },
+    };
   const historyItem = await prisma.historyItem.findUnique({
     where: {
       userId_mediaId: { userId, mediaId: mediaItem.id },
     },
     include: { showProgress: true, media: true },
   });
-  const message = "Successfully retrieved history status of media";
-  if (!historyItem) {
+  if (!historyItem)
     return {
       message,
       data: { inHistory: false, watchStatus: "none" },
     };
-  }
 
   if (type === "movie") {
     return {
@@ -323,15 +333,20 @@ const getMediaStatus = async (userId, type, tmdbId) => {
       data: { inHistory: true, watchStatus },
     };
   }
-};
+}
 
-const getSeasonStatus = async (userId, tmdbId, seasonNo) => {
-  const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
+async function getSeasonStatus(userId, tmdbId, seasonNo) {
+  const mediaItem = await getMediaItem(tmdbId, "show");
+  const message = "Successfully retrieved history status of media";
+  if (!mediaItem)
+    return {
+      message,
+      data: { inHistory: false, watchStatus: "none" },
+    };
   const historyItem = await prisma.historyItem.findUnique({
     where: { userId_mediaId: { userId, mediaId: mediaItem.id } },
   });
 
-  const message = "Successfully retrieved history status of media";
   if (!historyItem)
     return {
       message,
@@ -366,10 +381,16 @@ const getSeasonStatus = async (userId, tmdbId, seasonNo) => {
   else watchStatus = "partial";
 
   return { message, data: { inHistory: true, watchStatus } };
-};
+}
 
 async function getEpisodeStatus(userId, tmdbId, seasonNo, episodeNo) {
-  const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
+  const mediaItem = await getMediaItem(tmdbId, "show");
+  const message = "Successfully retrieved history status of media";
+  if (!mediaItem)
+    return {
+      message,
+      data: { inHistory: false, watchStatus: "none" },
+    };
   const historyItem = await prisma.historyItem.findUnique({
     where: {
       userId_mediaId: {
@@ -379,7 +400,6 @@ async function getEpisodeStatus(userId, tmdbId, seasonNo, episodeNo) {
     },
   });
 
-  const message = "Successfully retrieved history status of media";
   let watchStatus = "none";
   if (!historyItem) {
     return { message, data: { inHistory: false, watchStatus } };
@@ -395,6 +415,115 @@ async function getEpisodeStatus(userId, tmdbId, seasonNo, episodeNo) {
   return { message, data: { inHistory: true, watchStatus } };
 }
 
+async function deleteMediaHistory(userId, tmdbId, type) {
+  const mediaItem = await getMediaItem(tmdbId, type);
+  if (!mediaItem)
+    throw new AppError(
+      "Record does not exist, nothing was deleted",
+      404,
+      "NO_MATCHING_RECORD",
+    );
+  try {
+    const deletedHistoryItem = await prisma.historyItem.delete({
+      where: {
+        userId_mediaId: { userId, mediaId: mediaItem.id },
+      },
+      select: {
+        media: true,
+      },
+    });
+
+    return {
+      message: "Successfully removed media from history",
+      data: { item: deletedHistoryItem },
+    };
+  } catch (error) {
+    if (error?.code === "P2025") {
+      throw new AppError(
+        "Record does not exist, nothing was deleted",
+        404,
+        "NO_MATCHING_RECORD",
+      );
+    }
+    return next(error);
+  }
+}
+
+async function deleteEpisodeHistory(userId, tmdbId, seasonNo, episodeNo) {
+  const mediaItem = await getMediaItem(tmdbId, "show");
+  if (!mediaItem)
+    throw new AppError(
+      "Record does not exist, nothing was deleted",
+      404,
+      "NO_MATCHING_RECORD",
+    );
+  const historyItem = await prisma.historyItem.findUnique({
+    where: {
+      userId_mediaId: {
+        userId,
+        mediaId: mediaItem.id,
+      },
+    },
+    include: { media: true },
+  });
+  const results = await prisma.$transaction(async (tx) => {
+    const deletedEpisodes = await tx.episodeWatch.deleteMany({
+      where: {
+        historyItemId: historyItem.id,
+        seasonNumber: seasonNo,
+        ...(episodeNo !== undefined && { episodeNumber: episodeNo }),
+      },
+    });
+    if (deletedEpisodes.count === 0)
+      throw new AppError(
+        "Record does not exist, nothing was deleted",
+        404,
+        "NO_MATCHING_RECORD",
+      );
+    const watchedEpisodes = await tx.episodeWatch.findMany({
+      where: {
+        historyItemId: historyItem.id,
+      },
+    });
+    const showData = await getMediaItemFromTmdb(tmdbId, "show");
+    const nextEpisode = calculateNextEpisode(
+      showData.seasons.flatMap((season) => season.episodes),
+      watchedEpisodes,
+    );
+
+    const showProgress = await tx.showProgress.update({
+      where: {
+        historyItemId: historyItem.id,
+      },
+      data: {
+        ...nextEpisode,
+      },
+      include: {
+        historyItem: true,
+      },
+    });
+    return {
+      deletedEpisodes,
+      updatedHistoryItem: {
+        updatedHistoryItem: showProgress.historyItem,
+        showProgress,
+      },
+    };
+  });
+
+  return {
+    message:
+      episodeNo !== undefined
+        ? "Successfully removed episode from history"
+        : "Successfully removed season from history",
+    data: {
+      mediaItem: historyItem.media,
+      count: results.deletedEpisodes.count,
+      historyItem: results.updatedHistoryItem,
+    },
+  };
+}
+
 export {
   addMovie,
   addShow,
@@ -404,4 +533,6 @@ export {
   getMediaStatus,
   getSeasonStatus,
   getEpisodeStatus,
+  deleteMediaHistory,
+  deleteEpisodeHistory,
 };

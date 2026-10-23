@@ -49,6 +49,11 @@ router.delete(
   historyController.deleteMediaFromHistory,
 );
 router.delete(
+  "/show/:tmdbId/season/:seasonNo",
+  authMiddleware,
+  historyController.deleteSeasonFromHistory,
+);
+router.delete(
   "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
   authMiddleware,
   historyController.deleteEpisodeFromHistory,

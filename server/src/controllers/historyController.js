@@ -1,7 +1,5 @@
-import { nextTick } from "node:process";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../utils/AppError.js";
-import getOrCreateMediaItem from "../utils/getOrCreateMediaItem.js";
 import normalizeHistoryItems from "../utils/normalizeHistory.js";
 import {
   addMovie,
@@ -12,7 +10,9 @@ import {
   getMediaStatus,
   getSeasonStatus,
   getEpisodeStatus,
-} from "./historyService.js";
+  deleteMediaHistory,
+  deleteEpisodeHistory,
+} from "../services/historyService.js";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
   const message = "";
@@ -47,6 +47,7 @@ async function getHistory(req, res) {
         media: true,
         watchItems: true,
         episodeHistory: true,
+        showProgress: true,
       },
       orderBy: {
         updatedAt: "desc",
@@ -56,7 +57,7 @@ async function getHistory(req, res) {
     return res.status(200).json({
       message: "Successfully retrived history",
       data: {
-        historyItems: normalizeHistoryItems(historyItems),
+        historyItems,
       },
     });
   } catch (error) {
@@ -187,53 +188,49 @@ async function addEpisodesThroughToHistory(req, res) {
 async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
-  if (!type || isNaN(tmdbId))
-    throw new AppError(
-      "Please provide valid type and tmdb ID",
-      400,
-      "BAD_PARAMS",
-    );
-
-  try {
-    const mediaItem = await getOrCreateMediaItem(tmdbId, type);
-    const deletedHistoryItem = await prisma.historyItem.delete({
-      where: {
-        userId_mediaId: { userId, mediaId: mediaItem.id },
-      },
-      select: {
-        media: true,
-      },
-    });
-
-    console.log(deletedHistoryItem);
-
-    res.status(200).json({
-      message: "Successfully removed item from history",
-      data: { item: deletedHistoryItem },
-    });
-  } catch (error) {
-    if (error.code === "P2025") {
-      console.error(error);
-      return res
-        .status(404)
-        .json({ message: "Record does not exist, nothing was deleted" });
-    }
-    return nextTick(error);
-  }
+  errorStatus({ mediaType: "media", type, tmdbId });
+  const body = await deleteMediaHistory(userId, parseInt(tmdbId), type);
+  return res.status(200).json(body);
 }
 
-async function deleteEpisodeFromHistory(req, res) {}
+async function deleteEpisodeFromHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo, episodeNo } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const body = await deleteEpisodeHistory(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+    parseInt(episodeNo),
+  );
+
+  return res.status(200).json(body);
+}
+
+async function deleteSeasonFromHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo } = req.params;
+  errorStatus({ mediaType: "season", tmdbId, seasonNo });
+  const body = await deleteEpisodeHistory(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+  );
+
+  return res.status(200).json(body);
+}
 
 export {
   getHistory,
-  addMediaToHistory,
   getNextUp,
-  deleteMediaFromHistory,
-  addEpisodeToHistory,
-  deleteEpisodeFromHistory,
-  addSeasonToHistory,
-  addEpisodesThroughToHistory,
   getMediaHistoryStatus,
   getSeasonHistoryStatus,
   getEpisodeHistoryStatus,
+  addMediaToHistory,
+  addSeasonToHistory,
+  addEpisodeToHistory,
+  addEpisodesThroughToHistory,
+  deleteMediaFromHistory,
+  deleteSeasonFromHistory,
+  deleteEpisodeFromHistory,
 };

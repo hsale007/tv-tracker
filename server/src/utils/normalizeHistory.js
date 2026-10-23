@@ -3,7 +3,6 @@ export default function normalizeHistoryItems(historyItems) {
     ({
       id,
       media,
-      mediaId,
       nextEpisodeId,
       nextEpisodeNumber,
       nextEpisodeSeasonNumber,
@@ -14,7 +13,6 @@ export default function normalizeHistoryItems(historyItems) {
       if (!media) throw new Error("Something went wrong with history");
       return {
         id,
-        mediaId,
         ...media,
         ...(media.type === "movie"
           ? { watchItems }
