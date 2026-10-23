@@ -44,6 +44,11 @@ router.post(
 );
 
 router.delete(
+  "/items/:historyItemId",
+  authMiddleware,
+  historyController.deleteHistoryItem,
+);
+router.delete(
   "/:type/:tmdbId",
   authMiddleware,
   historyController.deleteMediaFromHistory,
@@ -57,6 +62,17 @@ router.delete(
   "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
   authMiddleware,
   historyController.deleteEpisodeFromHistory,
+);
+
+router.delete(
+  "/movie/watches/:watchItemId",
+  authMiddleware,
+  historyController.deleteMovieWatchItem,
+);
+router.delete(
+  "/show/episode-watches/:watchItemId",
+  authMiddleware,
+  historyController.deleteEpisodeWatchItem,
 );
 
 export default router;

@@ -86,7 +86,7 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
   return updatedShowProgress;
 };
 
-async function addMovie(userId, tmdbId) {
+async function addMovieToHistory(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
 
   const results = await prisma.$transaction(async (tx) => {
@@ -110,7 +110,7 @@ async function addMovie(userId, tmdbId) {
   };
 }
 
-async function addShow(userId, tmdbId) {
+async function addShowToHistory(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
@@ -167,7 +167,12 @@ async function addShow(userId, tmdbId) {
   };
 }
 
-async function addEpisode(userId, tmdbId, seasonNumber, episodeNumber) {
+async function addEpisodeToHistory(
+  userId,
+  tmdbId,
+  seasonNumber,
+  episodeNumber,
+) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   const episodeInfo = await getEpisodeInfo(tmdbId, episodeNumber, seasonNumber);
@@ -202,7 +207,7 @@ async function addEpisode(userId, tmdbId, seasonNumber, episodeNumber) {
   };
 }
 
-async function addSeason(userId, tmdbId, seasonNumber) {
+async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   const season = showData.seasons.find(
@@ -246,7 +251,12 @@ async function addSeason(userId, tmdbId, seasonNumber) {
   };
 }
 
-async function addEpisodesThrough(userId, tmdbId, seasonNo, episodeNo) {
+async function addEpisodesThroughToHistory(
+  userId,
+  tmdbId,
+  seasonNo,
+  episodeNo,
+) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   console.log(mediaItem.title);
@@ -415,14 +425,10 @@ async function getEpisodeStatus(userId, tmdbId, seasonNo, episodeNo) {
   return { message, data: { inHistory: true, watchStatus } };
 }
 
-async function deleteMediaHistory(userId, tmdbId, type) {
+async function deleteMediaFromHistory(userId, tmdbId, type) {
   const mediaItem = await getMediaItem(tmdbId, type);
   if (!mediaItem)
-    throw new AppError(
-      "Record does not exist, nothing was deleted",
-      404,
-      "NO_MATCHING_RECORD",
-    );
+    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
   try {
     const deletedHistoryItem = await prisma.historyItem.delete({
       where: {
@@ -449,14 +455,10 @@ async function deleteMediaHistory(userId, tmdbId, type) {
   }
 }
 
-async function deleteEpisodeHistory(userId, tmdbId, seasonNo, episodeNo) {
+async function deleteEpisodeFromHistory(userId, tmdbId, seasonNo, episodeNo) {
   const mediaItem = await getMediaItem(tmdbId, "show");
   if (!mediaItem)
-    throw new AppError(
-      "Record does not exist, nothing was deleted",
-      404,
-      "NO_MATCHING_RECORD",
-    );
+    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
   const historyItem = await prisma.historyItem.findUnique({
     where: {
       userId_mediaId: {
@@ -524,15 +526,41 @@ async function deleteEpisodeHistory(userId, tmdbId, seasonNo, episodeNo) {
   };
 }
 
+async function deleteHistoryItem(userId, historyItemId) {
+  const historyItem = await prisma.historyItem.findUnique({
+    where: {
+      id: historyItemId,
+    },
+  });
+  if (!historyItem)
+    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
+  if (historyItem.userId !== userId)
+    throw new AppError(
+      "You do not have permission to delete this item",
+      403,
+      "FORBIDDEN",
+    );
+  const deletedItem = await prisma.historyItem.delete({
+    where: {
+      id: historyItemId,
+    },
+  });
+  return {
+    message: "Successfully deleted history item",
+    data: { item: deletedItem },
+  };
+}
+
 export {
-  addMovie,
-  addShow,
-  addEpisode,
-  addSeason,
-  addEpisodesThrough,
+  addMovieToHistory,
+  addShowToHistory,
+  addEpisodeToHistory,
+  addSeasonToHistory,
+  addEpisodesThroughToHistory,
   getMediaStatus,
   getSeasonStatus,
   getEpisodeStatus,
-  deleteMediaHistory,
-  deleteEpisodeHistory,
+  deleteMediaFromHistory,
+  deleteEpisodeFromHistory,
+  deleteHistoryItem,
 };
