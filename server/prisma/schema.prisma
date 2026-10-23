@@ -112,7 +112,8 @@ model EpisodeWatch {
 
   historyItem HistoryItem @relation(fields: [historyItemId], references: [id], onDelete: Cascade)
   @@map("episode_watch")
-  @@unique([episodeId, historyItemId, watchedAt])
+  @@unique([historyItemId, episodeId, watchedAt])
+  @@unique([historyItemId, seasonNumber, episodeNumber, watchedAt])
 }
 
 model Lists {

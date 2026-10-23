@@ -299,19 +299,19 @@ const getMediaStatus = async (userId, type, tmdbId) => {
   if (!historyItem) {
     return {
       message,
-      data: { inHistory: false },
+      data: { inHistory: false, watchStatus: "none" },
     };
   }
 
   if (type === "movie") {
     return {
       message,
-      data: { inHistory: true },
+      data: { inHistory: true, watchStatus: "completed" },
     };
   }
 
   if (type === "show") {
-    let watchStatus;
+    let watchStatus = "none";
     const showProgress = historyItem.showProgress;
     const mediaItem = historyItem.media;
     if (showProgress?.caughtUp && mediaItem?.status === "ended")
@@ -366,10 +366,34 @@ const getSeasonStatus = async (userId, tmdbId, seasonNo) => {
   else watchStatus = "partial";
 
   return { message, data: { inHistory: true, watchStatus } };
-
-  console.log(episodeList);
-  console.log(uniqueWatchedEpisodes);
 };
+
+async function getEpisodeStatus(userId, tmdbId, seasonNo, episodeNo) {
+  const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
+  const historyItem = await prisma.historyItem.findUnique({
+    where: {
+      userId_mediaId: {
+        userId,
+        mediaId: mediaItem.id,
+      },
+    },
+  });
+
+  const message = "Successfully retrieved history status of media";
+  let watchStatus = "none";
+  if (!historyItem) {
+    return { message, data: { inHistory: false, watchStatus } };
+  }
+  const episodeItem = await prisma.episodeWatch.findFirst({
+    where: {
+      historyItemId: historyItem.id,
+      seasonNumber: seasonNo,
+      episodeNumber: episodeNo,
+    },
+  });
+  if (episodeItem) watchStatus = "complete";
+  return { message, data: { inHistory: true, watchStatus } };
+}
 
 export {
   addMovie,
@@ -379,4 +403,5 @@ export {
   addEpisodesThrough,
   getMediaStatus,
   getSeasonStatus,
+  getEpisodeStatus,
 };

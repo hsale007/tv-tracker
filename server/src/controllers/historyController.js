@@ -11,6 +11,7 @@ import {
   addEpisodesThrough,
   getMediaStatus,
   getSeasonStatus,
+  getEpisodeStatus,
 } from "./historyService.js";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
@@ -33,6 +34,8 @@ const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
   }
   if (message) throw new AppError(message, 400, "BAD_PARAMS");
 };
+
+// HISTORY LISTS
 
 async function getHistory(req, res) {
   const { id: userId } = req.user;
@@ -91,6 +94,44 @@ async function getNextUp(req, res) {
   }
 }
 
+// History Status
+
+async function getMediaHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { type, tmdbId } = req.params;
+  errorStatus({ mediaType: "media", type, tmdbId });
+  const body = await getMediaStatus(userId, type, parseInt(tmdbId));
+  return res.status(200).json(body);
+}
+
+async function getSeasonHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo } = req.params;
+  errorStatus({ mediaType: "season", tmdbId, seasonNo });
+  const body = await getSeasonStatus(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+  );
+  return res.status(200).json(body);
+}
+
+async function getEpisodeHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo, episodeNo } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const body = await getEpisodeStatus(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+    parseInt(episodeNo),
+  );
+
+  return res.status(200).json(body);
+}
+
+// Add to History
+
 async function addMediaToHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
@@ -127,6 +168,22 @@ async function addSeasonToHistory(req, res) {
   return res.status(201).json(body);
 }
 
+async function addEpisodesThroughToHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo, episodeNo } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+
+  const body = await addEpisodesThrough(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+    parseInt(episodeNo),
+  );
+
+  return res.status(201).json(body);
+}
+
+// Delete From History
 async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
@@ -166,43 +223,6 @@ async function deleteMediaFromHistory(req, res) {
 }
 
 async function deleteEpisodeFromHistory(req, res) {}
-
-async function addEpisodesThroughToHistory(req, res) {
-  const { id: userId } = req.user;
-  const { tmdbId, seasonNo, episodeNo } = req.params;
-  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
-
-  const body = await addEpisodesThrough(
-    userId,
-    parseInt(tmdbId),
-    parseInt(seasonNo),
-    parseInt(episodeNo),
-  );
-
-  return res.status(201).json(body);
-}
-
-async function getMediaHistoryStatus(req, res) {
-  const { id: userId } = req.user;
-  const { type, tmdbId } = req.params;
-  errorStatus({ mediaType: "media", type, tmdbId });
-  const body = await getMediaStatus(userId, type, parseInt(tmdbId));
-  return res.status(200).json(body);
-}
-
-async function getSeasonHistoryStatus(req, res) {
-  const { id: userId } = req.user;
-  const { tmdbId, seasonNo } = req.params;
-  errorStatus({ mediaType: "season", tmdbId, seasonNo });
-  const body = await getSeasonStatus(
-    userId,
-    parseInt(tmdbId),
-    parseInt(seasonNo),
-  );
-  return res.status(200).json(body);
-}
-
-async function getEpisodeHistoryStatus(req, res) {}
 
 export {
   getHistory,
