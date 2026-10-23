@@ -228,7 +228,13 @@ async function deleteHistoryItem(req, res) {
   return res.status(200).json(body);
 }
 
-async function deleteMovieWatchItem(req, res) {}
+async function deleteMovieWatchItem(req, res) {
+  const { id: userId } = req.user;
+  const { watchItemId } = req.params;
+  if (isNaN(watchItemId))
+    if (!historyItemId)
+      throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
+}
 
 async function deleteEpisodeWatchItem(req, res) {}
 
