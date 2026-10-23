@@ -10,6 +10,7 @@ import {
   addSeason,
   addEpisodesThrough,
   getMediaStatus,
+  getSeasonStatus,
 } from "./historyService.js";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
@@ -189,6 +190,20 @@ async function getMediaHistoryStatus(req, res) {
   return res.status(200).json(body);
 }
 
+async function getSeasonHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo } = req.params;
+  errorStatus({ mediaType: "season", tmdbId, seasonNo });
+  const body = await getSeasonStatus(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+  );
+  return res.send(200);
+}
+
+async function getEpisodeHistoryStatus(req, res) {}
+
 export {
   getHistory,
   addMediaToHistory,
@@ -199,4 +214,6 @@ export {
   addSeasonToHistory,
   addEpisodesThroughToHistory,
   getMediaHistoryStatus,
+  getSeasonHistoryStatus,
+  getEpisodeHistoryStatus,
 };

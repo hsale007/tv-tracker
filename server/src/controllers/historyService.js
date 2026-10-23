@@ -288,7 +288,6 @@ const addEpisodesThrough = async (userId, tmdbId, seasonNo, episodeNo) => {
 };
 
 const getMediaStatus = async (userId, type, tmdbId) => {
-  console.log(userId, tmdbId, type);
   const mediaItem = await getOrCreateMediaItem(tmdbId, type);
   const historyItem = await prisma.historyItem.findUnique({
     where: {
@@ -296,7 +295,7 @@ const getMediaStatus = async (userId, type, tmdbId) => {
     },
     include: { showProgress: true, media: true },
   });
-  const message = "Successfully retrived history status of media";
+  const message = "Successfully retrieved history status of media";
   if (!historyItem) {
     return {
       message,
@@ -326,6 +325,36 @@ const getMediaStatus = async (userId, type, tmdbId) => {
   }
 };
 
+const getSeasonStatus = async (userId, tmdbId, seasonNo) => {
+  const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
+  const historyItem = await prisma.historyItem.findUnique({
+    where: { userId_mediaId: { userId, mediaId: mediaItem.id } },
+  });
+
+  const message = "Successfully retrieved history status of media";
+  if (!historyItem)
+    return {
+      message,
+      data: { inHistory: false },
+    };
+
+  const watchedEpisodes = await prisma.episodeWatch.findMany({
+    where: {
+      historyItemId: historyItem.id,
+      seasonNumber: seasonNo,
+    },
+  });
+  const showData = await getMediaItemFromTmdb(tmdbId, "show");
+  const uniqueWatchedEpisodes = new Set(
+    watchedEpisodes.map((e) => e.episodeId),
+  );
+  const episodeList = showData.seasons
+    .find((season) => season.seasonNumber === seasonNo)
+    ?.episodes.map((e) => e.tmdbId);
+  console.log(episodeList);
+  console.log(uniqueWatchedEpisodes);
+};
+
 export {
   addMovie,
   addShow,
@@ -333,4 +362,5 @@ export {
   addSeason,
   addEpisodesThrough,
   getMediaStatus,
+  getSeasonStatus,
 };

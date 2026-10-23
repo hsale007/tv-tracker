@@ -11,6 +11,16 @@ router.get(
   authMiddleware,
   historyController.getMediaHistoryStatus,
 );
+router.get(
+  "/show/:tmdbId/season/:seasonNo/status",
+  authMiddleware,
+  historyController.getSeasonHistoryStatus,
+);
+router.get(
+  "/show/:tmdbId/season/:seasonNo/episode/:episodeNo/status",
+  authMiddleware,
+  historyController.getEpisodeHistoryStatus,
+);
 
 router.post(
   "/:type/:tmdbId",
