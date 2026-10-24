@@ -526,7 +526,7 @@ async function deleteEpisodeFromHistory(userId, tmdbId, seasonNo, episodeNo) {
   };
 }
 
-async function deleteHistoryItem(userId, historyItemId) {
+const validateHistoryItemOwnership = async (userId, historyItemId) => {
   const historyItem = await prisma.historyItem.findUnique({
     where: {
       id: historyItemId,
@@ -536,10 +536,14 @@ async function deleteHistoryItem(userId, historyItemId) {
     throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
   if (historyItem.userId !== userId)
     throw new AppError(
-      "You do not have permission to delete this item",
+      "You do not have permission to modify this item",
       403,
       "FORBIDDEN",
     );
+};
+
+async function deleteHistoryItem(userId, historyItemId) {
+  await validateHistoryItemOwnership(userId, historyItemId);
   const deletedItem = await prisma.historyItem.delete({
     where: {
       id: historyItemId,
@@ -548,6 +552,35 @@ async function deleteHistoryItem(userId, historyItemId) {
   return {
     message: "Successfully deleted history item",
     data: { item: deletedItem },
+  };
+}
+
+async function deleteMovieWatchItem(userId, watchItemId) {
+  const watchItem = await prisma.watchItem.findUnique({
+    where: {
+      id: watchItemId,
+    },
+  });
+  if (!watchItem)
+    throw new AppError("Watch item not found", 404, "WATCH_ITEM_NOT_FOUND");
+
+  const historyItemId = watchItem.historyItemId;
+  await validateHistoryItemOwnership(userId, historyItemId);
+
+  await prisma.$transaction(async (tx) => {
+    const watches = await tx.watchItem.count({
+      where: { historyItemId },
+    });
+    console.log(watches);
+
+    if (watches === 1)
+      await prisma.historyItem.delete({ where: { id: historyItemId } });
+    else await prisma.watchItem.delete({ where: { id: watchItemId } });
+  });
+
+  return {
+    message: "Successfully deleted watch item",
+    data: { item: watchItem },
   };
 }
 
@@ -563,4 +596,5 @@ export {
   deleteMediaFromHistory,
   deleteEpisodeFromHistory,
   deleteHistoryItem,
+  deleteMovieWatchItem,
 };
