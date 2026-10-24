@@ -531,6 +531,9 @@ const validateHistoryItemOwnership = async (userId, historyItemId) => {
     where: {
       id: historyItemId,
     },
+    include: {
+      showProgress: true,
+    },
   });
   if (!historyItem)
     throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
@@ -540,6 +543,7 @@ const validateHistoryItemOwnership = async (userId, historyItemId) => {
       403,
       "FORBIDDEN",
     );
+  return historyItem;
 };
 
 async function deleteHistoryItem(userId, historyItemId) {
@@ -571,16 +575,72 @@ async function deleteMovieWatchItem(userId, watchItemId) {
     const watches = await tx.watchItem.count({
       where: { historyItemId },
     });
-    console.log(watches);
-
     if (watches === 1)
-      await prisma.historyItem.delete({ where: { id: historyItemId } });
-    else await prisma.watchItem.delete({ where: { id: watchItemId } });
+      await tx.historyItem.delete({ where: { id: historyItemId } });
+    else await tx.watchItem.delete({ where: { id: watchItemId } });
   });
 
   return {
     message: "Successfully deleted watch item",
     data: { item: watchItem },
+  };
+}
+
+async function deleteEpisodeWatchItem(userId, watchItemId) {
+  const watchedEpisode = await prisma.episodeWatch.findUnique({
+    where: { id: watchItemId },
+  });
+  if (!watchedEpisode)
+    throw new AppError("Watch item not found", 404, "WATCH_ITEM_NOT_FOUND");
+  const historyItemId = watchedEpisode.historyItemId;
+  const { showProgress } = await validateHistoryItemOwnership(
+    userId,
+    historyItemId,
+  );
+
+  await prisma.$transaction(async (tx) => {
+    const episodeWatchCount = await tx.episodeWatch.count({
+      where: { historyItemId },
+    });
+    if (episodeWatchCount === 1) {
+      await tx.historyItem.delete({ where: { id: historyItemId } });
+      return;
+    }
+
+    const sameEpisodeWatchCount = await tx.episodeWatch.count({
+      where: { episodeId: watchedEpisode.episodeId },
+    });
+
+    if (sameEpisodeWatchCount === 1) {
+      const needsNewNextUp =
+        showProgress.caughtUp ||
+        showProgress.nextEpisodeSeasonNumber > watchedEpisode.seasonNumber ||
+        (showProgress.nextEpisodeSeasonNumber === watchedEpisode.seasonNumber &&
+          showProgress.nextEpisodeSeasonNumber > watchedEpisode.episodeNumber);
+      if (needsNewNextUp) {
+        const nextEpisode = {
+          nextEpisodeId: watchedEpisode.episodeId,
+          nextEpisodeTitle: watchedEpisode.title,
+          nextEpisodeSeasonNumber: watchedEpisode.seasonNumber,
+          nextEpisodeNumber: watchedEpisode.episodeNumber,
+          nextEpisodeStillPath: watchedEpisode.stillPath,
+          caughtUp: false,
+        };
+        const updatedShowProgress = await tx.showProgress.update({
+          where: { id: showProgress.id },
+          data: {
+            ...nextEpisode,
+          },
+        });
+        console.log(updatedShowProgress);
+      }
+    }
+    await tx.episodeWatch.delete({ where: { id: watchItemId } });
+  });
+
+  return {
+    message: "Successfully deleted watch item",
+    data: { item: watchedEpisode },
   };
 }
 
@@ -597,4 +657,5 @@ export {
   deleteEpisodeFromHistory,
   deleteHistoryItem,
   deleteMovieWatchItem,
+  deleteEpisodeWatchItem,
 };

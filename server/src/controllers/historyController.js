@@ -240,7 +240,17 @@ async function deleteMovieWatchItem(req, res) {
   return res.status(200).json(body);
 }
 
-async function deleteEpisodeWatchItem(req, res) {}
+async function deleteEpisodeWatchItem(req, res) {
+  const { id: userId } = req.user;
+  const { watchItemId } = req.params;
+  if (isNaN(watchItemId))
+    throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
+  const body = await historyService.deleteEpisodeWatchItem(
+    userId,
+    parseInt(watchItemId),
+  );
+  return res.status(200).json(body);
+}
 
 export {
   getHistory,
