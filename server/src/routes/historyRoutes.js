@@ -5,6 +5,7 @@ const router = express.Router();
 
 router.get("/", authMiddleware, historyController.getHistory);
 router.get("/next-up", authMiddleware, historyController.getNextUp);
+router.get("/:historyItemId", authMiddleware, historyController.getHistoryItem);
 
 router.get(
   "/:type/:tmdbId/status",

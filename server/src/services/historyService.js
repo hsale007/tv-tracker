@@ -531,9 +531,6 @@ const validateHistoryItemOwnership = async (userId, historyItemId) => {
     where: {
       id: historyItemId,
     },
-    include: {
-      showProgress: true,
-    },
   });
   if (!historyItem)
     throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
@@ -593,10 +590,22 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
   if (!watchedEpisode)
     throw new AppError("Watch item not found", 404, "WATCH_ITEM_NOT_FOUND");
   const historyItemId = watchedEpisode.historyItemId;
-  const { showProgress } = await validateHistoryItemOwnership(
-    userId,
-    historyItemId,
-  );
+  const historyItem = await prisma.historyItem.findUnique({
+    where: {
+      id: historyItemId,
+    },
+    include: {
+      showProgress: true,
+    },
+  });
+  if (!historyItem)
+    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
+  if (historyItem.userId !== userId)
+    throw new AppError(
+      "You do not have permission to modify this item",
+      403,
+      "FORBIDDEN",
+    );
 
   await prisma.$transaction(async (tx) => {
     const episodeWatchCount = await tx.episodeWatch.count({
@@ -644,6 +653,113 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
   };
 }
 
+async function getHistory(userId) {
+  const historyItems = await prisma.historyItem.findMany({
+    where: { userId },
+    select: {
+      id: true,
+      createdAt: true,
+      media: {
+        select: {
+          type: true,
+          tmdbId: true,
+          title: true,
+          releaseDate: true,
+          posterPath: true,
+          backdropPath: true,
+        },
+      },
+    },
+  });
+  return {
+    message: "Succesfully retrieved history items.",
+    data: { historyItems },
+  };
+}
+
+async function getNextUp(userId) {
+  const nextUpItems = await prisma.historyItem.findMany({
+    where: {
+      userId,
+      showProgress: {
+        nextEpisodeId: { not: null },
+        caughtUp: false,
+      },
+    },
+    select: {
+      media: {
+        select: {
+          type: true,
+          tmdbId: true,
+          title: true,
+          releaseDate: true,
+          posterPath: true,
+          backdropPath: true,
+        },
+      },
+      showProgress: {
+        select: {
+          nextEpisodeId: true,
+          nextEpisodeTitle: true,
+          nextEpisodeSeasonNumber: true,
+          nextEpisodeNumber: true,
+          nextEpisodeStillPath: true,
+        },
+      },
+    },
+    orderBy: {
+      updatedAt: "desc",
+    },
+  });
+  return {
+    message: "Successfully retrieved next up items",
+    data: {
+      nextUpItems,
+    },
+  };
+}
+
+async function getHistoryItem(userId, historyItemId) {
+  const historyItem = await prisma.historyItem.findUnique({
+    where: {
+      id: historyItemId,
+    },
+    select: {
+      id: true,
+      userId: true,
+      media: { select: { type: true } },
+    },
+  });
+  if (!historyItem)
+    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
+  if (historyItem.userId !== userId)
+    throw new AppError(
+      "You do not have permission to modify this item",
+      403,
+      "FORBIDDEN",
+    );
+
+  let watchItems;
+  const mediaType = historyItem.media.type;
+
+  if (mediaType === "movie")
+    watchItems = await prisma.watchItem.findMany({ where: { historyItemId } });
+  else if (mediaType === "show")
+    watchItems = await prisma.episodeWatch.findMany({
+      where: { historyItemId },
+    });
+
+  return {
+    message: "Successfully retrieved history item",
+    data: {
+      historyItem: {
+        historyItemId,
+        watchItems,
+      },
+    },
+  };
+}
+
 export {
   addMovieToHistory,
   addShowToHistory,
@@ -658,4 +774,7 @@ export {
   deleteHistoryItem,
   deleteMovieWatchItem,
   deleteEpisodeWatchItem,
+  getHistory,
+  getNextUp,
+  getHistoryItem,
 };

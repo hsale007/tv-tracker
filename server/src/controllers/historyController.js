@@ -28,60 +28,23 @@ const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
 
 async function getHistory(req, res) {
   const { id: userId } = req.user;
-
-  try {
-    const historyItems = await prisma.historyItem.findMany({
-      where: { userId },
-      include: {
-        media: true,
-        watchItems: true,
-        episodeHistory: true,
-        showProgress: true,
-      },
-      orderBy: {
-        updatedAt: "desc",
-      },
-    });
-    if (!historyItems) return res.status(401).json({ message: "Unauthorized" });
-    return res.status(200).json({
-      message: "Successfully retrived history",
-      data: {
-        historyItems,
-      },
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
+  const body = await historyService.getHistory(userId);
+  return res.status(200).json(body);
 }
 
 async function getNextUp(req, res) {
   const { id: userId } = req.user;
-  try {
-    const nextUpEpisodes = await prisma.historyItem.findMany({
-      where: {
-        userId,
-        nextEpisodeId: { not: null },
-        nextEpisodeTitle: { not: null },
-        nextEpisodeSeasonNumber: { not: null },
-        nextEpisodeNumber: { not: null },
-      },
-      include: {
-        media: true,
-      },
-      orderBy: {
-        updatedAt: "desc",
-      },
-    });
+  const body = await historyService.getNextUp(userId);
+  return res.status(200).json(body);
+}
 
-    return res.status(200).json({
-      message: "Successfully retrived next up items",
-      data: { title: "Next Up", data: nextUpEpisodes },
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
+async function getHistoryItem(req, res) {
+  const { id: userId } = req.user;
+  const { historyItemId } = req.params;
+  if (!historyItemId)
+    throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
+  const body = await historyService.getHistoryItem(userId, historyItemId);
+  return res.status(200).json(body);
 }
 
 // History Status
@@ -255,6 +218,7 @@ async function deleteEpisodeWatchItem(req, res) {
 export {
   getHistory,
   getNextUp,
+  getHistoryItem,
   getMediaHistoryStatus,
   getSeasonHistoryStatus,
   getEpisodeHistoryStatus,
