@@ -59,14 +59,13 @@ async function getList(req, res) {
 
 async function getMediaItem(req, res) {
   const { id, type } = req.params;
-  console.log({ id, type });
   if (!type || !id || isNaN(id)) {
     return res.status(400).json({ message: "Invalid Data Sent" });
   }
 
   try {
-    const mediaItemDetails = await getMediaItemFromTMDB(id, type);
-    const mediaItemCast = await getMediaItemCastFromTMDB(id, type);
+    const mediaItemDetails = await getMediaItemFromTMDB(parseInt(id), type);
+    const mediaItemCast = await getMediaItemCastFromTMDB(parseInt(id), type);
     if (!mediaItemDetails)
       return res
         .status(400)

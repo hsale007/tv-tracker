@@ -64,7 +64,6 @@ router.delete(
   authMiddleware,
   historyController.deleteEpisodeFromHistory,
 );
-
 router.delete(
   "/movie/watches/:watchItemId",
   authMiddleware,

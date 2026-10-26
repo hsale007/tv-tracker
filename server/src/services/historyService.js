@@ -13,13 +13,28 @@ import {
   getNextEpisode,
 } from "../controllers/historyProgress.js";
 
+const historyItemSelect = {
+  id: true,
+  userId: true,
+};
+
+const mediaItemSelect = {
+  type: true,
+  tmdbId: true,
+  title: true,
+  releaseDate: true,
+  posterPath: true,
+  backdropPath: true,
+};
+
 const errorStatus = (code) => {};
 
-const getEpisodeItem = (episode) => {
+const getEpisodeItem = (episode, historyItemId) => {
   const { tmdbId, seasonNumber, episodeNumber, title } = episode;
   if (!tmdbId || !seasonNumber || !episodeNumber)
     throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
   return {
+    historyItemId,
     episodeId: tmdbId,
     seasonNumber: seasonNumber,
     episodeNumber: episodeNumber,
@@ -37,7 +52,10 @@ const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
     },
     update: {},
     create: { userId, mediaId },
-    include: { media: true },
+    select: {
+      ...historyItemSelect,
+      media: { select: { ...mediaItemSelect } },
+    },
   });
   await removeFromWatchList(userId, mediaId, tx);
   return historyItem;
@@ -82,6 +100,12 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
       historyItemId: historyItem.id,
       ...nextEpisode,
     },
+    omit: {
+      id: true,
+      historyItemId: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   });
   return updatedShowProgress;
 };
@@ -96,6 +120,10 @@ async function addMovieToHistory(userId, tmdbId) {
         historyItemId: historyItem.id,
         watchedAt: new Date(),
       },
+      select: {
+        id: true,
+        watchedAt: true,
+      },
     });
 
     return {
@@ -105,7 +133,7 @@ async function addMovieToHistory(userId, tmdbId) {
   });
 
   return {
-    message: "Successfully added media item to history",
+    message: "Successfully added movie to history",
     data: results,
   };
 }
@@ -115,11 +143,13 @@ async function addShowToHistory(userId, tmdbId) {
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
   const results = await prisma.$transaction(async (tx) => {
-    let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+    const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
     const episodeList = showData.seasons.flatMap((season) =>
-      season?.episodes.map((episode) => getEpisodeItem(episode)),
+      season.episodes?.map((episode) =>
+        getEpisodeItem(episode, historyItem.id),
+      ),
     );
-    if (!episodeList)
+    if (!episodeList || episodeList.length === 0)
       throw new AppError(
         "Incomplete Episode List, Action Aborted",
         404,
@@ -133,36 +163,57 @@ async function addShowToHistory(userId, tmdbId) {
         historyItemId: historyItem.id,
         episodeId: { in: incomingIds },
       },
+      select: { episodeId: true },
     });
 
-    const existingIds = new Set(
-      existingWatchedItems.map((item) => item.episodeId),
-    );
+    const existingIds = new Set(existingWatchedItems);
 
     const newEpisodeList = episodeList.filter(
       (e) => !existingIds.has(e.episodeId),
     );
 
-    const watchItems = await tx.episodeWatch.createMany({
+    const watchItemsCount = await tx.episodeWatch.createMany({
       data: newEpisodeList,
     });
 
-    historyItem = await updateNextUp(
-      historyItem,
-      episodeList[episodeList.length - 1].seasonNumber,
-      episodeList[episodeList.length - 1].episodeNumber,
-      showData.seasons,
-      tx,
-    );
+    const showProgress = await tx.showProgress.upsert({
+      where: {
+        historyItemId: historyItem.id,
+      },
+      update: {
+        nextEpisodeId: null,
+        nextEpisodeSeasonNumber: null,
+        nextEpisodeNumber: null,
+        nextEpisodeTitle: null,
+        nextEpisodeStillPath: null,
+        caughtUp: true,
+      },
+      create: {
+        historyItemId: historyItem.id,
+        nextEpisodeId: null,
+        nextEpisodeSeasonNumber: null,
+        nextEpisodeNumber: null,
+        nextEpisodeTitle: null,
+        nextEpisodeStillPath: null,
+        caughtUp: true,
+      },
+      omit: {
+        id: true,
+        historyItemId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
 
     return {
       historyItem,
-      watchItems,
+      watchItems: episodeList,
+      showProgress,
     };
   });
 
   return {
-    message: "Successfully added media item to history",
+    message: "Successfully added show to history",
     data: results,
   };
 }
@@ -175,14 +226,22 @@ async function addEpisodeToHistory(
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
-  const episodeInfo = await getEpisodeInfo(tmdbId, episodeNumber, seasonNumber);
+  const episodeInfo = showData.seasons
+    .find((season) => season.seasonNumber === seasonNumber)
+    ?.episodes.find((episode) => episode.episodeNumber === episodeNumber);
+  if (!episodeInfo)
+    throw new AppError(
+      "This episode does not exist, please enter valid input",
+      404,
+      "EPISODE_NOT_FOUND",
+    );
 
   const results = await prisma.$transaction(async (tx) => {
     let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
     const watchItems = await tx.episodeWatch.create({
       data: {
         historyItemId: historyItem.id,
-        episodeId: episodeInfo.id,
+        episodeId: episodeInfo.tmdbId,
         seasonNumber: episodeInfo.seasonNumber,
         episodeNumber: episodeInfo.episodeNumber,
         title: episodeInfo.title,
@@ -197,12 +256,13 @@ async function addEpisodeToHistory(
       tx,
     );
     return {
-      historyItem: { ...historyItem, showProgress },
+      historyItem,
       watchItems,
+      showProgress,
     };
   });
   return {
-    message: "Successfully added media item to history",
+    message: "Successfully added episode to history",
     data: results,
   };
 }
@@ -725,8 +785,7 @@ async function getHistoryItem(userId, historyItemId) {
       id: historyItemId,
     },
     select: {
-      id: true,
-      userId: true,
+      ...historyItemSelect,
       media: { select: { type: true } },
     },
   });
