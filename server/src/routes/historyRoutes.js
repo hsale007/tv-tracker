@@ -4,6 +4,11 @@ import * as historyController from "../controllers/historyController.js";
 const router = express.Router();
 
 router.get("/", authMiddleware, historyController.getHistory);
+router.get(
+  "/recently-watched",
+  authMiddleware,
+  historyController.getRecentlyWatched,
+);
 router.get("/next-up", authMiddleware, historyController.getNextUp);
 router.get("/:historyItemId", authMiddleware, historyController.getHistoryItem);
 

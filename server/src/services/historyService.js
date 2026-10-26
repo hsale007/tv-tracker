@@ -819,6 +819,41 @@ async function getHistoryItem(userId, historyItemId) {
   };
 }
 
+async function getRecentlyWatched(userId) {
+  const historyItems = await prisma.historyItem.findMany({
+    where: { userId },
+    select: { id: true },
+  });
+
+  const historyItemIds = historyItems.map((historyItem) => historyItem.id);
+
+  const watchitems = await prisma.watchItem.findMany({
+    where: {
+      historyItemId: { in: historyItemIds },
+    },
+    orderBy: { watchedAt: "asc" },
+  });
+
+  const episodeWatches = await prisma.episodeWatch.findMany({
+    where: {
+      historyItemId: { in: historyItemIds },
+    },
+    orderBy: [
+      { watchedAt: "asc" },
+      { seasonNumber: "asc" },
+      { episodeNumber: "asc" },
+    ],
+  });
+
+  const allWatchedItems = [...watchitems, ...episodeWatches].sort(
+    (a, b) => new Date(a.watchedAt) - new Date(b.watchedAt),
+  );
+
+  console.log(allWatchedItems);
+
+  return {};
+}
+
 export {
   addMovieToHistory,
   addShowToHistory,
@@ -834,6 +869,7 @@ export {
   deleteMovieWatchItem,
   deleteEpisodeWatchItem,
   getHistory,
+  getRecentlyWatched,
   getNextUp,
   getHistoryItem,
 };

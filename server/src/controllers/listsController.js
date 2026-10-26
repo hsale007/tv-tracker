@@ -52,7 +52,6 @@ async function getList(req, res) {
     results.success && results.data.id && results.data.createdAt
       ? results.data
       : null;
-  // // //
 
   try {
     const list = await prisma.lists.findUnique({

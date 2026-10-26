@@ -1,6 +1,4 @@
-import { prisma } from "../lib/prisma.js";
 import { AppError } from "../utils/AppError.js";
-import normalizeHistoryItems from "../utils/normalizeHistory.js";
 import * as historyService from "../services/historyService.js";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
@@ -29,6 +27,12 @@ const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
 async function getHistory(req, res) {
   const { id: userId } = req.user;
   const body = await historyService.getHistory(userId);
+  return res.status(200).json(body);
+}
+
+async function getRecentlyWatched(req, res) {
+  const { id: userId } = req.user;
+  const body = await historyService.getRecentlyWatched(userId);
   return res.status(200).json(body);
 }
 
@@ -217,6 +221,7 @@ async function deleteEpisodeWatchItem(req, res) {
 
 export {
   getHistory,
+  getRecentlyWatched,
   getNextUp,
   getHistoryItem,
   getMediaHistoryStatus,
