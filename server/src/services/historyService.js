@@ -10,6 +10,7 @@ import {
 import { AppError } from "../utils/AppError.js";
 import {
   calculateNextEpisode,
+  getFirstUnwatchedEpisode,
   getNextEpisode,
 } from "../controllers/historyProgress.js";
 
@@ -86,15 +87,16 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
     },
   });
 
-  if (!currShowProgress)
+  if (!currShowProgress) {
+    const nextEpisode = getFirstUnwatchedEpisode(
+      seasons.flatMap((season) => season.episodes),
+      seasonNo,
+      episodeNo,
+    );
     return await prisma.showProgress.create({
       data: {
         historyItemId: historyItem.id,
-        nextEpisodeId: null,
-        nextEpisodeSeasonNumber: null,
-        nextEpisodeNumber: null,
-        nextEpisodeTitle: null,
-        nextEpisodeStillPath: null,
+        ...nextEpisode,
       },
       omit: {
         id: true,
@@ -103,6 +105,7 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
         updatedAt: true,
       },
     });
+  }
 
   if (currShowProgress) {
     const { caughtUp, nextEpisodeSeasonNumber, nextEpisodeNumber } =
@@ -321,14 +324,12 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
 
   const results = await prisma.$transaction(async (tx) => {
     let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
-    console.log(historyItem);
     const epiosdesAdded = await tx.episodeWatch.createMany({
       data: episodeList.map((episode) => ({
         ...episode,
         historyItemId: historyItem.id,
       })),
     });
-    console.log(epiosdesAdded.count);
     const showProgress = await updateNextUp(
       historyItem,
       seasonNumber,
