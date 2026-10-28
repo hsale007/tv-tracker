@@ -8,10 +8,7 @@ import {
   getMediaItem,
 } from "../services/mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
-import {
-  calculateNextEpisode,
-  getNextEpisode,
-} from "../controllers/historyProgress.js";
+import { calculateNextEpisode, getNextEpisode } from "./historyProgress.js";
 
 const historyItemSelect = {
   id: true,
@@ -819,7 +816,7 @@ async function getHistoryItem(userId, historyItemId) {
   };
 }
 
-async function getRecentlyWatched(userId) {
+async function getRecentlyWatched(userId, cursor) {
   const historyItems = await prisma.historyItem.findMany({
     where: { userId },
     select: { id: true },

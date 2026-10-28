@@ -1,6 +1,6 @@
 import { normalizeUserLists } from "../utils/normalizeMedia.js";
 import { prisma } from "../lib/prisma.js";
-import { cursorSchema } from "../schemas/cursorSchema.js";
+import { listCursorSchema } from "../schemas/cursorSchema.js";
 import * as z from "zod";
 import { encodeCursor, decodeCursor } from "../utils/cursorHelper.js";
 
@@ -40,7 +40,7 @@ async function getList(req, res) {
   const limit = 24;
   const cursorToken = req.query.cursor;
   const userCursor = cursorToken ? decodeCursor(cursorToken) : null;
-  const results = cursorSchema.safeParse(userCursor);
+  const results = listCursorSchema.safeParse(userCursor);
 
   if (!results.success && userCursor) {
     return res.status(400).json({
@@ -93,7 +93,6 @@ async function getList(req, res) {
     const listItems = normalizeUserLists(list["listItems"].slice(0, limit));
     const lastItem = listItems.at(-1);
     const hasMore = list["listItems"].length > limit;
-    // // //
     delete list._count;
     return res.status(200).json({
       message: "Successfully retrived list",

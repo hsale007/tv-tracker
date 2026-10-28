@@ -1,5 +1,6 @@
 import { AppError } from "../utils/AppError.js";
 import * as historyService from "../services/historyService.js";
+import { validCursorSchema } from "../schemas/cursorSchema.js";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
   let message = "";
@@ -32,7 +33,10 @@ async function getHistory(req, res) {
 
 async function getRecentlyWatched(req, res) {
   const { id: userId } = req.user;
-  const body = await historyService.getRecentlyWatched(userId);
+  const { cursor } = req.query;
+  const results = validCursorSchema.safeParse(cursor);
+  console.log(results);
+  const body = await historyService.getRecentlyWatched(userId, cursor);
   return res.status(200).json(body);
 }
 
