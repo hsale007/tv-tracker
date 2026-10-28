@@ -10,7 +10,11 @@ router.get(
   historyController.getRecentlyWatched,
 );
 router.get("/next-up", authMiddleware, historyController.getNextUp);
-router.get("/:historyItemId", authMiddleware, historyController.getHistoryItem);
+router.get(
+  "/items/:historyItemId",
+  authMiddleware,
+  historyController.getHistoryItem,
+);
 
 router.get(
   "/:type/:tmdbId/status",
