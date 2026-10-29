@@ -52,27 +52,11 @@ async function addShowToHistory(userId, tmdbId) {
         getEpisodeItem(episode, historyItem.id),
       ),
     );
-    if (!episodeList || episodeList.length === 0)
-      throw new AppError(
-        "Incomplete Episode List, Action Aborted",
-        404,
-        "EPISODES_NOT_FOUND",
-      );
 
-    const incomingIds = episodeList.map((e) => e.episodeId);
-
-    const existingWatchedItems = await tx.episodeWatch.findMany({
-      where: {
-        historyItemId: historyItem.id,
-        episodeId: { in: incomingIds },
-      },
-      select: { episodeId: true },
-    });
-
-    const existingIds = new Set(existingWatchedItems);
-    const unwatchedEpisodes = findAllUnwatchedEpisopdes(e);
-    const newEpisodeList = episodeList.filter(
-      (e) => !existingIds.has(e.episodeId),
+    const newEpisodeList = await findAllUnwatchedEpisodes(
+      episodeList,
+      historyItem.id,
+      tx,
     );
 
     const watchItemsCount = await tx.episodeWatch.createMany({

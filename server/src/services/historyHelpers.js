@@ -128,7 +128,31 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
   });
   return updatedShowProgress;
 };
-const findAllUnwatchedEpisodes = (episodeList, historyItem) => {};
+const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {
+  if (!episodeList || episodeList.length === 0)
+    throw new AppError(
+      "Incomplete Episode List, Action Aborted",
+      404,
+      "EPISODES_NOT_FOUND",
+    );
+
+  const incomingIds = episodeList.map((e) => e.episodeId);
+
+  const existingWatchedItems = await tx.episodeWatch.findMany({
+    where: {
+      historyItemId,
+      episodeId: { in: incomingIds },
+    },
+    select: { episodeId: true },
+  });
+
+  const existingIds = new Set(existingWatchedItems);
+  const newEpisodeList = episodeList.filter(
+    (e) => !existingIds.has(e.episodeId),
+  );
+
+  return newEpisodeList;
+};
 
 const getUserSelectedEpisode = (seasonNumber, episodeNumber, showData) => {
   const episodeInfo = showData.seasons
