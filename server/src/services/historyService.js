@@ -2,139 +2,16 @@ import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
 import { prisma } from "../lib/prisma.js";
 import { getOrCreateMediaItem, getMediaItem } from "./mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
+import { calculateNextEpisode } from "../utils/historyProgress.js";
 import {
-  calculateNextEpisode,
-  getFirstUnwatchedEpisode,
-} from "./historyProgress.js";
-
-const historyItemSelect = {
-  id: true,
-  userId: true,
-};
-
-const mediaItemSelect = {
-  type: true,
-  tmdbId: true,
-  title: true,
-  releaseDate: true,
-  posterPath: true,
-  backdropPath: true,
-};
-
-const errorStatus = (code) => {};
-
-const getEpisodeItem = (episode, historyItemId) => {
-  const { tmdbId, seasonNumber, episodeNumber, title } = episode;
-  if (!tmdbId || !seasonNumber || !episodeNumber)
-    throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
-  return {
-    historyItemId,
-    episodeId: tmdbId,
-    seasonNumber: seasonNumber,
-    episodeNumber: episodeNumber,
-    title,
-  };
-};
-
-const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
-  const historyItem = await prisma.historyItem.upsert({
-    where: {
-      userId_mediaId: {
-        userId,
-        mediaId,
-      },
-    },
-    update: {},
-    create: { userId, mediaId },
-    select: {
-      ...historyItemSelect,
-      media: { select: { ...mediaItemSelect } },
-    },
-  });
-  await removeFromWatchList(userId, mediaId, tx);
-  return historyItem;
-};
-
-const removeFromWatchList = async (userId, mediaId, tx) => {
-  const watchList = await tx.user.findUnique({
-    where: { id: userId },
-    include: { lists: { where: { type: "watchlist" } } },
-  });
-  const { count: deleteItemsCount } = await tx.listItems.deleteMany({
-    where: {
-      listId: watchList.id,
-      mediaId,
-    },
-  });
-  console.log(deleteItemsCount);
-};
-
-const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
-  const currShowProgress = await tx.showProgress.findUnique({
-    where: { historyItemId: historyItem.id },
-    omit: {
-      id: true,
-      historyItemId: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-
-  if (!currShowProgress) {
-    const nextEpisode = getFirstUnwatchedEpisode(
-      seasons.flatMap((season) => season.episodes),
-      seasonNo,
-      episodeNo,
-    );
-    return await prisma.showProgress.create({
-      data: {
-        historyItemId: historyItem.id,
-        ...nextEpisode,
-      },
-      omit: {
-        id: true,
-        historyItemId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-  }
-
-  if (currShowProgress) {
-    const { caughtUp, nextEpisodeSeasonNumber, nextEpisodeNumber } =
-      currShowProgress;
-
-    if (
-      caughtUp ||
-      (nextEpisodeSeasonNumber &&
-        nextEpisodeNumber &&
-        nextEpisodeSeasonNumber !== seasonNo &&
-        nextEpisodeNumber !== episodeNo)
-    )
-      return currShowProgress;
-  }
-  const watchedEpisodes = await tx.episodeWatch.findMany({
-    where: { historyItemId: historyItem.id },
-  });
-
-  const nextEpisode = calculateNextEpisode(
-    seasons
-      .filter((season) => season.seasonNumber >= seasonNo)
-      .flatMap((season) => season.episodes),
-    watchedEpisodes,
-  );
-  const updatedShowProgress = await tx.showProgress.update({
-    where: { historyItemId: historyItem.id },
-    data: { ...nextEpisode },
-    omit: {
-      id: true,
-      historyItemId: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-  return updatedShowProgress;
-};
+  historyItemSelect,
+  mediaItemSelect,
+  getEpisodeItem,
+  getOrCreateHistoryItem,
+  updateNextUp,
+  findAllUnwatchedEpisodes,
+  getUserSelectedEpisode,
+} from "./historyHelpers.js";
 
 async function addMovieToHistory(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
@@ -193,7 +70,7 @@ async function addShowToHistory(userId, tmdbId) {
     });
 
     const existingIds = new Set(existingWatchedItems);
-
+    const unwatchedEpisodes = findAllUnwatchedEpisopdes(e);
     const newEpisodeList = episodeList.filter(
       (e) => !existingIds.has(e.episodeId),
     );
@@ -252,15 +129,11 @@ async function addEpisodeToHistory(
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
-  const episodeInfo = showData.seasons
-    .find((season) => season.seasonNumber === seasonNumber)
-    ?.episodes.find((episode) => episode.episodeNumber === episodeNumber);
-  if (!episodeInfo)
-    throw new AppError(
-      "This episode does not exist, please enter valid input",
-      404,
-      "EPISODE_NOT_FOUND",
-    );
+  const episodeInfo = getUserSelectedEpisode(
+    seasonNumber,
+    episodeNumber,
+    showData,
+  );
 
   const results = await prisma.$transaction(async (tx) => {
     const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
@@ -307,7 +180,7 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
     throw new AppError(
       `Can't fetch selected season, please select season from 1 - ${showData.seasons[showData.seasons.length - 1].seasonNumber}`,
       404,
-      "TMDB_BAD_DATA",
+      "BAD_PARAMS",
     );
   const episodeList = season?.episodes.map((episode) =>
     getEpisodeItem(episode),
@@ -317,7 +190,7 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
 
   const results = await prisma.$transaction(async (tx) => {
     let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
-    const epiosdesAdded = await tx.episodeWatch.createMany({
+    const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
       data: episodeList.map((episode) => ({
         ...episode,
         historyItemId: historyItem.id,
@@ -330,7 +203,7 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
       showData.seasons,
       tx,
     );
-    return { historyItem: { ...historyItem, showProgress }, epiosdesAdded };
+    return { historyItem, showProgress, episodesAddedCount };
   });
 
   return {
@@ -348,6 +221,8 @@ async function addEpisodesThroughToHistory(
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   console.log(mediaItem.title);
+
+  getUserSelectedEpisode(seasonNo, episodeNo, showData);
 
   const seasons = showData.seasons.filter(
     ({ seasonNumber }) => seasonNumber <= seasonNo,
@@ -367,22 +242,22 @@ async function addEpisodesThroughToHistory(
     throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
 
   const results = await prisma.$transaction(async (tx) => {
-    let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+    const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
 
-    const episodesAdded = await tx.episodeWatch.createMany({
+    const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
       data: episodeList.map((e) => ({
         ...e,
         historyItemId: historyItem.id,
       })),
     });
-    historyItem = await updateNextUp(
+    showProgress = await updateNextUp(
       historyItem,
       seasonNo,
       episodeNo,
       showData.seasons,
       tx,
     );
-    return { historyItem, episodesAdded };
+    return { historyItem, showProgress, episodesAddedCount };
   });
 
   return {

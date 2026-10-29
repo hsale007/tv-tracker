@@ -1,0 +1,154 @@
+import { AppError } from "../utils/AppError.js";
+import { getFirstUnwatchedEpisode } from "../utils/historyProgress.js";
+import { prisma } from "../lib/prisma.js";
+
+const historyItemSelect = {
+  id: true,
+  userId: true,
+};
+
+const mediaItemSelect = {
+  type: true,
+  tmdbId: true,
+  title: true,
+  releaseDate: true,
+  posterPath: true,
+  backdropPath: true,
+};
+
+const getEpisodeItem = (episode, historyItemId) => {
+  const { tmdbId, seasonNumber, episodeNumber, title } = episode;
+  if (!tmdbId || !seasonNumber || !episodeNumber)
+    throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
+  return {
+    historyItemId,
+    episodeId: tmdbId,
+    seasonNumber: seasonNumber,
+    episodeNumber: episodeNumber,
+    title,
+  };
+};
+
+const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
+  const historyItem = await prisma.historyItem.upsert({
+    where: {
+      userId_mediaId: {
+        userId,
+        mediaId,
+      },
+    },
+    update: {},
+    create: { userId, mediaId },
+    select: {
+      ...historyItemSelect,
+      media: { select: { ...mediaItemSelect } },
+    },
+  });
+  await removeFromWatchList(userId, mediaId, tx);
+  return historyItem;
+};
+
+const removeFromWatchList = async (userId, mediaId, tx) => {
+  const watchList = await tx.user.findUnique({
+    where: { id: userId },
+    include: { lists: { where: { type: "watchlist" } } },
+  });
+  const { count: deleteItemsCount } = await tx.listItems.deleteMany({
+    where: {
+      listId: watchList.id,
+      mediaId,
+    },
+  });
+  console.log(deleteItemsCount);
+};
+
+const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
+  const currShowProgress = await tx.showProgress.findUnique({
+    where: { historyItemId: historyItem.id },
+    omit: {
+      id: true,
+      historyItemId: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  if (!currShowProgress) {
+    const nextEpisode = getFirstUnwatchedEpisode(
+      seasons.flatMap((season) => season.episodes),
+      seasonNo,
+      episodeNo,
+    );
+    return await prisma.showProgress.create({
+      data: {
+        historyItemId: historyItem.id,
+        ...nextEpisode,
+      },
+      omit: {
+        id: true,
+        historyItemId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  if (currShowProgress) {
+    const { caughtUp, nextEpisodeSeasonNumber, nextEpisodeNumber } =
+      currShowProgress;
+
+    if (
+      caughtUp ||
+      (nextEpisodeSeasonNumber &&
+        nextEpisodeNumber &&
+        nextEpisodeSeasonNumber !== seasonNo &&
+        nextEpisodeNumber !== episodeNo)
+    )
+      return currShowProgress;
+  }
+  const watchedEpisodes = await tx.episodeWatch.findMany({
+    where: { historyItemId: historyItem.id },
+  });
+
+  const nextEpisode = calculateNextEpisode(
+    seasons
+      .filter((season) => season.seasonNumber >= seasonNo)
+      .flatMap((season) => season.episodes),
+    watchedEpisodes,
+  );
+  const updatedShowProgress = await tx.showProgress.update({
+    where: { historyItemId: historyItem.id },
+    data: { ...nextEpisode },
+    omit: {
+      id: true,
+      historyItemId: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+  return updatedShowProgress;
+};
+const findAllUnwatchedEpisodes = (episodeList, historyItem) => {};
+
+const getUserSelectedEpisode = (seasonNumber, episodeNumber, showData) => {
+  const episodeInfo = showData.seasons
+    .find((season) => season.seasonNumber === seasonNumber)
+    ?.episodes.find((episode) => episode.episodeNumber === episodeNumber);
+  if (!episodeInfo)
+    throw new AppError(
+      "This episode does not exist, please enter valid input",
+      404,
+      "EPISODE_NOT_FOUND",
+    );
+  return episodeInfo;
+};
+
+export {
+  historyItemSelect,
+  mediaItemSelect,
+  getEpisodeItem,
+  getOrCreateHistoryItem,
+  updateNextUp,
+  findAllUnwatchedEpisodes,
+  getUserSelectedEpisode,
+};
