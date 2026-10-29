@@ -8,8 +8,8 @@ const listCursorSchema = z.object({
 const validCursorSchema = z.string().optional();
 
 const watchCursorSchema = z.object({
-  id: z.coerce().number().int().positive(),
-  watchedAt: z.ZodIssueCode.datetime(),
+  id: z.coerce.number().int().positive(),
+  watchedAt: z.iso.datetime(),
 });
 
 const recentlyWatchedCursorSchema = z.object({

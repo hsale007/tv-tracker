@@ -1,18 +1,11 @@
-import {
-  getEpisodeInfo,
-  getMediaItem as getMediaItemFromTmdb,
-} from "./tmdbService.js";
+import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
 import { prisma } from "../lib/prisma.js";
-import {
-  getOrCreateMediaItem,
-  getMediaItem,
-} from "../services/mediaItemService.js";
+import { getOrCreateMediaItem, getMediaItem } from "./mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
 import {
   calculateNextEpisode,
   getFirstUnwatchedEpisode,
-  getNextEpisode,
-} from "../controllers/historyProgress.js";
+} from "./historyProgress.js";
 
 const historyItemSelect = {
   id: true,

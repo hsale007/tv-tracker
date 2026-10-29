@@ -59,7 +59,6 @@ function getFirstUnwatchedEpisode(episodes, watchedSeasonNo, watchedEpisodeNo) {
     (a, b) =>
       a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber,
   );
-  console.log(watchedSeasonNo, watchedEpisodeNo);
   const {
     tmdbId: nextEpisodeId = null,
     seasonNumber: nextEpisodeSeasonNumber = null,
@@ -68,8 +67,10 @@ function getFirstUnwatchedEpisode(episodes, watchedSeasonNo, watchedEpisodeNo) {
     stillPath: nextEpisodeStillPath = null,
   } = sortedEpisodes.find(
     (e) =>
-      e.seasonNumber !== watchedSeasonNo &&
-      e.episodeNumber !== watchedEpisodeNo,
+      !(
+        e.seasonNumber === watchedSeasonNo &&
+        e.episodeNumber === watchedEpisodeNo
+      ),
   ) || {};
 
   return {
