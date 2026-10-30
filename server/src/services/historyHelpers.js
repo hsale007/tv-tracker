@@ -1,5 +1,8 @@
 import { AppError } from "../utils/AppError.js";
-import { getFirstUnwatchedEpisode } from "../utils/historyProgress.js";
+import {
+  getFirstUnwatchedEpisode,
+  calculateNextEpisode,
+} from "../utils/historyProgress.js";
 import { prisma } from "../lib/prisma.js";
 
 const historyItemSelect = {
@@ -128,6 +131,7 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
   });
   return updatedShowProgress;
 };
+
 const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {
   if (!episodeList || episodeList.length === 0)
     throw new AppError(
@@ -137,7 +141,6 @@ const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {
     );
 
   const incomingIds = episodeList.map((e) => e.episodeId);
-
   const existingWatchedItems = await tx.episodeWatch.findMany({
     where: {
       historyItemId,
@@ -146,11 +149,10 @@ const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {
     select: { episodeId: true },
   });
 
-  const existingIds = new Set(existingWatchedItems);
+  const existingIds = new Set(existingWatchedItems.map((e) => e.episodeId));
   const newEpisodeList = episodeList.filter(
     (e) => !existingIds.has(e.episodeId),
   );
-
   return newEpisodeList;
 };
 

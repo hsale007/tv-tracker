@@ -59,7 +59,7 @@ async function addShowToHistory(userId, tmdbId) {
       tx,
     );
 
-    const watchItemsCount = await tx.episodeWatch.createMany({
+    const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
       data: newEpisodeList,
     });
 
@@ -94,8 +94,8 @@ async function addShowToHistory(userId, tmdbId) {
 
     return {
       historyItem,
-      watchItems: episodeList,
       showProgress,
+      episodesAddedCount,
     };
   });
 
@@ -180,11 +180,12 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
         historyItemId: historyItem.id,
       })),
     });
+
     const showProgress = await updateNextUp(
       historyItem,
       seasonNumber,
       episodeList[episodeList.length - 1].episodeNumber,
-      showData.seasons,
+      showData.seasons.filter((season) => season.seasonNumber !== seasonNumber),
       tx,
     );
     return { historyItem, showProgress, episodesAddedCount };
@@ -208,33 +209,34 @@ async function addEpisodesThroughToHistory(
 
   getUserSelectedEpisode(seasonNo, episodeNo, showData);
 
-  const seasons = showData.seasons.filter(
-    ({ seasonNumber }) => seasonNumber <= seasonNo,
-  );
-
-  const episodeList = seasons.flatMap((season) =>
-    season?.episodes
-      .filter(
-        (episode) =>
-          season.seasonNumber < seasonNo || episode.episodeNumber <= episodeNo,
-      )
-      .map((episode) => {
-        return getEpisodeItem(episode);
-      }),
-  );
-  if (!episodeList)
-    throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
-
   const results = await prisma.$transaction(async (tx) => {
     const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+    const seasons = showData.seasons.filter(
+      ({ seasonNumber }) => seasonNumber <= seasonNo,
+    );
 
+    const episodeList = seasons.flatMap((season) =>
+      season?.episodes
+        .filter(
+          (episode) =>
+            season.seasonNumber < seasonNo ||
+            episode.episodeNumber <= episodeNo,
+        )
+        .map((episode) => {
+          return getEpisodeItem(episode, historyItem.id);
+        }),
+    );
+
+    const unwatchedEpisodes = await findAllUnwatchedEpisodes(
+      episodeList,
+      historyItem.id,
+      tx,
+    );
     const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: episodeList.map((e) => ({
-        ...e,
-        historyItemId: historyItem.id,
-      })),
+      data: unwatchedEpisodes,
     });
-    showProgress = await updateNextUp(
+
+    const showProgress = await updateNextUp(
       historyItem,
       seasonNo,
       episodeNo,
