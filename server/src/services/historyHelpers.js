@@ -169,6 +169,23 @@ const getUserSelectedEpisode = (seasonNumber, episodeNumber, showData) => {
   return episodeInfo;
 };
 
+const validateHistoryItemOwnership = async (userId, historyItemId) => {
+  const historyItem = await prisma.historyItem.findUnique({
+    where: {
+      id: historyItemId,
+    },
+  });
+  if (!historyItem)
+    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
+  if (historyItem.userId !== userId)
+    throw new AppError(
+      "You do not have permission to modify this item",
+      403,
+      "FORBIDDEN",
+    );
+  return historyItem;
+};
+
 export {
   historyItemSelect,
   mediaItemSelect,
@@ -177,4 +194,5 @@ export {
   updateNextUp,
   findAllUnwatchedEpisodes,
   getUserSelectedEpisode,
+  validateHistoryItemOwnership,
 };

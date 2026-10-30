@@ -11,6 +11,7 @@ import {
   updateNextUp,
   findAllUnwatchedEpisodes,
   getUserSelectedEpisode,
+  validateHistoryItemOwnership,
 } from "./historyHelpers.js";
 
 async function addMovieToHistory(userId, tmdbId) {
@@ -298,7 +299,7 @@ async function getMediaStatus(userId, type, tmdbId) {
 
 async function getSeasonStatus(userId, tmdbId, seasonNo) {
   const mediaItem = await getMediaItem(tmdbId, "show");
-  const message = "Successfully retrieved history status of media";
+  const message = "Successfully retrieved history status of season";
   if (!mediaItem)
     return {
       message,
@@ -346,7 +347,7 @@ async function getSeasonStatus(userId, tmdbId, seasonNo) {
 
 async function getEpisodeStatus(userId, tmdbId, seasonNo, episodeNo) {
   const mediaItem = await getMediaItem(tmdbId, "show");
-  const message = "Successfully retrieved history status of media";
+  const message = "Successfully retrieved history status of episode";
   if (!mediaItem)
     return {
       message,
@@ -406,6 +407,7 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
   }
 }
 
+// TODO: REFACTOR THIS TO DELETE EPISODE/SEASON
 async function deleteEpisodeFromHistory(userId, tmdbId, seasonNo, episodeNo) {
   const mediaItem = await getMediaItem(tmdbId, "show");
   if (!mediaItem)
@@ -476,23 +478,6 @@ async function deleteEpisodeFromHistory(userId, tmdbId, seasonNo, episodeNo) {
     },
   };
 }
-
-const validateHistoryItemOwnership = async (userId, historyItemId) => {
-  const historyItem = await prisma.historyItem.findUnique({
-    where: {
-      id: historyItemId,
-    },
-  });
-  if (!historyItem)
-    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
-  if (historyItem.userId !== userId)
-    throw new AppError(
-      "You do not have permission to modify this item",
-      403,
-      "FORBIDDEN",
-    );
-  return historyItem;
-};
 
 async function deleteHistoryItem(userId, historyItemId) {
   await validateHistoryItemOwnership(userId, historyItemId);
@@ -576,7 +561,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
         showProgress.caughtUp ||
         showProgress.nextEpisodeSeasonNumber > watchedEpisode.seasonNumber ||
         (showProgress.nextEpisodeSeasonNumber === watchedEpisode.seasonNumber &&
-          showProgress.nextEpisodeSeasonNumber > watchedEpisode.episodeNumber);
+          showProgress.nextEpisodeNumber > watchedEpisode.episodeNumber);
       if (needsNewNextUp) {
         const nextEpisode = {
           nextEpisodeId: watchedEpisode.episodeId,
@@ -592,7 +577,6 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
             ...nextEpisode,
           },
         });
-        console.log(updatedShowProgress);
       }
     }
     await tx.episodeWatch.delete({ where: { id: watchItemId } });

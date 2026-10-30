@@ -61,7 +61,11 @@ async function getMediaHistoryStatus(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
-  const body = await getMediaStatus(userId, type, parseInt(tmdbId));
+  const body = await historyService.getMediaStatus(
+    userId,
+    type,
+    parseInt(tmdbId),
+  );
   return res.status(200).json(body);
 }
 
@@ -69,7 +73,7 @@ async function getSeasonHistoryStatus(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNo });
-  const body = await getSeasonStatus(
+  const body = await historyService.getSeasonStatus(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
@@ -81,7 +85,7 @@ async function getEpisodeHistoryStatus(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
-  const body = await getEpisodeStatus(
+  const body = await historyService.getEpisodeStatus(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
