@@ -166,19 +166,21 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
       404,
       "BAD_PARAMS",
     );
-  const episodeList = season?.episodes.map((episode) =>
-    getEpisodeItem(episode),
-  );
-  if (!episodeList || episodeList.length !== season?.episodes?.length)
-    throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
 
   const results = await prisma.$transaction(async (tx) => {
     let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+    const episodeList = season?.episodes.map((episode) =>
+      getEpisodeItem(episode, historyItem.id),
+    );
+
+    const unwatchedEpisodes = await findAllUnwatchedEpisodes(
+      episodeList,
+      historyItem.id,
+      tx,
+    );
+
     const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: episodeList.map((episode) => ({
-        ...episode,
-        historyItemId: historyItem.id,
-      })),
+      data: unwatchedEpisodes,
     });
 
     const showProgress = await updateNextUp(
