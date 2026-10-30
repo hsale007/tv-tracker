@@ -35,8 +35,7 @@ async function getRecentlyWatched(req, res) {
   const { id: userId } = req.user;
   const { cursor } = req.query;
   const results = validCursorSchema.safeParse(cursor);
-  console.log(results);
-  const body = await historyService.getRecentlyWatched(userId, cursor);
+  const body = await historyService.getRecentlyWatched(userId, results.data);
   return res.status(200).json(body);
 }
 

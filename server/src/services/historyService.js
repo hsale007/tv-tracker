@@ -13,6 +13,7 @@ import {
   getUserSelectedEpisode,
   validateHistoryItemOwnership,
 } from "./historyHelpers.js";
+import { recentlyWatchedCursorSchema } from "../schemas/cursorSchema.js";
 
 async function addMovieToHistory(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
@@ -622,6 +623,8 @@ async function getNextUp(userId) {
       },
     },
     select: {
+      id: true,
+      createdAt: true,
       media: {
         select: {
           type: true,
@@ -677,17 +680,29 @@ async function getHistoryItem(userId, historyItemId) {
   const mediaType = historyItem.media.type;
 
   if (mediaType === "movie")
-    watchItems = await prisma.watchItem.findMany({ where: { historyItemId } });
+    watchItems = await prisma.watchItem.findMany({
+      where: { historyItemId },
+      select: { id: true, watchedAt: true },
+    });
   else if (mediaType === "show")
     watchItems = await prisma.episodeWatch.findMany({
       where: { historyItemId },
+      select: {
+        id: true,
+        episodeId: true,
+        title: true,
+        seasonNumber: true,
+        episodeNumber: true,
+        stillPath: true,
+        watchedAt: true,
+      },
     });
 
   return {
     message: "Successfully retrieved history item",
     data: {
       historyItem: {
-        historyItemId,
+        id: historyItemId,
         watchItems,
       },
     },
@@ -695,6 +710,9 @@ async function getHistoryItem(userId, historyItemId) {
 }
 
 async function getRecentlyWatched(userId, cursor) {
+  console.log(cursor);
+  const isValidCursor = recentlyWatchedCursorSchema.safeParse(cursor);
+  console.log(isValidCursor);
   const historyItems = await prisma.historyItem.findMany({
     where: { userId },
     select: { id: true },
@@ -724,7 +742,7 @@ async function getRecentlyWatched(userId, cursor) {
     (a, b) => new Date(a.watchedAt) - new Date(b.watchedAt),
   );
 
-  console.log(allWatchedItems);
+  // console.log(allWatchedItems);
 
   return {};
 }

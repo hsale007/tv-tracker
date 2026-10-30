@@ -17,4 +17,4 @@ const recentlyWatchedCursorSchema = z.object({
   episode: watchCursorSchema.nullable(),
 });
 
-export { listCursorSchema, validCursorSchema };
+export { listCursorSchema, validCursorSchema, recentlyWatchedCursorSchema };
