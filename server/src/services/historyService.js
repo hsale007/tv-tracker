@@ -717,32 +717,30 @@ async function getRecentlyWatched(userId, cursor) {
     where: { userId },
     select: { id: true },
   });
-
+  const ITEM_LIMIT = 24;
   const historyItemIds = historyItems.map((historyItem) => historyItem.id);
 
-  const watchitems = await prisma.watchItem.findMany({
+  const watchItems = await prisma.watchItem.findMany({
     where: {
       historyItemId: { in: historyItemIds },
     },
-    orderBy: { watchedAt: "asc" },
+    take: ITEM_LIMIT,
+    orderBy: { watchedAt: "desc" },
   });
 
   const episodeWatches = await prisma.episodeWatch.findMany({
     where: {
       historyItemId: { in: historyItemIds },
     },
-    orderBy: [
-      { watchedAt: "asc" },
-      { seasonNumber: "asc" },
-      { episodeNumber: "asc" },
-    ],
+    take: ITEM_LIMIT,
+    orderBy: [{ watchedAt: "desc" }],
   });
 
-  const allWatchedItems = [...watchitems, ...episodeWatches].sort(
-    (a, b) => new Date(a.watchedAt) - new Date(b.watchedAt),
+  const allWatchedItems = [...watchItems, ...episodeWatches].sort(
+    (a, b) => new Date(b.watchedAt) - new Date(a.watchedAt) + (b.id - a.id),
   );
 
-  // console.log(allWatchedItems);
+  console.log(allWatchedItems);
 
   return {};
 }
