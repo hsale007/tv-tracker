@@ -4,6 +4,7 @@ import {
   calculateNextEpisode,
 } from "../utils/historyProgress.js";
 import { prisma } from "../lib/prisma.js";
+import { encodeCursor } from "../utils/cursorHelper.js";
 
 const historyItemSelect = {
   id: true,
@@ -17,6 +18,21 @@ const mediaItemSelect = {
   releaseDate: true,
   posterPath: true,
   backdropPath: true,
+};
+
+const episodeWatchItemSelect = {
+  id: true,
+  episodeId: true,
+  seasonNumber: true,
+  episodeNumber: true,
+  title: true,
+  stillPath: true,
+  watchedAt: true,
+};
+
+const watchItemSelect = {
+  id: true,
+  watchedAt: true,
 };
 
 const getEpisodeItem = (episode, historyItemId) => {
@@ -186,13 +202,32 @@ const validateHistoryItemOwnership = async (userId, historyItemId) => {
   return historyItem;
 };
 
+const getRecentlyWatchedCursors = (watchedItems) => {
+  let episodeCursor = null;
+  let movieCursor = null;
+  for (let i = watchedItems.length - 1; i >= 0; i--) {
+    const item = watchedItems[i];
+    if (item?.media?.type === "show" && episodeCursor === null) {
+      episodeCursor = { id: item.id, watchedAt: item.watchedAt };
+    }
+    if (item?.media?.type === "movie" && movieCursor === null) {
+      movieCursor = { id: item.id, watchedAt: item.watchedAt };
+    }
+    if (episodeCursor && movieCursor) break;
+  }
+  return encodeCursor({ episodeCursor, movieCursor });
+};
+
 export {
   historyItemSelect,
   mediaItemSelect,
+  episodeWatchItemSelect,
+  watchItemSelect,
   getEpisodeItem,
   getOrCreateHistoryItem,
   updateNextUp,
   findAllUnwatchedEpisodes,
   getUserSelectedEpisode,
   validateHistoryItemOwnership,
+  getRecentlyWatchedCursors,
 };

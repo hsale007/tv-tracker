@@ -13,8 +13,8 @@ const watchCursorSchema = z.object({
 });
 
 const recentlyWatchedCursorSchema = z.object({
-  movie: watchCursorSchema.nullable(),
-  episode: watchCursorSchema.nullable(),
+  movieCursor: watchCursorSchema.nullable(),
+  episodeCursor: watchCursorSchema.nullable(),
 });
 
 export { listCursorSchema, validCursorSchema, recentlyWatchedCursorSchema };

@@ -6,14 +6,20 @@ import { calculateNextEpisode } from "../utils/historyProgress.js";
 import {
   historyItemSelect,
   mediaItemSelect,
+  episodeWatchItemSelect,
   getEpisodeItem,
   getOrCreateHistoryItem,
   updateNextUp,
   findAllUnwatchedEpisodes,
   getUserSelectedEpisode,
   validateHistoryItemOwnership,
+  getRecentlyWatchedCursors,
+  watchItemSelect,
 } from "./historyHelpers.js";
 import { recentlyWatchedCursorSchema } from "../schemas/cursorSchema.js";
+import normalizeRecentlyWatchedItems from "../utils/normalizeHistory.js";
+import { flattenError } from "zod";
+import { decodeCursor, validateCursor } from "../utils/cursorHelper.js";
 
 async function addMovieToHistory(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
@@ -709,40 +715,101 @@ async function getHistoryItem(userId, historyItemId) {
   };
 }
 
-async function getRecentlyWatched(userId, cursor) {
-  console.log(cursor);
-  const isValidCursor = recentlyWatchedCursorSchema.safeParse(cursor);
-  console.log(isValidCursor);
-  const historyItems = await prisma.historyItem.findMany({
-    where: { userId },
-    select: { id: true },
-  });
+async function getRecentlyWatched(userId, cursor = null) {
   const ITEM_LIMIT = 24;
-  const historyItemIds = historyItems.map((historyItem) => historyItem.id);
 
-  const watchItems = await prisma.watchItem.findMany({
-    where: {
-      historyItemId: { in: historyItemIds },
+  let userCursor = cursor ? validateCursor(cursor) : null;
+
+  const [
+    watchItems,
+    episodeWatchItems,
+    watchItemsCount,
+    episodeWatchItemsCount,
+  ] = await Promise.all([
+    userCursor && userCursor.movieCursor === null
+      ? []
+      : prisma.watchItem.findMany({
+          where: {
+            historyItem: {
+              userId,
+            },
+            ...(userCursor.movieCursor && {
+              OR: [
+                { watchedAt: { lt: userCursor.movieCursor.watchedAt } },
+                {
+                  watchedAt: userCursor.movieCursor.watchedAt,
+                  id: { lt: userCursor.movieCursor.id },
+                },
+              ],
+            }),
+          },
+          select: {
+            ...watchItemSelect,
+            historyItem: {
+              select: { media: { select: { ...mediaItemSelect } } },
+            },
+          },
+          take: ITEM_LIMIT + 1,
+          orderBy: { watchedAt: "desc" },
+        }),
+    userCursor && !userCursor.episodeCursor
+      ? []
+      : prisma.episodeWatch.findMany({
+          where: {
+            historyItem: {
+              userId,
+            },
+            ...(userCursor.episodeCursor && {
+              OR: [
+                { watchedAt: { lt: userCursor.episodeCursor.watchedAt } },
+                {
+                  watchedAt: userCursor.episodeCursor.watchedAt,
+                  id: { lt: userCursor.episodeCursor.id },
+                },
+              ],
+            }),
+          },
+          select: {
+            ...episodeWatchItemSelect,
+            historyItem: {
+              select: { media: { select: { ...mediaItemSelect } } },
+            },
+          },
+          take: ITEM_LIMIT + 1,
+          orderBy: [{ watchedAt: "desc" }],
+        }),
+    prisma.watchItem.count({ where: { historyItem: { userId } } }),
+    prisma.episodeWatch.count({ where: { historyItem: { userId } } }),
+  ]);
+
+  const recentlyWatchedItems = [
+    ...normalizeRecentlyWatchedItems(watchItems),
+    ...normalizeRecentlyWatchedItems(episodeWatchItems),
+  ]
+    .sort(
+      (a, b) => new Date(b.watchedAt) - new Date(a.watchedAt) + (b.id - a.id),
+    )
+    .slice(0, ITEM_LIMIT);
+
+  const hasMore = watchItems.length + episodeWatchItems.length > ITEM_LIMIT;
+  const nextCursor = hasMore
+    ? getRecentlyWatchedCursors(recentlyWatchedItems)
+    : null;
+
+  return {
+    message: "Successfully retrieved recently watched items",
+    data: {
+      recentlyWatchedItems,
+      totalItems: watchItemsCount + episodeWatchItemsCount,
+      totalPages: Math.ceil(
+        watchItemsCount + episodeWatchItemsCount / ITEM_LIMIT,
+      ),
+      itemCount: recentlyWatchedItems.length,
+      pageSize: ITEM_LIMIT,
+      hasMore,
+      nextCursor,
     },
-    take: ITEM_LIMIT,
-    orderBy: { watchedAt: "desc" },
-  });
-
-  const episodeWatches = await prisma.episodeWatch.findMany({
-    where: {
-      historyItemId: { in: historyItemIds },
-    },
-    take: ITEM_LIMIT,
-    orderBy: [{ watchedAt: "desc" }],
-  });
-
-  const allWatchedItems = [...watchItems, ...episodeWatches].sort(
-    (a, b) => new Date(b.watchedAt) - new Date(a.watchedAt) + (b.id - a.id),
-  );
-
-  console.log(allWatchedItems);
-
-  return {};
+  };
 }
 
 export {
