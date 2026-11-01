@@ -16,10 +16,8 @@ import {
   getRecentlyWatchedCursors,
   watchItemSelect,
 } from "./historyHelpers.js";
-import { recentlyWatchedCursorSchema } from "../schemas/cursorSchema.js";
 import normalizeRecentlyWatchedItems from "../utils/normalizeHistory.js";
-import { flattenError } from "zod";
-import { decodeCursor, validateCursor } from "../utils/cursorHelper.js";
+import { validateCursor } from "../utils/cursorHelper.js";
 
 async function addMovieToHistory(userId, tmdbId) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");

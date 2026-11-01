@@ -10,8 +10,10 @@ import useListItemToggleHandler from "../../../hooks/useToggleWatchlist.js";
 export default function MediaCard({ item, mediaLists, type = "card" }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
-  const tmdbId = item.tmdbId;
+  const mediaItem = item.media;
+  const tmdbId = mediaItem.tmdbId;
 
+  console.log(item);
   const { handleToggle, isPending } = useListItemToggleHandler(
     mediaLists !== null,
   );
@@ -36,11 +38,15 @@ export default function MediaCard({ item, mediaLists, type = "card" }) {
       className="group/card rounded-2xl cursor-pointer items-center snap-start"
     >
       <div className="relative">
-        <Link to={`/${item.type}/${generateSlug(item.title, tmdbId)}`}>
+        <Link
+          to={`/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`}
+        >
           <MediaPoster
             id={tmdbId}
-            posterUrl={type === "card" ? item.posterPath : item.backdropPath}
-            title={item.title}
+            posterUrl={
+              type === "card" ? mediaItem.posterPath : mediaItem.backdropPath
+            }
+            title={mediaItem.title}
             type={type}
           />
         </Link>
@@ -48,8 +54,8 @@ export default function MediaCard({ item, mediaLists, type = "card" }) {
         <MediaCardActions
           handleToggle={(listSlug) =>
             handleToggle(
-              item.type,
-              item.tmdbId,
+              mediaItem.type,
+              mediaItem.tmdbId,
               mediaLists?.has(listSlug),
               listSlug,
             )
@@ -59,20 +65,22 @@ export default function MediaCard({ item, mediaLists, type = "card" }) {
         />
       </div>
       <div className="text-center mt-1">
-        <Link to={`/${item.type}/${generateSlug(item.title, tmdbId)}`}>
+        <Link
+          to={`/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`}
+        >
           <h3 className="truncate text-content font-heading text-sm">
-            {item.title}
+            {mediaItem.title}
           </h3>
           <div className="flex gap-1 items-center justify-center text-muted text-sm">
-            {item.type === "movie" && <PiFilmReelFill />}
-            {item.type === "show" && <PiTelevisionBold />}
-            <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
+            {mediaItem.type === "movie" && <PiFilmReelFill />}
+            {mediaItem.type === "show" && <PiTelevisionBold />}
+            <p className="font-content">{`${mediaItem.releaseDate ? new Date(mediaItem.releaseDate).getFullYear() : ""}`}</p>
           </div>
         </Link>
       </div>
       {showTooltip && (
         <MediaCardTooltip card={card}>
-          <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+          <span className="text-sm text-center dark text-content font-content">{`${mediaItem.title} ${mediaItem.releaseDate ? `(${new Date(mediaItem.releaseDate).getFullYear()})` : ""}`}</span>
         </MediaCardTooltip>
       )}
     </div>

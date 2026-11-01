@@ -37,7 +37,6 @@ export default function HistoryListRow({
             type={"episode"}
           >
             {history.historyItems.map((item) => {
-              console.log(item);
               return (
                 <MediaCard
                   key={`history-${item.id}`}

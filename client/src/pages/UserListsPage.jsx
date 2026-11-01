@@ -20,7 +20,8 @@ export default function UserListsPage() {
 
   if (userLists.isLoading || userHistory.isLoading)
     return <LoadingSpinnerPage />;
-
+  console.log(userLists);
+  console.log(userHistory);
   return (
     <>
       {localStorageKey && !userLists.isLoading && (

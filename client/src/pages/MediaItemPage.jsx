@@ -20,7 +20,7 @@ export default function MediaItemPage() {
 
   if (!mediaItem.isLoading && (mediaItem.isError || !mediaItem.data?.data))
     throw new Response("Not Found", { status: 404 });
-
+  console.log(mediaItem.data);
   // generate proper slug if mistyped title but id + type exist
   const slug = generateSlug(mediaItem.data?.data.title, tmdbId);
   if (!slug) throw new Response("Not Found", { status: 404 });

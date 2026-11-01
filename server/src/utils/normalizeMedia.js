@@ -22,26 +22,28 @@ function normalizeType(type) {
 
 const filterList = (listItems) => {
   return listItems.filter(
-    (item) => item.type === "show" || item.type === "movie",
+    (item) => item?.media.type === "show" || item?.media.type === "movie",
   );
 };
 
 function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
   if (!listItems) return [];
-  // // //
+
   return filterList(
     listItems.map((item) => ({
-      tmdbId: item.id,
-      title: item.title || item.name,
-      type:
-        mediaType === "multi"
-          ? normalizeType(item.media_type)
-          : normalizeType(mediaType),
-      // TMDB uses release_date for movies and first_air_date for shows
-      releaseDate: item.release_date || item.first_air_date,
-      posterPath: item.poster_path,
-      backdropPath: item.backdrop_path,
-      popularity: item.popularity || null,
+      media: {
+        tmdbId: item.id,
+        title: item.title || item.name,
+        // TMDB uses release_date for movies and first_air_date for shows
+        releaseDate: item.release_date || item.first_air_date,
+        posterPath: item.poster_path,
+        backdropPath: item.backdrop_path,
+        popularity: item.popularity || null,
+        type:
+          mediaType === "multi"
+            ? normalizeType(item.media_type)
+            : normalizeType(mediaType),
+      },
     })),
   );
 }
@@ -163,7 +165,7 @@ const getFinalTrailer = (trailer) => {
 function normalizeTMDBMovieDetails(listItems, mediaType) {
   if (!listItems || listItems.length === 0) return {};
   return listItems.map((item) => ({
-    ...normalizeTMDBMediaCard([item], mediaType)[0],
+    ...normalizeTMDBMediaCard([item], mediaType)[0]["media"],
     overview: item.overview,
     budget: item.budget,
     genres: item.genres,
@@ -264,7 +266,7 @@ const normalizeShowSeasons = (seasons, episodes) => {
 function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
   if (!listItems) return {};
   return listItems.map((item) => ({
-    ...normalizeTMDBMediaCard([item], mediaType)[0],
+    ...normalizeTMDBMediaCard([item], mediaType)[0]["media"],
     overview: item.overview,
     createdBy: item.created_by.map(({ id, name, profile_path }) => ({
       id,
@@ -332,7 +334,7 @@ function normalizeUserLists(listItems) {
     delete media.id;
     return {
       ...item,
-      ...media,
+      media,
       listSlug: listSlug["slug"],
     };
   });
