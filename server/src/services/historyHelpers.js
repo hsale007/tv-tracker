@@ -36,7 +36,8 @@ const watchItemSelect = {
 };
 
 const getEpisodeItem = (episode, historyItemId) => {
-  const { tmdbId, seasonNumber, episodeNumber, title } = episode;
+  console.log(episode);
+  const { tmdbId, seasonNumber, episodeNumber, title, stillPath } = episode;
   if (!tmdbId || !seasonNumber || !episodeNumber)
     throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
   return {
@@ -45,6 +46,7 @@ const getEpisodeItem = (episode, historyItemId) => {
     seasonNumber: seasonNumber,
     episodeNumber: episodeNumber,
     title,
+    stillPath,
   };
 };
 

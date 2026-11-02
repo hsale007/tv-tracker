@@ -10,7 +10,8 @@ export default function HistoryListRow({
   userLists,
   getLink,
 }) {
-  const items = history?.historyItems;
+  console.log(history);
+  const items = history?.recentlyWatchedItems;
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
     "history",
@@ -23,7 +24,7 @@ export default function HistoryListRow({
         <ListRowHeader
           title={"Recently Watched"}
           link={"/"}
-          hasItems={history.historyItems.length !== 0}
+          hasItems={items.length !== 0}
           isCollapsed={isCollapsed}
           toggleCollapsed={toggleCollapsed}
         />
@@ -36,7 +37,7 @@ export default function HistoryListRow({
             data={history}
             type={"episode"}
           >
-            {history.historyItems.map((item) => {
+            {items.map((item) => {
               return (
                 <MediaCard
                   key={`history-${item.id}`}
