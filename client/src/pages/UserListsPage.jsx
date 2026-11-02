@@ -20,17 +20,15 @@ export default function UserListsPage() {
 
   if (userLists.isLoading || userHistory.isLoading)
     return <LoadingSpinnerPage />;
-  console.log(userLists);
-  console.log(userHistory);
   return (
     <>
-      {localStorageKey && !userLists.isLoading && (
+      {/* {localStorageKey && !userLists.isLoading && (
         <ListsSection
           localStorageKey={localStorageKey}
           lists={userLists.data?.data}
           getLink={(list) => `/lists/me/${list.slug}`}
         />
-      )}
+      )} */}
       {/* {localStorageKey && !userHistory.isLoading && !userLists.isLoading && (
         <ListsSection
           localStorageKey={localStorageKey}

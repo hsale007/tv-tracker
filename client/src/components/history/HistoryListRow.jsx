@@ -3,6 +3,7 @@ import HorizontalScrollableContainer from "../shared/HorizontalScrollableContain
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import EmptyUserList from "../shared/EmptyUserList.jsx";
 import ListRowHeader from "../shared/ListRowHeader.jsx";
+import HistoryCard from "./HistoryCard.jsx";
 
 export default function HistoryListRow({
   history,
@@ -38,14 +39,7 @@ export default function HistoryListRow({
             type={"episode"}
           >
             {items.map((item) => {
-              return (
-                <MediaCard
-                  key={`history-${item.id}`}
-                  item={item}
-                  userLists={userLists}
-                  type={"history"}
-                />
-              );
+              return <HistoryCard item={item} />;
             })}
           </HorizontalScrollableContainer>
         )}

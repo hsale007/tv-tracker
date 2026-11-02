@@ -43,9 +43,7 @@ export default function MediaCard({ item, mediaLists, type = "card" }) {
         >
           <MediaPoster
             id={tmdbId}
-            posterUrl={
-              type === "card" ? mediaItem.posterPath : mediaItem.backdropPath
-            }
+            posterUrl={mediaItem.posterPath}
             title={mediaItem.title}
             type={type}
           />
