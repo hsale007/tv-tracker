@@ -11,7 +11,6 @@ export default function HistoryListRow({
   userLists,
   getLink,
 }) {
-  console.log(history);
   const items = history?.recentlyWatchedItems;
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,

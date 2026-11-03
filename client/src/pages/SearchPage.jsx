@@ -19,7 +19,6 @@ export default function SearchPage() {
 
   const type = searchParams.get("type");
   const query = searchParams.get("query");
-  console.log(query);
   const userAuth = useAuth();
   const debouncedQuery = useDebounce(query || "", 300);
   const trendingSearches = useDiscoverList(

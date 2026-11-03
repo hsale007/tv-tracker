@@ -213,7 +213,6 @@ async function addEpisodesThroughToHistory(
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
-  console.log(mediaItem.title);
 
   getUserSelectedEpisode(seasonNo, episodeNo, showData);
 
@@ -717,7 +716,6 @@ async function getRecentlyWatched(userId, cursor = null) {
   const ITEM_LIMIT = 24;
 
   let userCursor = cursor ? validateCursor(cursor) : null;
-  console.log(userCursor === null || userCursor.movieCursor === null);
   const [
     watchItems,
     episodeWatchItems,
@@ -779,7 +777,6 @@ async function getRecentlyWatched(userId, cursor = null) {
     prisma.watchItem.count({ where: { historyItem: { userId } } }),
     prisma.episodeWatch.count({ where: { historyItem: { userId } } }),
   ]);
-  console.log(watchItems);
   const recentlyWatchedItems = [
     ...normalizeRecentlyWatchedItems(watchItems),
     ...normalizeRecentlyWatchedItems(episodeWatchItems),

@@ -2,7 +2,6 @@ import { search as searchTMDB } from "../services/tmdbService.js";
 
 async function search(req, res) {
   const { query, type } = req.query;
-  console.log(query, type);
   const page =
     req.query.page && !isNaN(req.query.page) ? parseInt(req.query.page) : 1;
   if (!query) return res.status(422).json({ message: "Query is required" });

@@ -42,7 +42,7 @@ export function removeDuplicates(listItems) {
   const map = new Map();
   if (listItems)
     listItems
-      .map((item) => [`${item.tmdbId}-${item?.type}`, item])
+      .map((item) => [`${item.media.tmdbId}-${item?.media.type}`, item])
       .forEach(([key, value]) => map.set(key, value));
 
   return [...map.values()];

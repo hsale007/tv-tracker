@@ -6,6 +6,7 @@ import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
 import { mediaLists } from "../../utils/isInList.js";
 
 export default function MultiPageListItems({ listData }) {
+  // console.log(listData);
   const sentinelRef = useRef(null);
   const userLists = useUserLists();
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
@@ -30,19 +31,22 @@ export default function MultiPageListItems({ listData }) {
   }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage, userLists]);
 
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-  // // //
+  console.log(listItems);
   return (
     <>
       {listItems.length !== 0 && (
         <>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] px-10 gap-8 max-w-full">
             {listItems.map((item) => {
-              // // // //
               return (
                 <MediaCard
-                  key={`${item.tmdbId}-${item.type}`}
+                  key={`${item.media.tmdbId}-${item.media.type}`}
                   item={item}
-                  mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
+                  mediaLists={mediaLists(
+                    userLists,
+                    item.media.tmdbId,
+                    item.media.type,
+                  )}
                 />
               );
             })}

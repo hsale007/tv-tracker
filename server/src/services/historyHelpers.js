@@ -36,7 +36,6 @@ const watchItemSelect = {
 };
 
 const getEpisodeItem = (episode, historyItemId) => {
-  console.log(episode);
   const { tmdbId, seasonNumber, episodeNumber, title, stillPath } = episode;
   if (!tmdbId || !seasonNumber || !episodeNumber)
     throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
@@ -80,7 +79,6 @@ const removeFromWatchList = async (userId, mediaId, tx) => {
       mediaId,
     },
   });
-  console.log(deleteItemsCount);
 };
 
 const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {

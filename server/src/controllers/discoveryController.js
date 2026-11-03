@@ -28,7 +28,6 @@ async function getLists(req, res) {
 }
 
 async function getList(req, res) {
-  console.log("in route getList");
   const { type, list, time } = req.params;
   const key =
     list +
@@ -39,7 +38,6 @@ async function getList(req, res) {
         ? "shows"
         : type) +
     (time ? `_${time}` : "");
-  console.log(key);
   const page =
     req.query.page && !isNaN(req.query.page) ? parseInt(req.query.page) : 1;
   try {
@@ -86,7 +84,6 @@ async function getMediaItem(req, res) {
 }
 
 async function getCollectionList(req, res) {
-  console.log("in getCollection");
   const { id } = req.params;
   if (!id || isNaN(id))
     return res.status(400).json({ message: "Invalid Data Sent" });

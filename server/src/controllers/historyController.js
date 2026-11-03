@@ -114,7 +114,6 @@ async function addMediaToHistory(req, res) {
 async function addEpisodeToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
-  console.log(tmdbId, seasonNo, episodeNo);
   errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
   const body = await historyService.addEpisodeToHistory(
     userId,

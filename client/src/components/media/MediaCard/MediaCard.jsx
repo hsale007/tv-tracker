@@ -7,13 +7,17 @@ import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
 import useListItemToggleHandler from "../../../hooks/useToggleWatchlist.js";
 
-export default function MediaCard({ item, mediaLists, type = "card" }) {
+export default function MediaCard({
+  item,
+  mediaLists,
+  type = "card",
+  children,
+}) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const mediaItem = item.media;
   const tmdbId = mediaItem.tmdbId;
 
-  console.log(item);
   const { handleToggle, isPending } = useListItemToggleHandler(
     mediaLists !== null,
   );
@@ -48,31 +52,34 @@ export default function MediaCard({ item, mediaLists, type = "card" }) {
             type={type}
           />
         </Link>
-
-        <MediaCardActions
-          handleToggle={(listSlug) =>
-            handleToggle(
-              mediaItem.type,
-              mediaItem.tmdbId,
-              mediaLists?.has(listSlug),
-              listSlug,
-            )
-          }
-          mediaLists={mediaLists}
-          mutatePending={isPending}
-        />
+        {type === card ||
+          (mediaItem.type === "movie" && (
+            <MediaCardActions
+              handleToggle={(listSlug) =>
+                handleToggle(
+                  mediaItem.type,
+                  mediaItem.tmdbId,
+                  mediaLists?.has(listSlug),
+                  listSlug,
+                )
+              }
+              mediaLists={mediaLists}
+              mutatePending={isPending}
+            />
+          ))}
       </div>
       <div className="text-center mt-1">
         <Link
           to={`/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`}
         >
-          <h3 className="truncate text-content font-heading text-sm">
+          <h3 className="truncate text-content font-heading text-sm -mb-0.5">
             {mediaItem.title}
           </h3>
           <div className="flex gap-1 items-center justify-center text-muted text-sm">
             {mediaItem.type === "movie" && <PiFilmReelFill />}
             {mediaItem.type === "show" && <PiTelevisionBold />}
             <p className="font-content">{`${mediaItem.releaseDate ? new Date(mediaItem.releaseDate).getFullYear() : ""}`}</p>
+            {children}
           </div>
         </Link>
       </div>

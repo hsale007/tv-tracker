@@ -22,13 +22,13 @@ export default function UserListsPage() {
     return <LoadingSpinnerPage />;
   return (
     <>
-      {/* {localStorageKey && !userLists.isLoading && (
+      {localStorageKey && !userLists.isLoading && (
         <ListsSection
           localStorageKey={localStorageKey}
           lists={userLists.data?.data}
           getLink={(list) => `/lists/me/${list.slug}`}
         />
-      )} */}
+      )}
       {/* {localStorageKey && !userHistory.isLoading && !userLists.isLoading && (
         <ListsSection
           localStorageKey={localStorageKey}

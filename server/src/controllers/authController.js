@@ -130,7 +130,6 @@ async function logout(req, res) {
 
 async function whoami(req, res) {
   const { id } = req.user;
-  console.log(id);
   try {
     const findUser = await prisma.user.findUnique({
       where: { id },
