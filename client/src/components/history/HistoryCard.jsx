@@ -1,8 +1,7 @@
+import { getFinalDateForHistory } from "../../utils/converters";
 import MediaCard from "../media/MediaCard/MediaCard";
-import { GoDotFill } from "react-icons/go";
 
 export default function HistoryCard({ item }) {
-  console.log(item);
   const finalItem = {
     media: {
       type: item.media.type,
@@ -13,7 +12,15 @@ export default function HistoryCard({ item }) {
     },
   };
   return (
-    <MediaCard item={finalItem} type={"history"}>
+    <MediaCard
+      item={finalItem}
+      type={"history"}
+      posterOverlay={
+        <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
+          {getFinalDateForHistory(item.watchedAt)}
+        </p>
+      }
+    >
       {finalItem.media.type === "show" && (
         <div className="flex gap-2">
           <p className="flex gap-0.5 items-center">
@@ -21,7 +28,7 @@ export default function HistoryCard({ item }) {
             <span className="h-[3px] w-[3px] rounded-full bg-current" />
             <span>E{item.episodeNumber}</span>
           </p>
-          <p> {item.title}</p>
+          <p>{item.title}</p>
         </div>
       )}
     </MediaCard>

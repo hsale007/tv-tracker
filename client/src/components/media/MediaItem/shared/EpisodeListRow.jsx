@@ -31,7 +31,6 @@ export default function EpisodeListRow({
     (s) => s.seasonNumber === currSeason,
   );
   if (isCollapsed === null) return null;
-  // //
 
   return (
     <section className="flex flex-col gap-2 group/row ml-3">

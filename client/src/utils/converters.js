@@ -43,4 +43,31 @@ function getLanguageName(code) {
   return display.of(code);
 }
 
-export { convertDate, timeConverter, formatNumber, getLanguageName };
+function getFinalDateForHistory(dateString) {
+  const dateToCheck = new Date(dateString);
+  console.log(dateToCheck);
+  if (isNaN(dateToCheck.getTime())) return "N/A";
+
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+
+  const check = dateToCheck.toDateString();
+  console.log(check);
+  if (check === today.toDateString()) return "Today";
+  else if (check === yesterday.toDateString()) return "Yesterday";
+
+  return dateToCheck.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+export {
+  convertDate,
+  timeConverter,
+  formatNumber,
+  getLanguageName,
+  getFinalDateForHistory,
+};
