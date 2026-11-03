@@ -16,6 +16,8 @@ export default function MediaCardTooltip({ children, card }) {
   const rect = card.current?.getBoundingClientRect();
   if (!card.current || !rect) return null;
 
+  if (rect.right > document.documentElement.clientWidth) return null;
+
   return createPortal(
     <div
       ref={tooltipRef}
