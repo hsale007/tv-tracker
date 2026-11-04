@@ -1,4 +1,5 @@
 import { FaBookmark, FaHeart } from "react-icons/fa";
+import MediaActionButton from "../shared/MediaActionButton";
 
 export default function MediaCardActions({
   mediaLists,
@@ -9,32 +10,25 @@ export default function MediaCardActions({
   const isFavorite = mediaLists?.has("favorites");
 
   return (
-    <div className="absolute bottom-0 w-full bg-black/75 hidden justify-center  group-hover/card:flex group-focus-within/card:flex">
-      <button
-        disabled={mutatePending}
-        className={`hover:${!isWatchlist && "fill-primary"} hover:${isWatchlist && "bg-white"}  flex justify-center w-full h-full py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggle("watchlist")}
-        title={isWatchlist ? "Remove from watchlist" : "Add to watchlist"}
+    <div className="absolute bottom-0 w-full py-2 px-8 gap-8 bg-black/75 hidden justify-center  group-hover/card:flex group-focus-within/card:flex">
+      <MediaActionButton
+        mutatePending={mutatePending}
+        onClickFunc={() => handleToggle("watchlist")}
       >
-        {isWatchlist ? (
-          <FaBookmark size={16} className="fill-primary" />
-        ) : (
-          <FaBookmark size={16} fill="white" className="hover:fill-primary" />
-        )}
-      </button>
-
-      <button
-        disabled={mutatePending}
-        className={`hover:${!isFavorite && "fill-primary"} hover:${isFavorite && "bg-white"}  flex justify-center w-full h-full py-2 ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggle("favorites")}
-        title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+        <FaBookmark
+          size={16}
+          className={`${isWatchlist ? "fill-primary" : "fill-white"}`}
+        />
+      </MediaActionButton>
+      <MediaActionButton
+        mutatePending={mutatePending}
+        onClickFunc={() => handleToggle("favorites")}
       >
-        {isFavorite ? (
-          <FaHeart size={16} className="fill-primary" />
-        ) : (
-          <FaHeart size={16} fill="white" className="hover:fill-primary" />
-        )}
-      </button>
+        <FaHeart
+          size={16}
+          className={`${isWatchlist ? "fill-primary" : "fill-white"}`}
+        />
+      </MediaActionButton>
     </div>
   );
 }
