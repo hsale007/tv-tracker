@@ -8,6 +8,7 @@ import { generateSlug } from "../../../../utils/generateSlug";
 import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import MediaContainer from "../shared/MediaContainer";
+import MediaItemContainer from "../shared/MediaItemContainer";
 
 export default function EpisodeItem({
   mediaData,
@@ -34,7 +35,7 @@ export default function EpisodeItem({
     return <Navigate to={`/show/${slug}/season/${season}`} replace />;
 
   return (
-    <>
+    <MediaItemContainer>
       <MediaContainer>
         <div className="mt-3">
           <MediaPoster
@@ -72,6 +73,6 @@ export default function EpisodeItem({
         isUnblurred={(episodeId) => isUnblurred(episodeId)}
         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
       />
-    </>
+    </MediaItemContainer>
   );
 }

@@ -5,12 +5,13 @@ import CollectionList from "../shared/CollectionList";
 import MediaPoster from "../../shared/MediaPoster";
 import MediaContainer from "../shared/MediaContainer";
 import { generateSlug } from "../../../../utils/generateSlug";
+import MediaItemContainer from "../shared/MediaItemContainer";
 
 export default function MovieItem({ mediaData, mediaLists }) {
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
 
   return (
-    <>
+    <MediaItemContainer>
       <MediaContainer>
         <MediaPoster
           key={mediaData.tmdbId}
@@ -31,6 +32,6 @@ export default function MovieItem({ mediaData, mediaLists }) {
           slug={slug}
         />
       )}
-    </>
+    </MediaItemContainer>
   );
 }

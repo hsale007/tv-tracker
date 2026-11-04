@@ -6,6 +6,7 @@ import { Navigate } from "react-router";
 import MediaPoster from "../../shared/MediaPoster";
 import MediaContainer from "../shared/MediaContainer";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
+import MediaItemContainer from "../shared/MediaItemContainer";
 
 export default function ShowItem({
   mediaData,
@@ -29,7 +30,7 @@ export default function ShowItem({
       : mediaData.posterPath;
 
   return (
-    <>
+    <MediaItemContainer>
       <MediaContainer>
         <MediaPoster
           posterUrl={posterUrl}
@@ -55,6 +56,6 @@ export default function ShowItem({
         hideSpoilers={hideSpoilers}
         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
       />
-    </>
+    </MediaItemContainer>
   );
 }

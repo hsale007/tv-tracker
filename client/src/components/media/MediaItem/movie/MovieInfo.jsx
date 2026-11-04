@@ -30,22 +30,20 @@ export default function MovieInfo({ mediaData, mediaLists }) {
       />
       <MediaAttribution director={director} />
       <MediaOverview overview={mediaData.overview} />
-      <div className="mt-auto">
-        <MediaItemActions
-          title={mediaData.title}
-          mediaLists={mediaLists}
-          handleToggle={(listSlug) =>
-            handleToggle(
-              mediaData.type,
-              mediaData.tmdbId,
-              mediaLists?.has(listSlug),
-              listSlug,
-            )
-          }
-          trailer={mediaData.trailer}
-          mutatePending={isPending}
-        />
-      </div>
+      <MediaItemActions
+        title={mediaData.title}
+        mediaLists={mediaLists}
+        handleToggle={(listSlug) =>
+          handleToggle(
+            mediaData.type,
+            mediaData.tmdbId,
+            mediaLists?.has(listSlug),
+            listSlug,
+          )
+        }
+        trailer={mediaData.trailer}
+        mutatePending={isPending}
+      />
     </MediaInfo>
   );
 }
