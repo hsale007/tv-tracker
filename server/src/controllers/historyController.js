@@ -1,6 +1,8 @@
 import { AppError } from "../utils/AppError.js";
 import * as historyService from "../services/historyService.js";
 import { validCursorSchema } from "../schemas/cursorSchema.js";
+import { prisma } from "../lib/prisma.js";
+import { getFinalWatchedDate } from "../services/historyHelpers.js";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
   let message = "";
@@ -101,12 +103,22 @@ async function addMediaToHistory(req, res) {
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
 
+  const watchedAt = getFinalWatchedDate(req.body);
+
   let body;
   if (type === "movie")
-    body = await historyService.addMovieToHistory(userId, parseInt(tmdbId));
+    body = await historyService.addMovieToHistory(
+      userId,
+      parseInt(tmdbId),
+      watchedAt,
+    );
 
   if (type === "show")
-    body = await historyService.addShowToHistory(userId, parseInt(tmdbId));
+    body = await historyService.addShowToHistory(
+      userId,
+      parseInt(tmdbId),
+      watchedAt,
+    );
 
   return res.status(201).json(body);
 }
@@ -115,11 +127,14 @@ async function addEpisodeToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const watchedAt = getFinalWatchedDate(req.body);
+
   const body = await historyService.addEpisodeToHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
     parseInt(episodeNo),
+    watchedAt,
   );
 
   return res.status(201).json(body);
@@ -129,10 +144,13 @@ async function addSeasonToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNo });
+  const watchedAt = getFinalWatchedDate(req.body);
+
   const body = await historyService.addSeasonToHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
+    watchedAt,
   );
   return res.status(201).json(body);
 }
@@ -141,12 +159,14 @@ async function addEpisodesThroughToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const watchedAt = getFinalWatchedDate(req.body);
 
   const body = await historyService.addEpisodesThroughToHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
     parseInt(episodeNo),
+    watchedAt,
   );
 
   return res.status(201).json(body);
@@ -225,6 +245,19 @@ async function deleteEpisodeWatchItem(req, res) {
   return res.status(200).json(body);
 }
 
+async function deleteAllHistory(req, res) {
+  const { id: userId } = req.user;
+
+  const { count: deletedHistoryCount } = await prisma.historyItem.deleteMany({
+    where: { userId },
+  });
+
+  return res.status(200).json({
+    message: "Your entire history was deleted",
+    data: { deletedHistoryCount },
+  });
+}
+
 export {
   getHistory,
   getRecentlyWatched,
@@ -243,4 +276,5 @@ export {
   deleteHistoryItem,
   deleteMovieWatchItem,
   deleteEpisodeWatchItem,
+  deleteAllHistory,
 };

@@ -19,7 +19,7 @@ import {
 import normalizeRecentlyWatchedItems from "../utils/normalizeHistory.js";
 import { validateCursor } from "../utils/cursorHelper.js";
 
-async function addMovieToHistory(userId, tmdbId) {
+async function addMovieToHistory(userId, tmdbId, watchedAt) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
 
   const results = await prisma.$transaction(async (tx) => {
@@ -27,7 +27,7 @@ async function addMovieToHistory(userId, tmdbId) {
     const watchItem = await tx.watchItem.create({
       data: {
         historyItemId: historyItem.id,
-        watchedAt: new Date(),
+        watchedAt,
       },
       select: {
         id: true,
@@ -47,7 +47,7 @@ async function addMovieToHistory(userId, tmdbId) {
   };
 }
 
-async function addShowToHistory(userId, tmdbId) {
+async function addShowToHistory(userId, tmdbId, watchedAt) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
@@ -66,7 +66,7 @@ async function addShowToHistory(userId, tmdbId) {
     );
 
     const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: newEpisodeList,
+      data: newEpisodeList.map((e) => ({ ...e, watchedAt })),
     });
 
     const showProgress = await tx.showProgress.upsert({
@@ -116,6 +116,7 @@ async function addEpisodeToHistory(
   tmdbId,
   seasonNumber,
   episodeNumber,
+  watchedAt,
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
@@ -135,6 +136,7 @@ async function addEpisodeToHistory(
         episodeNumber: episodeInfo.episodeNumber,
         title: episodeInfo.title,
         stillPath: episodeInfo.stillPath,
+        watchedAt,
       },
       omit: {
         historyItemId: true,
@@ -160,7 +162,7 @@ async function addEpisodeToHistory(
   };
 }
 
-async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
+async function addSeasonToHistory(userId, tmdbId, seasonNumber, watchedAt) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   const season = showData.seasons.find(
@@ -186,7 +188,7 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber) {
     );
 
     const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: unwatchedEpisodes,
+      data: unwatchedEpisodes.map((e) => ({ ...e, watchedAt })),
     });
 
     const showProgress = await updateNextUp(
@@ -210,6 +212,7 @@ async function addEpisodesThroughToHistory(
   tmdbId,
   seasonNo,
   episodeNo,
+  watchedAt,
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
@@ -240,7 +243,7 @@ async function addEpisodesThroughToHistory(
       tx,
     );
     const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: unwatchedEpisodes,
+      data: unwatchedEpisodes.map((e) => ({ ...e, watchedAt })),
     });
 
     const showProgress = await updateNextUp(

@@ -64,7 +64,7 @@ export default function ListRow({
         >
           {list.listItems.slice(0, 24).map((item) => (
             <MediaCard
-              key={`${list.title}-${item.tmdbId}`}
+              key={`${list.title}-${item.media.tmdbId}`}
               item={item}
               mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
             />

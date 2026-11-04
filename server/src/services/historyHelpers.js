@@ -5,6 +5,7 @@ import {
 } from "../utils/historyProgress.js";
 import { prisma } from "../lib/prisma.js";
 import { encodeCursor } from "../utils/cursorHelper.js";
+import { watchedAtSchema } from "../schemas/historySchema.js";
 
 const historyItemSelect = {
   id: true,
@@ -218,6 +219,26 @@ const getRecentlyWatchedCursors = (watchedItems) => {
   return encodeCursor({ episodeCursor, movieCursor });
 };
 
+const getFinalWatchedDate = (body) => {
+  const results = watchedAtSchema.safeParse(body || {});
+  if (!results.success)
+    throw new AppError(
+      "Please enter valid watched date",
+      400,
+      "INVALID_WATCHED_DATE",
+    );
+  const watchedAt = results.data.watchedAt
+    ? new Date(results.data.watchedAt)
+    : new Date();
+  if (watchedAt > new Date())
+    throw new AppError(
+      "Please enter valid watched date, watched date cannot be in the future",
+      400,
+      "INVALID_WATCHED_DATE",
+    );
+  return watchedAt;
+};
+
 export {
   historyItemSelect,
   mediaItemSelect,
@@ -230,4 +251,5 @@ export {
   getUserSelectedEpisode,
   validateHistoryItemOwnership,
   getRecentlyWatchedCursors,
+  getFinalWatchedDate,
 };

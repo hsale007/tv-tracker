@@ -1,3 +1,9 @@
+import {
+  differenceInCalendarDays,
+  differenceInCalendarWeeks,
+  format,
+} from "date-fns";
+
 const months = [
   "January",
   "February",
@@ -45,23 +51,26 @@ function getLanguageName(code) {
 
 function getFinalDateForHistory(dateString) {
   const dateToCheck = new Date(dateString);
-  console.log(dateToCheck);
   if (isNaN(dateToCheck.getTime())) return "N/A";
 
   const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
+  const daysAgo = differenceInCalendarDays(today, dateToCheck);
 
-  const check = dateToCheck.toDateString();
-  console.log(check);
-  if (check === today.toDateString()) return "Today";
-  else if (check === yesterday.toDateString()) return "Yesterday";
+  if (daysAgo === 0) {
+    return "Today";
+  } else if (daysAgo === 1) {
+    return "Yesterday";
+  } else if (daysAgo < 7) {
+    return format(dateToCheck, "EEEE");
+  }
 
-  return dateToCheck.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  const weeksAgo = differenceInCalendarWeeks(today, dateToCheck);
+
+  if (weeksAgo === 1) {
+    return "1 week ago";
+  } else if (weeksAgo < 4) return `${weeksAgo} weeks ago`;
+
+  return format(dateToCheck, "MMM d Y");
 }
 
 export {

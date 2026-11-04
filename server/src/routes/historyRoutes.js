@@ -84,4 +84,7 @@ router.delete(
   historyController.deleteEpisodeWatchItem,
 );
 
+// TODO: REMOVE OR ADD SAFEGUARDS
+router.delete("/all", authMiddleware, historyController.deleteAllHistory);
+
 export default router;
