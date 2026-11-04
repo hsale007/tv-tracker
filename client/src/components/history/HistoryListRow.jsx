@@ -32,7 +32,7 @@ export default function HistoryListRow({
           <EmptyUserList type={"history"} isCollapsed={isCollapsed} />
         ) : (
           <HorizontalScrollableContainer
-            key="history"
+            key="recently-watched"
             isCollapsed={isCollapsed}
             data={history}
             type={"episode"}
