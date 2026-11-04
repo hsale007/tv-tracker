@@ -1,6 +1,5 @@
 import { flattenError } from "zod";
 import { AppError } from "./AppError.js";
-import { recentlyWatchedCursorSchema } from "../schemas/cursorSchema.js";
 
 function encodeCursor(cursor) {
   return Buffer.from(JSON.stringify(cursor)).toString("base64url");
@@ -15,9 +14,9 @@ function decodeCursor(token) {
   }
 }
 
-function validateCursor(cursor) {
+function validateCursor(cursor, schema) {
   const decodedCursor = decodeCursor(cursor);
-  const isValidCursor = recentlyWatchedCursorSchema.safeParse(decodedCursor);
+  const isValidCursor = schema.safeParse(decodedCursor);
   if (!isValidCursor.success) {
     return {
       message: "Invalid Cursor",

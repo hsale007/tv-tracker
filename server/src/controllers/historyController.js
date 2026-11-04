@@ -43,7 +43,9 @@ async function getRecentlyWatched(req, res) {
 
 async function getNextUp(req, res) {
   const { id: userId } = req.user;
-  const body = await historyService.getNextUp(userId);
+  const { cursor } = req.query;
+  const results = validCursorSchema.safeParse(cursor);
+  const body = await historyService.getNextUp(userId, results.data);
   return res.status(200).json(body);
 }
 

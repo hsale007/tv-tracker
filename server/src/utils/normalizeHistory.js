@@ -1,4 +1,4 @@
-export default function normalizeRecentlyWatchedItems(watchedItems) {
+export default function normalizeHistoryItemCards(watchedItems) {
   if (!watchedItems) return [];
   return watchedItems.map((item) => {
     const media = item?.historyItem?.media ?? null;
@@ -7,4 +7,4 @@ export default function normalizeRecentlyWatchedItems(watchedItems) {
   });
 }
 
-export { normalizeRecentlyWatchedItems };
+export { normalizeHistoryItemCards };

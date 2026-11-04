@@ -16,8 +16,12 @@ import {
   getRecentlyWatchedCursors,
   watchItemSelect,
 } from "./historyHelpers.js";
-import normalizeRecentlyWatchedItems from "../utils/normalizeHistory.js";
-import { validateCursor } from "../utils/cursorHelper.js";
+import normalizeHistoryItemCards from "../utils/normalizeHistory.js";
+import { encodeCursor, validateCursor } from "../utils/cursorHelper.js";
+import {
+  nextUpCursorSchema,
+  recentlyWatchedCursorSchema,
+} from "../schemas/cursorSchema.js";
 
 async function addMovieToHistory(userId, tmdbId, watchedAt) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
@@ -619,46 +623,75 @@ async function getHistory(userId) {
   };
 }
 
-async function getNextUp(userId) {
-  const nextUpItems = await prisma.historyItem.findMany({
-    where: {
-      userId,
-      showProgress: {
+async function getNextUp(userId, cursor) {
+  const ITEM_LIMIT = 24;
+  console.log(cursor);
+  const userCursor = cursor ? validateCursor(cursor, nextUpCursorSchema) : null;
+  console.log(userCursor);
+  const [nextUpItems, nextUpItemsCount] = await Promise.all([
+    prisma.showProgress.findMany({
+      where: {
+        historyItem: {
+          userId,
+        },
         nextEpisodeId: { not: null },
         caughtUp: false,
+        ...(userCursor !== null && {
+          OR: [
+            { updatedAt: { lt: userCursor.updatedAt } },
+            { updatedAt: userCursor.updatedAt, id: { lt: userCursor.id } },
+          ],
+        }),
       },
-    },
-    select: {
-      id: true,
-      createdAt: true,
-      media: {
-        select: {
-          type: true,
-          tmdbId: true,
-          title: true,
-          releaseDate: true,
-          posterPath: true,
-          backdropPath: true,
+      select: {
+        id: true,
+        createdAt: true,
+        updatedAt: true,
+        nextEpisodeId: true,
+        nextEpisodeTitle: true,
+        nextEpisodeSeasonNumber: true,
+        nextEpisodeNumber: true,
+        nextEpisodeStillPath: true,
+        historyItem: {
+          select: {
+            media: {
+              select: {
+                ...mediaItemSelect,
+              },
+            },
+          },
         },
       },
-      showProgress: {
-        select: {
-          nextEpisodeId: true,
-          nextEpisodeTitle: true,
-          nextEpisodeSeasonNumber: true,
-          nextEpisodeNumber: true,
-          nextEpisodeStillPath: true,
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      take: ITEM_LIMIT + 1,
+    }),
+    prisma.showProgress.count({
+      where: {
+        historyItem: {
+          userId,
         },
+        caughtUp: false,
+        nextEpisodeId: { not: null },
       },
-    },
-    orderBy: {
-      updatedAt: "desc",
-    },
-  });
+    }),
+  ]);
+
   return {
     message: "Successfully retrieved next up items",
     data: {
-      nextUpItems,
+      nextUpItems: normalizeHistoryItemCards(nextUpItems),
+      totalItems: nextUpItemsCount,
+      totalPages: Math.ceil(nextUpItemsCount / ITEM_LIMIT),
+      itemCount: nextUpItems.length,
+      pageSize: ITEM_LIMIT,
+      hasMore: nextUpItems.length > ITEM_LIMIT,
+      nextCursor:
+        nextUpItems.length > ITEM_LIMIT
+          ? encodeCursor({
+              id: nextUpItems.at(-2).id,
+              updatedAt: nextUpItems.at(-2).updatedAt,
+            })
+          : null,
     },
   };
 }
@@ -718,7 +751,9 @@ async function getHistoryItem(userId, historyItemId) {
 async function getRecentlyWatched(userId, cursor = null) {
   const ITEM_LIMIT = 24;
 
-  let userCursor = cursor ? validateCursor(cursor) : null;
+  const userCursor = cursor
+    ? validateCursor(cursor, recentlyWatchedCursorSchema)
+    : null;
   const [
     watchItems,
     episodeWatchItems,
@@ -749,7 +784,7 @@ async function getRecentlyWatched(userId, cursor = null) {
             },
           },
           take: ITEM_LIMIT + 1,
-          orderBy: { watchedAt: "desc" },
+          orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
         }),
     userCursor !== null && !userCursor?.episodeCursor
       ? []
@@ -775,14 +810,14 @@ async function getRecentlyWatched(userId, cursor = null) {
             },
           },
           take: ITEM_LIMIT + 1,
-          orderBy: [{ watchedAt: "desc" }],
+          orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
         }),
     prisma.watchItem.count({ where: { historyItem: { userId } } }),
     prisma.episodeWatch.count({ where: { historyItem: { userId } } }),
   ]);
   const recentlyWatchedItems = [
-    ...normalizeRecentlyWatchedItems(watchItems),
-    ...normalizeRecentlyWatchedItems(episodeWatchItems),
+    ...normalizeHistoryItemCards(watchItems),
+    ...normalizeHistoryItemCards(episodeWatchItems),
   ]
     .sort(
       (a, b) => new Date(b.watchedAt) - new Date(a.watchedAt) + (b.id - a.id),
