@@ -13,15 +13,17 @@ function isInList(lists, slug, tmdbId, type) {
 
 function mediaLists(userLists, tmdbId, type) {
   if (!userLists.data?.data) return null;
-  return new Set(
+  const set = new Set(
     userLists.data.data
       .filter((list) =>
         list.listItems.find((item) => {
-          return item.tmdbId === tmdbId && item.type === type;
+          return item.media.tmdbId === tmdbId && item.media.type === type;
         }),
       )
       .map((list) => list.slug),
   );
+  console.log(set);
+  return set;
 }
 
 export { isInList, mediaLists };

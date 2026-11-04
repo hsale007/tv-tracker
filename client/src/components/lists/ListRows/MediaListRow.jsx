@@ -66,7 +66,11 @@ export default function ListRow({
             <MediaCard
               key={`${list.title}-${item.media.tmdbId}`}
               item={item}
-              mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
+              mediaLists={mediaLists(
+                userLists,
+                item.media.tmdbId,
+                item.media.type,
+              )}
             />
           ))}
         </HorizontalScrollableContianer>

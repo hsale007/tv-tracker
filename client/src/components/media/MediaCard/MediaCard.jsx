@@ -53,21 +53,20 @@ export default function MediaCard({
             type={type}
           />
         </Link>
-        {type === card ||
-          (mediaItem.type === "movie" && (
-            <MediaCardActions
-              handleToggle={(listSlug) =>
-                handleToggle(
-                  mediaItem.type,
-                  mediaItem.tmdbId,
-                  mediaLists?.has(listSlug),
-                  listSlug,
-                )
-              }
-              mediaLists={mediaLists}
-              mutatePending={isPending}
-            />
-          ))}
+        {(type === "card" || mediaItem.type === "movie") && (
+          <MediaCardActions
+            handleToggle={(listSlug) =>
+              handleToggle(
+                mediaItem.type,
+                mediaItem.tmdbId,
+                mediaLists?.has(listSlug),
+                listSlug,
+              )
+            }
+            mediaLists={mediaLists}
+            mutatePending={isPending}
+          />
+        )}
         {posterOverlay}
       </div>
       <div className="text-center mt-1">

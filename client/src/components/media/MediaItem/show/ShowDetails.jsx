@@ -1,7 +1,7 @@
 import { convertDate, getLanguageName } from "../../../../utils/converters";
-import DetailContentTruncate from "../shared/MediaDetails.jsx/DetailContentTruncate";
+import DetailContentTruncate from "../shared/MediaDetails/DetailContentTruncate";
 import { getTotalLength } from "../../../../utils/showInfo";
-import MediaDetailsWrapper from "../shared/MediaDetails.jsx/MediaDetailsWrapper";
+import MediaDetailsWrapper from "../shared/MediaDetails/MediaDetailsWrapper";
 
 export default function ShowDetails({ mediaData, seasonData }) {
   const createdBy = mediaData.createdBy.map((creator) => creator.name);
