@@ -7,15 +7,23 @@ import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
 import { UserSettingsContext } from "../../../contexts/UserSettings";
 import { mediaLists } from "../../../utils/isInList";
+import { useGetHistory } from "../../../hooks/useUserHistory";
+import useUserLibrary from "../../../hooks/useUserLibrary";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
   const userLists = useUserLists();
+  const userHistory = useGetHistory();
+  const userLibrary = useUserLibrary();
   const { userSettings } = useContext(UserSettingsContext);
-  if (userLists.isLoading) return <LoadingSpinnerPage />;
+  if (userLists.isLoading || userHistory.isLoading || userLibrary.isLoading)
+    return <LoadingSpinnerPage />;
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
   const inLists = mediaLists(userLists, mediaData.tmdbId, type);
-  //
+
+  console.log(userHistory);
+  console.log(userLists);
+  console.log(userLibrary);
 
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
