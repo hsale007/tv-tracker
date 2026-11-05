@@ -148,10 +148,9 @@ async function addEpisodeToHistory(
       },
     });
     const showProgress = await updateNextUp(
-      historyItem,
-      seasonNumber,
-      episodeNumber,
-      showData?.seasons,
+      historyItem.id,
+      [episodeInfo],
+      showData.seasons.flatMap((season) => season.episodes),
       tx,
     );
     return {
@@ -196,10 +195,11 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber, watchedAt) {
     });
 
     const showProgress = await updateNextUp(
-      historyItem,
-      seasonNumber,
-      episodeList[episodeList.length - 1].episodeNumber,
-      showData.seasons.filter((season) => season.seasonNumber !== seasonNumber),
+      historyItem.id,
+      episodeList,
+      showData.seasons
+        .filter((season) => season.seasonNumber !== seasonNumber)
+        .flatMap((season) => season.episodes),
       tx,
     );
     return { historyItem, showProgress, episodesAddedCount };
@@ -251,10 +251,9 @@ async function addEpisodesThroughToHistory(
     });
 
     const showProgress = await updateNextUp(
-      historyItem,
-      seasonNo,
-      episodeNo,
-      showData.seasons,
+      historyItem.id,
+      unwatchedEpisodes,
+      showData.seasons.flatMap((season) => season.episodes),
       tx,
     );
     return { historyItem, showProgress, episodesAddedCount };
@@ -625,9 +624,7 @@ async function getHistory(userId) {
 
 async function getNextUp(userId, cursor) {
   const ITEM_LIMIT = 24;
-  console.log(cursor);
   const userCursor = cursor ? validateCursor(cursor, nextUpCursorSchema) : null;
-  console.log(userCursor);
   const [nextUpItems, nextUpItemsCount] = await Promise.all([
     prisma.showProgress.findMany({
       where: {

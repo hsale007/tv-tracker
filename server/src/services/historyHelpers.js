@@ -82,9 +82,14 @@ const removeFromWatchList = async (userId, mediaId, tx) => {
   });
 };
 
-const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
+const updateNextUp = async (
+  historyItemId,
+  episodesBeingAdded,
+  episodeList,
+  tx,
+) => {
   const currShowProgress = await tx.showProgress.findUnique({
-    where: { historyItemId: historyItem.id },
+    where: { historyItemId },
     omit: {
       id: true,
       historyItemId: true,
@@ -94,14 +99,10 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
   });
 
   if (!currShowProgress) {
-    const nextEpisode = getFirstUnwatchedEpisode(
-      seasons.flatMap((season) => season.episodes),
-      seasonNo,
-      episodeNo,
-    );
+    const nextEpisode = calculateNextEpisode(episodeList, episodesBeingAdded);
     return await prisma.showProgress.create({
       data: {
-        historyItemId: historyItem.id,
+        historyItemId,
         ...nextEpisode,
       },
       omit: {
@@ -113,31 +114,42 @@ const updateNextUp = async (historyItem, seasonNo, episodeNo, seasons, tx) => {
     });
   }
 
-  if (currShowProgress) {
+  //check if showProgress is in need of an update
+  if (currShowProgress && episodesBeingAdded.length > 0) {
     const { caughtUp, nextEpisodeSeasonNumber, nextEpisodeNumber } =
       currShowProgress;
+    const {
+      seasonNumber: firstEpisodeSeasonNumber,
+      episodeNumber: firstEpisodeNumber,
+    } = episodesBeingAdded[0];
 
-    if (
-      caughtUp ||
-      (nextEpisodeSeasonNumber &&
-        nextEpisodeNumber &&
-        nextEpisodeSeasonNumber !== seasonNo &&
-        nextEpisodeNumber !== episodeNo)
-    )
+    const {
+      seasonNumber: lastEpisodeSeasonNumber,
+      episodeNumber: lastEpisodeNumber,
+    } = episodesBeingAdded[episodesBeingAdded.length - 1];
+
+    const isCurrNextEpisodeBefore =
+      nextEpisodeSeasonNumber < firstEpisodeSeasonNumber ||
+      (nextEpisodeSeasonNumber === firstEpisodeSeasonNumber &&
+        nextEpisodeNumber <= firstEpisodeNumber);
+
+    const isCurrNextEpisodeAfter =
+      nextEpisodeSeasonNumber > lastEpisodeSeasonNumber ||
+      (nextEpisodeSeasonNumber === lastEpisodeSeasonNumber &&
+        nextEpisodeNumber >= lastEpisodeNumber);
+    if (caughtUp || isCurrNextEpisodeBefore || isCurrNextEpisodeAfter) {
+      // console.log("We already have the correct next up episode no need to");
       return currShowProgress;
+    }
   }
+
   const watchedEpisodes = await tx.episodeWatch.findMany({
-    where: { historyItemId: historyItem.id },
+    where: { historyItemId },
   });
 
-  const nextEpisode = calculateNextEpisode(
-    seasons
-      .filter((season) => season.seasonNumber >= seasonNo)
-      .flatMap((season) => season.episodes),
-    watchedEpisodes,
-  );
+  const nextEpisode = calculateNextEpisode(episodeList, watchedEpisodes);
   const updatedShowProgress = await tx.showProgress.update({
-    where: { historyItemId: historyItem.id },
+    where: { historyItemId },
     data: { ...nextEpisode },
     omit: {
       id: true,
