@@ -9,6 +9,7 @@ import { UserSettingsContext } from "../../../contexts/UserSettings";
 import { mediaLists } from "../../../utils/isInList";
 import { useGetHistory } from "../../../hooks/useUserHistory";
 import useUserLibrary from "../../../hooks/useUserLibrary";
+import { mediaLibraryKey } from "../../../utils/mediaLibraryKey";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
   const userLists = useUserLists();
@@ -24,6 +25,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   console.log(userHistory);
   console.log(userLists);
   console.log(userLibrary);
+  console.log(mediaData);
 
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
@@ -32,7 +34,12 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
       {type === "movie" && (
-        <MovieItem mediaData={mediaData} mediaLists={inLists} />
+        <MovieItem
+          mediaData={mediaData}
+          mediaLists={userLibrary.userLibraryMap.get(
+            mediaLibraryKey(mediaData.tmdbId, mediaData.type),
+          )}
+        />
       )}
       {type === "show" && season && episode && (
         <EpisodeItem

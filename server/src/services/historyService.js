@@ -614,6 +614,11 @@ async function getHistory(userId) {
           backdropPath: true,
         },
       },
+      showProgress: {
+        select: {
+          caughtUp: true,
+        },
+      },
     },
   });
   return {

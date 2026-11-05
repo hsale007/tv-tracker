@@ -9,7 +9,7 @@ import MediaItemContainer from "../shared/MediaItemContainer";
 
 export default function MovieItem({ mediaData, mediaLists }) {
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
-
+  console.log(mediaLists);
   return (
     <MediaItemContainer>
       <MediaContainer>
