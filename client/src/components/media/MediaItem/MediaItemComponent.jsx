@@ -55,7 +55,9 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
           slug={slug}
           userSettings={userSettings}
           season={season}
-          mediaLists={inLists}
+          mediaLists={userLibrary.userLibraryMap.get(
+            mediaLibraryKey(mediaData.tmdbId, mediaData.type),
+          )}
         />
       )}
     </div>

@@ -37,7 +37,7 @@ export default function MovieInfo({ mediaData, mediaLists }) {
           handleToggle(
             mediaData.type,
             mediaData.tmdbId,
-            mediaLists?.["watchlist"],
+            mediaLists?.[listSlug],
             listSlug,
           )
         }
