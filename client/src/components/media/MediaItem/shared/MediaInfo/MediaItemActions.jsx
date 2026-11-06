@@ -2,12 +2,9 @@ import { FaBookmark, FaHeart } from "react-icons/fa";
 import TrailerButton from "./TrailerButton";
 import { FaCheck } from "react-icons/fa6";
 import MediaActionButton from "../../../shared/MediaActionButton";
-import { RiCheckDoubleFill } from "react-icons/ri";
 import { FaCheckDouble } from "react-icons/fa6";
-import { LiaCheckDoubleSolid } from "react-icons/lia";
-import { TbChecks } from "react-icons/tb";
-import { PiChecksBold } from "react-icons/pi";
-import { LiaCheckSolid } from "react-icons/lia";
+import ConfirmDialogModal from "../../../../shared/ConfirmDialogModal";
+import { useState } from "react";
 
 export default function MediaItemActions({
   mediaLists,
@@ -17,6 +14,7 @@ export default function MediaItemActions({
   title,
 }) {
   console.log(mediaLists);
+  const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
   const isWatchlist = mediaLists?.["watchlist"];
   const isFavorite = mediaLists?.["favorite"];
   const isWatched = mediaLists?.["history"]?.inHistory;
@@ -24,9 +22,16 @@ export default function MediaItemActions({
     isWatched && mediaLists["history"]?.status === "completed";
   return (
     <div className="bg-black/50 w-sm flex py-4 gap-6 px-6 rounded-3xl mt-auto">
+      {waitingForConfirmaiton && (
+        <ConfirmDialogModal
+          closeModal={() => setWaitingForConfirmation(false)}
+        />
+      )}
       <MediaActionButton
         mutatePending={mutatePending}
-        onClickFunc={() => handleToggle("watchlist")}
+        onClickFunc={() => {
+          setWaitingForConfirmation(true);
+        }}
       >
         {isWatched && isCompleted ? (
           <FaCheckDouble size={36} className="fill-branding w-full" />
@@ -55,7 +60,6 @@ export default function MediaItemActions({
           className={`${isFavorite ? "fill-branding" : "fill-white"}`}
         />
       </MediaActionButton>
-
       {trailer && <TrailerButton trailer={trailer} />}
     </div>
   );

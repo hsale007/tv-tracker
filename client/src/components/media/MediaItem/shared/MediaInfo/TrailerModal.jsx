@@ -18,7 +18,7 @@ export default function TrailerModalComp({ id, isOpen, onClose }) {
   return createPortal(
     <div
       onClick={onClose}
-      className={`z-9999 fixed px-10 inset-0 backdrop-blur-sm flex justify-center items-center 
+      className={`z-99 fixed px-10 inset-0 backdrop-blur-sm flex justify-center items-center 
         ${isOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"} transition-opacity duration-500 ease-in-out `}
     >
       <div
@@ -36,7 +36,7 @@ export default function TrailerModalComp({ id, isOpen, onClose }) {
             <button
               className="absolute -top-13 right-0 z-10 md:top-0 md:-right-13 cursor-pointer group/button"
               onClick={onClose}
-              aria-label="Close Modal "
+              aria-label="Close Modal"
             >
               <MdClose
                 size={42}
