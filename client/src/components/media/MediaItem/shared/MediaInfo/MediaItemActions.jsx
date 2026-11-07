@@ -11,8 +11,16 @@ export default function MediaItemActions({
   handleToggle,
   trailer,
   mutatePending,
+  actionType,
   title,
 }) {
+  const confirmDialogOptions = {
+    movie: {
+      title: "Mark movie as watched?",
+      message: `Are you sure you want to mark "${title}" as watched?`,
+    },
+  };
+  const dialogOption = confirmDialogOptions[actionType];
   console.log(mediaLists);
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
   const isWatchlist = mediaLists?.["watchlist"];
@@ -25,6 +33,8 @@ export default function MediaItemActions({
       {waitingForConfirmaiton && (
         <ConfirmDialogModal
           closeModal={() => setWaitingForConfirmation(false)}
+          title={dialogOption.title}
+          message={dialogOption.message}
         />
       )}
       <MediaActionButton

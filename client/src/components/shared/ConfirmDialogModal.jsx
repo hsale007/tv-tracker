@@ -1,18 +1,114 @@
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { MdEditCalendar } from "react-icons/md";
 
-export default function ConfirmDialogModal({ closeModal }) {
+export default function ConfirmDialogModal({ closeModal, title, message }) {
+  const [step, setStep] = useState("confirm");
+  const [customDate, setCustomDate] = useState("");
+  const datePicker = useRef(null);
+  console.log(customDate);
   return createPortal(
     <div
       onClick={(e) => {
         if (e.target === e.currentTarget) closeModal();
       }}
-      className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-999 p-4"
+      className="fixed inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.68)] backdrop-blur-sm z-999 p-4"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+        aria-describedby="confirm-dialog-message"
         onClick={() => {}}
-        className="w-full max-w-md rounded-2xl bg-[#151014] border border-[#2d2426] p-6"
+        className="flex flex-col gap-8 w-full max-w-md rounded-2xl bg-[#151014] border-2 border-[#302329] p-6"
       >
-        <p>test</p>
+        <div className="flex flex-col gap-0.5">
+          <h2
+            id="confirm-dialog-title"
+            className="font-bold text-offset text-lg tracking-wide font-heading"
+          >
+            {title}
+          </h2>
+          <p
+            className="text-[#8f8386] font-content text-[.98rem]"
+            id="confirm-dialog-message"
+          >
+            {message}
+          </p>
+        </div>
+        <div className="flex gap-2 ml-auto">
+          {step === "confirm" && (
+            <>
+              <button
+                className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
+                onClick={closeModal}
+              >
+                Cancel
+              </button>
+              <button
+                className="bg-[#30171f] border-2 border-branding font-content text-[#ff8da5] py-3 px-5 rounded-full text-sm cursor-pointer 
+              hover:bg-[#421c26] hover:text-[#ffd5df]"
+                onClick={() => setStep("date-options")}
+              >
+                Mark As Watched
+              </button>
+            </>
+          )}
+
+          {step === "date-options" && (
+            <>
+              <button className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]">
+                Just Now
+              </button>
+              <button className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]">
+                On Release
+              </button>
+              <button
+                className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
+                onClick={() => setStep("custom-date")}
+              >
+                Custom Date
+              </button>
+            </>
+          )}
+
+          {step === "custom-date" && (
+            <>
+              <div className="flex items-center justify-center gap-2">
+                <button
+                  className="cursor-pointer"
+                  onClick={() => datePicker.current?.showPicker()}
+                >
+                  <MdEditCalendar size={22} className="fill-muted" />
+                </button>
+                <input
+                  ref={datePicker}
+                  type="datetime-local"
+                  value={customDate}
+                  onChange={(e) => {
+                    console.log("in here");
+                    setCustomDate(e.target.value);
+                  }}
+                  className="text-muted"
+                />
+              </div>
+
+              <button
+                className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
+                aria-label="Choose date and time"
+                onClick={() => setStep("date-options")}
+              >
+                Back
+              </button>
+              <button
+                className="bg-[#30171f] border-2 border-branding font-content text-[#ff8da5] py-3 px-5 rounded-full text-sm cursor-pointer 
+              hover:bg-[#421c26] hover:text-[#ffd5df]"
+              >
+                Confirm
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>,
     document.body,

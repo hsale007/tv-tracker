@@ -33,6 +33,7 @@ export default function MovieInfo({ mediaData, mediaLists }) {
       <MediaItemActions
         title={mediaData.title}
         mediaLists={mediaLists}
+        actionType={"movie"}
         handleToggle={(listSlug) =>
           handleToggle(
             mediaData.type,
