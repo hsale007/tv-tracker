@@ -3,7 +3,6 @@ import * as historyService from "../services/historyService.js";
 import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
 import { getFinalDateInfo } from "../services/historyHelpers.js";
-import { date } from "zod";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
   let message = "";
@@ -109,20 +108,19 @@ async function addMediaToHistory(req, res) {
   const dateInfo = getFinalDateInfo(req.body);
   console.log(type, tmdbId, req.body);
   console.log(dateInfo);
-  return res.send(200);
   let body;
   if (type === "movie")
     body = await historyService.addMovieToHistory(
       userId,
       parseInt(tmdbId),
-      watchedAt,
+      dateInfo,
     );
 
   if (type === "show")
     body = await historyService.addShowToHistory(
       userId,
       parseInt(tmdbId),
-      watchedAt,
+      dateInfo,
     );
 
   return res.status(201).json(body);

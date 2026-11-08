@@ -1,11 +1,9 @@
 import { AppError } from "../utils/AppError.js";
-import {
-  getFirstUnwatchedEpisode,
-  calculateNextEpisode,
-} from "../utils/historyProgress.js";
+import { calculateNextEpisode } from "../utils/historyProgress.js";
 import { prisma } from "../lib/prisma.js";
 import { encodeCursor } from "../utils/cursorHelper.js";
 import { watchedAtSchema } from "../schemas/historySchema.js";
+import { getReleasedWatchedAt } from "../utils/dateHelper.js";
 
 const historyItemSelect = {
   id: true,
@@ -37,7 +35,8 @@ const watchItemSelect = {
 };
 
 const getEpisodeItem = (episode, historyItemId) => {
-  const { tmdbId, seasonNumber, episodeNumber, title, stillPath } = episode;
+  const { tmdbId, seasonNumber, episodeNumber, title, stillPath, airDate } =
+    episode;
   if (!tmdbId || !seasonNumber || !episodeNumber)
     throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
   return {
@@ -47,6 +46,7 @@ const getEpisodeItem = (episode, historyItemId) => {
     episodeNumber: episodeNumber,
     title,
     stillPath,
+    airDate,
   };
 };
 
@@ -161,6 +161,12 @@ const updateNextUp = async (
   return updatedShowProgress;
 };
 
+const getFinalWatchEpiosdeList = (episodes, historyItemId) => {
+  const today = new Date();
+  const episodeList = episodes.map((e) => getEpisodeItem(e, historyItemId));
+  return episodeList.filter((e) => new Date(e.airDate) <= today);
+};
+
 const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {
   if (!episodeList || episodeList.length === 0)
     throw new AppError(
@@ -242,15 +248,17 @@ const getFinalDateInfo = (body) => {
         "INVALID_DATE_OPTION",
       );
 
-    throw new AppError(
-      "Please enter valid watched date",
-      400,
-      "INVALID_WATCHED_DATE",
-    );
+    if (issue.path[0] === "watchedAt")
+      throw new AppError(
+        "Please enter valid watched date",
+        400,
+        "INVALID_WATCHED_DATE",
+      );
+    if (issue.path[0] === "timeZone")
+      throw new AppError("Please enter valid timzone", 400, "INVALID_TIMEZONE");
   }
 
   const dateOption = results.data?.dateOption ?? "now";
-  console.log(dateOption);
   let watchedAt;
   if (dateOption === "custom") {
     watchedAt = new Date(results.data.watchedAt);
@@ -261,7 +269,24 @@ const getFinalDateInfo = (body) => {
         "INVALID_WATCHED_DATE",
       );
   }
-  return { dateOption, ...(watchedAt !== undefined ? { watchedAt } : null) };
+  if (dateOption === "now") watchedAt = new Date();
+  delete results.data.watchedAt;
+  return {
+    ...results.data,
+    ...(watchedAt !== undefined ? { watchedAt } : null),
+  };
+};
+
+const episodeWatchedMapping = (episodeInfo, dateInfo) => {
+  const { airDate, ...mappedEpisode } = episodeInfo;
+  return {
+    ...mappedEpisode,
+    ...(dateInfo.dateOption !== "release"
+      ? { watchedAt: dateInfo.watchedAt }
+      : airDate
+        ? { watchedAt: getReleasedWatchedAt(airDate, dateInfo.timeZone) }
+        : { watchedAt: new Date() }),
+  };
 };
 
 export {
@@ -277,4 +302,6 @@ export {
   validateHistoryItemOwnership,
   getRecentlyWatchedCursors,
   getFinalDateInfo,
+  episodeWatchedMapping,
+  getFinalWatchEpiosdeList,
 };
