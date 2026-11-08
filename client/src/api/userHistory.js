@@ -12,4 +12,25 @@ async function getRecentlyWatched() {
 
 async function getNextUp() {}
 
-export { getRecentlyWatched, getNextUp, getHistory };
+async function addMediaToHistory({ type, tmdbId, watchedAt }) {
+  let response;
+  console.log("in api call");
+  try {
+    response = await fetch(`/api/history/${type}/${tmdbId}`, {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json",
+      },
+      body: JSON.stringify({ watchedAt }),
+    });
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
+export { getRecentlyWatched, getNextUp, getHistory, addMediaToHistory };

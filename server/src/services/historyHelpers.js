@@ -231,24 +231,37 @@ const getRecentlyWatchedCursors = (watchedItems) => {
   return encodeCursor({ episodeCursor, movieCursor });
 };
 
-const getFinalWatchedDate = (body) => {
-  const results = watchedAtSchema.safeParse(body || {});
-  if (!results.success)
+const getFinalDateInfo = (body) => {
+  const results = watchedAtSchema.safeParse(body);
+  if (!results.success) {
+    const issue = results.error.issues[0];
+    if (issue.path[0] === "dateOption")
+      throw new AppError(
+        "dateOption must be now, release or custom",
+        400,
+        "INVALID_DATE_OPTION",
+      );
+
     throw new AppError(
       "Please enter valid watched date",
       400,
       "INVALID_WATCHED_DATE",
     );
-  const watchedAt = results.data.watchedAt
-    ? new Date(results.data.watchedAt)
-    : new Date();
-  if (watchedAt > new Date())
-    throw new AppError(
-      "Please enter valid watched date, watched date cannot be in the future",
-      400,
-      "INVALID_WATCHED_DATE",
-    );
-  return watchedAt;
+  }
+
+  const dateOption = results.data?.dateOption ?? "now";
+  console.log(dateOption);
+  let watchedAt;
+  if (dateOption === "custom") {
+    watchedAt = new Date(results.data.watchedAt);
+    if (watchedAt > new Date())
+      throw new AppError(
+        "Please enter valid watched date, watched date cannot be in the future",
+        400,
+        "INVALID_WATCHED_DATE",
+      );
+  }
+  return { dateOption, ...(watchedAt !== undefined ? { watchedAt } : null) };
 };
 
 export {
@@ -263,5 +276,5 @@ export {
   getUserSelectedEpisode,
   validateHistoryItemOwnership,
   getRecentlyWatchedCursors,
-  getFinalWatchedDate,
+  getFinalDateInfo,
 };

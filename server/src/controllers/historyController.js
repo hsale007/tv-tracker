@@ -2,7 +2,8 @@ import { AppError } from "../utils/AppError.js";
 import * as historyService from "../services/historyService.js";
 import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
-import { getFinalWatchedDate } from "../services/historyHelpers.js";
+import { getFinalDateInfo } from "../services/historyHelpers.js";
+import { date } from "zod";
 
 const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
   let message = "";
@@ -105,8 +106,10 @@ async function addMediaToHistory(req, res) {
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
 
-  const watchedAt = getFinalWatchedDate(req.body);
-
+  const dateInfo = getFinalDateInfo(req.body);
+  console.log(type, tmdbId, req.body);
+  console.log(dateInfo);
+  return res.send(200);
   let body;
   if (type === "movie")
     body = await historyService.addMovieToHistory(
@@ -129,7 +132,7 @@ async function addEpisodeToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
-  const watchedAt = getFinalWatchedDate(req.body);
+  const dateInfo = getFinalDateInfo(req.body);
 
   const body = await historyService.addEpisodeToHistory(
     userId,
@@ -146,8 +149,7 @@ async function addSeasonToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNo });
-  const watchedAt = getFinalWatchedDate(req.body);
-
+  const dateInfo = getFinalDateInfo(req.body);
   const body = await historyService.addSeasonToHistory(
     userId,
     parseInt(tmdbId),
@@ -161,7 +163,7 @@ async function addEpisodesThroughToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
-  const watchedAt = getFinalWatchedDate(req.body);
+  const watchedAt = getFinalDateInfo(req.body);
 
   const body = await historyService.addEpisodesThroughToHistory(
     userId,

@@ -2,7 +2,12 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MdEditCalendar } from "react-icons/md";
 
-export default function ConfirmDialogModal({ closeModal, title, message }) {
+export default function ConfirmDialogModal({
+  closeModal,
+  title,
+  message,
+  onConfirm,
+}) {
   const [step, setStep] = useState("confirm");
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
@@ -85,10 +90,7 @@ export default function ConfirmDialogModal({ closeModal, title, message }) {
                   ref={datePicker}
                   type="datetime-local"
                   value={customDate}
-                  onChange={(e) => {
-                    console.log("in here");
-                    setCustomDate(e.target.value);
-                  }}
+                  onChange={(e) => setCustomDate(e.target.value)}
                   className="text-muted"
                 />
               </div>
@@ -103,6 +105,14 @@ export default function ConfirmDialogModal({ closeModal, title, message }) {
               <button
                 className="bg-[#30171f] border-2 border-branding font-content text-[#ff8da5] py-3 px-5 rounded-full text-sm cursor-pointer 
               hover:bg-[#421c26] hover:text-[#ffd5df]"
+                onClick={() => {
+                  console.log("in click");
+                  onConfirm({
+                    type: "movie",
+                    tmdbId: 112391,
+                    watchedAt: new Date(customDate).toISOString(),
+                  });
+                }}
               >
                 Confirm
               </button>

@@ -5,6 +5,7 @@ import MediaActionButton from "../../../shared/MediaActionButton";
 import { FaCheckDouble } from "react-icons/fa6";
 import ConfirmDialogModal from "../../../../shared/ConfirmDialogModal";
 import { useState } from "react";
+import { useAddMediaToHistory } from "../../../../../hooks/useToggleHistory";
 
 export default function MediaItemActions({
   mediaLists,
@@ -14,6 +15,7 @@ export default function MediaItemActions({
   actionType,
   title,
 }) {
+  const addMedia = useAddMediaToHistory();
   const confirmDialogOptions = {
     movie: {
       title: "Mark movie as watched?",
@@ -35,6 +37,7 @@ export default function MediaItemActions({
           closeModal={() => setWaitingForConfirmation(false)}
           title={dialogOption.title}
           message={dialogOption.message}
+          onConfirm={addMedia.mutate}
         />
       )}
       <MediaActionButton
