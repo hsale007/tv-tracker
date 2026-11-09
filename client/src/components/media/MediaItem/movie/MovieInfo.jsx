@@ -27,6 +27,7 @@ export default function MovieInfo({ mediaData, mediaLists }) {
       <MediaOverview overview={mediaData.overview} />
       <MediaItemActions
         title={mediaData.title}
+        releaseDate={mediaData.releaseDate}
         mediaLists={mediaLists}
         tmdbId={mediaData.tmdbId}
         actionType={"movie"}

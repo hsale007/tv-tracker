@@ -4,7 +4,7 @@ import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
 import { getFinalDateInfo } from "../services/historyHelpers.js";
 
-const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
+const errorStatus = ({ mediaType, type, tmdbId, seasonNumber, episodeNo }) => {
   let message = "";
   switch (mediaType) {
     case "media":
@@ -14,11 +14,11 @@ const errorStatus = ({ mediaType, type, tmdbId, seasonNo, episodeNo }) => {
         message = "Type must either be show or movie";
       break;
     case "season":
-      if (isNaN(tmdbId) || isNaN(seasonNo))
+      if (isNaN(tmdbId) || isNaN(seasonNumber))
         message = "Please provide valid tmdb ID and season number";
       break;
     case "episode":
-      if (isNaN(tmdbId) || isNaN(seasonNo) || isNaN(episodeNo))
+      if (isNaN(tmdbId) || isNaN(seasonNumber) || isNaN(episodeNo))
         message = "Please provide valid tmdb ID, season and episode number";
       break;
   }
@@ -144,14 +144,15 @@ async function addEpisodeToHistory(req, res) {
 
 async function addSeasonToHistory(req, res) {
   const { id: userId } = req.user;
-  const { tmdbId, seasonNo } = req.params;
-  errorStatus({ mediaType: "season", tmdbId, seasonNo });
+  const { tmdbId, seasonNumber } = req.params;
+  console.log(tmdbId, seasonNumber);
+  errorStatus({ mediaType: "season", tmdbId, seasonNumber });
   const dateInfo = getFinalDateInfo(req.body);
   const body = await historyService.addSeasonToHistory(
     userId,
     parseInt(tmdbId),
-    parseInt(seasonNo),
-    watchedAt,
+    parseInt(seasonNumber),
+    dateInfo,
   );
   return res.status(201).json(body);
 }

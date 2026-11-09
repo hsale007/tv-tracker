@@ -22,7 +22,7 @@ router.get(
   historyController.getMediaHistoryStatus,
 );
 router.get(
-  "/show/:tmdbId/season/:seasonNo/status",
+  "/show/:tmdbId/season/:seasonNumber/status",
   authMiddleware,
   historyController.getSeasonHistoryStatus,
 );
@@ -38,7 +38,7 @@ router.post(
   historyController.addMediaToHistory,
 );
 router.post(
-  "/show/:tmdbId/season/:seasonNo",
+  "/show/:tmdbId/season/:seasonNumber",
   authMiddleware,
   historyController.addSeasonToHistory,
 );

@@ -5,7 +5,10 @@ import MediaActionButton from "../../../shared/MediaActionButton";
 import { FaCheckDouble } from "react-icons/fa6";
 import ConfirmDialogModal from "../../../../shared/ConfirmDialogModal";
 import { useState } from "react";
-import { useAddMediaToHistory } from "../../../../../hooks/useToggleHistory";
+import {
+  useAddMediaToHistory,
+  useAddSeasonToHistory,
+} from "../../../../../hooks/useToggleHistory";
 import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
 
 export default function MediaItemActions({
@@ -14,6 +17,8 @@ export default function MediaItemActions({
   tmdbId,
   actionType,
   trailer,
+  releaseDate,
+  seasonNumber,
 }) {
   const {
     handleListItemToggle,
@@ -24,6 +29,7 @@ export default function MediaItemActions({
 
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
   const addMedia = useAddMediaToHistory();
+  const addSeason = useAddSeasonToHistory();
 
   let handleConfirm;
 
@@ -33,6 +39,11 @@ export default function MediaItemActions({
       handleConfirm = (dateInfo) =>
         addMedia.mutate({ type: actionType, tmdbId, dateInfo });
       break;
+    case "season":
+      handleConfirm = (dateInfo) => {
+        console.log(tmdbId, seasonNumber);
+        addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
+      };
   }
 
   const confirmDialogOptions = {
@@ -44,6 +55,10 @@ export default function MediaItemActions({
       title: "Mark show as watched?",
       message: `Are you sure you want to mark all unwatched episodes of "${title}" as watched?`,
     },
+    season: {
+      title: "Mark season as watched?",
+      message: `Are you sure you want to mark all unwatched episodes of "${title}" Season ${seasonNumber} as watched?`,
+    },
   };
   const dialogOption = confirmDialogOptions[actionType];
 
@@ -52,6 +67,7 @@ export default function MediaItemActions({
   const isWatched = mediaLists?.["history"]?.inHistory;
   const isCompleted =
     isWatched && mediaLists["history"]?.status === "completed";
+  const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
 
   return (
     <div className="bg-black/50 w-sm flex py-4 gap-6 px-6 rounded-3xl mt-auto">
@@ -64,7 +80,13 @@ export default function MediaItemActions({
         />
       )}
       <MediaActionButton
+        disabled={!isReleased}
         listItemToggleIsPending={listItemToggleIsPending}
+        toolTip={
+          isReleased
+            ? `Add ${title} to history`
+            : `${title} has not released yet`
+        }
         onClickFunc={() => {
           setWaitingForConfirmation(true);
         }}
@@ -80,6 +102,7 @@ export default function MediaItemActions({
       </MediaActionButton>
       <MediaActionButton
         listItemToggleIsPending={listItemToggleIsPending}
+        toolTip={`Add ${title} to watchlist`}
         onClickFunc={() =>
           handleListItemToggle(
             actionType === "movie" ? "movie" : "show",
@@ -96,6 +119,7 @@ export default function MediaItemActions({
       </MediaActionButton>
       <MediaActionButton
         listItemToggleIsPending={listItemToggleIsPending}
+        toolTip={`Add ${title} to favorites`}
         onClickFunc={() =>
           handleListItemToggle(
             actionType === "movie" ? "movie" : "show",

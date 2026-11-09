@@ -32,4 +32,33 @@ async function addMediaToHistory({ type, tmdbId, dateInfo }) {
   return data;
 }
 
-export { getRecentlyWatched, getNextUp, getHistory, addMediaToHistory };
+async function addSeasonToHistory({ tmdbId, seasonNumber, dateInfo }) {
+  let response;
+  try {
+    response = await fetch(
+      `/api/history/show/${tmdbId}/season/${seasonNumber}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify(dateInfo),
+      },
+    );
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
+export {
+  getRecentlyWatched,
+  getNextUp,
+  getHistory,
+  addMediaToHistory,
+  addSeasonToHistory,
+};

@@ -40,9 +40,11 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
       <MediaItemActions
         title={mediaData.title}
         mediaLists={mediaLists}
+        releaseDate={mediaData.releaseDate}
         trailer={mediaData.trailer}
         actionType={seasonData ? "season" : "show"}
         tmdbId={mediaData.tmdbId}
+        seasonNumber={seasonData?.seasonNumber}
       />
     </MediaInfo>
   );

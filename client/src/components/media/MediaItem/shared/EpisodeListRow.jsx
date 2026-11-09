@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FaChevronCircleDown, FaChevronCircleRight } from "react-icons/fa";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { useRef } from "react";
+import { FaCheck } from "react-icons/fa6";
 import { TiArrowSortedDown } from "react-icons/ti";
 import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer";
 import { convertDate, timeConverter } from "../../../../utils/converters";
@@ -33,8 +34,8 @@ export default function EpisodeListRow({
   if (isCollapsed === null) return null;
 
   return (
-    <section className="flex flex-col gap-2 group/row ml-3">
-      <div className="flex gap-3 w-full items-center">
+    <section className="flex flex-col gap-2 group/row ">
+      <div className="flex gap-3 w-full items-center ml-5">
         <button
           onClick={toggleCollapsed}
           className={`text-content font-heading text-2xl transition-all ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
@@ -118,13 +119,19 @@ export default function EpisodeListRow({
                     {timeConverter(e.runtime)}
                   </p>
                 </div>
-                <div className="flex flex-col text-[.93rem]">
-                  <p className="text-content font-heading font-bold font-offset truncate text-lg">
-                    {e.episodeNumber}. {e.title}
-                  </p>
-                  <p className="text-muted font-content font-offset truncate text-md -mt-1">
-                    {convertDate(e.airDate)}
-                  </p>
+                <div className="flex justify-between items-center">
+                  <div className="flex flex-col text-[.93rem]">
+                    <p className="text-content font-heading font-bold font-offset truncate text-lg">
+                      {e.episodeNumber}. {e.title}
+                    </p>
+                    <p className="text-muted font-content font-offset truncate text-md -mt-1">
+                      {convertDate(e.airDate)}
+                    </p>
+                  </div>
+                  <FaCheck
+                    size={24}
+                    className={`${false ? "fill-branding" : "fill-white"}`}
+                  />
                 </div>
               </div>
             </Link>
