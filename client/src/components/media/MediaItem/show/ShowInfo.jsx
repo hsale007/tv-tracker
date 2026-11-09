@@ -5,13 +5,8 @@ import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
-import useListItemToggleHandler from "../../../../hooks/useToggleWatchlist";
 
 export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
-  const { handleToggle, isPending } = useListItemToggleHandler(
-    mediaLists !== null,
-  );
-
   const totalRuntime = getTotalLength(
     seasonData ? [seasonData] : mediaData.seasons,
   );
@@ -46,15 +41,8 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
         title={mediaData.title}
         mediaLists={mediaLists}
         trailer={mediaData.trailer}
-        mutatePending={isPending}
-        handleToggle={(listSlug) =>
-          handleToggle(
-            mediaData.type,
-            mediaData.tmdbId,
-            mediaLists?.has(listSlug),
-            listSlug,
-          )
-        }
+        actionType={seasonData ? "season" : "show"}
+        tmdbId={mediaData.tmdbId}
       />
     </MediaInfo>
   );

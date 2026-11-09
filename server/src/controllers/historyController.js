@@ -106,7 +106,6 @@ async function addMediaToHistory(req, res) {
   errorStatus({ mediaType: "media", type, tmdbId });
 
   const dateInfo = getFinalDateInfo(req.body);
-  console.log(type, tmdbId, req.body);
   console.log(dateInfo);
   let body;
   if (type === "movie")

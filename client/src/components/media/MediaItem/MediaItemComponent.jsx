@@ -22,11 +22,6 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   const type = mediaData.type;
   const inLists = mediaLists(userLists, mediaData.tmdbId, type);
 
-  console.log(userHistory);
-  console.log(userLists);
-  console.log(userLibrary);
-  console.log(mediaData);
-
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
     throw new Response("Not Found", { status: 404 });

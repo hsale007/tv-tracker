@@ -21,7 +21,6 @@ async function addListItem(req, res) {
   const { slug, type, tmdbId } = req.params;
   if (!slug || !type || !tmdbId)
     return res.status(400).json({ message: "Incomplete data" });
-
   try {
     const list = await prisma.lists.findUnique({
       where: {
@@ -50,7 +49,7 @@ async function addListItem(req, res) {
         list: { select: { slug: true } },
       },
     });
-    res.status(201).json({
+    return res.status(201).json({
       message: "Successfully added media item to list",
       data: normalizeUserLists([listItem]),
     });
@@ -58,7 +57,7 @@ async function addListItem(req, res) {
     console.error(error);
     if (error.code === "P2002")
       return res.status(409).json({ message: `Item already exists in list` });
-    res.status(500).json({ message: "Internal Sever Error" });
+    return res.status(500).json({ message: "Internal Sever Error" });
   }
 }
 

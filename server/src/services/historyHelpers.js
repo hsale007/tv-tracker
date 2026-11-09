@@ -161,7 +161,7 @@ const updateNextUp = async (
   return updatedShowProgress;
 };
 
-const getFinalWatchEpiosdeList = (episodes, historyItemId) => {
+const getFinalWatchEpisodeList = (episodes, historyItemId) => {
   const today = new Date();
   const episodeList = episodes.map((e) => getEpisodeItem(e, historyItemId));
   return episodeList.filter((e) => new Date(e.airDate) <= today);
@@ -303,5 +303,5 @@ export {
   getRecentlyWatchedCursors,
   getFinalDateInfo,
   episodeWatchedMapping,
-  getFinalWatchEpiosdeList,
+  getFinalWatchEpisodeList,
 };

@@ -12,16 +12,15 @@ async function getRecentlyWatched() {
 
 async function getNextUp() {}
 
-async function addMediaToHistory({ type, tmdbId, watchedAt }) {
+async function addMediaToHistory({ type, tmdbId, dateInfo }) {
   let response;
-  console.log("in api call");
   try {
     response = await fetch(`/api/history/${type}/${tmdbId}`, {
       method: "POST",
       headers: {
         "Content-type": "application/json",
       },
-      body: JSON.stringify({ watchedAt }),
+      body: JSON.stringify(dateInfo),
     });
   } catch {
     const error = new Error("Unable to reach API");

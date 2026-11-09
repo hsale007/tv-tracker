@@ -70,7 +70,7 @@ function getFinalDateForHistory(dateString) {
     return "1 week ago";
   } else if (weeksAgo < 4) return `${weeksAgo} weeks ago`;
 
-  return format(dateToCheck, "MMM d Y");
+  return format(dateToCheck, "MMM d y");
 }
 
 export {

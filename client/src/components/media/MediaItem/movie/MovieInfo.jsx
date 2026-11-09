@@ -4,13 +4,8 @@ import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
-import useListItemToggleHandler from "../../../../hooks/useToggleWatchlist";
 
 export default function MovieInfo({ mediaData, mediaLists }) {
-  const { handleToggle, isPending } = useListItemToggleHandler(
-    mediaLists !== null,
-  );
-
   const director = mediaData.cast
     ?.filter((cast) => cast.job && cast.job.toLowerCase() === "director")
     ?.map((d) => d.name)
@@ -33,17 +28,9 @@ export default function MovieInfo({ mediaData, mediaLists }) {
       <MediaItemActions
         title={mediaData.title}
         mediaLists={mediaLists}
+        tmdbId={mediaData.tmdbId}
         actionType={"movie"}
-        handleToggle={(listSlug) =>
-          handleToggle(
-            mediaData.type,
-            mediaData.tmdbId,
-            mediaLists?.[listSlug],
-            listSlug,
-          )
-        }
         trailer={mediaData.trailer}
-        mutatePending={isPending}
       />
     </MediaInfo>
   );

@@ -16,7 +16,7 @@ import {
   getRecentlyWatchedCursors,
   watchItemSelect,
   episodeWatchedMapping,
-  getFinalWatchEpiosdeList,
+  getFinalWatchEpisodeList,
 } from "./historyHelpers.js";
 import normalizeHistoryItemCards from "../utils/normalizeHistory.js";
 import { encodeCursor, validateCursor } from "../utils/cursorHelper.js";
@@ -71,7 +71,7 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
 
   const results = await prisma.$transaction(async (tx) => {
     const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
-    const episodeList = getFinalWatchEpiosdeList(
+    const episodeList = getFinalWatchEpisodeList(
       showData.seasons.flatMap((season) => season.episodes),
       historyItem.id,
     );

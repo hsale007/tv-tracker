@@ -46,7 +46,7 @@ export default function useListItemToggleHandler(loggedIn) {
   const { isPending, mutate, isError, error } = useListItemToggle();
   const location = useLocation();
 
-  const handleToggle = (type, tmdbId, inList, slug) => {
+  const handleListItemToggle = (type, tmdbId, inList, slug) => {
     if (!loggedIn) {
       loginToast(location);
       return null;
@@ -59,5 +59,5 @@ export default function useListItemToggleHandler(loggedIn) {
     });
   };
 
-  return { handleToggle, isPending };
+  return { handleListItemToggle, isPending, isError, error };
 }

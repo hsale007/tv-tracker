@@ -17,7 +17,6 @@ export default function useUserLibrary() {
   const userLists = useUserLists();
   const userHistory = useGetHistory();
   const userLibraryMap = new Map();
-  console.log(userLists);
   if (!userLists.isLoading & !userLists.isError)
     userLists.data.data.forEach((list) =>
       list.listItems.forEach((item) =>

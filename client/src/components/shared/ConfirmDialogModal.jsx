@@ -11,7 +11,6 @@ export default function ConfirmDialogModal({
   const [step, setStep] = useState("confirm");
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
-  console.log(customDate);
   return createPortal(
     <div
       onClick={(e) => {
@@ -25,7 +24,7 @@ export default function ConfirmDialogModal({
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-message"
         onClick={() => {}}
-        className="flex flex-col gap-8 w-full max-w-md rounded-2xl bg-[#151014] border-2 border-[#302329] p-6"
+        className="flex flex-col gap-8 w-full max-w-lg rounded-2xl bg-[#151014] border-2 border-[#302329] py-7 px-6 "
       >
         <div className="flex flex-col gap-0.5">
           <h2
@@ -62,10 +61,25 @@ export default function ConfirmDialogModal({
 
           {step === "date-options" && (
             <>
-              <button className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]">
+              <button
+                className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
+                onClick={() => {
+                  onConfirm({ dateOption: "now" });
+                  closeModal();
+                }}
+              >
                 Just Now
               </button>
-              <button className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]">
+              <button
+                className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
+                onClick={() => {
+                  onConfirm({
+                    dateOption: "release",
+                    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                  });
+                  closeModal();
+                }}
+              >
                 On Release
               </button>
               <button
@@ -106,12 +120,11 @@ export default function ConfirmDialogModal({
                 className="bg-[#30171f] border-2 border-branding font-content text-[#ff8da5] py-3 px-5 rounded-full text-sm cursor-pointer 
               hover:bg-[#421c26] hover:text-[#ffd5df]"
                 onClick={() => {
-                  console.log("in click");
                   onConfirm({
-                    type: "movie",
-                    tmdbId: 112391,
+                    dateOption: "custom",
                     watchedAt: new Date(customDate).toISOString(),
                   });
+                  closeModal();
                 }}
               >
                 Confirm

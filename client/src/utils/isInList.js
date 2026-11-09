@@ -22,7 +22,6 @@ function mediaLists(userLists, tmdbId, type) {
       )
       .map((list) => list.slug),
   );
-  console.log(set);
   return set;
 }
 

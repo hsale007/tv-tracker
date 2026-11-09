@@ -6,30 +6,53 @@ import { FaCheckDouble } from "react-icons/fa6";
 import ConfirmDialogModal from "../../../../shared/ConfirmDialogModal";
 import { useState } from "react";
 import { useAddMediaToHistory } from "../../../../../hooks/useToggleHistory";
+import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
 
 export default function MediaItemActions({
-  mediaLists,
-  handleToggle,
-  trailer,
-  mutatePending,
-  actionType,
   title,
+  mediaLists,
+  tmdbId,
+  actionType,
+  trailer,
 }) {
+  const {
+    handleListItemToggle,
+    isPending: listItemToggleIsPending,
+    isError,
+    error,
+  } = useListItemToggleHandler(mediaLists !== null);
+
+  const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
   const addMedia = useAddMediaToHistory();
+
+  let handleConfirm;
+
+  switch (actionType) {
+    case "movie":
+    case "show":
+      handleConfirm = (dateInfo) =>
+        addMedia.mutate({ type: actionType, tmdbId, dateInfo });
+      break;
+  }
+
   const confirmDialogOptions = {
     movie: {
       title: "Mark movie as watched?",
       message: `Are you sure you want to mark "${title}" as watched?`,
     },
+    show: {
+      title: "Mark show as watched?",
+      message: `Are you sure you want to mark all unwatched episodes of "${title}" as watched?`,
+    },
   };
   const dialogOption = confirmDialogOptions[actionType];
-  console.log(mediaLists);
-  const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
+
   const isWatchlist = mediaLists?.["watchlist"];
-  const isFavorite = mediaLists?.["favorite"];
+  const isFavorite = mediaLists?.["favorites"];
   const isWatched = mediaLists?.["history"]?.inHistory;
   const isCompleted =
     isWatched && mediaLists["history"]?.status === "completed";
+
   return (
     <div className="bg-black/50 w-sm flex py-4 gap-6 px-6 rounded-3xl mt-auto">
       {waitingForConfirmaiton && (
@@ -37,11 +60,11 @@ export default function MediaItemActions({
           closeModal={() => setWaitingForConfirmation(false)}
           title={dialogOption.title}
           message={dialogOption.message}
-          onConfirm={addMedia.mutate}
+          onConfirm={handleConfirm}
         />
       )}
       <MediaActionButton
-        mutatePending={mutatePending}
+        listItemToggleIsPending={listItemToggleIsPending}
         onClickFunc={() => {
           setWaitingForConfirmation(true);
         }}
@@ -56,8 +79,15 @@ export default function MediaItemActions({
         )}
       </MediaActionButton>
       <MediaActionButton
-        mutatePending={mutatePending}
-        onClickFunc={() => handleToggle("watchlist")}
+        listItemToggleIsPending={listItemToggleIsPending}
+        onClickFunc={() =>
+          handleListItemToggle(
+            actionType === "movie" ? "movie" : "show",
+            tmdbId,
+            isWatchlist,
+            "watchlist",
+          )
+        }
       >
         <FaBookmark
           size={28}
@@ -65,8 +95,15 @@ export default function MediaItemActions({
         />
       </MediaActionButton>
       <MediaActionButton
-        mutatePending={mutatePending}
-        onClickFunc={() => handleToggle("favorites")}
+        listItemToggleIsPending={listItemToggleIsPending}
+        onClickFunc={() =>
+          handleListItemToggle(
+            actionType === "movie" ? "movie" : "show",
+            tmdbId,
+            isFavorite,
+            "favorites",
+          )
+        }
       >
         <FaHeart
           size={30}
