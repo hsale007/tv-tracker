@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import useAuth from "./useAuth";
-import { getHistory, getRecentlyWatched } from "../api/userHistory";
+import {
+  getHistory,
+  getRecentlyWatched,
+  getWatchedEpisodes,
+} from "../api/userHistory";
 
 function useGetRecentlyWatched() {
   const userAuth = useAuth();
@@ -27,4 +31,17 @@ function useGetHistory() {
   return { data, isError, error, isLoading };
 }
 
-export { useGetRecentlyWatched, useGetHistory };
+function useGetWatchedEpisodes(type, tmdbId, historyItemId) {
+  console.log(historyItemId);
+  const userAuth = useAuth();
+  const { data, isError, error, isLoading } = useQuery({
+    queryKey: ["watched-episodes", type, tmdbId],
+    queryFn: () => getWatchedEpisodes(historyItemId),
+    staleTime: 1000 * 60 * 5,
+    enabled: userAuth.data?.data?.user !== null,
+    retry: (failureCount, error) => !error.status && failureCount < 3,
+  });
+  return { data, isError, error, isLoading };
+}
+
+export { useGetRecentlyWatched, useGetHistory, useGetWatchedEpisodes };

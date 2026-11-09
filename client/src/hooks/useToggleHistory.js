@@ -1,5 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { addMediaToHistory, addSeasonToHistory } from "../api/userHistory";
+import {
+  addEpisodeToHistory,
+  addMediaToHistory,
+  addSeasonToHistory,
+} from "../api/userHistory";
 import { successToast } from "../helpers/toast";
 
 function useAddMediaToHistory() {
@@ -69,6 +73,36 @@ function useAddSeasonToHistory() {
   return { mutate, isPending, error, isError };
 }
 
-function useAddEpisodeToHistory() {}
+function useAddEpisodeToHistory() {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: addEpisodeToHistory,
+    onSuccess: (data) => {
+      const historyItem = data.data?.historyItem;
+      const mediaItem = historyItem?.media;
+      successToast(`Marked all aired episodes as watched`);
+      queryClient.setQueryData(["history"], (prevHistoryItems) => {
+        const historyItems = prevHistoryItems.data.historyItems;
+        const isInHistory = historyItems.find(
+          (item) => item.id === historyItem?.id,
+        );
+        if (!historyItem || isInHistory) return prevHistoryItems;
+        console.log({
+          ...prevHistoryItems,
+          data: {
+            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
+          },
+        });
+        return {
+          ...prevHistoryItems,
+          data: {
+            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
+          },
+        };
+      });
+    },
+  });
+  return { mutate, isPending, error, isError };
+}
 
-export { useAddMediaToHistory, useAddSeasonToHistory };
+export { useAddMediaToHistory, useAddSeasonToHistory, useAddEpisodeToHistory };

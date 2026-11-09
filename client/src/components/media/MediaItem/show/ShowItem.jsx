@@ -55,6 +55,7 @@ export default function ShowItem({
         isUnblurred={(episodeId) => isUnblurred(episodeId)}
         hideSpoilers={hideSpoilers}
         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+        historyItemId={mediaLists?.["history"]?.id}
       />
     </MediaItemContainer>
   );

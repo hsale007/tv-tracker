@@ -2,13 +2,21 @@ import { mediaLibraryKey } from "../utils/mediaLibraryKey";
 import { useGetHistory } from "./useUserHistory";
 import { useUserLists } from "./useUserLists";
 
-const addToUserLibrary = (tmdbId, type, slug, library, status = null) => {
+const addToUserLibrary = (
+  tmdbId,
+  type,
+  slug,
+  library,
+  status = null,
+  historyItemId,
+) => {
   const key = mediaLibraryKey(tmdbId, type);
   if (!library.has(key)) library.set(key, {});
   if (slug === "history" || status !== null) {
     library.get(key)[slug] = {
       inHistory: true,
       status: status ? "completed" : "partial",
+      id: historyItemId,
     };
   } else library.get(key)[slug] = true;
 };
@@ -37,6 +45,7 @@ export default function useUserLibrary() {
         "history",
         userLibraryMap,
         item.media.type === "movie" ? true : item.showProgress?.caughtUp,
+        item.id,
       ),
     );
   return {

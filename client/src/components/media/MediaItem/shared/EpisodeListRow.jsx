@@ -11,6 +11,9 @@ import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MediaPoster from "../../shared/MediaPoster";
+import MediaActionButton from "../../shared/MediaActionButton";
+import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
+import { useAddEpisodeToHistory } from "../../../../hooks/useToggleHistory";
 
 export default function EpisodeListRow({
   mediaData,
@@ -19,7 +22,14 @@ export default function EpisodeListRow({
   isUnblurred,
   setIsUnblurred,
   hideSpoilers,
+  historyItemId,
 }) {
+  const watchedEpisodes = useGetWatchedEpisodes(
+    mediaData.type,
+    mediaData.tmdbId,
+    historyItemId,
+  );
+  const addEpisode = useAddEpisodeToHistory();
   const headerRef = useRef(null);
   const [currSeason, setCurrSeason] = useState(season || 1);
 
@@ -33,6 +43,10 @@ export default function EpisodeListRow({
   );
   if (isCollapsed === null) return null;
 
+  let watchedEpisodesSet;
+
+  if (!watchedEpisodes.isLoading && watchedEpisodes.data)
+    watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);
   return (
     <section className="flex flex-col gap-2 group/row ">
       <div className="flex gap-3 w-full items-center ml-5">
@@ -113,7 +127,9 @@ export default function EpisodeListRow({
                     type="episodeCard"
                     isUnblurred={isUnblurred(e.tmdbId)}
                     setIsUnblurred={setIsUnblurred}
-                    hideSpoilers={hideSpoilers}
+                    hideSpoilers={
+                      hideSpoilers && !watchedEpisodesSet?.has(e.tmdbId)
+                    }
                   />
                   <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
                     {timeConverter(e.runtime)}
@@ -128,13 +144,26 @@ export default function EpisodeListRow({
                       {convertDate(e.airDate)}
                     </p>
                   </div>
-                  <FaCheck
-                    size={24}
-                    className={`${false ? "fill-branding" : "fill-white"}`}
-                  />
                 </div>
               </div>
             </Link>
+            <div className=" w-full max-w-[40px]">
+              <MediaActionButton
+                mutatePending={addEpisode.isPending}
+                onClickFunc={() =>
+                  addEpisode.mutate({
+                    tmdbId: mediaData.tmdbId,
+                    seasonNumber: e.seasonNumber,
+                    episodeNumber: e.episodeNumber,
+                  })
+                }
+              >
+                <FaCheck
+                  size={22}
+                  className={`${watchedEpisodesSet?.has(e.tmdbId) ? "fill-branding" : "fill-white"}`}
+                />
+              </MediaActionButton>
+            </div>
           </div>
         ))}
       </HorizontalScrollableContainer>

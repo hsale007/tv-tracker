@@ -55,10 +55,46 @@ async function addSeasonToHistory({ tmdbId, seasonNumber, dateInfo }) {
   return data;
 }
 
+async function addEpisodeToHistory({
+  tmdbId,
+  seasonNumber,
+  episodeNumber,
+  dateInfo,
+}) {
+  let response;
+  try {
+    response = await fetch(
+      `/api/history/show/${tmdbId}/season/${seasonNumber}/episode/${episodeNumber}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify(dateInfo),
+      },
+    );
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
+async function getWatchedEpisodes(historyItemId) {
+  console.log(historyItemId);
+  const url = `/api/history/watched-episodes/${historyItemId}`;
+  return getFromApi(url);
+}
+
 export {
   getRecentlyWatched,
   getNextUp,
   getHistory,
   addMediaToHistory,
   addSeasonToHistory,
+  addEpisodeToHistory,
+  getWatchedEpisodes,
 };
