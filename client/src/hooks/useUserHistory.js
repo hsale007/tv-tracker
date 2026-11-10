@@ -38,7 +38,7 @@ function useGetWatchedEpisodes(type, tmdbId, historyItemId) {
     queryKey: ["watched-episodes", type, tmdbId],
     queryFn: () => getWatchedEpisodes(historyItemId),
     staleTime: 1000 * 60 * 5,
-    enabled: userAuth.data?.data?.user !== null,
+    enabled: historyItemId !== null && historyItemId !== undefined,
     retry: (failureCount, error) => !error.status && failureCount < 3,
   });
   return { data, isError, error, isLoading };

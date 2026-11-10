@@ -9,13 +9,21 @@ import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import MediaContainer from "../shared/MediaContainer";
 import MediaItemContainer from "../shared/MediaItemContainer";
+import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
 
 export default function EpisodeItem({
   mediaData,
   season,
   episode,
   userSettings,
+  historyItemId,
 }) {
+  console.log(historyItemId);
+  const watchedEpisodes = useGetWatchedEpisodes(
+    mediaData.type,
+    mediaData.tmdbId,
+    historyItemId,
+  );
   const { isUnblurred, toggleBlur } = useIsUnblurred();
 
   const seasonItems = mediaData.seasons.find(
@@ -33,6 +41,9 @@ export default function EpisodeItem({
   if (!seasonItems) return <Navigate to={`/show/${slug}`} replace />;
   if (!episode || !episodeData)
     return <Navigate to={`/show/${slug}/season/${season}`} replace />;
+  const isWatched = watchedEpisodes.data?.data?.watchedEpisodes?.find(
+    (episodeId) => episodeId === episodeData.tmdbId,
+  );
 
   return (
     <MediaItemContainer>
@@ -43,7 +54,7 @@ export default function EpisodeItem({
             id={episodeData.tmdbId}
             type={"episode"}
             isUnblurred={isUnblurred(episodeData.tmdbId)}
-            hideSpoilers={hideSpoilers}
+            hideSpoilers={hideSpoilers && !isWatched}
             setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           />
         </div>
@@ -56,7 +67,7 @@ export default function EpisodeItem({
             ageRating: mediaData.ageRating,
             seasons: mediaData.seasons,
           }}
-          hideOverview={hideOverview}
+          hideOverview={hideOverview && !isWatched}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
       </MediaContainer>
