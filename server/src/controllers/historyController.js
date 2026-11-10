@@ -152,7 +152,7 @@ async function addEpisodeToHistory(req, res) {
     parseInt(tmdbId),
     parseInt(seasonNumber),
     parseInt(episodeNumber),
-    watchedAt,
+    dateInfo,
   );
 
   return res.status(201).json(body);

@@ -133,7 +133,7 @@ async function addEpisodeToHistory(
   tmdbId,
   seasonNumber,
   episodeNumber,
-  watchedAt,
+  dateInfo,
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
@@ -148,12 +148,10 @@ async function addEpisodeToHistory(
     const watchItem = await tx.episodeWatch.create({
       data: {
         historyItemId: historyItem.id,
-        episodeId: episodeInfo.tmdbId,
-        seasonNumber: episodeInfo.seasonNumber,
-        episodeNumber: episodeInfo.episodeNumber,
-        title: episodeInfo.title,
-        stillPath: episodeInfo.stillPath,
-        watchedAt,
+        ...episodeWatchedMapping(
+          getEpisodeItem(episodeInfo, historyItem.id),
+          dateInfo,
+        ),
       },
       omit: {
         historyItemId: true,

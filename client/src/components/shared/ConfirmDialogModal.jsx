@@ -8,7 +8,9 @@ export default function ConfirmDialogModal({
   message,
   onConfirm,
 }) {
-  const [step, setStep] = useState("confirm");
+  const [step, setStep] = useState(
+    title && message ? "confirm" : "date-options",
+  );
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
   return createPortal(
@@ -16,14 +18,13 @@ export default function ConfirmDialogModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) closeModal();
       }}
-      className="fixed inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.68)] backdrop-blur-sm z-999 p-4"
+      className="fixed inset-0 flex items-center justify-center backdrop-blur-xs z-999 p-4"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-message"
-        onClick={() => {}}
         className="flex flex-col gap-8 w-full max-w-lg rounded-2xl bg-[#151014] border-2 border-[#302329] py-7 px-6 "
       >
         <div className="flex flex-col gap-0.5">

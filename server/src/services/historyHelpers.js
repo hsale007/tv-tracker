@@ -278,6 +278,7 @@ const getFinalDateInfo = (body) => {
 };
 
 const episodeWatchedMapping = (episodeInfo, dateInfo) => {
+  console.log(episodeInfo);
   const { airDate, ...mappedEpisode } = episodeInfo;
   return {
     ...mappedEpisode,

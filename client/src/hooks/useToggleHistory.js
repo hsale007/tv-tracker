@@ -78,6 +78,7 @@ function useAddEpisodeToHistory() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: addEpisodeToHistory,
     onSuccess: (data) => {
+      console.log(data);
       const historyItem = data.data?.historyItem;
       const mediaItem = historyItem?.media;
       successToast(`Marked all aired episodes as watched`);
