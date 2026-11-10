@@ -4,7 +4,13 @@ import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
 import { getFinalDateInfo } from "../services/historyHelpers.js";
 
-const errorStatus = ({ mediaType, type, tmdbId, seasonNumber, episodeNo }) => {
+const errorStatus = ({
+  mediaType,
+  type,
+  tmdbId,
+  seasonNumber,
+  episodeNumber,
+}) => {
   let message = "";
   switch (mediaType) {
     case "media":
@@ -18,7 +24,7 @@ const errorStatus = ({ mediaType, type, tmdbId, seasonNumber, episodeNo }) => {
         message = "Please provide valid tmdb ID and season number";
       break;
     case "episode":
-      if (isNaN(tmdbId) || isNaN(seasonNumber) || isNaN(episodeNo))
+      if (isNaN(tmdbId) || isNaN(seasonNumber) || isNaN(episodeNumber))
         message = "Please provide valid tmdb ID, season and episode number";
       break;
   }
@@ -55,6 +61,16 @@ async function getHistoryItem(req, res) {
   if (!historyItemId)
     throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
   const body = await historyService.getHistoryItem(userId, historyItemId);
+  return res.status(200).json(body);
+}
+
+async function getAllWatchedEpisodes(req, res) {
+  const { id: userId } = req.user;
+  const { historyItemId } = req.params;
+  const body = await historyService.getAllWatchedEpisodes(
+    userId,
+    historyItemId,
+  );
   return res.status(200).json(body);
 }
 
@@ -127,15 +143,15 @@ async function addMediaToHistory(req, res) {
 
 async function addEpisodeToHistory(req, res) {
   const { id: userId } = req.user;
-  const { tmdbId, seasonNo, episodeNo } = req.params;
-  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const { tmdbId, seasonNumber, episodeNumber } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
   const dateInfo = getFinalDateInfo(req.body);
 
   const body = await historyService.addEpisodeToHistory(
     userId,
     parseInt(tmdbId),
-    parseInt(seasonNo),
-    parseInt(episodeNo),
+    parseInt(seasonNumber),
+    parseInt(episodeNumber),
     watchedAt,
   );
 
@@ -268,6 +284,7 @@ export {
   getMediaHistoryStatus,
   getSeasonHistoryStatus,
   getEpisodeHistoryStatus,
+  getAllWatchedEpisodes,
   addMediaToHistory,
   addSeasonToHistory,
   addEpisodeToHistory,

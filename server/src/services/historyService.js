@@ -764,6 +764,34 @@ async function getHistoryItem(userId, historyItemId) {
   };
 }
 
+async function getAllWatchedEpisodes(userId, historyItemId) {
+  const historyItem = await prisma.historyItem.findUnique({
+    where: { id: historyItemId },
+  });
+  if (!historyItem)
+    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
+  if (historyItem.userId !== userId)
+    throw new AppError(
+      "You do not have permission to modify this item",
+      403,
+      "FORBIDDEN",
+    );
+
+  const watchedEpisodes = await prisma.episodeWatch.findMany({
+    where: { historyItemId },
+    distinct: ["episodeId"],
+    select: { episodeId: true },
+  });
+  console.log(watchedEpisodes);
+
+  return {
+    message: "Successfully retrieved history item",
+    data: {
+      watchedEpisodes: watchedEpisodes.map((e) => e.episodeId),
+    },
+  };
+}
+
 async function getRecentlyWatched(userId, cursor = null) {
   const ITEM_LIMIT = 24;
 
@@ -879,4 +907,5 @@ export {
   getRecentlyWatched,
   getNextUp,
   getHistoryItem,
+  getAllWatchedEpisodes,
 };

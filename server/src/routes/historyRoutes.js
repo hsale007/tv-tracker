@@ -17,6 +17,12 @@ router.get(
 );
 
 router.get(
+  "/watched-episodes/:historyItemId",
+  authMiddleware,
+  historyController.getAllWatchedEpisodes,
+);
+
+router.get(
   "/:type/:tmdbId/status",
   authMiddleware,
   historyController.getMediaHistoryStatus,
@@ -43,7 +49,7 @@ router.post(
   historyController.addSeasonToHistory,
 );
 router.post(
-  "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
+  "/show/:tmdbId/season/:seasonNumber/episode/:episodeNumber",
   authMiddleware,
   historyController.addEpisodeToHistory,
 );
