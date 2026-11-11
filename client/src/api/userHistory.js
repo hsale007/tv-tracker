@@ -84,8 +84,12 @@ async function addEpisodeToHistory({
 }
 
 async function getWatchedEpisodes(historyItemId) {
-  console.log(historyItemId);
   const url = `/api/history/watched-episodes/${historyItemId}`;
+  return getFromApi(url);
+}
+
+async function getHistoryItem(historyItemId) {
+  const url = `/api/history/items/${historyItemId}`;
   return getFromApi(url);
 }
 
@@ -97,4 +101,5 @@ export {
   addSeasonToHistory,
   addEpisodeToHistory,
   getWatchedEpisodes,
+  getHistoryItem,
 };

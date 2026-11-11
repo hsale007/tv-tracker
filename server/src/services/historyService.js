@@ -718,6 +718,7 @@ async function getHistoryItem(userId, historyItemId) {
     select: {
       ...historyItemSelect,
       media: { select: { type: true } },
+      showProgress: true,
     },
   });
   if (!historyItem)
@@ -757,6 +758,7 @@ async function getHistoryItem(userId, historyItemId) {
       historyItem: {
         id: historyItemId,
         watchItems,
+        showProgress: historyItem.showProgress,
       },
     },
   };

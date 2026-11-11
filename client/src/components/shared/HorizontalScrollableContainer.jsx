@@ -1,5 +1,5 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import useScrollContainer from "../../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
@@ -7,13 +7,32 @@ function HorizontalScrollableContainer({
   type = "media",
   data,
   id = null,
+  scrollToRef,
   children,
 }) {
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
 
-  const { handleScroll, scrollLeft, scrollRight, scrollStatus } =
+  const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
+  useLayoutEffect(() => {
+    console.log(scrollToRef);
+    if (true || !scrollToRef?.current || !scrollContainer.current) return;
+    console.log("scrolling to current episode");
+
+    console.log(scrollContainer.current);
+    console.log({
+      scrollLeft: scrollContainer.current?.scrollLeft,
+      scrollWidth: scrollContainer.current?.scrollWidth,
+      clientWidth: scrollContainer.current?.clientWidth,
+    });
+
+    scrollTo(scrollToRef);
+    console.log("after: ", scrollContainer.current?.scrollLeft);
+    requestAnimationFrame(() => {
+      console.log("next frame:", scrollContainer.current?.scrollLeft);
+    });
+  }, []);
 
   const SIZE_CONFIG = {
     media: {
@@ -27,6 +46,21 @@ function HorizontalScrollableContainer({
     },
     history: {
       col: "auto-cols-(--history-width)",
+    },
+  };
+
+  const SIZE_CONFIG2 = {
+    media: {
+      col: `basis-[250px]`,
+    },
+    cast: {
+      col: "basis-[100px]",
+    },
+    episode: {
+      col: "basis-[350px]",
+    },
+    history: {
+      col: "basis-[350px]",
     },
   };
   const isScrollable = scrollStatus.left || scrollStatus.right;
@@ -45,7 +79,7 @@ function HorizontalScrollableContainer({
       <div
         ref={scrollContainer}
         onScroll={handleScroll}
-        className={`grid grid-flow-col ${SIZE_CONFIG[type].col} overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
+        className={`flex *:shrink-0 *:grow-0 *:${SIZE_CONFIG2[type].col} *:min-w-0 overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
       >
         {children}
       </div>

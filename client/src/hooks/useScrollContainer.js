@@ -6,7 +6,7 @@ import {
 
 export default function useScrollContainer(scrollContainer, id, data) {
   const [scrollStatus, setScrollStatus] = useState({
-    left: false,
+    left: scrollContainer.current?.scrollLeft > 0 || false,
     right: true,
   });
 
@@ -21,7 +21,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
         left: scrollPosition > 0,
         right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
       });
-    } else resetScrollPosition();
+    }
 
     const observer = new ResizeObserver((entries) => {
       entries.forEach((entry) => {
@@ -93,11 +93,22 @@ export default function useScrollContainer(scrollContainer, id, data) {
     });
   }
 
+  function scrollTo(targetElem) {
+    if (!targetElem?.current) return;
+    console.log(targetElem?.current);
+    targetElem.current.scrollIntoView({
+      behavior: "instant",
+      inline: "start",
+      block: "nearest",
+    });
+  }
+
   return {
     handleScroll,
     resetScrollPosition,
     scrollLeft,
     scrollRight,
     scrollStatus,
+    scrollTo,
   };
 }

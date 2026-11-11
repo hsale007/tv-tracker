@@ -6,8 +6,10 @@ import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
 import { UserSettingsContext } from "../../../contexts/UserSettings";
-import { mediaLists } from "../../../utils/isInList";
-import { useGetHistory } from "../../../hooks/useUserHistory";
+import {
+  useGetHistory,
+  useGetHistoryItem,
+} from "../../../hooks/useUserHistory";
 import useUserLibrary from "../../../hooks/useUserLibrary";
 import { mediaLibraryKey } from "../../../utils/mediaLibraryKey";
 
@@ -30,6 +32,7 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   );
   console.log(mediaLists);
   console.log(userLibrary);
+
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
       {type === "movie" && (

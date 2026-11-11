@@ -28,6 +28,6 @@ const watchedAtSchema = z
       watchedAt: z.iso.datetime(),
     }),
   ])
-  .optional();
+  .nullish();
 
 export { watchedAtSchema };

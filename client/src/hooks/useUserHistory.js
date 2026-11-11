@@ -4,6 +4,7 @@ import {
   getHistory,
   getRecentlyWatched,
   getWatchedEpisodes,
+  getHistoryItem,
 } from "../api/userHistory";
 
 function useGetRecentlyWatched() {
@@ -32,7 +33,6 @@ function useGetHistory() {
 }
 
 function useGetWatchedEpisodes(type, tmdbId, historyItemId) {
-  console.log(historyItemId);
   const userAuth = useAuth();
   const { data, isError, error, isLoading } = useQuery({
     queryKey: ["watched-episodes", type, tmdbId],
@@ -44,4 +44,20 @@ function useGetWatchedEpisodes(type, tmdbId, historyItemId) {
   return { data, isError, error, isLoading };
 }
 
-export { useGetRecentlyWatched, useGetHistory, useGetWatchedEpisodes };
+function useGetHistoryItem(historyItemId) {
+  const { data, isLoading, error, isError } = useQuery({
+    queryKey: ["history-item", historyItemId],
+    queryFn: () => getHistoryItem(historyItemId),
+    staleTime: 1000 * 60 * 5,
+    enabled: historyItemId !== null && historyItemId !== undefined,
+    retry: (failureCount, error) => !error.status && failureCount < 3,
+  });
+  return { data, isLoading, error, isError };
+}
+
+export {
+  useGetRecentlyWatched,
+  useGetHistory,
+  useGetWatchedEpisodes,
+  useGetHistoryItem,
+};

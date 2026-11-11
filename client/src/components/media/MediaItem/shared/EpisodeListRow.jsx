@@ -17,9 +17,15 @@ export default function EpisodeListRow({
   setIsUnblurred,
   hideSpoilers,
   historyItemId,
+  nextEpisodeSeasonNumber,
+  nextEpisodeNumber,
 }) {
+  console.log(nextEpisodeSeasonNumber, nextEpisodeNumber);
   const headerRef = useRef(null);
-  const [currSeason, setCurrSeason] = useState(season || 1);
+  const startingEpisodeRef = useRef(null);
+  const [currSeason, setCurrSeason] = useState(
+    season || nextEpisodeSeasonNumber || 1,
+  );
 
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
@@ -96,18 +102,27 @@ export default function EpisodeListRow({
         isCollapsed={isCollapsed}
         data={seasonData}
         type={"episode"}
+        scrollToRef={startingEpisodeRef}
       >
         {seasonData.episodes.map((e) => (
-          <EpisodeCard
+          <div
             key={e.tmdbId}
-            mediaData={mediaData}
-            episodeItem={e}
-            historyItemId={historyItemId}
-            isUnblurred={isUnblurred}
-            setIsUnblurred={setIsUnblurred}
-            hideSpoilers={hideSpoilers}
-          />
+            ref={
+              e.episodeNumber === nextEpisodeNumber ? startingEpisodeRef : null
+            }
+          >
+            <EpisodeCard
+              mediaData={mediaData}
+              episodeItem={e}
+              historyItemId={historyItemId}
+              isUnblurred={isUnblurred}
+              setIsUnblurred={setIsUnblurred}
+              hideSpoilers={hideSpoilers}
+            />
+          </div>
         ))}
+
+        <div aria-hidden="true" className="shrink-0 w-full col-span-3"></div>
       </HorizontalScrollableContainer>
     </section>
   );

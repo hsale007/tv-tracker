@@ -7,6 +7,8 @@ import MediaPoster from "../../shared/MediaPoster";
 import MediaContainer from "../shared/MediaContainer";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import MediaItemContainer from "../shared/MediaItemContainer";
+import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
+import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 
 export default function ShowItem({
   mediaData,
@@ -16,6 +18,7 @@ export default function ShowItem({
   season,
 }) {
   const { toggleBlur, isUnblurred } = useIsUnblurred();
+  const historyItem = useGetHistoryItem(mediaLists?.["history"]?.id);
 
   const seasonData = mediaData.seasons?.find(
     ({ seasonNumber }) => seasonNumber === parseInt(season),
@@ -28,7 +31,9 @@ export default function ShowItem({
     seasonData && seasonData.posterPath
       ? seasonData.posterPath
       : mediaData.posterPath;
-
+  if (historyItem.isLoading) return <LoadingSpinnerPage />;
+  console.log(historyItem);
+  const nextEpisodeInfo = historyItem.data?.data?.historyItem.showProgress;
   return (
     <MediaItemContainer>
       <MediaContainer>
@@ -56,6 +61,8 @@ export default function ShowItem({
         hideSpoilers={hideSpoilers}
         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
         historyItemId={mediaLists?.["history"]?.id}
+        nextEpisodeSeasonNumber={nextEpisodeInfo?.nextEpisodeSeasonNumber}
+        nextEpisodeNumber={nextEpisodeInfo?.nextEpisodeNumber}
       />
     </MediaItemContainer>
   );

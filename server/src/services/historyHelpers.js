@@ -88,6 +88,7 @@ const updateNextUp = async (
   episodeList,
   tx,
 ) => {
+  console.log(episodesBeingAdded);
   const currShowProgress = await tx.showProgress.findUnique({
     where: { historyItemId },
     omit: {
@@ -127,18 +128,26 @@ const updateNextUp = async (
       seasonNumber: lastEpisodeSeasonNumber,
       episodeNumber: lastEpisodeNumber,
     } = episodesBeingAdded[episodesBeingAdded.length - 1];
-
+    console.log(
+      firstEpisodeSeasonNumber,
+      firstEpisodeNumber,
+      lastEpisodeSeasonNumber,
+      lastEpisodeNumber,
+    );
     const isCurrNextEpisodeBefore =
       nextEpisodeSeasonNumber < firstEpisodeSeasonNumber ||
       (nextEpisodeSeasonNumber === firstEpisodeSeasonNumber &&
-        nextEpisodeNumber <= firstEpisodeNumber);
+        nextEpisodeNumber < firstEpisodeNumber);
 
     const isCurrNextEpisodeAfter =
       nextEpisodeSeasonNumber > lastEpisodeSeasonNumber ||
       (nextEpisodeSeasonNumber === lastEpisodeSeasonNumber &&
-        nextEpisodeNumber >= lastEpisodeNumber);
+        nextEpisodeNumber > lastEpisodeNumber);
+
+    console.log(isCurrNextEpisodeAfter, isCurrNextEpisodeBefore);
+
     if (caughtUp || isCurrNextEpisodeBefore || isCurrNextEpisodeAfter) {
-      // console.log("We already have the correct next up episode no need to");
+      console.log("We already have the correct next up episode no need to");
       return currShowProgress;
     }
   }
@@ -270,15 +279,14 @@ const getFinalDateInfo = (body) => {
       );
   }
   if (dateOption === "now") watchedAt = new Date();
-  delete results.data.watchedAt;
+  results.data && delete results.data.watchedAt;
   return {
-    ...results.data,
+    ...results?.data,
     ...(watchedAt !== undefined ? { watchedAt } : null),
   };
 };
 
 const episodeWatchedMapping = (episodeInfo, dateInfo) => {
-  console.log(episodeInfo);
   const { airDate, ...mappedEpisode } = episodeInfo;
   return {
     ...mappedEpisode,
