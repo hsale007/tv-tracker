@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useMutationState,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   addEpisodeToHistory,
   addMediaToHistory,
@@ -76,12 +80,16 @@ function useAddSeasonToHistory() {
 function useAddEpisodeToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
+    mutationKey: ["addEpisode"],
     mutationFn: addEpisodeToHistory,
     onSuccess: (data) => {
       console.log(data);
       const historyItem = data.data?.historyItem;
       const mediaItem = historyItem?.media;
-      successToast(`Marked all aired episodes as watched`);
+      const watchItem = data.data?.watchItem;
+      successToast(
+        `Marked ${mediaItem.title} Season ${watchItem.seasonNumber} Episode ${watchItem.episodeNumber} as watched`,
+      );
       queryClient.setQueryData(["history"], (prevHistoryItems) => {
         const historyItems = prevHistoryItems.data.historyItems;
         const isInHistory = historyItems.find(
@@ -106,4 +114,26 @@ function useAddEpisodeToHistory() {
   return { mutate, isPending, error, isError };
 }
 
-export { useAddMediaToHistory, useAddSeasonToHistory, useAddEpisodeToHistory };
+function useIsEpisodePending(tmdbId, seasonNumber, episodeNumber) {
+  const pendingEpisodes = useMutationState({
+    filters: {
+      mutationKey: ["addEpisode"],
+      status: "pending",
+    },
+    select: (mutation) => mutation.state.variables,
+  });
+  const isPending = pendingEpisodes.some(
+    (pendingItem) =>
+      pendingEpisodes.tmdbId === tmdbId &&
+      pendingItem.episodeNumber === episodeNumber &&
+      pendingItem.seasonNumber === seasonNumber,
+  );
+  return isPending;
+}
+
+export {
+  useAddMediaToHistory,
+  useAddSeasonToHistory,
+  useAddEpisodeToHistory,
+  useIsEpisodePending,
+};

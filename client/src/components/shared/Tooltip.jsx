@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 export default function Tooltip({ label, elem }) {
   if (!elem) return null;
   const rect = elem.getBoundingClientRect();
-  console.log(rect);
   return createPortal(
     <span
       style={{

@@ -61,6 +61,7 @@ async function addEpisodeToHistory({
   episodeNumber,
   dateInfo,
 }) {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
   let response;
   try {
     response = await fetch(

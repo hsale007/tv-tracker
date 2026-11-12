@@ -43,16 +43,16 @@ function HorizontalScrollableContainer({
   useEffect(() => {
     const spacer = spacerRef.current;
     const scroller = scrollContainer.current;
-    if (!spacer || !scroller) return;
+    if (!spacer || !scroller || !spacer.style.width) return;
     console.log("CREATING OBSERVER");
-
+    console.log(spacer.style);
     const observer = new IntersectionObserver(
       ([entry]) => {
         console.log(entry);
-        if (entry.isIntersecting) console.log("WE ARE VISIBLE");
-        else {
-          console.log("i dont feel so good... i dont want to go");
+        if (!entry.isIntersecting) {
+          // console.log("i dont feel so good... i dont want to go");
           spacer.style.width = "0px";
+          observer.disconnect();
         }
       },
       {

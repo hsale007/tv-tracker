@@ -4,7 +4,10 @@ import { convertDate, timeConverter } from "../../../../utils/converters";
 import ConfirmDialogModal from "../../../shared/ConfirmDialogModal";
 import MediaActionButton from "../../shared/MediaActionButton";
 import { FaCheck } from "react-icons/fa";
-import { useAddEpisodeToHistory } from "../../../../hooks/useToggleHistory";
+import {
+  useAddEpisodeToHistory,
+  useIsEpisodePending,
+} from "../../../../hooks/useToggleHistory";
 import { useState } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
 import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
@@ -29,6 +32,12 @@ export default function EpisodeCard({
 
   if (!watchedEpisodes.isLoading && watchedEpisodes.data)
     watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);
+
+  const isPending = useIsEpisodePending(
+    mediaData.tmdbId,
+    episodeItem.episodeNumber,
+    episodeItem.seasonNumber,
+  );
 
   return (
     <div className="flex flex-col gap-2 min-w-0">
@@ -85,6 +94,7 @@ export default function EpisodeCard({
             />
           )}
           <MediaActionButton
+            disabled={isPending}
             mutatePending={addEpisode.isPending}
             onClickFunc={() => setWaitingForConfirmation(true)}
           >
