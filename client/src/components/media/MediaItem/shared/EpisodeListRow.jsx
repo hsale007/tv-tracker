@@ -7,7 +7,7 @@ import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableC
 import { GoDotFill } from "react-icons/go";
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
-import EpisodeCard from "../episode/EpisodeCard";
+import EpisodeCard from "./EpisodeCard";
 
 export default function EpisodeListRow({
   mediaData,
@@ -26,7 +26,6 @@ export default function EpisodeListRow({
   const [currSeason, setCurrSeason] = useState(
     season || nextEpisodeSeasonNumber || 1,
   );
-
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,

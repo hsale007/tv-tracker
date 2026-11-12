@@ -1,5 +1,5 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import useScrollContainer from "../../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
@@ -10,13 +10,13 @@ function HorizontalScrollableContainer({
   scrollToRef,
   children,
 }) {
-  const [hasScrolled, setHasScrolled] = useState(false);
   const spacerRef = useRef(null);
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
 
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
+
   useLayoutEffect(() => {
     console.log(scrollToRef);
     if (!scrollToRef?.current || !scrollContainer.current) return;
@@ -38,6 +38,32 @@ function HorizontalScrollableContainer({
       cardWidth: scrollToRef.current.offsetWidth,
       cardPost: scrollToRef.current.offsetLeft,
     });
+  }, []);
+
+  useEffect(() => {
+    const spacer = spacerRef.current;
+    const scroller = scrollContainer.current;
+    if (!spacer || !scroller) return;
+    console.log("CREATING OBSERVER");
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        console.log(entry);
+        if (entry.isIntersecting) console.log("WE ARE VISIBLE");
+        else {
+          console.log("i dont feel so good... i dont want to go");
+          spacer.style.width = "0px";
+        }
+      },
+      {
+        root: scroller,
+        threshold: 0,
+        rootMargin: "0px",
+      },
+    );
+
+    observer.observe(spacer);
+    return () => observer.disconnect();
   }, []);
 
   const SIZE_CONFIG = {

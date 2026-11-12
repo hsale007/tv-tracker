@@ -23,8 +23,8 @@ export default function MediaPoster({
     show: "max-w-[350px]",
     movie: "max-w-[350px]",
     history: "max-w-[500px]",
-    placeHolderPortrait: "w-[350px]",
-    placeHolderLandscape: "w-[500px]",
+    placeHolderPortrait: "max-w-[350px]",
+    placeHolderLandscape: "max-w-[500px]",
     card: "w-full",
     episodeCard: "w-full",
   };
@@ -34,7 +34,7 @@ export default function MediaPoster({
       {posterUrl ? (
         <div className="relative min-w-0">
           <figure
-            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} min-w-0`}
+            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} ${widthMap[type]} min-w-0`}
           >
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
