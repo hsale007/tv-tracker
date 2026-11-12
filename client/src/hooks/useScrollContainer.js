@@ -96,6 +96,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
   function scrollTo(targetElem) {
     if (!targetElem?.current) return;
     console.log(targetElem?.current);
+    setScrollStatus((prevStatus) => ({ ...prevStatus, left: true }));
     targetElem.current.scrollIntoView({
       behavior: "instant",
       inline: "start",

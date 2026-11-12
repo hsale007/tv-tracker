@@ -13,8 +13,8 @@
 
   /* media rows */
   --media-width: 200px;
-  --cast-width: 150px;
-  --episode-width: 375px;
+  --cast-width: 300px;
+  --episode-width: 275px;
   --history-width: 375px;
 
   --animate-rotate: rotate 5s linear forwards infinite;

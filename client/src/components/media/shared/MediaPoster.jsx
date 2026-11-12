@@ -19,9 +19,9 @@ export default function MediaPoster({
   };
 
   const widthMap = {
-    episode: "w-[500px]",
-    show: "w-[350px]",
-    movie: "w-[350px]",
+    episode: "max-w-[500px]",
+    show: "max-w-[350px]",
+    movie: "max-w-[350px]",
     history: "max-w-[500px]",
     placeHolderPortrait: "w-[350px]",
     placeHolderLandscape: "w-[500px]",
@@ -30,11 +30,11 @@ export default function MediaPoster({
   };
 
   return (
-    <section>
+    <>
       {posterUrl ? (
-        <div className="relative">
+        <div className="relative min-w-0">
           <figure
-            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} ${widthMap[type]}`}
+            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} min-w-0`}
           >
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
@@ -57,7 +57,7 @@ export default function MediaPoster({
         </div>
       ) : (
         <div
-          className={`bg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]} ${widthMap[type]}`}
+          className={`bg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]}`}
         >
           <div className={`flex items-center justify-center gap-1.5 w-full`}>
             <PiTelevisionBold size={32} className="text-content" />
@@ -70,6 +70,6 @@ export default function MediaPoster({
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

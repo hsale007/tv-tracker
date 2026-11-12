@@ -106,6 +106,7 @@ export default function EpisodeListRow({
       >
         {seasonData.episodes.map((e) => (
           <div
+            className="min-w-0"
             key={e.tmdbId}
             ref={
               e.episodeNumber === nextEpisodeNumber ? startingEpisodeRef : null
@@ -121,8 +122,6 @@ export default function EpisodeListRow({
             />
           </div>
         ))}
-
-        <div aria-hidden="true" className="shrink-0 w-full col-span-3"></div>
       </HorizontalScrollableContainer>
     </section>
   );

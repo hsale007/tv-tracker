@@ -1,5 +1,5 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import useScrollContainer from "../../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
@@ -10,6 +10,8 @@ function HorizontalScrollableContainer({
   scrollToRef,
   children,
 }) {
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const spacerRef = useRef(null);
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
 
@@ -17,52 +19,42 @@ function HorizontalScrollableContainer({
     useScrollContainer(scrollContainer, id, data);
   useLayoutEffect(() => {
     console.log(scrollToRef);
-    if (true || !scrollToRef?.current || !scrollContainer.current) return;
+    if (!scrollToRef?.current || !scrollContainer.current) return;
     console.log("scrolling to current episode");
-
-    console.log(scrollContainer.current);
+    if (spacerRef.current) {
+      const spacerWidth =
+        scrollToRef.current.offsetLeft +
+        scrollContainer.current.clientWidth -
+        scrollContainer.current.scrollWidth;
+      console.log(spacerWidth);
+      if (spacerWidth > 0)
+        spacerRef.current.style.width = `${Math.ceil(spacerWidth / scrollToRef.current.offsetWidth) * scrollToRef.current.offsetWidth}px`;
+    }
+    scrollTo(scrollToRef);
     console.log({
       scrollLeft: scrollContainer.current?.scrollLeft,
       scrollWidth: scrollContainer.current?.scrollWidth,
       clientWidth: scrollContainer.current?.clientWidth,
-    });
-
-    scrollTo(scrollToRef);
-    console.log("after: ", scrollContainer.current?.scrollLeft);
-    requestAnimationFrame(() => {
-      console.log("next frame:", scrollContainer.current?.scrollLeft);
+      cardWidth: scrollToRef.current.offsetWidth,
+      cardPost: scrollToRef.current.offsetLeft,
     });
   }, []);
 
   const SIZE_CONFIG = {
     media: {
-      col: `auto-cols-(--media-width)`,
+      width: "250px",
     },
     cast: {
-      col: "auto-cols-(--cast-width)",
+      width: "150px",
     },
     episode: {
-      col: "auto-cols-(--episode-width)",
+      width: "400px",
     },
     history: {
-      col: "auto-cols-(--history-width)",
+      width: "300px",
     },
   };
 
-  const SIZE_CONFIG2 = {
-    media: {
-      col: `basis-[250px]`,
-    },
-    cast: {
-      col: "basis-[100px]",
-    },
-    episode: {
-      col: "basis-[350px]",
-    },
-    history: {
-      col: "basis-[350px]",
-    },
-  };
   const isScrollable = scrollStatus.left || scrollStatus.right;
   function handleScrollClick(scrollFunc) {
     if (isScrollingRef.current !== null) return;
@@ -71,6 +63,7 @@ function HorizontalScrollableContainer({
       isScrollingRef.current = null;
     }, 300);
   }
+
   return (
     <div
       className={`flex w-full relative items-center gap-2 ease-in-out transition-[max-height, opacity] duration-500 mt-2 px-2
@@ -78,10 +71,21 @@ function HorizontalScrollableContainer({
     >
       <div
         ref={scrollContainer}
-        onScroll={handleScroll}
-        className={`flex *:shrink-0 *:grow-0 *:${SIZE_CONFIG2[type].col} *:min-w-0 overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
+        onScroll={() => {
+          spacerRef.current = null;
+          handleScroll();
+        }}
+        style={{
+          "--item-width": SIZE_CONFIG[type].width,
+        }}
+        className={`flex [&>*:not(.scroll-spacer)]:basis-(--item-width) [&>*:not(.scroll-spacer)]:shrink-0 [&>*:not(.scroll-spacer)]:grow-0 [&>*:not(.scroll-spacer)]:min-w-0 overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
       >
         {children}
+        <div
+          ref={spacerRef}
+          aria-hidden="true"
+          className="scroll-spacer w-0 shrink-0"
+        ></div>
       </div>
       {isScrollable && (
         <>

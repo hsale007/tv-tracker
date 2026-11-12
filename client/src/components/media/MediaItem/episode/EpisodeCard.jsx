@@ -31,7 +31,7 @@ export default function EpisodeCard({
     watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 min-w-0">
       <Link
         state={{ scrollToTop: true }}
         to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}
@@ -52,7 +52,7 @@ export default function EpisodeCard({
           </p>
         </div>
       </Link>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center min-w-0">
         <Link
           state={{ scrollToTop: true }}
           to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}
