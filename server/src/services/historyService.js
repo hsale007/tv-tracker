@@ -409,10 +409,11 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
         userId_mediaId: { userId, mediaId: mediaItem.id },
       },
       select: {
+        id: true,
         media: true,
       },
     });
-
+    console.log(deletedHistoryItem);
     return {
       message: "Successfully removed media from history",
       data: { item: deletedHistoryItem },

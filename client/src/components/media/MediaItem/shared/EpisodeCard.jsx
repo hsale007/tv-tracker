@@ -40,7 +40,7 @@ export default function EpisodeCard({
   );
 
   return (
-    <div className="flex flex-col gap-2 min-w-0">
+    <div className="flex flex-col gap-2 min-w-0 snap-start">
       <Link
         state={{ scrollToTop: true }}
         to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}

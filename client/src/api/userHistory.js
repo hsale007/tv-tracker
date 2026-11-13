@@ -32,6 +32,22 @@ async function addMediaToHistory({ type, tmdbId, dateInfo }) {
   return data;
 }
 
+async function removeMediaFromHistory({ type, tmdbId }) {
+  let response;
+  try {
+    response = await fetch(`/api/history/${type}/${tmdbId}`, {
+      method: "DELETE",
+    });
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
 async function addSeasonToHistory({ tmdbId, seasonNumber, dateInfo }) {
   let response;
   try {
@@ -103,4 +119,5 @@ export {
   addEpisodeToHistory,
   getWatchedEpisodes,
   getHistoryItem,
+  removeMediaFromHistory,
 };

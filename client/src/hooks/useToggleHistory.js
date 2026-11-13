@@ -7,6 +7,7 @@ import {
   addEpisodeToHistory,
   addMediaToHistory,
   addSeasonToHistory,
+  removeMediaFromHistory,
 } from "../api/userHistory";
 import { successToast } from "../helpers/toast";
 
@@ -143,9 +144,36 @@ function useIsEpisodePending(tmdbId, seasonNumber, episodeNumber) {
   return isPending;
 }
 
+function useRemoveMediaFromHistory() {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: removeMediaFromHistory,
+    onSuccess: (data) => {
+      console.log(data);
+      const deletedItem = data?.data?.item;
+      queryClient.setQueryData(["history"], (prevHistoryItems) => {
+        console.log(prevHistoryItems);
+        const historyItems = prevHistoryItems?.data?.historyItems;
+        if (!deletedItem || !historyItems) return prevHistoryItems;
+        return {
+          ...prevHistoryItems,
+          data: {
+            historyItems: historyItems.filter(
+              (item) => item.id !== deletedItem.id,
+            ),
+          },
+        };
+      });
+    },
+    onError: (error) => console.error(error),
+  });
+  return { mutate, isPending, error, isError };
+}
+
 export {
   useAddMediaToHistory,
   useAddSeasonToHistory,
   useAddEpisodeToHistory,
   useIsEpisodePending,
+  useRemoveMediaFromHistory,
 };

@@ -7,6 +7,7 @@ export default function ConfirmDialogModal({
   title,
   message,
   onConfirm,
+  action,
 }) {
   const [step, setStep] = useState(
     title && message ? "confirm" : "date-options",
@@ -51,11 +52,21 @@ export default function ConfirmDialogModal({
                 Cancel
               </button>
               <button
-                className="bg-[#30171f] border-2 border-branding font-content text-[#ff8da5] py-3 px-5 rounded-full text-sm cursor-pointer 
-              hover:bg-[#421c26] hover:text-[#ffd5df]"
-                onClick={() => setStep("date-options")}
+                className={`${
+                  action === "add"
+                    ? "bg-[#30171f] border-2 border-branding text-[#ff8da5] hover:bg-[#421c26] hover:text-[#ffd5df]"
+                    : "bg-[#2a0d10] border-2 border-[#ef3340] text-[#ff6b75] hover:bg-[#3a1015] hover:text-[#ff9aa1]"
+                } font-content  py-3 px-5 rounded-full text-sm cursor-pointer 
+              `}
+                onClick={() => {
+                  if (action === "add") setStep("date-options");
+                  else {
+                    closeModal();
+                    onConfirm();
+                  }
+                }}
               >
-                Mark As Watched
+                {action === "add" ? "Mark as watched" : "Remove from history"}
               </button>
             </>
           )}

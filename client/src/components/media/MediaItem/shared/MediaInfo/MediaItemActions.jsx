@@ -8,6 +8,7 @@ import { useState } from "react";
 import {
   useAddMediaToHistory,
   useAddSeasonToHistory,
+  useRemoveMediaFromHistory,
 } from "../../../../../hooks/useToggleHistory";
 import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
 
@@ -31,26 +32,25 @@ export default function MediaItemActions({
   const addMedia = useAddMediaToHistory();
   const addSeason = useAddSeasonToHistory();
 
-  let handleConfirm;
+  const removeMedia = useRemoveMediaFromHistory();
 
-  switch (actionType) {
-    case "movie":
-    case "show":
-      handleConfirm = (dateInfo) =>
-        addMedia.mutate({ type: actionType, tmdbId, dateInfo });
-      break;
-    case "season":
-      handleConfirm = (dateInfo) => {
-        console.log(tmdbId, seasonNumber);
-        addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
-      };
-  }
+  const isWatchlist = mediaLists?.["watchlist"];
+  const isFavorite = mediaLists?.["favorites"];
+  const isWatched = mediaLists?.["history"]?.inHistory;
+  const isCompleted =
+    isWatched && mediaLists["history"]?.status === "completed";
+  const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
 
   const confirmDialogOptions = {
-    movie: {
-      title: "Mark movie as watched?",
-      message: `Are you sure you want to mark "${title}" as watched?`,
-    },
+    movie: !isWatched
+      ? {
+          title: "Mark movie as watched?",
+          message: `Are you sure you want to mark "${title}" as watched?`,
+        }
+      : {
+          title: "Remove movie from history?",
+          message: `All watches of "${title}" will be remove. This action can't be undone.`,
+        },
     show: {
       title: "Mark show as watched?",
       message: `Are you sure you want to mark all unwatched episodes of "${title}" as watched?`,
@@ -62,12 +62,23 @@ export default function MediaItemActions({
   };
   const dialogOption = confirmDialogOptions[actionType];
 
-  const isWatchlist = mediaLists?.["watchlist"];
-  const isFavorite = mediaLists?.["favorites"];
-  const isWatched = mediaLists?.["history"]?.inHistory;
-  const isCompleted =
-    isWatched && mediaLists["history"]?.status === "completed";
-  const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
+  let handleConfirm;
+
+  switch (actionType) {
+    case "movie":
+    case "show":
+      if (!isWatched)
+        handleConfirm = (dateInfo) =>
+          addMedia.mutate({ type: actionType, tmdbId, dateInfo });
+      else
+        handleConfirm = () => removeMedia.mutate({ type: actionType, tmdbId });
+      break;
+    case "season":
+      handleConfirm = (dateInfo) => {
+        console.log(tmdbId, seasonNumber);
+        addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
+      };
+  }
 
   return (
     <div className="bg-black/50 w-sm flex py-4 gap-6 px-6 rounded-3xl mt-auto">
@@ -76,6 +87,7 @@ export default function MediaItemActions({
           closeModal={() => setWaitingForConfirmation(false)}
           title={dialogOption.title}
           message={dialogOption.message}
+          action={isWatched ? "remove" : "add"}
           onConfirm={handleConfirm}
         />
       )}
@@ -84,7 +96,9 @@ export default function MediaItemActions({
         listItemToggleIsPending={listItemToggleIsPending}
         toolTip={
           isReleased
-            ? `Add ${title} to history`
+            ? !isWatched
+              ? `Add ${title} to history`
+              : `Remove ${title} to history`
             : `${title} has not released yet`
         }
         onClickFunc={() => {

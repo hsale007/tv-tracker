@@ -195,6 +195,7 @@ async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
+  console.log(type, tmdbId);
   const body = await historyService.deleteMediaFromHistory(
     userId,
     parseInt(tmdbId),
