@@ -90,25 +90,37 @@ function useAddEpisodeToHistory() {
       successToast(
         `Marked ${mediaItem.title} Season ${watchItem.seasonNumber} Episode ${watchItem.episodeNumber} as watched`,
       );
-      queryClient.setQueryData(["history"], (prevHistoryItems) => {
-        const historyItems = prevHistoryItems.data.historyItems;
-        const isInHistory = historyItems.find(
-          (item) => item.id === historyItem?.id,
-        );
-        if (!historyItem || isInHistory) return prevHistoryItems;
-        console.log({
-          ...prevHistoryItems,
-          data: {
-            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
-          },
-        });
-        return {
-          ...prevHistoryItems,
-          data: {
-            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
-          },
-        };
-      });
+      queryClient.setQueryData(
+        ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
+        (prevWatchedEpisodesData) => {
+          console.log(prevWatchedEpisodesData);
+          const prevWatchedEpisodes =
+            prevWatchedEpisodesData?.data?.watchedEpisodes;
+          if (!prevWatchedEpisodes) {
+            console.log("couldnt find it");
+            return prevWatchedEpisodesData;
+          }
+
+          const isEpisodeAlreadyWatched = prevWatchedEpisodes.find(
+            (episodeId) => episodeId === watchItem.episodeId,
+          );
+
+          if (isEpisodeAlreadyWatched) return prevWatchedEpisodesData;
+          console.log("ADDING EPISODE TO CACHE: ", {
+            ...prevWatchedEpisodesData,
+            data: {
+              watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
+            },
+          });
+
+          return {
+            ...prevWatchedEpisodesData,
+            data: {
+              watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
+            },
+          };
+        },
+      );
     },
   });
   return { mutate, isPending, error, isError };
