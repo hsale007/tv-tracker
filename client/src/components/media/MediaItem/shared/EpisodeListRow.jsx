@@ -8,6 +8,7 @@ import { GoDotFill } from "react-icons/go";
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import EpisodeCard from "./EpisodeCard";
+import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
 
 export default function EpisodeListRow({
   mediaData,
@@ -23,14 +24,25 @@ export default function EpisodeListRow({
   console.log(nextEpisodeSeasonNumber, nextEpisodeNumber);
   const headerRef = useRef(null);
   const startingEpisodeRef = useRef(null);
+
   const [currSeason, setCurrSeason] = useState(
     season || nextEpisodeSeasonNumber || 1,
   );
   const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
+
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
   );
+  const watchedEpisodes = useGetWatchedEpisodes(
+    mediaData.type,
+    mediaData.tmdbId,
+    historyItemId,
+  );
+  let watchedEpisodesSet;
+  if (!watchedEpisodes.isLoading && watchedEpisodes.data)
+    watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);
+
   const seasonData = mediaData.seasons.find(
     (s) => s.seasonNumber === currSeason,
   );
@@ -114,10 +126,10 @@ export default function EpisodeListRow({
             <EpisodeCard
               mediaData={mediaData}
               episodeItem={e}
-              historyItemId={historyItemId}
               isUnblurred={isUnblurred}
               setIsUnblurred={setIsUnblurred}
               hideSpoilers={hideSpoilers}
+              isWatched={watchedEpisodesSet?.has(e.tmdbId)}
             />
           </div>
         ))}

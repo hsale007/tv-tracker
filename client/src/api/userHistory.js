@@ -120,6 +120,8 @@ async function addEpisodeToHistory({
 }
 
 async function getWatchedEpisodes(historyItemId) {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+
   const url = `/api/history/watched-episodes/${historyItemId}`;
   return getFromApi(url);
 }

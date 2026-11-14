@@ -10,28 +10,17 @@ import {
 } from "../../../../hooks/useToggleHistory";
 import { useState } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
-import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
 
 export default function EpisodeCard({
   mediaData,
   episodeItem,
-  historyItemId,
   isUnblurred,
   setIsUnblurred,
   hideSpoilers,
+  isWatched,
 }) {
   const addEpisode = useAddEpisodeToHistory();
   const [waitingForConfirmation, setWaitingForConfirmation] = useState(false);
-  const watchedEpisodes = useGetWatchedEpisodes(
-    mediaData.type,
-    mediaData.tmdbId,
-    historyItemId,
-  );
-
-  let watchedEpisodesSet;
-
-  if (!watchedEpisodes.isLoading && watchedEpisodes.data)
-    watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);
 
   const isPending = useIsEpisodePending(
     mediaData.tmdbId,
@@ -52,9 +41,7 @@ export default function EpisodeCard({
             type="episodeCard"
             isUnblurred={isUnblurred(episodeItem.tmdbId)}
             setIsUnblurred={setIsUnblurred}
-            hideSpoilers={
-              hideSpoilers && !watchedEpisodesSet?.has(episodeItem.tmdbId)
-            }
+            hideSpoilers={hideSpoilers && !isWatched}
           />
           <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
             {timeConverter(episodeItem.runtime)}
@@ -100,7 +87,7 @@ export default function EpisodeCard({
           >
             <FaCheck
               size={22}
-              className={`${watchedEpisodesSet?.has(episodeItem.tmdbId) ? "fill-branding" : "fill-white"}`}
+              className={`${isWatched ? "fill-branding" : "fill-white"}`}
             />
           </MediaActionButton>
         </div>
