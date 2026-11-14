@@ -431,7 +431,12 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
 }
 
 // TODO: REFACTOR THIS TO DELETE EPISODE/SEASON
-async function deleteEpisodeFromHistory(userId, tmdbId, seasonNo, episodeNo) {
+async function deleteEpisodeFromHistory(
+  userId,
+  tmdbId,
+  seasonNumber,
+  epsisodeNumber,
+) {
   const mediaItem = await getMediaItem(tmdbId, "show");
   if (!mediaItem)
     throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
@@ -448,8 +453,8 @@ async function deleteEpisodeFromHistory(userId, tmdbId, seasonNo, episodeNo) {
     const deletedEpisodes = await tx.episodeWatch.deleteMany({
       where: {
         historyItemId: historyItem.id,
-        seasonNumber: seasonNo,
-        ...(episodeNo !== undefined && { episodeNumber: episodeNo }),
+        seasonNumber,
+        ...(epsisodeNumber !== undefined && { episodeNumber: epsisodeNumber }),
       },
     });
     if (deletedEpisodes.count === 0)
@@ -491,7 +496,7 @@ async function deleteEpisodeFromHistory(userId, tmdbId, seasonNo, episodeNo) {
 
   return {
     message:
-      episodeNo !== undefined
+      epsisodeNumber !== undefined
         ? "Successfully removed episode from history"
         : "Successfully removed season from history",
     data: {

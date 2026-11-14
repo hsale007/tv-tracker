@@ -8,6 +8,7 @@ import {
   addMediaToHistory,
   addSeasonToHistory,
   removeMediaFromHistory,
+  removeSeasonFromHistory,
 } from "../api/userHistory";
 import { successToast } from "../helpers/toast";
 
@@ -151,10 +152,23 @@ function useRemoveMediaFromHistory() {
     onSuccess: (data) => {
       console.log(data);
       const deletedItem = data?.data?.item;
+      if (!deletedItem) return;
+      const mediaItem = deletedItem.media;
+      if (mediaItem.type === "show")
+        console.log(
+          queryClient.getQueryData([
+            "watched-episodes",
+            mediaItem.type,
+            mediaItem.tmdbId,
+          ]),
+        );
+      queryClient.removeQueries({
+        queryKey: ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
+      });
       queryClient.setQueryData(["history"], (prevHistoryItems) => {
-        console.log(prevHistoryItems);
         const historyItems = prevHistoryItems?.data?.historyItems;
         if (!deletedItem || !historyItems) return prevHistoryItems;
+
         return {
           ...prevHistoryItems,
           data: {
@@ -170,10 +184,21 @@ function useRemoveMediaFromHistory() {
   return { mutate, isPending, error, isError };
 }
 
+function useRemoveSeasonFromHistory() {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, isError, error } = useMutation({
+    mutationFn: removeSeasonFromHistory,
+    onSuccess: (data) => console.log(data),
+    onError: (error) => console.error(error),
+  });
+  return { mutate, isPending, isError, error };
+}
+
 export {
   useAddMediaToHistory,
   useAddSeasonToHistory,
   useAddEpisodeToHistory,
   useIsEpisodePending,
   useRemoveMediaFromHistory,
+  useRemoveSeasonFromHistory,
 };

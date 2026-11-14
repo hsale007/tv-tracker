@@ -220,12 +220,12 @@ async function deleteEpisodeFromHistory(req, res) {
 
 async function deleteSeasonFromHistory(req, res) {
   const { id: userId } = req.user;
-  const { tmdbId, seasonNo } = req.params;
-  errorStatus({ mediaType: "season", tmdbId, seasonNo });
+  const { tmdbId, seasonNumber } = req.params;
+  errorStatus({ mediaType: "season", tmdbId, seasonNumber });
   const body = await historyService.deleteEpisodeFromHistory(
     userId,
     parseInt(tmdbId),
-    parseInt(seasonNo),
+    parseInt(seasonNumber),
   );
 
   return res.status(200).json(body);

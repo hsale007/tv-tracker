@@ -9,6 +9,7 @@ import {
   useAddMediaToHistory,
   useAddSeasonToHistory,
   useRemoveMediaFromHistory,
+  useRemoveSeasonFromHistory,
 } from "../../../../../hooks/useToggleHistory";
 import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
 
@@ -33,6 +34,7 @@ export default function MediaItemActions({
   const addSeason = useAddSeasonToHistory();
 
   const removeMedia = useRemoveMediaFromHistory();
+  const removeSeason = useRemoveSeasonFromHistory();
 
   const isWatchlist = mediaLists?.["watchlist"];
   const isFavorite = mediaLists?.["favorites"];
@@ -51,14 +53,24 @@ export default function MediaItemActions({
           title: "Remove movie from history?",
           message: `All watches of "${title}" will be remove. This action can't be undone.`,
         },
-    show: {
-      title: "Mark show as watched?",
-      message: `Are you sure you want to mark all unwatched episodes of "${title}" as watched?`,
-    },
-    season: {
-      title: "Mark season as watched?",
-      message: `Are you sure you want to mark all unwatched episodes of "${title}" Season ${seasonNumber} as watched?`,
-    },
+    show: !isWatched
+      ? {
+          title: "Mark show as watched?",
+          message: `Are you sure you want to mark all unwatched episodes of "${title}" as watched?`,
+        }
+      : {
+          title: "Remove show from history?",
+          message: `All episode watche of "${title}" will be removed. This action can't be undone.`,
+        },
+    season: !isWatched
+      ? {
+          title: "Mark season as watched?",
+          message: `Are you sure you want to mark all unwatched episodes of "${title}" Season ${seasonNumber} as watched?`,
+        }
+      : {
+          title: "Remove season from history?",
+          message: `All episodes watches of "${title}" Season ${seasonNumber} will be removed. This action can't be undone.`,
+        },
   };
   const dialogOption = confirmDialogOptions[actionType];
 
@@ -74,10 +86,12 @@ export default function MediaItemActions({
         handleConfirm = () => removeMedia.mutate({ type: actionType, tmdbId });
       break;
     case "season":
-      handleConfirm = (dateInfo) => {
-        console.log(tmdbId, seasonNumber);
-        addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
-      };
+      if (!isWatched)
+        handleConfirm = (dateInfo) => {
+          console.log(tmdbId, seasonNumber);
+          addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
+        };
+      else handleConfirm = () => removeSeason.mutate({ tmdbId, seasonNumber });
   }
 
   return (

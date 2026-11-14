@@ -71,6 +71,25 @@ async function addSeasonToHistory({ tmdbId, seasonNumber, dateInfo }) {
   return data;
 }
 
+async function removeSeasonFromHistory({ tmdbId, seasonNumber }) {
+  let response;
+  try {
+    response = await fetch(
+      `/api/history/show/${tmdbId}/season/${seasonNumber}`,
+      {
+        method: "DELETE",
+      },
+    );
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
 async function addEpisodeToHistory({
   tmdbId,
   seasonNumber,
@@ -120,4 +139,5 @@ export {
   getWatchedEpisodes,
   getHistoryItem,
   removeMediaFromHistory,
+  removeSeasonFromHistory,
 };

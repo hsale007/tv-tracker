@@ -68,7 +68,7 @@ function HorizontalScrollableContainer({
 
   const SIZE_CONFIG = {
     media: {
-      width: "250px",
+      width: "220px",
     },
     cast: {
       width: "150px",

@@ -70,7 +70,7 @@ router.delete(
   historyController.deleteMediaFromHistory,
 );
 router.delete(
-  "/show/:tmdbId/season/:seasonNo",
+  "/show/:tmdbId/season/:seasonNumber",
   authMiddleware,
   historyController.deleteSeasonFromHistory,
 );
