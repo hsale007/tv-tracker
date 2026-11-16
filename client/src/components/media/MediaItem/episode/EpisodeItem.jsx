@@ -47,7 +47,7 @@ export default function EpisodeItem({
   return (
     <MediaItemContainer>
       <MediaContainer>
-        <div className="mt-3">
+        <div className="my-auto">
           <MediaPoster
             posterUrl={episodeData.stillPath}
             id={episodeData.tmdbId}

@@ -5,6 +5,7 @@ import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
+import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
 
 export default function EpisodeInfo({
   episodeData,
@@ -53,12 +54,14 @@ export default function EpisodeInfo({
         isUnredacted={isUnredactedSet.has(episodeId)}
         setIsUnredacted={(state) => toggleUnredacted(state)}
       />
-      {/* <div className="mt-auto">
-          <MediaItemActions
-            listStatus={listStatus}
-            handleToggleList={handleToggleList}
-          />
-        </div> */}
+      <MediaItemActions
+        title={mediaData.title}
+        releaseDate={mediaData.releaseDate}
+        mediaLists={{}}
+        tmdbId={mediaData.tmdbId}
+        actionType={"episode"}
+        trailer={mediaData.trailer}
+      />
     </MediaInfo>
   );
 }
