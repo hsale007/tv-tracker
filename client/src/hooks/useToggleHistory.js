@@ -128,9 +128,40 @@ function useIsEpisodePending(tmdbId, seasonNumber, episodeNumber) {
 }
 
 function useAddEpisodeThroughToHistory() {
+  const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: addEpisodeThroughToHistory,
-    onSuccess: (data) => console.log(data),
+    onSuccess: (data, variables) => {
+      const mediaItem = data?.data?.historyItem?.media;
+      const addedEpisodes = data?.data?.addedEpisodes;
+      if (!mediaItem || !addedEpisodes) return;
+      if (addedEpisodes.length === 0) {
+        successToast(
+          `All episodes until Season ${variables.seasonNumber} Episode ${variables.episodeNumber} have already been marked as watched`,
+        );
+        return;
+      }
+      successToast(
+        `Marked all episodes until Season ${variables.seasonNumber} Episode ${variables.episodeNumber} as watched`,
+      );
+      queryClient.setQueryData(
+        ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
+        (prevWatchedEpisodesData) => {
+          const prevWatchedEpisodes =
+            prevWatchedEpisodesData?.data?.watchedEpisodes;
+          if (!prevWatchedEpisodes) {
+            return prevWatchedEpisodesData;
+          }
+          console.log(addedEpisodes);
+          return {
+            ...prevWatchedEpisodesData,
+            data: {
+              watchedEpisodes: [...prevWatchedEpisodes, ...addedEpisodes],
+            },
+          };
+        },
+      );
+    },
     onError: (error) => console.error(error),
   });
   return { mutate, isPending, isError, error };

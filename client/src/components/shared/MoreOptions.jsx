@@ -35,7 +35,7 @@ export default function MoreOptions({ options }) {
           {options.map((option) => (
             <div key={option.actionType}>
               <button
-                className="flex flex-start cursor-pointer"
+                className="flex flex-start cursor-pointer whitespace-nowrap"
                 onClick={() => {
                   if (option.confirmation)
                     setPendingConfirmation(option.confirmation);

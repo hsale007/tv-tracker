@@ -261,14 +261,23 @@ async function addEpisodesThroughToHistory(
     const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
       data: unwatchedEpisodes.map((e) => episodeWatchedMapping(e, dateInfo)),
     });
-
+    if (unwatchedEpisodes.length !== episodesAddedCount)
+      throw new AppError(
+        "Could not add all episodes as watched",
+        500,
+        "INTERNAL_SERVER_ERROR",
+      );
     const showProgress = await updateNextUp(
       historyItem.id,
       unwatchedEpisodes,
       showData.seasons.flatMap((season) => season.episodes),
       tx,
     );
-    return { historyItem, showProgress, episodesAddedCount };
+    return {
+      historyItem: { ...historyItem, showProgress },
+      addedEpisodes: unwatchedEpisodes.map((item) => item.episodeId),
+      episodesAddedCount,
+    };
   });
 
   return {
