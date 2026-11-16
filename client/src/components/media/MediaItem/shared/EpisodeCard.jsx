@@ -42,16 +42,21 @@ export default function EpisodeCard({
       ? {
           title: "Mark episode as watched?",
           message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
+          action: "add",
         }
       : {
           title: "Remove episode from history?",
           message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
+          action: "remove",
         },
     episodeThrough: {
       title: "Mark all episodes until here as watched?",
       message: `Are you sure you want to mark all episodes of ${mediaData.title} up to Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
+      action: "add",
     },
   };
+
+  const dialogOption = confirmDialogOptions["episode"];
 
   return (
     <div className="flex flex-col gap-2 min-w-0 snap-start">
@@ -160,8 +165,9 @@ export default function EpisodeCard({
         <div className=" w-full max-w-[40px]">
           {waitingForConfirmation && (
             <ConfirmDialogModal
-              title={"Mark episode as watched?"}
-              message={`Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`}
+              title={dialogOption.title}
+              message={dialogOption.message}
+              action={dialogOption.action}
               closeModal={() => setWaitingForConfirmation(false)}
               onConfirm={(dateInfo) =>
                 addEpisode.mutate({
