@@ -40,9 +40,11 @@ export default function SeasonDropdown({
       >
         {({ close }) =>
           seasons.map(({ seasonNumber }) => (
-            <div className="w-max flex items-center gap-5 px-2">
+            <div
+              key={seasonNumber}
+              className="w-max flex items-center gap-5 px-2"
+            >
               <button
-                key={seasonNumber}
                 className=" text-lg  cursor-pointer hover:text-branding"
                 onClick={() => {
                   setCurrSeason(seasonNumber);

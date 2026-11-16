@@ -13,9 +13,8 @@ import {
 } from "../../../../hooks/useToggleHistory";
 import { useState } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
-import { FaEllipsis } from "react-icons/fa6";
 import MoreOptions from "../../../shared/MoreOptions";
-import { addEpisodeThroughToHistory } from "../../../../api/userHistory";
+import { FaHistory } from "react-icons/fa";
 
 export default function EpisodeCard({
   mediaData,
@@ -141,7 +140,11 @@ export default function EpisodeCard({
             },
             {
               actionType: "episode-history",
-              actionText: "Episode History",
+              actionText: (
+                <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                  <FaHistory size={16} /> Watch History
+                </span>
+              ),
             },
           ]}
         />

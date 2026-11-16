@@ -20,9 +20,20 @@ export default function Dropdown({
       close();
     }
 
-    document.addEventListener("scroll", handleScroll, true);
+    function handleClick(e) {
+      const dropdown = dropdownRef.current;
+      const header = headerRef.current;
+      if (dropdown?.contains(e.target) || header?.contains(e.target)) return;
+      close();
+    }
 
-    return () => document.removeEventListener("scroll", handleScroll, true);
+    document.addEventListener("scroll", handleScroll, true);
+    document.addEventListener("click", handleClick);
+
+    return () => {
+      document.removeEventListener("scroll", handleScroll, true);
+      document.addEventListener("click", handleClick);
+    };
   }, []);
 
   const positionStyle =
