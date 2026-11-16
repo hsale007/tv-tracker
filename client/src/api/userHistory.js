@@ -96,7 +96,7 @@ async function addEpisodeToHistory({
   episodeNumber,
   dateInfo,
 }) {
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  // await new Promise((resolve) => setTimeout(resolve, 2000));
   let response;
   try {
     response = await fetch(
@@ -119,8 +119,61 @@ async function addEpisodeToHistory({
   return data;
 }
 
+async function addEpisodeThroughToHistory({
+  tmdbId,
+  seasonNumber,
+  episodeNumber,
+  dateInfo,
+}) {
+  // await new Promise((resolve) => setTimeout(resolve, 2000));
+  let response;
+  try {
+    response = await fetch(
+      `/api/history/show/${tmdbId}/episodes/through/season/${seasonNumber}/episode/${episodeNumber}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify(dateInfo),
+      },
+    );
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
+async function removeEpisodeFromHistory({
+  tmdbId,
+  seasonNumber,
+  episodeNumber,
+}) {
+  // await new Promise((resolve) => setTimeout(resolve, 2000));
+  let response;
+  try {
+    response = await fetch(
+      `/api/history/show/${tmdbId}/season/${seasonNumber}/episode/${episodeNumber}`,
+      {
+        method: "DELETE",
+      },
+    );
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
 async function getWatchedEpisodes(historyItemId) {
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  // await new Promise((resolve) => setTimeout(resolve, 2000));
 
   const url = `/api/history/watched-episodes/${historyItemId}`;
   return getFromApi(url);
@@ -142,4 +195,6 @@ export {
   getHistoryItem,
   removeMediaFromHistory,
   removeSeasonFromHistory,
+  removeEpisodeFromHistory,
+  addEpisodeThroughToHistory,
 };

@@ -54,7 +54,7 @@ router.post(
   historyController.addEpisodeToHistory,
 );
 router.post(
-  "/show/:tmdbId/episodes/through/season/:seasonNo/episode/:episodeNo",
+  "/show/:tmdbId/episodes/through/season/:seasonNumber/episode/:episodeNumber",
   authMiddleware,
   historyController.addEpisodesThroughToHistory,
 );
@@ -75,7 +75,7 @@ router.delete(
   historyController.deleteSeasonFromHistory,
 );
 router.delete(
-  "/show/:tmdbId/season/:seasonNo/episode/:episodeNo",
+  "/show/:tmdbId/season/:seasonNumber/episode/:episodeNumber",
   authMiddleware,
   historyController.deleteEpisodeFromHistory,
 );

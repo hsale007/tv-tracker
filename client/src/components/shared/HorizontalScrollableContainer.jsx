@@ -18,37 +18,24 @@ function HorizontalScrollableContainer({
     useScrollContainer(scrollContainer, id, data);
 
   useLayoutEffect(() => {
-    console.log(scrollToRef);
     if (!scrollToRef?.current || !scrollContainer.current) return;
-    console.log("scrolling to current episode");
     if (spacerRef.current) {
       const spacerWidth =
         scrollToRef.current.offsetLeft +
         scrollContainer.current.clientWidth -
         scrollContainer.current.scrollWidth;
-      console.log(spacerWidth);
       if (spacerWidth > 0)
         spacerRef.current.style.width = `${Math.ceil(spacerWidth / scrollToRef.current.offsetWidth) * scrollToRef.current.offsetWidth}px`;
     }
     scrollTo(scrollToRef);
-    console.log({
-      scrollLeft: scrollContainer.current?.scrollLeft,
-      scrollWidth: scrollContainer.current?.scrollWidth,
-      clientWidth: scrollContainer.current?.clientWidth,
-      cardWidth: scrollToRef.current.offsetWidth,
-      cardPost: scrollToRef.current.offsetLeft,
-    });
   }, []);
 
   useEffect(() => {
     const spacer = spacerRef.current;
     const scroller = scrollContainer.current;
     if (!spacer || !scroller || !spacer.style.width) return;
-    console.log("CREATING OBSERVER");
-    console.log(spacer.style);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        console.log(entry);
         if (!entry.isIntersecting) {
           // console.log("i dont feel so good... i dont want to go");
           spacer.style.width = "0px";

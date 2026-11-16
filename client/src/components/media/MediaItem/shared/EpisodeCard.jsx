@@ -4,12 +4,18 @@ import { convertDate, timeConverter } from "../../../../utils/converters";
 import ConfirmDialogModal from "../../../shared/ConfirmDialogModal";
 import MediaActionButton from "../../shared/MediaActionButton";
 import { FaCheck } from "react-icons/fa";
+import { MdDeleteOutline } from "react-icons/md";
 import {
+  useAddEpisodeThroughToHistory,
   useAddEpisodeToHistory,
   useIsEpisodePending,
+  useRemoveEpisodeFromHistory,
 } from "../../../../hooks/useToggleHistory";
 import { useState } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
+import { FaEllipsis } from "react-icons/fa6";
+import MoreOptions from "../../../shared/MoreOptions";
+import { addEpisodeThroughToHistory } from "../../../../api/userHistory";
 
 export default function EpisodeCard({
   mediaData,
@@ -20,6 +26,9 @@ export default function EpisodeCard({
   isWatched,
 }) {
   const addEpisode = useAddEpisodeToHistory();
+  const addEpisodesThrough = useAddEpisodeThroughToHistory();
+  const removeEpisode = useRemoveEpisodeFromHistory();
+
   const [waitingForConfirmation, setWaitingForConfirmation] = useState(false);
 
   const isPending = useIsEpisodePending(
@@ -28,13 +37,29 @@ export default function EpisodeCard({
     episodeItem.seasonNumber,
   );
 
+  const confirmDialogOptions = {
+    episode: !isWatched
+      ? {
+          title: "Mark episode as watched?",
+          message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
+        }
+      : {
+          title: "Remove episode from history?",
+          message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
+        },
+    episodeThrough: {
+      title: "Mark all episodes until here as watched?",
+      message: `Are you sure you want to mark all episodes of ${mediaData.title} up to Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
+    },
+  };
+
   return (
     <div className="flex flex-col gap-2 min-w-0 snap-start">
-      <Link
-        state={{ scrollToTop: true }}
-        to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}
-      >
-        <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden">
+        <Link
+          state={{ scrollToTop: true }}
+          to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}
+        >
           <MediaPoster
             posterUrl={episodeItem.stillPath}
             id={episodeItem.tmdbId}
@@ -46,8 +71,76 @@ export default function EpisodeCard({
           <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
             {timeConverter(episodeItem.runtime)}
           </p>
-        </div>
-      </Link>
+        </Link>
+        <MoreOptions
+          options={[
+            !isWatched
+              ? {
+                  actionType: "add-episode",
+                  actionText: (
+                    <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                      <FaCheck size={16} /> Add Episode
+                    </span>
+                  ),
+                  confirmation: {
+                    title: "Mark episode as watched?",
+                    message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
+                    action: "add",
+                    onConfirm: (dateInfo, closeModal) =>
+                      addEpisode.mutate({
+                        tmdbId: mediaData.tmdbId,
+                        seasonNumber: episodeItem.seasonNumber,
+                        episodeNumber: episodeItem.episodeNumber,
+                        dateInfo,
+                      }),
+                  },
+                }
+              : {
+                  actionType: "remove-episode",
+                  actionText: (
+                    <span className="flex items-center gap-3 hover:text-[#ef3340] font-content tracking-wide">
+                      <MdDeleteOutline size={20} /> Remove Episode
+                    </span>
+                  ),
+                  confirmation: {
+                    title: "Remove episode from history?",
+                    message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
+                    action: "remove",
+                    onConfirm: () =>
+                      removeEpisode.mutate({
+                        tmdbId: mediaData.tmdbId,
+                        seasonNumber: episodeItem.seasonNumber,
+                        episodeNumber: episodeItem.episodeNumber,
+                      }),
+                  },
+                },
+            {
+              actionType: "episodes-through",
+              actionText: (
+                <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                  <FaCheck size={16} /> Watched until here
+                </span>
+              ),
+              confirmation: {
+                title: "Mark all episodes until here as watched?",
+                message: `Are you sure you want to mark all episodes until ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
+                action: "add",
+                onConfirm: (dateInfo) =>
+                  addEpisodesThrough.mutate({
+                    tmdbId: mediaData.tmdbId,
+                    seasonNumber: episodeItem.seasonNumber,
+                    episodeNumber: episodeItem.episodeNumber,
+                    dateInfo,
+                  }),
+              },
+            },
+            {
+              actionType: "episode-history",
+              actionText: "Episode History",
+            },
+          ]}
+        />
+      </div>
       <div className="flex justify-between items-center min-w-0">
         <Link
           state={{ scrollToTop: true }}

@@ -2,9 +2,7 @@ import { useState } from "react";
 import { FaChevronCircleDown, FaChevronCircleRight } from "react-icons/fa";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { useRef } from "react";
-import { TiArrowSortedDown } from "react-icons/ti";
 import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer";
-import { GoDotFill } from "react-icons/go";
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import EpisodeCard from "./EpisodeCard";
@@ -21,7 +19,6 @@ export default function EpisodeListRow({
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
 }) {
-  console.log(nextEpisodeSeasonNumber, nextEpisodeNumber);
   const headerRef = useRef(null);
   const startingEpisodeRef = useRef(null);
 
@@ -57,46 +54,13 @@ export default function EpisodeListRow({
         >
           <FaChevronCircleDown size={20} />
         </button>
-        <div ref={headerRef}>
-          <button
-            className="text-content flex gap-1.5 items-center hover:opacity-70 cursor-pointer"
-            onClick={() => {
-              if (isCollapsed) toggleCollapsed();
-              setIsSeasonPickerOpen((prev) => !prev);
-            }}
-          >
-            <h2 className="text-2xl text-primary font-heading font-bold">
-              Season {currSeason}
-            </h2>
-
-            <TiArrowSortedDown
-              size={24}
-              className={`${!isSeasonPickerOpen ? "rotate-0" : "rotate-180"} transition-transform duration-250`}
-            />
-          </button>
-          {isSeasonPickerOpen && (
-            <SeasonDropdown
-              headerElem={headerRef.current}
-              setIsSeasonPickerOpen={setIsSeasonPickerOpen}
-            >
-              {mediaData.seasons.map(({ seasonNumber }) => (
-                <button
-                  key={seasonNumber}
-                  className="flex items-center text-lg justify-between cursor-pointer hover:text-branding"
-                  onClick={() => {
-                    setCurrSeason(seasonNumber);
-                    setIsSeasonPickerOpen(false);
-                  }}
-                >
-                  <span>Season {seasonNumber}</span>
-                  {seasonNumber === currSeason && (
-                    <GoDotFill className="text-branding" />
-                  )}
-                </button>
-              ))}
-            </SeasonDropdown>
-          )}
-        </div>
+        <SeasonDropdown
+          seasons={mediaData.seasons}
+          currSeason={currSeason}
+          setCurrSeason={setCurrSeason}
+          isCollapsed={isCollapsed}
+          toggleCollapsed={toggleCollapsed}
+        />
         <Link
           className={`${currSeason === season ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
@@ -126,6 +90,7 @@ export default function EpisodeListRow({
             <EpisodeCard
               mediaData={mediaData}
               episodeItem={e}
+              historyItemId={historyItemId}
               isUnblurred={isUnblurred}
               setIsUnblurred={setIsUnblurred}
               hideSpoilers={hideSpoilers}

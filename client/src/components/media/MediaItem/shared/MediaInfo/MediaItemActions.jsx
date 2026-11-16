@@ -88,7 +88,6 @@ export default function MediaItemActions({
     case "season":
       if (!isWatched)
         handleConfirm = (dateInfo) => {
-          console.log(tmdbId, seasonNumber);
           addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
         };
       else handleConfirm = () => removeSeason.mutate({ tmdbId, seasonNumber });

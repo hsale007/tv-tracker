@@ -32,7 +32,6 @@ export default function ShowItem({
       ? seasonData.posterPath
       : mediaData.posterPath;
   if (historyItem.isLoading) return <LoadingSpinnerPage />;
-  console.log(historyItem);
   const nextEpisodeInfo = historyItem.data?.data?.historyItem.showProgress;
   return (
     <MediaItemContainer>

@@ -228,7 +228,7 @@ async function addEpisodesThroughToHistory(
   tmdbId,
   seasonNo,
   episodeNo,
-  watchedAt,
+  dateInfo,
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
@@ -259,7 +259,7 @@ async function addEpisodesThroughToHistory(
       tx,
     );
     const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: unwatchedEpisodes.map((e) => ({ ...e, watchedAt })),
+      data: unwatchedEpisodes.map((e) => episodeWatchedMapping(e, dateInfo)),
     });
 
     const showProgress = await updateNextUp(
@@ -447,22 +447,28 @@ async function deleteEpisodeFromHistory(
         mediaId: mediaItem.id,
       },
     },
-    include: { media: true },
+    select: { id: true, media: { select: mediaItemSelect } },
   });
   const results = await prisma.$transaction(async (tx) => {
-    const deletedEpisodes = await tx.episodeWatch.deleteMany({
+    const deletedEpisodesIds = await tx.episodeWatch.findMany({
       where: {
         historyItemId: historyItem.id,
         seasonNumber,
         ...(epsisodeNumber !== undefined && { episodeNumber: epsisodeNumber }),
       },
+      select: { id: true, episodeId: true },
     });
-    if (deletedEpisodes.count === 0)
+    if (deletedEpisodesIds.count === 0)
       throw new AppError(
         "Record does not exist, nothing was deleted",
         404,
         "NO_MATCHING_RECORD",
       );
+
+    await tx.episodeWatch.deleteMany({
+      where: { id: { in: deletedEpisodesIds.map((item) => item.id) } },
+    });
+
     const watchedEpisodes = await tx.episodeWatch.findMany({
       where: {
         historyItemId: historyItem.id,
@@ -481,16 +487,10 @@ async function deleteEpisodeFromHistory(
       data: {
         ...nextEpisode,
       },
-      include: {
-        historyItem: true,
-      },
     });
     return {
-      deletedEpisodes,
-      updatedHistoryItem: {
-        updatedHistoryItem: showProgress.historyItem,
-        showProgress,
-      },
+      deletedEpisodesIds,
+      historyItem: { ...historyItem, showProgress },
     };
   });
 
@@ -500,9 +500,8 @@ async function deleteEpisodeFromHistory(
         ? "Successfully removed episode from history"
         : "Successfully removed season from history",
     data: {
-      mediaItem: historyItem.media,
-      count: results.deletedEpisodes.count,
-      historyItem: results.updatedHistoryItem,
+      deletedEpisodes: results.deletedEpisodesIds,
+      historyItem: results.historyItem,
     },
   };
 }

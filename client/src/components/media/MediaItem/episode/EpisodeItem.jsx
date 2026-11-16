@@ -18,7 +18,6 @@ export default function EpisodeItem({
   userSettings,
   historyItemId,
 }) {
-  console.log(historyItemId);
   const watchedEpisodes = useGetWatchedEpisodes(
     mediaData.type,
     mediaData.tmdbId,

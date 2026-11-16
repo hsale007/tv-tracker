@@ -4,9 +4,11 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  addEpisodeThroughToHistory,
   addEpisodeToHistory,
   addMediaToHistory,
   addSeasonToHistory,
+  removeEpisodeFromHistory,
   removeMediaFromHistory,
   removeSeasonFromHistory,
 } from "../api/userHistory";
@@ -28,12 +30,6 @@ function useAddMediaToHistory() {
           (item) => item.id === historyItem?.id,
         );
         if (!historyItem || isInHistory) return prevHistoryItems;
-        console.log({
-          ...prevHistoryItems,
-          data: {
-            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
-          },
-        });
         return {
           ...prevHistoryItems,
           data: {
@@ -61,12 +57,6 @@ function useAddSeasonToHistory() {
           (item) => item.id === historyItem?.id,
         );
         if (!historyItem || isInHistory) return prevHistoryItems;
-        console.log({
-          ...prevHistoryItems,
-          data: {
-            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
-          },
-        });
         return {
           ...prevHistoryItems,
           data: {
@@ -95,11 +85,9 @@ function useAddEpisodeToHistory() {
       queryClient.setQueryData(
         ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
         (prevWatchedEpisodesData) => {
-          console.log(prevWatchedEpisodesData);
           const prevWatchedEpisodes =
             prevWatchedEpisodesData?.data?.watchedEpisodes;
           if (!prevWatchedEpisodes) {
-            console.log("couldnt find it");
             return prevWatchedEpisodesData;
           }
 
@@ -108,12 +96,6 @@ function useAddEpisodeToHistory() {
           );
 
           if (isEpisodeAlreadyWatched) return prevWatchedEpisodesData;
-          console.log("ADDING EPISODE TO CACHE: ", {
-            ...prevWatchedEpisodesData,
-            data: {
-              watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
-            },
-          });
 
           return {
             ...prevWatchedEpisodesData,
@@ -145,26 +127,27 @@ function useIsEpisodePending(tmdbId, seasonNumber, episodeNumber) {
   return isPending;
 }
 
+function useAddEpisodeThroughToHistory() {
+  const { mutate, isPending, isError, error } = useMutation({
+    mutationFn: addEpisodeThroughToHistory,
+    onSuccess: (data) => console.log(data),
+    onError: (error) => console.error(error),
+  });
+  return { mutate, isPending, isError, error };
+}
+
 function useRemoveMediaFromHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: removeMediaFromHistory,
     onSuccess: (data) => {
-      console.log(data);
       const deletedItem = data?.data?.item;
       if (!deletedItem) return;
       const mediaItem = deletedItem.media;
       if (mediaItem.type === "show")
-        console.log(
-          queryClient.getQueryData([
-            "watched-episodes",
-            mediaItem.type,
-            mediaItem.tmdbId,
-          ]),
-        );
-      queryClient.removeQueries({
-        queryKey: ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
-      });
+        queryClient.removeQueries({
+          queryKey: ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
+        });
       queryClient.setQueryData(["history"], (prevHistoryItems) => {
         const historyItems = prevHistoryItems?.data?.historyItems;
         if (!deletedItem || !historyItems) return prevHistoryItems;
@@ -194,6 +177,41 @@ function useRemoveSeasonFromHistory() {
   return { mutate, isPending, isError, error };
 }
 
+function useRemoveEpisodeFromHistory() {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, isError, error } = useMutation({
+    mutationFn: removeEpisodeFromHistory,
+    onSuccess: (data) => {
+      console.log(data);
+      const mediaData = data?.data?.historyItem?.media;
+      const deletedEpisodes = data?.data?.deletedEpisodes;
+      if (!mediaData || !deletedEpisodes || deletedEpisodes.length === 0)
+        return;
+      queryClient.setQueryData(
+        ["watched-episodes", mediaData.type, mediaData.tmdbId],
+        (prevWatchedEpisodes) => {
+          console.log(prevWatchedEpisodes);
+          const watchedEpisodes = prevWatchedEpisodes.data?.watchedEpisodes;
+          const removedEpisodesSet = new Set(
+            deletedEpisodes.map((item) => item.episodeId),
+          );
+          if (!watchedEpisodes) return prevWatchedEpisodes;
+          return {
+            ...prevWatchedEpisodes,
+            data: {
+              watchedEpisodes: watchedEpisodes.filter(
+                (id) => !removedEpisodesSet.has(id),
+              ),
+            },
+          };
+        },
+      );
+    },
+    onError: (error) => console.error(error),
+  });
+  return { mutate, isPending, isError, error };
+}
+
 export {
   useAddMediaToHistory,
   useAddSeasonToHistory,
@@ -201,4 +219,6 @@ export {
   useIsEpisodePending,
   useRemoveMediaFromHistory,
   useRemoveSeasonFromHistory,
+  useRemoveEpisodeFromHistory,
+  useAddEpisodeThroughToHistory,
 };

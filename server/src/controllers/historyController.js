@@ -175,15 +175,15 @@ async function addSeasonToHistory(req, res) {
 
 async function addEpisodesThroughToHistory(req, res) {
   const { id: userId } = req.user;
-  const { tmdbId, seasonNo, episodeNo } = req.params;
-  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const { tmdbId, seasonNumber, episodeNumber } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
   const watchedAt = getFinalDateInfo(req.body);
 
   const body = await historyService.addEpisodesThroughToHistory(
     userId,
     parseInt(tmdbId),
-    parseInt(seasonNo),
-    parseInt(episodeNo),
+    parseInt(seasonNumber),
+    parseInt(episodeNumber),
     watchedAt,
   );
 
@@ -206,13 +206,13 @@ async function deleteMediaFromHistory(req, res) {
 
 async function deleteEpisodeFromHistory(req, res) {
   const { id: userId } = req.user;
-  const { tmdbId, seasonNo, episodeNo } = req.params;
-  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const { tmdbId, seasonNumber, episodeNumber } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
   const body = await historyService.deleteEpisodeFromHistory(
     userId,
     parseInt(tmdbId),
-    parseInt(seasonNo),
-    parseInt(episodeNo),
+    parseInt(seasonNumber),
+    parseInt(episodeNumber),
   );
 
   return res.status(200).json(body);

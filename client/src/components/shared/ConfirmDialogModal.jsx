@@ -17,7 +17,10 @@ export default function ConfirmDialogModal({
   return createPortal(
     <div
       onClick={(e) => {
-        if (e.target === e.currentTarget) closeModal();
+        if (e.target === e.currentTarget) {
+          // console.log("closing modal");
+          closeModal();
+        }
       }}
       className="fixed inset-0 flex items-center justify-center backdrop-blur-xs z-999 p-4"
     >

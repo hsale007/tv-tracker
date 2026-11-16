@@ -26,12 +26,9 @@ export default function MediaItemComponent({ mediaData, season, episode }) {
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
     throw new Response("Not Found", { status: 404 });
-  console.log(mediaData);
   const mediaLists = userLibrary.userLibraryMap.get(
     mediaLibraryKey(mediaData.tmdbId, mediaData.type),
   );
-  console.log(mediaLists);
-  console.log(userLibrary);
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
