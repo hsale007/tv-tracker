@@ -5,6 +5,7 @@ import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
+import Sidebar from "../../../shared/Sidebar";
 
 export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
   const totalRuntime = getTotalLength(
@@ -20,6 +21,7 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
 
   return (
     <MediaInfo>
+      <Sidebar />
       <MediaHeaderBlock
         title={mediaData.title}
         releaseDate={releaseDate}
