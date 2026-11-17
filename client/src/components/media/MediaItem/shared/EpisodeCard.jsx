@@ -13,7 +13,7 @@ import {
 } from "../../../../hooks/useToggleHistory";
 import { useState } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
-import MoreOptions from "../../../shared/MoreOptions";
+import MoreOptionsDropdown from "../../../shared/MoreOptionsDropdown";
 import { FaHistory } from "react-icons/fa";
 
 export default function EpisodeCard({
@@ -76,7 +76,7 @@ export default function EpisodeCard({
             {timeConverter(episodeItem.runtime)}
           </p>
         </Link>
-        <MoreOptions
+        <MoreOptionsDropdown
           options={[
             ...(!isWatched
               ? [
