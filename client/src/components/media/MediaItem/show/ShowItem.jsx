@@ -9,6 +9,8 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import MediaItemContainer from "../shared/MediaItemContainer";
 import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
+import { useState } from "react";
+import HistorySidebar from "../../../history/HistorySidebar";
 
 export default function ShowItem({
   mediaData,
@@ -17,6 +19,7 @@ export default function ShowItem({
   userSettings,
   season,
 }) {
+  const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const { toggleBlur, isUnblurred } = useIsUnblurred();
   const historyItem = useGetHistoryItem(mediaLists?.["history"]?.id);
 
@@ -35,6 +38,10 @@ export default function ShowItem({
   const nextEpisodeInfo = historyItem.data?.data?.historyItem.showProgress;
   return (
     <MediaItemContainer>
+      <HistorySidebar
+        historySidebarTarget={historySidebarTarget}
+        setHistorySidebarTarget={setHistorySidebarTarget}
+      />
       <MediaContainer>
         <MediaPoster
           posterUrl={posterUrl}
@@ -47,6 +54,7 @@ export default function ShowItem({
           mediaLists={mediaLists}
           seasonData={seasonData}
           slug={slug}
+          setHistorySidebarTarget={setHistorySidebarTarget}
         />
         <ShowDetails mediaData={mediaData} seasonData={seasonData} />
       </MediaContainer>
@@ -62,6 +70,7 @@ export default function ShowItem({
         historyItemId={mediaLists?.["history"]?.id}
         nextEpisodeSeasonNumber={nextEpisodeInfo?.nextEpisodeSeasonNumber}
         nextEpisodeNumber={nextEpisodeInfo?.nextEpisodeNumber}
+        setHistorySidebarTarget={setHistorySidebarTarget}
       />
     </MediaItemContainer>
   );
