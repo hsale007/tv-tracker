@@ -27,12 +27,18 @@ export default function Dropdown({
       close();
     }
 
+    function handleKeyDown(e) {
+      if (e.key === "Escape") close();
+    }
+
     document.addEventListener("scroll", handleScroll, true);
     document.addEventListener("click", handleClick);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("scroll", handleScroll, true);
-      document.addEventListener("click", handleClick);
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 

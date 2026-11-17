@@ -78,46 +78,70 @@ export default function EpisodeCard({
         </Link>
         <MoreOptions
           options={[
-            !isWatched
-              ? {
-                  actionType: "add-episode",
-                  actionText: (
-                    <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                      <FaCheck size={16} /> Add Episode
-                    </span>
-                  ),
-                  confirmation: {
-                    title: "Mark episode as watched?",
-                    message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
-                    action: "add",
-                    onConfirm: (dateInfo, closeModal) =>
-                      addEpisode.mutate({
-                        tmdbId: mediaData.tmdbId,
-                        seasonNumber: episodeItem.seasonNumber,
-                        episodeNumber: episodeItem.episodeNumber,
-                        dateInfo,
-                      }),
+            ...(!isWatched
+              ? [
+                  {
+                    actionType: "add-episode",
+                    actionText: (
+                      <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                        <FaCheck size={16} /> Add Episode
+                      </span>
+                    ),
+                    confirmation: {
+                      title: "Mark episode as watched?",
+                      message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
+                      action: "add",
+                      onConfirm: (dateInfo) =>
+                        addEpisode.mutate({
+                          tmdbId: mediaData.tmdbId,
+                          seasonNumber: episodeItem.seasonNumber,
+                          episodeNumber: episodeItem.episodeNumber,
+                          dateInfo,
+                        }),
+                    },
                   },
-                }
-              : {
-                  actionType: "remove-episode",
-                  actionText: (
-                    <span className="flex items-center gap-3 hover:text-[#ef3340] font-content tracking-wide">
-                      <MdDeleteOutline size={20} /> Remove Episode
-                    </span>
-                  ),
-                  confirmation: {
-                    title: "Remove episode from history?",
-                    message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
-                    action: "remove",
-                    onConfirm: () =>
-                      removeEpisode.mutate({
-                        tmdbId: mediaData.tmdbId,
-                        seasonNumber: episodeItem.seasonNumber,
-                        episodeNumber: episodeItem.episodeNumber,
-                      }),
+                ]
+              : [
+                  {
+                    actionType: "rewatch-episode",
+                    actionText: (
+                      <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                        <FaCheck size={16} /> Rewatch Episode
+                      </span>
+                    ),
+                    confirmation: {
+                      title: "Mark episode as rewatched?",
+                      message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as rewatched?`,
+                      action: "add",
+                      onConfirm: (dateInfo) =>
+                        addEpisode.mutate({
+                          tmdbId: mediaData.tmdbId,
+                          seasonNumber: episodeItem.seasonNumber,
+                          episodeNumber: episodeItem.episodeNumber,
+                          dateInfo,
+                        }),
+                    },
                   },
-                },
+                  {
+                    actionType: "remove-episode",
+                    actionText: (
+                      <span className="flex items-center gap-3 hover:text-[#ef3340] font-content tracking-wide">
+                        <MdDeleteOutline size={20} /> Remove Episode
+                      </span>
+                    ),
+                    confirmation: {
+                      title: "Remove episode from history?",
+                      message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
+                      action: "remove",
+                      onConfirm: () =>
+                        removeEpisode.mutate({
+                          tmdbId: mediaData.tmdbId,
+                          seasonNumber: episodeItem.seasonNumber,
+                          episodeNumber: episodeItem.episodeNumber,
+                        }),
+                    },
+                  },
+                ]),
             {
               actionType: "episodes-through",
               actionText: (
