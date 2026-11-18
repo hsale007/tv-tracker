@@ -184,11 +184,18 @@ async function getHistoryItem(historyItemId) {
   return getFromApi(url);
 }
 
+async function getEpisodeWatches(episodeId) {
+  const url = `/api/history/episode-watches/${episodeId}`;
+  console.log(url);
+  return getFromApi(url);
+}
+
 export {
   getRecentlyWatched,
   getNextUp,
   getHistory,
   addMediaToHistory,
+  getEpisodeWatches,
   addSeasonToHistory,
   addEpisodeToHistory,
   getWatchedEpisodes,

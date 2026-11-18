@@ -37,6 +37,11 @@ router.get(
   authMiddleware,
   historyController.getEpisodeHistoryStatus,
 );
+router.get(
+  "/episode-watches/:episodeId",
+  authMiddleware,
+  historyController.getEpisodeWatches,
+);
 
 router.post(
   "/:type/:tmdbId",

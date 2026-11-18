@@ -5,6 +5,7 @@ import {
   getRecentlyWatched,
   getWatchedEpisodes,
   getHistoryItem,
+  getEpisodeWatches,
 } from "../api/userHistory";
 
 function useGetRecentlyWatched() {
@@ -55,9 +56,22 @@ function useGetHistoryItem(historyItemId) {
   return { data, isLoading, error, isError };
 }
 
+function useGetEpisodeWatches(episodeId) {
+  console.log(episodeId);
+  const { data, isLoading, error, isError } = useQuery({
+    queryKey: ["episode-watches", episodeId],
+    queryFn: () => getEpisodeWatches(episodeId),
+    staleTime: 1000 * 60 * 5,
+    enabled: episodeId !== null && episodeId !== undefined,
+    retry: (failureCount, error) => !error.status && failureCount < 3,
+  });
+  return { data, isLoading, error, isError };
+}
+
 export {
   useGetRecentlyWatched,
   useGetHistory,
   useGetWatchedEpisodes,
   useGetHistoryItem,
+  useGetEpisodeWatches,
 };

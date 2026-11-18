@@ -18,6 +18,7 @@ export default function EpisodeListRow({
   historyItemId,
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
+  setHistorySidebarTarget,
 }) {
   const headerRef = useRef(null);
   const startingEpisodeRef = useRef(null);
@@ -95,6 +96,7 @@ export default function EpisodeListRow({
               setIsUnblurred={setIsUnblurred}
               hideSpoilers={hideSpoilers}
               isWatched={watchedEpisodesSet?.has(e.tmdbId)}
+              setHistorySidebarTarget={setHistorySidebarTarget}
             />
           </div>
         ))}

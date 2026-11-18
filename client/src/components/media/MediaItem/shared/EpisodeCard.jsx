@@ -23,6 +23,8 @@ export default function EpisodeCard({
   setIsUnblurred,
   hideSpoilers,
   isWatched,
+  setHistorySidebarTarget,
+  historyItemId,
 }) {
   const addEpisode = useAddEpisodeToHistory();
   const addEpisodesThrough = useAddEpisodeThroughToHistory();
@@ -169,6 +171,13 @@ export default function EpisodeCard({
                   <FaHistory size={16} /> Watch History
                 </span>
               ),
+              handleClick: () =>
+                setHistorySidebarTarget({
+                  historyItemId,
+                  episodeId: episodeItem.tmdbId,
+                  tmdbId: mediaData.tmdbId,
+                  title: `${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber}`,
+                }),
             },
           ]}
         />
