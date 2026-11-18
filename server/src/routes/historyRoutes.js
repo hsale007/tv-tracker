@@ -15,13 +15,11 @@ router.get(
   authMiddleware,
   historyController.getHistoryItem,
 );
-
 router.get(
   "/watched-episodes/:historyItemId",
   authMiddleware,
   historyController.getAllWatchedEpisodes,
 );
-
 router.get(
   "/:type/:tmdbId/status",
   authMiddleware,

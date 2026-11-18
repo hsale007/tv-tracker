@@ -298,6 +298,9 @@ async function getEpisodeWatches(userId, episodeId) {
       stillPath: true,
       watchedAt: true,
     },
+    orderBy: {
+      watchedAt: "desc",
+    },
   });
 
   return {
@@ -611,7 +614,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
     const sameEpisodeWatchCount = await tx.episodeWatch.count({
       where: { episodeId: watchedEpisode.episodeId },
     });
-
+    const showProgress = historyItem.showProgress;
     if (sameEpisodeWatchCount === 1) {
       const needsNewNextUp =
         showProgress.caughtUp ||

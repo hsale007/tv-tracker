@@ -2,6 +2,10 @@ import {
   differenceInCalendarDays,
   differenceInCalendarWeeks,
   format,
+  parseISO,
+  isToday,
+  isValid,
+  isYesterday,
 } from "date-fns";
 
 const months = [
@@ -73,10 +77,25 @@ function getFinalDateForHistory(dateString) {
   return format(dateToCheck, "MMM d y");
 }
 
+function getFinalDateForHistorySidebar(dateString) {
+  const date = parseISO(dateString);
+  if (!isValid(date)) return "N/A";
+
+  if (isToday(date)) return `Today at ${format(date, "h:mm a")}`;
+  if (isYesterday(date)) return `Yesterday at ${format(date, "h:mm a")}`;
+
+  const daysAgo = differenceInCalendarDays(new Date(), date);
+
+  if (daysAgo < 7) return `${format(date, "EEEE 'at' h:mm a")}`;
+
+  return format(date, "MMM d, yyyy 'at' h:mm a");
+}
+
 export {
   convertDate,
   timeConverter,
   formatNumber,
   getLanguageName,
   getFinalDateForHistory,
+  getFinalDateForHistorySidebar,
 };

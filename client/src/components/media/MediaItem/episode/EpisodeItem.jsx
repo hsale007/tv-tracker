@@ -10,6 +10,7 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import MediaContainer from "../shared/MediaContainer";
 import MediaItemContainer from "../shared/MediaItemContainer";
 import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
+import { useState } from "react";
 
 export default function EpisodeItem({
   mediaData,
@@ -24,6 +25,7 @@ export default function EpisodeItem({
     historyItemId,
   );
   const { isUnblurred, toggleBlur } = useIsUnblurred();
+  const { historySidebarTarget, setHistorySidebarTarget } = useState(null);
 
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
@@ -67,6 +69,7 @@ export default function EpisodeItem({
             seasons: mediaData.seasons,
           }}
           hideOverview={hideOverview && !isWatched}
+          setHistorySidebarTarget={setHistorySidebarTarget}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
       </MediaContainer>
@@ -82,6 +85,7 @@ export default function EpisodeItem({
         hideSpoilers={hideSpoilers}
         isUnblurred={(episodeId) => isUnblurred(episodeId)}
         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+        episodeItem={episodeData}
       />
     </MediaItemContainer>
   );

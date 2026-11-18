@@ -47,7 +47,7 @@ export default function Sidebar({
           >
             <MdClose
               size={28}
-              className="fill-[#ef3340] hover:opacity-70 group-hover/button:fill-primary"
+              className="fill-offset hover:opacity-70 group-hover/button:fill-primary"
             />
           </button>
         </div>

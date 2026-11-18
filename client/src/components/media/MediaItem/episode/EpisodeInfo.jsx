@@ -12,6 +12,7 @@ export default function EpisodeInfo({
   mediaData,
   slug,
   hideOverview,
+  setHistorySidebarTarget,
 }) {
   const episodeId = episodeData.tmdbId;
   const director = episodeData.crew
@@ -61,6 +62,8 @@ export default function EpisodeInfo({
         tmdbId={mediaData.tmdbId}
         actionType={"episode"}
         trailer={mediaData.trailer}
+        episodeItem={episodeData}
+        setHistorySidebarTarget={() => console.log("hello")}
       />
     </MediaInfo>
   );

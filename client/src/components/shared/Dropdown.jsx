@@ -24,7 +24,6 @@ export default function Dropdown({
       const dropdown = dropdownRef.current;
       const header = headerRef.current;
       if (dropdown?.contains(e.target) || header?.contains(e.target)) return;
-      console.log("click is closing dropdown");
       close();
     }
 

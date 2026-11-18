@@ -12,6 +12,9 @@ import {
   useRemoveSeasonFromHistory,
 } from "../../../../../hooks/useToggleHistory";
 import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
+import MoreOptionsDropdown from "../../../../shared/MoreOptionsDropdown";
+import { FaHistory } from "react-icons/fa";
+import { MdDeleteOutline } from "react-icons/md";
 
 export default function MediaItemActions({
   title,
@@ -21,7 +24,14 @@ export default function MediaItemActions({
   trailer,
   releaseDate,
   seasonNumber,
+  episodeItem,
+  setHistorySidebarTarget,
 }) {
+  console.log(setHistorySidebarTarget);
+  const isMedia = actionType === "show" || actionType === "movie";
+  const isSeason = actionType === "season";
+  const isEpisode = actionType === "episode";
+
   const {
     handleListItemToggle,
     isPending: listItemToggleIsPending,
@@ -94,7 +104,7 @@ export default function MediaItemActions({
   }
 
   return (
-    <div className="bg-black/50 w-sm flex py-4 gap-6 px-6 rounded-3xl mt-auto">
+    <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
       {waitingForConfirmaiton && (
         <ConfirmDialogModal
           closeModal={() => setWaitingForConfirmation(false)}
@@ -104,6 +114,7 @@ export default function MediaItemActions({
           onConfirm={handleConfirm}
         />
       )}
+
       <MediaActionButton
         disabled={!isReleased}
         listItemToggleIsPending={listItemToggleIsPending}
@@ -127,41 +138,143 @@ export default function MediaItemActions({
           />
         )}
       </MediaActionButton>
-      <MediaActionButton
-        listItemToggleIsPending={listItemToggleIsPending}
-        toolTip={`Add ${title} to watchlist`}
-        onClickFunc={() =>
-          handleListItemToggle(
-            actionType === "movie" ? "movie" : "show",
-            tmdbId,
-            isWatchlist,
-            "watchlist",
-          )
-        }
-      >
-        <FaBookmark
-          size={28}
-          className={`${isWatchlist ? "fill-branding" : "fill-white"}`}
-        />
-      </MediaActionButton>
-      <MediaActionButton
-        listItemToggleIsPending={listItemToggleIsPending}
-        toolTip={`Add ${title} to favorites`}
-        onClickFunc={() =>
-          handleListItemToggle(
-            actionType === "movie" ? "movie" : "show",
-            tmdbId,
-            isFavorite,
-            "favorites",
-          )
-        }
-      >
-        <FaHeart
-          size={30}
-          className={`${isFavorite ? "fill-branding" : "fill-white"}`}
-        />
-      </MediaActionButton>
+      {isMedia && (
+        <MediaActionButton
+          listItemToggleIsPending={listItemToggleIsPending}
+          toolTip={`Add ${title} to watchlist`}
+          onClickFunc={() =>
+            handleListItemToggle(
+              actionType === "movie" ? "movie" : "show",
+              tmdbId,
+              isWatchlist,
+              "watchlist",
+            )
+          }
+        >
+          <FaBookmark
+            size={28}
+            className={`${isWatchlist ? "fill-branding" : "fill-white"}`}
+          />
+        </MediaActionButton>
+      )}
+      {isMedia && (
+        <MediaActionButton
+          listItemToggleIsPending={listItemToggleIsPending}
+          toolTip={`Add ${title} to favorites`}
+          onClickFunc={() =>
+            handleListItemToggle(
+              actionType === "movie" ? "movie" : "show",
+              tmdbId,
+              isFavorite,
+              "favorites",
+            )
+          }
+        >
+          <FaHeart
+            size={30}
+            className={`${isFavorite ? "fill-branding" : "fill-white"}`}
+          />
+        </MediaActionButton>
+      )}
+
       {trailer && <TrailerButton trailer={trailer} />}
+
+      <MoreOptionsDropdown
+        iconSize={40}
+        options={[
+          ...(!isWatched
+            ? [
+                {
+                  actionType: "add-episode",
+                  actionText: (
+                    <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                      <span className="flex w-5 shrink-0 justify-center">
+                        <FaCheck size={16} />
+                      </span>
+                      <span>Add Episode</span>
+                    </p>
+                  ),
+                  confirmation: {
+                    title: "Mark episode as watched?",
+                    message: `Are you sure you want to mark `,
+                    action: "add",
+                    onConfirm: (dateInfo) =>
+                      addEpisode.mutate({
+                        tmdbId: mediaData.tmdbId,
+                        seasonNumber: episodeItem.seasonNumber,
+                        episodeNumber: episodeItem.episodeNumber,
+                        dateInfo,
+                      }),
+                  },
+                },
+              ]
+            : [
+                {
+                  actionType: "rewatch-episode",
+                  actionText: (
+                    <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                      <span className="flex w-5 shrink-0 justify-center">
+                        <FaCheck size={16} />
+                      </span>
+                      <span>Rewatch Episode</span>
+                    </p>
+                  ),
+                  confirmation: {
+                    title: "Mark episode as rewatched?",
+                    message: `Are you sure you want to mark `,
+                    action: "add",
+                    onConfirm: (dateInfo) =>
+                      addEpisode.mutate({
+                        tmdbId: mediaData.tmdbId,
+                        seasonNumber: episodeItem.seasonNumber,
+                        episodeNumber: episodeItem.episodeNumber,
+                        dateInfo,
+                      }),
+                  },
+                },
+                {
+                  actionType: "remove-episode",
+                  actionText: (
+                    <p className="flex items-center gap-3 hover:text-[#ef3340] font-content tracking-wide">
+                      <span className="flex w-5 shrink-0 justify-center">
+                        <MdDeleteOutline size={20} />
+                      </span>
+                      <span> Remove Episode</span>
+                    </p>
+                  ),
+                  confirmation: {
+                    title: "Remove episode from history?",
+                    message: `All watches of "" will be remove. This action can't be undone.`,
+                    action: "remove",
+                    onConfirm: () =>
+                      removeEpisode.mutate({
+                        tmdbId: mediaData.tmdbId,
+                        seasonNumber: episodeItem.seasonNumber,
+                        episodeNumber: episodeItem.episodeNumber,
+                      }),
+                  },
+                },
+              ]),
+          {
+            actionType: "episode-history",
+            actionText: (
+              <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                <span className="flex w-5 shrink-0 justify-center">
+                  <FaHistory size={16} />
+                </span>
+                <span>Watch History</span>
+              </p>
+            ),
+            handleClick: () =>
+              setHistorySidebarTarget({
+                episodeId: episodeItem.tmdbId,
+                tmdbId: tmdbId,
+                type: "episode",
+                // title: `${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber}`,
+              }),
+          },
+        ]}
+      />
     </div>
   );
 }

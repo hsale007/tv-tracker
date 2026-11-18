@@ -20,7 +20,6 @@ export default function EpisodeListRow({
   nextEpisodeNumber,
   setHistorySidebarTarget,
 }) {
-  const headerRef = useRef(null);
   const startingEpisodeRef = useRef(null);
 
   const [currSeason, setCurrSeason] = useState(

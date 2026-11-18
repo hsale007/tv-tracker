@@ -1,4 +1,5 @@
 import {
+  QueryClient,
   useMutation,
   useMutationState,
   useQueryClient,
@@ -9,6 +10,7 @@ import {
   addMediaToHistory,
   addSeasonToHistory,
   removeEpisodeFromHistory,
+  removeEpisodeWatchEvent,
   removeMediaFromHistory,
   removeSeasonFromHistory,
 } from "../api/userHistory";
@@ -243,6 +245,38 @@ function useRemoveEpisodeFromHistory() {
   return { mutate, isPending, isError, error };
 }
 
+function useRemoveEpisodeWatchEvent() {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, error, isError } = useMutation({
+    mutationFn: removeEpisodeWatchEvent,
+    onSuccess: (data) => {
+      console.log(data);
+      const deletedItem = data.data?.item;
+      console.log(deletedItem);
+      if (!deletedItem) return;
+      queryClient.setQueryData(
+        ["episode-watches", deletedItem.episodeId],
+        (prevEpisodeWatches) => {
+          console.log(prevEpisodeWatches);
+          const watchEvents = prevEpisodeWatches?.data?.watchItems;
+          console.log(watchEvents);
+          if (!watchEvents) return prevEpisodeWatches;
+          return {
+            ...prevEpisodeWatches,
+            data: {
+              watchItems: watchEvents.filter(
+                (watch) => watch.id !== deletedItem.id,
+              ),
+            },
+          };
+        },
+      );
+    },
+    onError: (error) => console.error(error),
+  });
+  return { mutate, isPending, error, isError };
+}
+
 export {
   useAddMediaToHistory,
   useAddSeasonToHistory,
@@ -252,4 +286,5 @@ export {
   useRemoveSeasonFromHistory,
   useRemoveEpisodeFromHistory,
   useAddEpisodeThroughToHistory,
+  useRemoveEpisodeWatchEvent,
 };
