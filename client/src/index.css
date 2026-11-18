@@ -50,6 +50,16 @@
   --max-width-list-rows: 1800px;
 }
 
+body {
+  font-family: var(--font-content);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
 .dark {
   --background-image-vibrant-depth: radial-gradient(
     circle at center,

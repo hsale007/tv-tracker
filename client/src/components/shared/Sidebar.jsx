@@ -34,11 +34,11 @@ export default function Sidebar({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`${finalSide} ${position} absolute top-0 bottom-0 w-full max-w-md bg-[#2c2224] transform transition-transform shadow-xl duration-300 ease-out rounded-2xl`}
+        className={`${finalSide} ${position} absolute top-0 bottom-0 w-full max-w-md bg-[#2c2224] transform transition-transform shadow-2xl duration-300 ease-out rounded-2xl`}
       >
-        <div className="flex items-center justify-between border-b p-4">
-          <h2 className="text-lg font-semibold font-heading text-offset">
-            {title} History
+        <div className="flex items-center justify-between p-4 ">
+          <h2 className="text-xl font-semibold text-offset tracking-widest">
+            History
           </h2>
           <button
             className="cursor-pointer"

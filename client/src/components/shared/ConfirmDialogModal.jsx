@@ -9,20 +9,23 @@ export default function ConfirmDialogModal({
   onConfirm,
   action,
 }) {
+  console.log("in modal");
   const [step, setStep] = useState(
     title && message ? "confirm" : "date-options",
   );
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
+  console.log(step);
   return createPortal(
     <div
       onClick={(e) => {
+        e.stopPropagation();
         if (e.target === e.currentTarget) {
           // console.log("closing modal");
           closeModal();
         }
       }}
-      className="fixed inset-0 flex items-center justify-center backdrop-blur-xs z-999 p-4"
+      className="fixed inset-0 flex items-center justify-center backdrop-blur-xs z-9999 p-4"
     >
       <div
         role="dialog"

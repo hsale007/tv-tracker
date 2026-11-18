@@ -9,13 +9,21 @@ export default function HistorySidebar({
   historySidebarTarget,
   setHistorySidebarTarget,
 }) {
-  console.log(historySidebarTarget);
-  // const mediaHistory = useGetHistoryItem(historySidebarTarget?.historyItemId);
-  const episodeHistory = useGetEpisodeWatches(historySidebarTarget?.episodeId);
-  if (episodeHistory.isLoading) return null;
-  console.log(episodeHistory);
-  console.log(episodeHistory.data);
-  const watchEvents = episodeHistory.data?.data.watchItems;
+  const isMedia =
+    historySidebarTarget?.type === "show" ||
+    historySidebarTarget?.type === "movie";
+  const isEpisode = historySidebarTarget?.type === "episode";
+  const mediaHistory = useGetHistoryItem(
+    isMedia ? historySidebarTarget?.historyItemId : undefined,
+  );
+  const episodeHistory = useGetEpisodeWatches(
+    isEpisode ? historySidebarTarget?.episodeId : undefined,
+  );
+  if (mediaHistory.isLoading || episodeHistory.isLoading) return null;
+  const watchEvents = isEpisode
+    ? episodeHistory.data?.data?.watchItems
+    : mediaHistory?.data?.data?.watchItems;
+
   return (
     <Sidebar
       isOpen={historySidebarTarget !== null}
@@ -23,11 +31,20 @@ export default function HistorySidebar({
       side="right"
       title={historySidebarTarget?.title}
     >
-      {watchEvents.map((watch) => (
-        <div key={watch.id}>
-          <span>{watch.watchedAt}</span>
-        </div>
-      ))}
+      <div className="p-4 flex flex-col gap-2">
+        {watchEvents &&
+          watchEvents.map((watch) => (
+            <div key={watch.id} className="flex flex-col">
+              {(isEpisode || historySidebarTarget?.type === "show") && (
+                <p className="text-offset">
+                  {`S${watch.seasonNumber}`} &middot;{" "}
+                  {`E${watch.episodeNumber}`} - {`${watch.title}`}
+                </p>
+              )}
+              <span className="text-muted">{watch.watchedAt}</span>
+            </div>
+          ))}
+      </div>
     </Sidebar>
   );
 }

@@ -85,9 +85,12 @@ export default function EpisodeCard({
                   {
                     actionType: "add-episode",
                     actionText: (
-                      <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                        <FaCheck size={16} /> Add Episode
-                      </span>
+                      <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                        <span className="flex w-5 shrink-0 justify-center">
+                          <FaCheck size={16} />
+                        </span>
+                        <span>Add Episode</span>
+                      </p>
                     ),
                     confirmation: {
                       title: "Mark episode as watched?",
@@ -107,9 +110,12 @@ export default function EpisodeCard({
                   {
                     actionType: "rewatch-episode",
                     actionText: (
-                      <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                        <FaCheck size={16} /> Rewatch Episode
-                      </span>
+                      <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                        <span className="flex w-5 shrink-0 justify-center">
+                          <FaCheck size={16} />
+                        </span>
+                        <span>Rewatch Episode</span>
+                      </p>
                     ),
                     confirmation: {
                       title: "Mark episode as rewatched?",
@@ -127,9 +133,12 @@ export default function EpisodeCard({
                   {
                     actionType: "remove-episode",
                     actionText: (
-                      <span className="flex items-center gap-3 hover:text-[#ef3340] font-content tracking-wide">
-                        <MdDeleteOutline size={20} /> Remove Episode
-                      </span>
+                      <p className="flex items-center gap-3 hover:text-[#ef3340] font-content tracking-wide">
+                        <span className="flex w-5 shrink-0 justify-center">
+                          <MdDeleteOutline size={20} />
+                        </span>
+                        <span> Remove Episode</span>
+                      </p>
                     ),
                     confirmation: {
                       title: "Remove episode from history?",
@@ -147,9 +156,12 @@ export default function EpisodeCard({
             {
               actionType: "episodes-through",
               actionText: (
-                <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                  <FaCheck size={16} /> Watched until here
-                </span>
+                <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                  <span className="flex w-5 shrink-0 justify-center">
+                    <FaCheck size={16} />
+                  </span>
+                  <span>Watched until here</span>
+                </p>
               ),
               confirmation: {
                 title: "Mark all episodes until here as watched?",
@@ -167,15 +179,19 @@ export default function EpisodeCard({
             {
               actionType: "episode-history",
               actionText: (
-                <span className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                  <FaHistory size={16} /> Watch History
-                </span>
+                <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
+                  <span className="flex w-5 shrink-0 justify-center">
+                    <FaHistory size={16} />
+                  </span>
+                  <span>Watch History</span>
+                </p>
               ),
               handleClick: () =>
                 setHistorySidebarTarget({
                   historyItemId,
                   episodeId: episodeItem.tmdbId,
                   tmdbId: mediaData.tmdbId,
+                  type: "episode",
                   title: `${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber}`,
                 }),
             },

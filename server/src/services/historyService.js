@@ -291,6 +291,11 @@ async function getEpisodeWatches(userId, episodeId) {
     where: { episodeId, historyItem: { userId } },
     select: {
       id: true,
+      episodeId: true,
+      seasonNumber: true,
+      episodeNumber: true,
+      title: true,
+      stillPath: true,
       watchedAt: true,
     },
   });
