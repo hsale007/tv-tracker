@@ -251,7 +251,7 @@ function useRemoveEpisodeWatchEvent() {
     mutationFn: removeEpisodeWatchEvent,
     onSuccess: (data) => {
       console.log(data);
-      const deletedItem = data.data?.item;
+      const deletedItem = data.data?.episodeWatch;
       console.log(deletedItem);
       if (!deletedItem) return;
       queryClient.setQueryData(

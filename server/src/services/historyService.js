@@ -579,12 +579,12 @@ async function deleteMovieWatchItem(userId, watchItemId) {
 }
 
 async function deleteEpisodeWatchItem(userId, watchItemId) {
-  const watchedEpisode = await prisma.episodeWatch.findUnique({
+  const episodeWatch = await prisma.episodeWatch.findUnique({
     where: { id: watchItemId },
   });
-  if (!watchedEpisode)
+  if (!episodeWatch)
     throw new AppError("Watch item not found", 404, "WATCH_ITEM_NOT_FOUND");
-  const historyItemId = watchedEpisode.historyItemId;
+  const historyItemId = episodeWatch.historyItemId;
   const historyItem = await prisma.historyItem.findUnique({
     where: {
       id: historyItemId,
@@ -612,22 +612,22 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
     }
 
     const sameEpisodeWatchCount = await tx.episodeWatch.count({
-      where: { episodeId: watchedEpisode.episodeId },
+      where: { episodeId: episodeWatch.episodeId },
     });
     const showProgress = historyItem.showProgress;
     if (sameEpisodeWatchCount === 1) {
       const needsNewNextUp =
         showProgress.caughtUp ||
-        showProgress.nextEpisodeSeasonNumber > watchedEpisode.seasonNumber ||
-        (showProgress.nextEpisodeSeasonNumber === watchedEpisode.seasonNumber &&
-          showProgress.nextEpisodeNumber > watchedEpisode.episodeNumber);
+        showProgress.nextEpisodeSeasonNumber > episodeWatch.seasonNumber ||
+        (showProgress.nextEpisodeSeasonNumber === episodeWatch.seasonNumber &&
+          showProgress.nextEpisodeNumber > episodeWatch.episodeNumber);
       if (needsNewNextUp) {
         const nextEpisode = {
-          nextEpisodeId: watchedEpisode.episodeId,
-          nextEpisodeTitle: watchedEpisode.title,
-          nextEpisodeSeasonNumber: watchedEpisode.seasonNumber,
-          nextEpisodeNumber: watchedEpisode.episodeNumber,
-          nextEpisodeStillPath: watchedEpisode.stillPath,
+          nextEpisodeId: episodeWatch.episodeId,
+          nextEpisodeTitle: episodeWatch.title,
+          nextEpisodeSeasonNumber: episodeWatch.seasonNumber,
+          nextEpisodeNumber: episodeWatch.episodeNumber,
+          nextEpisodeStillPath: episodeWatch.stillPath,
           caughtUp: false,
         };
         const updatedShowProgress = await tx.showProgress.update({
@@ -643,7 +643,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
 
   return {
     message: "Successfully deleted watch item",
-    data: { item: watchedEpisode },
+    data: { episodeWatch },
   };
 }
 
