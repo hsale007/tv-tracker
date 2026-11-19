@@ -34,9 +34,69 @@ function getAddEpisodesThroughConfirm({ episodeItem, onConfirm }) {
   };
 }
 
+function getAddMovieConfirm({ title, onConfirm }) {
+  return {
+    title: "Mark movie as watched?",
+    message: `Are you sure you want to mark "${title}" as watched?`,
+    action: "add",
+    onConfirm,
+  };
+}
+
+function getRemoveMovieConfirm({ title, onConfirm }) {
+  return {
+    title: "Remove movie from history?",
+    message: `All watches of "${title}" will be remove. This action can't be undone.`,
+    action: "remove",
+    onConfirm,
+  };
+}
+
+function getAddShowConfirm({ title, onConfirm }) {
+  return {
+    title: "Mark show as watched?",
+    message: `Are you sure you want to mark all unwatched episodes of "${title}" as watched?`,
+    action: "add",
+    onConfirm,
+  };
+}
+
+function getRemoveShowConfirm({ title, onConfirm }) {
+  return {
+    title: "Remove show from history?",
+    message: `All episode watche of "${title}" will be removed. This action can't be undone.`,
+    action: "remove",
+    onConfirm,
+  };
+}
+
+function getAddSeasonConfirm({ title, seasonNumber, onConfirm }) {
+  return {
+    title: "Mark season as watched?",
+    message: `Are you sure you want to mark all unwatched episodes of "${title}" Season ${seasonNumber} as watched?`,
+    action: "add",
+    onConfirm,
+  };
+}
+
+function getRemoveSeasonConfirm({ title, seasonNumber, onConfirm }) {
+  return {
+    title: "Remove season from history?",
+    message: `All episodes watches of "${title}" Season ${seasonNumber} will be removed. This action can't be undone.`,
+    action: "remove",
+    onConfirm,
+  };
+}
+
 export {
   getAddEpisodeConfirm,
   getRewatchEpisodeConfirm,
   getRemoveEpisodeConfirm,
   getAddEpisodesThroughConfirm,
+  getAddMovieConfirm,
+  getRemoveMovieConfirm,
+  getAddShowConfirm,
+  getRemoveShowConfirm,
+  getAddSeasonConfirm,
+  getRemoveSeasonConfirm,
 };

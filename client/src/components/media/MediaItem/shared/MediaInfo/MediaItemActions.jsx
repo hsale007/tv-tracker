@@ -15,6 +15,14 @@ import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem
 import MoreOptionsDropdown from "../../../../shared/MoreOptionsDropdown";
 import { FaHistory } from "react-icons/fa";
 import { MdDeleteOutline } from "react-icons/md";
+import {
+  getAddMovieConfirm,
+  getAddSeasonConfirm,
+  getAddShowConfirm,
+  getRemoveMovieConfirm,
+  getRemoveSeasonConfirm,
+  getRemoveShowConfirm,
+} from "../../../../history/getConfirmDialogConfig";
 
 export default function MediaItemActions({
   title,
@@ -53,54 +61,53 @@ export default function MediaItemActions({
     isWatched && mediaLists["history"]?.status === "completed";
   const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
 
-  const confirmDialogOptions = {
-    movie: !isWatched
-      ? {
-          title: "Mark movie as watched?",
-          message: `Are you sure you want to mark "${title}" as watched?`,
-        }
-      : {
-          title: "Remove movie from history?",
-          message: `All watches of "${title}" will be remove. This action can't be undone.`,
-        },
-    show: !isWatched
-      ? {
-          title: "Mark show as watched?",
-          message: `Are you sure you want to mark all unwatched episodes of "${title}" as watched?`,
-        }
-      : {
-          title: "Remove show from history?",
-          message: `All episode watche of "${title}" will be removed. This action can't be undone.`,
-        },
-    season: !isWatched
-      ? {
-          title: "Mark season as watched?",
-          message: `Are you sure you want to mark all unwatched episodes of "${title}" Season ${seasonNumber} as watched?`,
-        }
-      : {
-          title: "Remove season from history?",
-          message: `All episodes watches of "${title}" Season ${seasonNumber} will be removed. This action can't be undone.`,
-        },
-  };
-  const dialogOption = confirmDialogOptions[actionType];
-
-  let handleConfirm;
+  let confirmation, handleConfirm;
 
   switch (actionType) {
     case "movie":
-    case "show":
-      if (!isWatched)
+      if (!isWatched) {
         handleConfirm = (dateInfo) =>
           addMedia.mutate({ type: actionType, tmdbId, dateInfo });
-      else
+        confirmation = getAddMovieConfirm({ title, onConfirm: handleConfirm });
+      } else {
         handleConfirm = () => removeMedia.mutate({ type: actionType, tmdbId });
+        confirmation = getRemoveMovieConfirm({
+          title,
+          onConfirm: handleConfirm,
+        });
+      }
+      break;
+    case "show":
+      if (!isWatched) {
+        handleConfirm = (dateInfo) =>
+          addMedia.mutate({ type: actionType, tmdbId, dateInfo });
+        confirmation = getAddShowConfirm({ title, onConfirm: handleConfirm });
+      } else {
+        handleConfirm = () => removeMedia.mutate({ type: actionType, tmdbId });
+        confirmation = getRemoveShowConfirm({
+          title,
+          onConfirm: handleConfirm,
+        });
+      }
       break;
     case "season":
-      if (!isWatched)
+      if (!isWatched) {
         handleConfirm = (dateInfo) => {
           addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
         };
-      else handleConfirm = () => removeSeason.mutate({ tmdbId, seasonNumber });
+        confirmation = getAddSeasonConfirm({
+          title,
+          seasonNumber,
+          onConfirm: handleConfirm,
+        });
+      } else {
+        handleConfirm = () => removeSeason.mutate({ tmdbId, seasonNumber });
+        confirmation = getRemoveSeasonConfirm({
+          title,
+          seasonNumber,
+          onConfirm: handleConfirm,
+        });
+      }
   }
 
   return (
@@ -108,10 +115,10 @@ export default function MediaItemActions({
       {waitingForConfirmaiton && (
         <ConfirmDialogModal
           closeModal={() => setWaitingForConfirmation(false)}
-          title={dialogOption.title}
-          message={dialogOption.message}
-          action={isWatched ? "remove" : "add"}
-          onConfirm={handleConfirm}
+          title={confirmation.title}
+          message={confirmation.message}
+          action={confirmation.action}
+          onConfirm={confirmation.onConfirm}
         />
       )}
 
