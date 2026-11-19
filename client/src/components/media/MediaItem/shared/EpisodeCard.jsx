@@ -143,7 +143,7 @@ export default function EpisodeCard({
             </div>
           </div>
         </Link>
-        <div className=" w-full max-w-[40px]">
+        <div className=" max-w-max">
           {waitingForConfirmation && (
             <ConfirmDialogModal
               title={dialogOption.title}
@@ -166,7 +166,7 @@ export default function EpisodeCard({
             onClickFunc={() => setWaitingForConfirmation(true)}
           >
             <FaCheck
-              size={22}
+              size={20}
               className={`${isWatched ? "fill-branding" : "fill-white"}`}
             />
           </MediaActionButton>

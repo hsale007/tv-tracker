@@ -6,7 +6,14 @@ import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 
-export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
+export default function ShowInfo({
+  mediaData,
+  mediaLists,
+  seasonData,
+  slug,
+  setHistorySidebarTarget,
+  historyItemId,
+}) {
   const totalRuntime = getTotalLength(
     seasonData ? [seasonData] : mediaData.seasons,
   );
@@ -45,6 +52,8 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
         actionType={seasonData ? "season" : "show"}
         tmdbId={mediaData.tmdbId}
         seasonNumber={seasonData?.seasonNumber}
+        setHistorySidebarTarget={setHistorySidebarTarget}
+        historyItemId={historyItemId}
       />
     </MediaInfo>
   );

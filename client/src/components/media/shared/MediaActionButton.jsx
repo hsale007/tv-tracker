@@ -18,7 +18,7 @@ export default function MediaActionButton({
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         aria-disabled={disabled || mutatePending}
-        className={`hover:bg-white/20 p-2 rounded-full ${mutatePending || disabled ? "cursor-not-allowed" : "cursor-pointer"} w-full flex-1 flex justify-center items-center`}
+        className={`hover:bg-white/20 p-3 rounded-full ${mutatePending || disabled ? "cursor-not-allowed" : "cursor-pointer"} w-full flex-1 flex justify-center items-center`}
         onClick={() => {
           if (!disabled && !mutatePending) onClickFunc();
         }}

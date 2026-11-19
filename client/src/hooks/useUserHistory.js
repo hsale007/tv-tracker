@@ -46,6 +46,7 @@ function useGetWatchedEpisodes(type, tmdbId, historyItemId) {
 }
 
 function useGetHistoryItem(historyItemId) {
+  console.log(historyItemId);
   const { data, isLoading, error, isError } = useQuery({
     queryKey: ["history-item", historyItemId],
     queryFn: () => getHistoryItem(historyItemId),

@@ -61,6 +61,15 @@ function getAddShowConfirm({ title, onConfirm }) {
   };
 }
 
+function getRewatchShowConfirm({ title, onConfirm }) {
+  return {
+    title: "Mark show as rewatched?",
+    message: `Are you sure you want to mark all episodes of "${title}" as watched again?`,
+    action: "add",
+    onConfirm,
+  };
+}
+
 function getRemoveShowConfirm({ title, onConfirm }) {
   return {
     title: "Remove show from history?",
@@ -99,4 +108,5 @@ export {
   getRemoveShowConfirm,
   getAddSeasonConfirm,
   getRemoveSeasonConfirm,
+  getRewatchShowConfirm,
 };

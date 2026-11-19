@@ -14,6 +14,7 @@ export default function HistorySidebar({
   setHistorySidebarTarget,
 }) {
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
+  console.log(historySidebarTarget);
   const isMedia =
     historySidebarTarget?.type === "show" ||
     historySidebarTarget?.type === "movie";
@@ -29,9 +30,9 @@ export default function HistorySidebar({
 
   const watchEvents = isEpisode
     ? episodeHistory.data?.data?.watchItems
-    : mediaHistory?.data?.data?.watchItems;
-
-  console.log(episodeHistory);
+    : mediaHistory?.data?.data?.historyItem?.watchItems;
+  console.log(mediaHistory);
+  console.log(watchEvents);
 
   return (
     <>
@@ -41,51 +42,51 @@ export default function HistorySidebar({
         side="right"
         title={historySidebarTarget?.title}
       >
-        <div className="p-4 flex flex-col gap-2">
-          {watchEvents &&
-            watchEvents.map((watch) => (
-              <div key={watch.id} className="flex items-center justify-between">
-                {(isEpisode || historySidebarTarget?.type === "show") && (
-                  <>
-                    <div className="flex flex-col">
-                      <p className="text-offset">
-                        {`S${watch.seasonNumber}`} &middot;{" "}
-                        {`E${watch.episodeNumber}`} - {`${watch.title}`}
-                      </p>
-                      <p className="text-muted">
-                        {getFinalDateForHistorySidebar(watch.watchedAt)}
-                      </p>
-                    </div>
-                    <button
-                      className="cursor-pointer hover:opacity-80"
-                      onClick={() =>
-                        setPendingConfirmation({
-                          title: "Remove episode watch event?",
-                          message:
-                            "Are you sure you want to remove this watch event? This action can't be undone.",
-                          action: "remove",
-                          onConfirm: () => {
-                            console.log(watch.id);
-                            console.log(watchEvents);
-                            removeEpisodeWatch.mutate({
-                              watchItemId: watch.id,
-                            });
-                          },
-                        })
-                      }
-                    >
-                      <MdOutlineDelete
-                        size={28}
-                        className="fill-[#ef3340]/80 "
-                      ></MdOutlineDelete>
-                    </button>
-                  </>
-                )}
-              </div>
-            ))}
-        </div>
+        {watchEvents &&
+          watchEvents.map((watch) => (
+            <div
+              key={watch.id}
+              className="flex items-center justify-between border-b border-muted"
+            >
+              {(isEpisode || historySidebarTarget?.type === "show") && (
+                <>
+                  <div className="flex flex-col py-2">
+                    <p className="text-offset">
+                      {`S${watch.seasonNumber}`} &middot;{" "}
+                      {`E${watch.episodeNumber}`} - {`${watch.title}`}
+                    </p>
+                    <p className="text-muted">
+                      {getFinalDateForHistorySidebar(watch.watchedAt)}
+                    </p>
+                  </div>
+                  <button
+                    className="cursor-pointer hover:opacity-80"
+                    onClick={() =>
+                      setPendingConfirmation({
+                        title: "Remove episode watch event?",
+                        message:
+                          "Are you sure you want to remove this watch event? This action can't be undone.",
+                        action: "remove",
+                        onConfirm: () => {
+                          console.log(watch.id);
+                          console.log(watchEvents);
+                          removeEpisodeWatch.mutate({
+                            watchItemId: watch.id,
+                          });
+                        },
+                      })
+                    }
+                  >
+                    <MdOutlineDelete
+                      size={28}
+                      className="fill-[#ef3340]/80 "
+                    ></MdOutlineDelete>
+                  </button>
+                </>
+              )}
+            </div>
+          ))}
       </Sidebar>
-      $
       {pendingConfirmation && (
         <ConfirmDialogModal
           closeModal={() => setPendingConfirmation(null)}

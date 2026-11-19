@@ -7,7 +7,7 @@ export default function TrailerButton({ trailer }) {
   return (
     <>
       <button
-        className="hover:bg-white/20 rounded-xl text-content cursor-pointer flex-1 flex justify-center items-center"
+        className="hover:bg-white/20 p-3 rounded-full text-content cursor-pointer flex-1 flex justify-center items-center"
         onClick={() => setIsOpen(true)}
         title={`Play ${trailer.type || "Trailer"}`}
       >

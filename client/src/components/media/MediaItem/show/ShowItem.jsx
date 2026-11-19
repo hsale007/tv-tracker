@@ -55,10 +55,10 @@ export default function ShowItem({
           seasonData={seasonData}
           slug={slug}
           setHistorySidebarTarget={setHistorySidebarTarget}
+          historyItemId={mediaLists?.["history"]?.id}
         />
         <ShowDetails mediaData={mediaData} seasonData={seasonData} />
       </MediaContainer>
-
       <CastList cast={mediaData.cast} slug={slug} />
       <EpisodeListRow
         mediaData={mediaData}
