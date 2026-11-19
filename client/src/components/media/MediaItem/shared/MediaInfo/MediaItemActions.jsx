@@ -21,7 +21,10 @@ import {
   getRemoveSeasonConfirm,
   getRemoveShowConfirm,
 } from "../../../../history/getConfirmDialogConfig";
-import { getShowMoreOptions } from "../../../../history/getMoreOptionsConfig";
+import {
+  getMovieMoreOptions,
+  getShowMoreOptions,
+} from "../../../../history/getMoreOptionsConfig";
 
 export default function MediaItemActions({
   title,
@@ -64,35 +67,43 @@ export default function MediaItemActions({
 
   switch (actionType) {
     case "movie":
-      if (!isWatched) {
-        onAdd = (dateInfo) =>
-          addMedia.mutate({ type: actionType, tmdbId, dateInfo });
+      onAdd = (dateInfo) =>
+        addMedia.mutate({ type: actionType, tmdbId, dateInfo });
+      onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
+      onGetHistory = () =>
+        setHistorySidebarTarget({ tmdbId, type: actionType, historyItemId });
+
+      if (!isWatched)
         confirmation = getAddMovieConfirm({ title, onConfirm: onAdd });
-      } else {
-        onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
+      else
         confirmation = getRemoveMovieConfirm({
           title,
           onConfirm: onRemove,
         });
-      }
-      onGetHistory = () =>
-        setHistorySidebarTarget({ tmdbId, type: actionType, historyItemId });
+
+      options = getMovieMoreOptions({
+        isWatched,
+        onAdd,
+        onRemove,
+        onGetHistory,
+        title,
+      });
       break;
     case "show":
-      if (!isWatched) {
-        onAdd = (dateInfo) =>
-          addMedia.mutate({ type: actionType, tmdbId, dateInfo });
+      onAdd = (dateInfo) =>
+        addMedia.mutate({ type: actionType, tmdbId, dateInfo });
+      onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
+      onGetHistory = () => {
+        setHistorySidebarTarget({ tmdbId, type: actionType, historyItemId });
+      };
+      if (!isWatched)
         confirmation = getAddShowConfirm({ title, onConfirm: onAdd });
-      } else {
-        onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
+      else
         confirmation = getRemoveShowConfirm({
           title,
           onConfirm: onRemove,
         });
-      }
-      onGetHistory = () => {
-        setHistorySidebarTarget({ tmdbId, type: actionType, historyItemId });
-      };
+
       options = getShowMoreOptions({
         isWatched,
         isCompleted,

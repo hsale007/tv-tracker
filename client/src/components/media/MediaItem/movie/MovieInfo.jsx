@@ -5,7 +5,12 @@ import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
 
-export default function MovieInfo({ mediaData, mediaLists }) {
+export default function MovieInfo({
+  mediaData,
+  mediaLists,
+  historyItemId,
+  setHistorySidebarTarget,
+}) {
   const director = mediaData.cast
     ?.filter((cast) => cast.job && cast.job.toLowerCase() === "director")
     ?.map((d) => d.name)
@@ -32,6 +37,8 @@ export default function MovieInfo({ mediaData, mediaLists }) {
         tmdbId={mediaData.tmdbId}
         actionType={"movie"}
         trailer={mediaData.trailer}
+        setHistorySidebarTarget={setHistorySidebarTarget}
+        historyItemId={historyItemId}
       />
     </MediaInfo>
   );

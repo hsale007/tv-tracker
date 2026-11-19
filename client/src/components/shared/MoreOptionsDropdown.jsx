@@ -12,6 +12,7 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
     default: "hover:text-branding",
     danger: "hover:text-[#ef3340]",
   };
+
   return (
     <>
       <button
@@ -43,13 +44,13 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
                 <button
                   className="flex flex-start cursor-pointer whitespace-nowrap"
                   onClick={() => {
-                    if (option.requiresConfirmation)
+                    if (option.requiresConfirmation) {
                       setPendingConfirmation(
                         option.getConfirmConfig({
                           onConfirm: option.handleClick,
                         }),
                       );
-                    else {
+                    } else {
                       option.handleClick();
                       setIsOpen(false);
                     }

@@ -48,42 +48,42 @@ export default function HistorySidebar({
               key={watch.id}
               className="flex items-center justify-between border-b border-muted"
             >
-              {(isEpisode || historySidebarTarget?.type === "show") && (
-                <>
-                  <div className="flex flex-col py-2">
+              <>
+                <div className="flex flex-col py-2">
+                  {historySidebarTarget.type !== "movie" && (
                     <p className="text-offset">
                       {`S${watch.seasonNumber}`} &middot;{" "}
                       {`E${watch.episodeNumber}`} - {`${watch.title}`}
                     </p>
-                    <p className="text-muted">
-                      {getFinalDateForHistorySidebar(watch.watchedAt)}
-                    </p>
-                  </div>
-                  <button
-                    className="cursor-pointer hover:opacity-80"
-                    onClick={() =>
-                      setPendingConfirmation({
-                        title: "Remove episode watch event?",
-                        message:
-                          "Are you sure you want to remove this watch event? This action can't be undone.",
-                        action: "remove",
-                        onConfirm: () => {
-                          console.log(watch.id);
-                          console.log(watchEvents);
-                          removeEpisodeWatch.mutate({
-                            watchItemId: watch.id,
-                          });
-                        },
-                      })
-                    }
+                  )}
+                  <p
+                    className={`${historySidebarTarget.type === "movie" ? "text-offset" : "text-muted"}`}
                   >
-                    <MdOutlineDelete
-                      size={28}
-                      className="fill-[#ef3340]/80 "
-                    ></MdOutlineDelete>
-                  </button>
-                </>
-              )}
+                    {getFinalDateForHistorySidebar(watch.watchedAt)}
+                  </p>
+                </div>
+                <button
+                  className="cursor-pointer hover:opacity-80"
+                  onClick={() =>
+                    setPendingConfirmation({
+                      title: "Remove episode watch event?",
+                      message:
+                        "Are you sure you want to remove this watch event? This action can't be undone.",
+                      action: "remove",
+                      onConfirm: () => {
+                        removeEpisodeWatch.mutate({
+                          watchItemId: watch.id,
+                        });
+                      },
+                    })
+                  }
+                >
+                  <MdOutlineDelete
+                    size={28}
+                    className="fill-[#ef3340]/80 "
+                  ></MdOutlineDelete>
+                </button>
+              </>
             </div>
           ))}
       </Sidebar>

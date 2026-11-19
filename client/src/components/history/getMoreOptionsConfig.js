@@ -3,10 +3,13 @@ import { MdDeleteOutline } from "react-icons/md";
 import {
   getAddEpisodeConfirm,
   getAddEpisodesThroughConfirm,
+  getAddMovieConfirm,
   getAddShowConfirm,
   getRemoveEpisodeConfirm,
+  getRemoveMovieConfirm,
   getRemoveShowConfirm,
   getRewatchEpisodeConfirm,
+  getRewatchMovieConfirm,
   getRewatchShowConfirm,
 } from "./getConfirmDialogConfig";
 
@@ -135,4 +138,66 @@ function getShowMoreOptions({
   ];
 }
 
-export { getEpisodeMoreOptions, getShowMoreOptions };
+function getMovieMoreOptions({
+  isWatched,
+  onAdd,
+  onRemove,
+  onGetHistory,
+  title,
+}) {
+  return [
+    ...(!isWatched
+      ? [
+          {
+            actionType: "add-movie",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Add Movie",
+            handleClick: onAdd,
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) => {
+              console.log("add movie");
+              return getAddMovieConfirm({ onConfirm, title });
+            },
+          },
+        ]
+      : [
+          {
+            actionType: "rewatch-movie",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Rewatch Movie",
+            handleClick: onAdd,
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) => {
+              console.log("rewatch movie");
+              return getRewatchMovieConfirm({ onConfirm, title });
+            },
+          },
+        ]),
+    ...(isWatched
+      ? [
+          {
+            actionType: "remove-movie",
+            icon: { type: MdDeleteOutline, size: 20 },
+            actionText: "Remove Movie",
+            handleClick: onRemove,
+            variant: "danger",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getRemoveMovieConfirm({ onConfirm, title }),
+          },
+          {
+            actionType: "movie-history",
+            icon: { type: FaHistory, size: 16 },
+            handleClick: onGetHistory,
+            variant: "default",
+            requiresConfirmation: false,
+            actionText: "Watch History",
+          },
+        ]
+      : []),
+  ];
+}
+
+export { getEpisodeMoreOptions, getShowMoreOptions, getMovieMoreOptions };

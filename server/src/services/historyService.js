@@ -774,6 +774,7 @@ async function getHistoryItem(userId, historyItemId) {
     watchItems = await prisma.watchItem.findMany({
       where: { historyItemId },
       select: { id: true, watchedAt: true },
+      orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
     });
   else if (mediaType === "show")
     watchItems = await prisma.episodeWatch.findMany({
@@ -787,6 +788,7 @@ async function getHistoryItem(userId, historyItemId) {
         stillPath: true,
         watchedAt: true,
       },
+      orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
     });
 
   return {
@@ -819,7 +821,6 @@ async function getAllWatchedEpisodes(userId, historyItemId) {
     distinct: ["episodeId"],
     select: { episodeId: true },
   });
-  console.log(watchedEpisodes);
 
   return {
     message: "Successfully retrieved history item",

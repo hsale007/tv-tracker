@@ -43,6 +43,15 @@ function getAddMovieConfirm({ title, onConfirm }) {
   };
 }
 
+function getRewatchMovieConfirm({ title, onConfirm }) {
+  return {
+    title: "Mark movie as rewatched?",
+    message: `Are you sure you want to mark "${title}" as watched again?`,
+    action: "add",
+    onConfirm,
+  };
+}
+
 function getRemoveMovieConfirm({ title, onConfirm }) {
   return {
     title: "Remove movie from history?",
@@ -109,4 +118,5 @@ export {
   getAddSeasonConfirm,
   getRemoveSeasonConfirm,
   getRewatchShowConfirm,
+  getRewatchMovieConfirm,
 };
