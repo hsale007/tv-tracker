@@ -4,7 +4,6 @@ import { convertDate, timeConverter } from "../../../../utils/converters";
 import ConfirmDialogModal from "../../../shared/ConfirmDialogModal";
 import MediaActionButton from "../../shared/MediaActionButton";
 import { FaCheck } from "react-icons/fa";
-import { MdDeleteOutline } from "react-icons/md";
 import {
   useAddEpisodeThroughToHistory,
   useAddEpisodeToHistory,
@@ -14,7 +13,7 @@ import {
 import { useState } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MoreOptionsDropdown from "../../../shared/MoreOptionsDropdown";
-import { FaHistory } from "react-icons/fa";
+import { getEpisodeMoreOptions } from "../../../history/getMoreOptionsConfig";
 
 export default function EpisodeCard({
   mediaData,
@@ -59,6 +58,42 @@ export default function EpisodeCard({
 
   const dialogOption = confirmDialogOptions["episode"];
 
+  function handleAddEpisode(dateInfo) {
+    addEpisode.mutate({
+      tmdbId: mediaData.tmdbId,
+      seasonNumber: episodeItem.seasonNumber,
+      episodeNumber: episodeItem.episodeNumber,
+      dateInfo,
+    });
+  }
+
+  function handleRemoveEpisode() {
+    removeEpisode.mutate({
+      tmdbId: mediaData.tmdbId,
+      seasonNumber: episodeItem.seasonNumber,
+      episodeNumber: episodeItem.episodeNumber,
+    });
+  }
+
+  function handleAddEpisodesThrough(dateInfo) {
+    addEpisodesThrough.mutate({
+      tmdbId: mediaData.tmdbId,
+      seasonNumber: episodeItem.seasonNumber,
+      episodeNumber: episodeItem.episodeNumber,
+      dateInfo,
+    });
+  }
+
+  function handleGetHistory() {
+    setHistorySidebarTarget({
+      historyItemId,
+      episodeId: episodeItem.tmdbId,
+      tmdbId: mediaData.tmdbId,
+      type: "episode",
+      title: `${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber}`,
+    });
+  }
+
   return (
     <div className="flex flex-col gap-2 min-w-0 snap-start">
       <div className="relative overflow-hidden">
@@ -80,123 +115,15 @@ export default function EpisodeCard({
         </Link>
         <div className="absolute top-1 right-2">
           <MoreOptionsDropdown
-            options={[
-              ...(!isWatched
-                ? [
-                    {
-                      actionType: "add-episode",
-                      actionText: (
-                        <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                          <span className="flex w-5 shrink-0 justify-center">
-                            <FaCheck size={16} />
-                          </span>
-                          <span>Add Episode</span>
-                        </p>
-                      ),
-                      confirmation: {
-                        title: "Mark episode as watched?",
-                        message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
-                        action: "add",
-                        onConfirm: (dateInfo) =>
-                          addEpisode.mutate({
-                            tmdbId: mediaData.tmdbId,
-                            seasonNumber: episodeItem.seasonNumber,
-                            episodeNumber: episodeItem.episodeNumber,
-                            dateInfo,
-                          }),
-                      },
-                    },
-                  ]
-                : [
-                    {
-                      actionType: "rewatch-episode",
-                      actionText: (
-                        <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                          <span className="flex w-5 shrink-0 justify-center">
-                            <FaCheck size={16} />
-                          </span>
-                          <span>Rewatch Episode</span>
-                        </p>
-                      ),
-                      confirmation: {
-                        title: "Mark episode as rewatched?",
-                        message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as rewatched?`,
-                        action: "add",
-                        onConfirm: (dateInfo) =>
-                          addEpisode.mutate({
-                            tmdbId: mediaData.tmdbId,
-                            seasonNumber: episodeItem.seasonNumber,
-                            episodeNumber: episodeItem.episodeNumber,
-                            dateInfo,
-                          }),
-                      },
-                    },
-                    {
-                      actionType: "remove-episode",
-                      actionText: (
-                        <p className="flex items-center gap-3 hover:text-[#ef3340] font-content tracking-wide">
-                          <span className="flex w-5 shrink-0 justify-center">
-                            <MdDeleteOutline size={20} />
-                          </span>
-                          <span> Remove Episode</span>
-                        </p>
-                      ),
-                      confirmation: {
-                        title: "Remove episode from history?",
-                        message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
-                        action: "remove",
-                        onConfirm: () =>
-                          removeEpisode.mutate({
-                            tmdbId: mediaData.tmdbId,
-                            seasonNumber: episodeItem.seasonNumber,
-                            episodeNumber: episodeItem.episodeNumber,
-                          }),
-                      },
-                    },
-                  ]),
-              {
-                actionType: "episodes-through",
-                actionText: (
-                  <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                    <span className="flex w-5 shrink-0 justify-center">
-                      <FaCheck size={16} />
-                    </span>
-                    <span>Watched until here</span>
-                  </p>
-                ),
-                confirmation: {
-                  title: "Mark all episodes until here as watched?",
-                  message: `Are you sure you want to mark all episodes until ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
-                  action: "add",
-                  onConfirm: (dateInfo) =>
-                    addEpisodesThrough.mutate({
-                      tmdbId: mediaData.tmdbId,
-                      seasonNumber: episodeItem.seasonNumber,
-                      episodeNumber: episodeItem.episodeNumber,
-                      dateInfo,
-                    }),
-                },
-              },
-              {
-                actionType: "episode-history",
-                actionText: (
-                  <p className="flex items-center gap-3 hover:text-branding font-content tracking-wide">
-                    <span className="flex w-5 shrink-0 justify-center">
-                      <FaHistory size={16} />
-                    </span>
-                    <span>Watch History</span>
-                  </p>
-                ),
-                handleClick: () =>
-                  setHistorySidebarTarget({
-                    historyItemId,
-                    episodeId: episodeItem.tmdbId,
-                    tmdbId: mediaData.tmdbId,
-                    type: "episode",
-                    title: `${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber}`,
-                  }),
-              },
-            ]}
+            options={getEpisodeMoreOptions({
+              isWatched,
+              onAdd: handleAddEpisode,
+              onRemove: handleRemoveEpisode,
+              onAddThrough: handleAddEpisodesThrough,
+              onGetHistory: handleGetHistory,
+              mediaData,
+              episodeItem,
+            })}
           />
         </div>
       </div>

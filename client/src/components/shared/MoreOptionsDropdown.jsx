@@ -4,12 +4,14 @@ import Dropdown from "./Dropdown";
 import ConfirmDialogModal from "./ConfirmDialogModal";
 
 export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
-  console.log("in here");
-  22;
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const optionsId = useId();
   const headerRef = useRef(null);
+  const variantClasses = {
+    default: "hover:text-branding",
+    danger: "hover:text-[#ef3340]",
+  };
   return (
     <>
       <button
@@ -34,23 +36,39 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
         close={() => setIsOpen(false)}
       >
         {options &&
-          options.map((option) => (
-            <div key={option.actionType}>
-              <button
-                className="flex flex-start cursor-pointer whitespace-nowrap"
-                onClick={() => {
-                  if (option.confirmation)
-                    setPendingConfirmation(option.confirmation);
-                  else {
-                    option.handleClick();
-                    setIsOpen(false);
-                  }
-                }}
-              >
-                {option.actionText}
-              </button>
-            </div>
-          ))}
+          options.map((option) => {
+            const Icon = option?.icon?.type;
+            return (
+              <div key={option.actionType}>
+                <button
+                  className="flex flex-start cursor-pointer whitespace-nowrap"
+                  onClick={() => {
+                    if (option.requiresConfirmation)
+                      setPendingConfirmation(
+                        option.getConfirmConfig({
+                          onConfirm: option.handleClick,
+                        }),
+                      );
+                    else {
+                      option.handleClick();
+                      setIsOpen(false);
+                    }
+                  }}
+                >
+                  <p
+                    className={`flex items-center gap-3 tracking-wide ${variantClasses[option.variant]}`}
+                  >
+                    {Icon && (
+                      <span className="flex w-5 shrink-0 justify-center">
+                        <Icon size={option.icon?.size} />
+                      </span>
+                    )}
+                    <span>{option.actionText}</span>
+                  </p>
+                </button>
+              </div>
+            );
+          })}
       </Dropdown>
       {pendingConfirmation && (
         <ConfirmDialogModal
