@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 export default function Dropdown({
@@ -9,10 +9,16 @@ export default function Dropdown({
   align,
   children,
 }) {
+  const [dropdownPosition, setDropdownPosition] = useState(null);
   const dropdownRef = useRef(null);
-  const rect = headerRef?.current?.getBoundingClientRect();
+
   useEffect(() => {
-    if (isOpen) return;
+    if (!isOpen) return;
+    updatePosition();
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     function handleScroll(e) {
       const dropdown = dropdownRef.current;
@@ -42,22 +48,30 @@ export default function Dropdown({
     };
   }, []);
 
-  const positionStyle =
-    align === "end"
-      ? { left: rect?.right + window.scrollX, transform: "translateX(-100%)" }
-      : { left: rect?.left + window.scrollX - 20 };
-
+  function updatePosition() {
+    const rect = headerRef?.current?.getBoundingClientRect();
+    if (!rect) return;
+    const positionStyle =
+      align === "end"
+        ? {
+            left: rect?.right + window.scrollX,
+            transform: "translateX(-100%)",
+          }
+        : { left: rect?.left + window.scrollX - 20 };
+    setDropdownPosition({
+      top: rect?.bottom + window.scrollY + 5,
+      ...positionStyle,
+    });
+    console.log(dropdownPosition);
+  }
   return (
     <>
       {isOpen &&
-        rect &&
+        dropdownPosition &&
         createPortal(
           <div
             ref={dropdownRef}
-            style={{
-              top: rect?.bottom + window.scrollY + 5,
-              ...positionStyle,
-            }}
+            style={dropdownPosition}
             className={`z-99 absolute flex flex-col gap-4 bg-[#21181d] px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar ${otherClassNames}`}
           >
             {children}

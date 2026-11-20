@@ -2,10 +2,13 @@ import { useId, useRef, useState } from "react";
 import { FaEllipsis } from "react-icons/fa6";
 import Dropdown from "./Dropdown";
 import ConfirmDialogModal from "./ConfirmDialogModal";
+import Tooltip from "./Tooltip";
 
 export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [hovered, setHovered] = useState(null);
+  const optionRef = useRef(null);
   const optionsId = useId();
   const headerRef = useRef(null);
   const variantClasses = {
@@ -42,7 +45,21 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
             return (
               <div key={option.actionType}>
                 <button
+                  ref={
+                    hovered?.actionType === option.actionType ? optionRef : null
+                  }
                   className="flex flex-start cursor-pointer whitespace-nowrap"
+                  onMouseOver={() =>
+                    setHovered(
+                      option.tooltip
+                        ? {
+                            actionType: option.actionType,
+                            tooltip: option.tooltip,
+                          }
+                        : null,
+                    )
+                  }
+                  onMouseLeave={() => setHovered(null)}
                   onClick={() => {
                     if (option.requiresConfirmation) {
                       setPendingConfirmation(
@@ -83,6 +100,7 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
           }}
         />
       )}
+      {hovered && <Tooltip label={hovered.tooltip} elem={optionRef.current} />}
     </>
   );
 }

@@ -58,6 +58,8 @@ export default function ShowItem({
           slug={slug}
           setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={mediaLists?.["history"]?.id}
+          nextEpisodeSeasonNumber={nextEpisodeInfo?.nextEpisodeSeasonNumber}
+          nextEpisodeNumber={nextEpisodeInfo?.nextEpisodeNumber}
         />
         <ShowDetails mediaData={mediaData} seasonData={seasonData} />
       </MediaContainer>

@@ -29,6 +29,7 @@ import {
   getMovieMoreOptions,
   getShowMoreOptions,
 } from "../../../../history/getMoreOptionsConfig";
+import { useNavigate } from "react-router";
 
 export default function MediaItemActions({
   title,
@@ -41,10 +42,13 @@ export default function MediaItemActions({
   episodeItem,
   setHistorySidebarTarget,
   historyItemId,
+  nextEpisodeSeasonNumber,
+  nextEpisodeNumber,
 }) {
   const isMedia = actionType === "show" || actionType === "movie";
   const isSeason = actionType === "season";
   const isEpisode = actionType === "episode";
+  const navigate = useNavigate();
 
   const {
     handleListItemToggle,
@@ -141,6 +145,15 @@ export default function MediaItemActions({
         onAdd,
         onRemove,
         onGetHistory,
+        goToNextUp: () => {
+          console.log(
+            `/show/${tmdbId}-${title}/season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`,
+          );
+          navigate(
+            `season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`,
+            { state: { scrollToTop: true } },
+          );
+        },
       });
       break;
     case "season":

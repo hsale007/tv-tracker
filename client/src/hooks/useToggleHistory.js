@@ -42,6 +42,7 @@ function useAddMediaToHistory() {
     onSuccess: (data) => {
       const historyItem = data.data?.historyItem;
       const mediaItem = historyItem?.media;
+      const watchItem = data.data?.watchItem;
       mediaItem.type === "show"
         ? successToast(`Marked all episodes of "${mediaItem.title}" as watched`)
         : successToast(`Marked "${mediaItem.title}" as watched`);
@@ -55,6 +56,19 @@ function useAddMediaToHistory() {
           ...prevHistoryItems,
           data: {
             historyItems: [...prevHistoryItems.data.historyItems, historyItem],
+          },
+        };
+      });
+      queryClient.setQueryData(["history-item", historyItem.id], (prevData) => {
+        const historyItem = prevData?.data?.historyItem;
+        if (!historyItem) return prevData;
+        return {
+          ...prevData,
+          data: {
+            historyItem: {
+              ...historyItem,
+              watchItems: [...historyItem.watchItems, watchItem],
+            },
           },
         };
       });
@@ -363,27 +377,30 @@ function useRemoveMovieWatchEvent() {
       console.log(data);
       const deletedWatchItem = data?.data?.watchItem;
       if (!deletedWatchItem) return;
-      if (data?.data?.historyItemDeleted)
+      if (data?.data?.historyItemDeleted) {
+        console.log("in here");
         removeHistoryItemFromCache(queryClient, deletedWatchItem.historyItemId);
-      else
-        queryClient.setQueryData(
-          ["history-item", deletedWatchItem.historyItemId],
-          (oldData) => {
-            if (!oldData) return oldData;
-            const historyItem = oldData.historyItem;
-            return {
-              ...oldData,
-              data: {
-                historyItem: {
-                  ...historyItem,
-                  watchItems: historyItem?.watchItems.filter(
-                    (watch) => watch.id !== deletedWatchItem.id,
-                  ),
-                },
+        return;
+      }
+      queryClient.setQueryData(
+        ["history-item", deletedWatchItem.historyItemId],
+        (oldData) => {
+          console.log(oldData);
+          const historyItem = oldData?.data?.historyItem;
+          if (!historyItem) return oldData;
+          return {
+            ...oldData,
+            data: {
+              historyItem: {
+                ...historyItem,
+                watchItems: historyItem?.watchItems.filter(
+                  (watch) => watch.id !== deletedWatchItem.id,
+                ),
               },
-            };
-          },
-        );
+            },
+          };
+        },
+      );
     },
     onError: (error) => console.error(error),
   });

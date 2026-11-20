@@ -1,5 +1,7 @@
 import { FaCheck, FaHistory } from "react-icons/fa";
 import { MdDeleteOutline } from "react-icons/md";
+import { FiSkipForward } from "react-icons/fi";
+
 import {
   getAddEpisodeConfirm,
   getAddEpisodesThroughConfirm,
@@ -86,6 +88,7 @@ function getShowMoreOptions({
   onRemove,
   onGetHistory,
   title,
+  goToNextUp,
 }) {
   return [
     ...(!isCompleted
@@ -132,6 +135,18 @@ function getShowMoreOptions({
             variant: "default",
             requiresConfirmation: false,
             actionText: "Watch History",
+          },
+        ]
+      : []),
+    ...(isWatched && !isCompleted
+      ? [
+          {
+            actionText: "go-to-next-up",
+            icon: { type: FiSkipForward, size: 20 },
+            actionText: "Go to next episode",
+            variant: "default",
+            handleClick: goToNextUp,
+            tooltip: "View next unwatched episode",
           },
         ]
       : []),
