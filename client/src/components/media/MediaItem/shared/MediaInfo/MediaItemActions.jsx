@@ -8,7 +8,9 @@ import { useState } from "react";
 import {
   useAddMediaToHistory,
   useAddSeasonToHistory,
+  useRemoveEpisodeWatchEvent,
   useRemoveMediaFromHistory,
+  useRemoveMovieWatchEvent,
   useRemoveSeasonFromHistory,
 } from "../../../../../hooks/useToggleHistory";
 import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
@@ -18,6 +20,7 @@ import {
   getAddSeasonConfirm,
   getAddShowConfirm,
   getRemoveMovieConfirm,
+  getRemoveMovieWatchConfirm,
   getRemoveSeasonConfirm,
   getRemoveShowConfirm,
 } from "../../../../history/getConfirmDialogConfig";
@@ -55,6 +58,8 @@ export default function MediaItemActions({
 
   const removeMedia = useRemoveMediaFromHistory();
   const removeSeason = useRemoveSeasonFromHistory();
+  const removeEpisodeWatch = useRemoveEpisodeWatchEvent();
+  const removeMovieWatch = useRemoveMovieWatchEvent();
 
   const isWatchlist = mediaLists?.["watchlist"];
   const isFavorite = mediaLists?.["favorites"];
@@ -63,15 +68,26 @@ export default function MediaItemActions({
     isWatched && mediaLists["history"]?.status === "completed";
   const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
 
-  let confirmation, onAdd, onRemove, onGetHistory, options;
+  let confirmation, onAdd, onRemove, onGetHistory, options, onRemoveWatch;
 
   switch (actionType) {
     case "movie":
       onAdd = (dateInfo) =>
         addMedia.mutate({ type: actionType, tmdbId, dateInfo });
       onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
+      onRemoveWatch = ({ watchItemId }) =>
+        removeMovieWatch.mutate({ watchItemId });
       onGetHistory = () =>
-        setHistorySidebarTarget({ tmdbId, type: actionType, historyItemId });
+        setHistorySidebarTarget({
+          tmdbId,
+          type: actionType,
+          historyItemId,
+          requiresConfirmation: true,
+          confirmation: getRemoveMovieWatchConfirm({
+            title,
+            onConfirm: onRemoveWatch,
+          }),
+        });
 
       if (!isWatched)
         confirmation = getAddMovieConfirm({ title, onConfirm: onAdd });

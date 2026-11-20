@@ -106,6 +106,26 @@ function getRemoveSeasonConfirm({ title, seasonNumber, onConfirm }) {
   };
 }
 
+function getRemoveEpisodeWatchConfirm({ title, onConfirm }) {
+  return {
+    title: "Remove episode watch event?",
+    message:
+      "Are you sure you want to remove this watch event? This action can't be undone.",
+    action: "remove",
+    onConfirm,
+  };
+}
+
+function getRemoveMovieWatchConfirm({ title, onConfirm }) {
+  return {
+    title: "Remove movie watch event?",
+    message:
+      "Are you sure you want to remove this watch event? This action can't be undone.",
+    action: "remove",
+    onConfirm,
+  };
+}
+
 export {
   getAddEpisodeConfirm,
   getRewatchEpisodeConfirm,
@@ -119,4 +139,6 @@ export {
   getRemoveSeasonConfirm,
   getRewatchShowConfirm,
   getRewatchMovieConfirm,
+  getRemoveEpisodeWatchConfirm,
+  getRemoveMovieWatchConfirm,
 };

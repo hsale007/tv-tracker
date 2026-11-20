@@ -12,6 +12,7 @@ import {
   removeEpisodeFromHistory,
   removeEpisodeWatchEvent,
   removeMediaFromHistory,
+  removeMovieWatchEvent,
   removeSeasonFromHistory,
 } from "../api/userHistory";
 import { successToast } from "../helpers/toast";
@@ -277,6 +278,57 @@ function useRemoveEpisodeWatchEvent() {
   return { mutate, isPending, error, isError };
 }
 
+function useRemoveMovieWatchEvent() {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, isError, error } = useMutation({
+    mutationFn: removeMovieWatchEvent,
+    onSuccess: (data) => {
+      console.log(data);
+      const deletedWatchItem = data?.data?.watchItem;
+      if (!deletedWatchItem) return;
+      if (data?.data?.historyItemDeleted) {
+        console.log("in here");
+        queryClient.removeQueries({
+          queryKey: ["history-item", deletedWatchItem.historyItemId],
+          exact: true,
+        });
+        queryClient.setQueryData(["history"], (oldData) => {
+          console.log(oldData);
+          if (!oldData) return oldData;
+          return {
+            ...oldData,
+            data: {
+              historyItems: oldData.data?.historyItems.filter(
+                (item) => item.id !== deletedWatchItem.historyItemId,
+              ),
+            },
+          };
+        });
+      } else
+        queryClient.setQueryData(
+          ["history-item", deletedWatchItem.historyItemId],
+          (oldData) => {
+            if (!oldData) return oldData;
+            const historyItem = oldData.historyItem;
+            return {
+              ...oldData,
+              data: {
+                historyItem: {
+                  ...historyItem,
+                  watchItems: historyItem?.watchItems.filter(
+                    (watch) => watch.id !== deletedWatchItem.id,
+                  ),
+                },
+              },
+            };
+          },
+        );
+    },
+    onError: (error) => console.error(error),
+  });
+  return { mutate, isPending, isError, error };
+}
+
 export {
   useAddMediaToHistory,
   useAddSeasonToHistory,
@@ -287,4 +339,5 @@ export {
   useRemoveEpisodeFromHistory,
   useAddEpisodeThroughToHistory,
   useRemoveEpisodeWatchEvent,
+  useRemoveMovieWatchEvent,
 };

@@ -563,18 +563,20 @@ async function deleteMovieWatchItem(userId, watchItemId) {
   const historyItemId = watchItem.historyItemId;
   await validateHistoryItemOwnership(userId, historyItemId);
 
-  await prisma.$transaction(async (tx) => {
-    const watches = await tx.watchItem.count({
+  const results = await prisma.$transaction(async (tx) => {
+    const watchCount = await tx.watchItem.count({
       where: { historyItemId },
     });
-    if (watches === 1)
+    if (watchCount === 1)
       await tx.historyItem.delete({ where: { id: historyItemId } });
     else await tx.watchItem.delete({ where: { id: watchItemId } });
+
+    return { watchCount };
   });
 
   return {
     message: "Successfully deleted watch item",
-    data: { item: watchItem },
+    data: { watchItem, historyItemDeleted: results.watchCount === 1 },
   };
 }
 

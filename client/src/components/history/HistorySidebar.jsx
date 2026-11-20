@@ -46,10 +46,10 @@ export default function HistorySidebar({
           watchEvents.map((watch) => (
             <div
               key={watch.id}
-              className="flex items-center justify-between border-b border-muted"
+              className="flex items-center justify-between border-b-[0.5px] border-muted/80"
             >
               <>
-                <div className="flex flex-col py-2">
+                <div className="flex flex-col py-4">
                   {historySidebarTarget.type !== "movie" && (
                     <p className="text-offset">
                       {`S${watch.seasonNumber}`} &middot;{" "}
@@ -64,19 +64,14 @@ export default function HistorySidebar({
                 </div>
                 <button
                   className="cursor-pointer hover:opacity-80"
-                  onClick={() =>
-                    setPendingConfirmation({
-                      title: "Remove episode watch event?",
-                      message:
-                        "Are you sure you want to remove this watch event? This action can't be undone.",
-                      action: "remove",
-                      onConfirm: () => {
-                        removeEpisodeWatch.mutate({
-                          watchItemId: watch.id,
-                        });
-                      },
-                    })
-                  }
+                  onClick={() => {
+                    if (historySidebarTarget?.requiresConfirmation) {
+                      setPendingConfirmation({
+                        ...historySidebarTarget.confirmation,
+                        watchItemId: watch.id,
+                      });
+                    } else historySidebarTarget.handleClick();
+                  }}
                 >
                   <MdOutlineDelete
                     size={28}
@@ -94,7 +89,9 @@ export default function HistorySidebar({
           message={pendingConfirmation.message}
           action={pendingConfirmation.action}
           onConfirm={() => {
-            pendingConfirmation.onConfirm();
+            pendingConfirmation.onConfirm({
+              watchItemId: pendingConfirmation.watchItemId,
+            });
             setPendingConfirmation(null);
           }}
         />

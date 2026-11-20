@@ -188,6 +188,22 @@ async function removeEpisodeWatchEvent({ watchItemId }) {
   return data;
 }
 
+async function removeMovieWatchEvent({ watchItemId }) {
+  let response;
+  try {
+    response = await fetch(`/api/history/movie/watches/${watchItemId}`, {
+      method: "DELETE",
+    });
+  } catch {
+    const error = new Error("Unable to reach API");
+    error.code = "NETWORK_ERROR";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
 async function getWatchedEpisodes(historyItemId) {
   // await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -221,4 +237,5 @@ export {
   removeEpisodeFromHistory,
   addEpisodeThroughToHistory,
   removeEpisodeWatchEvent,
+  removeMovieWatchEvent,
 };
