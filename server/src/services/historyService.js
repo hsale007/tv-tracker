@@ -604,7 +604,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
       "FORBIDDEN",
     );
 
-  await prisma.$transaction(async (tx) => {
+  const results = await prisma.$transaction(async (tx) => {
     const episodeWatchCount = await tx.episodeWatch.count({
       where: { historyItemId },
     });
@@ -617,6 +617,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
       where: { episodeId: episodeWatch.episodeId },
     });
     const showProgress = historyItem.showProgress;
+    let updatedShowProgress = null;
     if (sameEpisodeWatchCount === 1) {
       const needsNewNextUp =
         showProgress.caughtUp ||
@@ -632,7 +633,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
           nextEpisodeStillPath: episodeWatch.stillPath,
           caughtUp: false,
         };
-        const updatedShowProgress = await tx.showProgress.update({
+        updatedShowProgress = await tx.showProgress.update({
           where: { id: showProgress.id },
           data: {
             ...nextEpisode,
@@ -641,11 +642,17 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
       }
     }
     await tx.episodeWatch.delete({ where: { id: watchItemId } });
+    return { episodeWatchCount, updatedShowProgress, sameEpisodeWatchCount };
   });
 
   return {
     message: "Successfully deleted watch item",
-    data: { episodeWatch },
+    data: {
+      episodeWatch,
+      historyItemDeleted: results.episodeWatchCount === 1,
+      episodeBecameUnwatched: results.sameEpisodeWatchCount === 1,
+      updatedShowProgress: results.updatedShowProgress,
+    },
   };
 }
 

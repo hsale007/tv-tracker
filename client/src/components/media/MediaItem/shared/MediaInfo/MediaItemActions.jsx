@@ -19,6 +19,7 @@ import {
   getAddMovieConfirm,
   getAddSeasonConfirm,
   getAddShowConfirm,
+  getRemoveEpisodeWatchConfirm,
   getRemoveMovieConfirm,
   getRemoveMovieWatchConfirm,
   getRemoveSeasonConfirm,
@@ -109,9 +110,22 @@ export default function MediaItemActions({
       onAdd = (dateInfo) =>
         addMedia.mutate({ type: actionType, tmdbId, dateInfo });
       onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
+      onRemoveWatch = ({ watchItemId }) =>
+        removeEpisodeWatch.mutate({ watchItemId });
+
       onGetHistory = () => {
-        setHistorySidebarTarget({ tmdbId, type: actionType, historyItemId });
+        setHistorySidebarTarget({
+          tmdbId,
+          type: actionType,
+          historyItemId,
+          requiresConfirmation: true,
+          confirmation: getRemoveEpisodeWatchConfirm({
+            title,
+            onConfirm: onRemoveWatch,
+          }),
+        });
       };
+
       if (!isWatched)
         confirmation = getAddShowConfirm({ title, onConfirm: onAdd });
       else

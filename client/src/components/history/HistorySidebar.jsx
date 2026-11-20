@@ -14,7 +14,6 @@ export default function HistorySidebar({
   setHistorySidebarTarget,
 }) {
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
-  console.log(historySidebarTarget);
   const isMedia =
     historySidebarTarget?.type === "show" ||
     historySidebarTarget?.type === "movie";
@@ -31,8 +30,6 @@ export default function HistorySidebar({
   const watchEvents = isEpisode
     ? episodeHistory.data?.data?.watchItems
     : mediaHistory?.data?.data?.historyItem?.watchItems;
-  console.log(mediaHistory);
-  console.log(watchEvents);
 
   return (
     <>

@@ -34,9 +34,8 @@ function useGetHistory() {
 }
 
 function useGetWatchedEpisodes(type, tmdbId, historyItemId) {
-  const userAuth = useAuth();
   const { data, isError, error, isLoading } = useQuery({
-    queryKey: ["watched-episodes", type, tmdbId],
+    queryKey: ["watched-episodes", historyItemId],
     queryFn: () => getWatchedEpisodes(historyItemId),
     staleTime: 1000 * 60 * 5,
     enabled: historyItemId !== null && historyItemId !== undefined,
@@ -46,7 +45,6 @@ function useGetWatchedEpisodes(type, tmdbId, historyItemId) {
 }
 
 function useGetHistoryItem(historyItemId) {
-  console.log(historyItemId);
   const { data, isLoading, error, isError } = useQuery({
     queryKey: ["history-item", historyItemId],
     queryFn: () => getHistoryItem(historyItemId),
@@ -58,7 +56,6 @@ function useGetHistoryItem(historyItemId) {
 }
 
 function useGetEpisodeWatches(episodeId) {
-  console.log(episodeId);
   const { data, isLoading, error, isError } = useQuery({
     queryKey: ["episode-watches", episodeId],
     queryFn: () => getEpisodeWatches(episodeId),

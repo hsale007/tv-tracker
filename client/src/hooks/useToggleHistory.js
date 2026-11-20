@@ -1,5 +1,4 @@
 import {
-  QueryClient,
   useMutation,
   useMutationState,
   useQueryClient,
@@ -16,6 +15,25 @@ import {
   removeSeasonFromHistory,
 } from "../api/userHistory";
 import { successToast } from "../helpers/toast";
+
+const removeHistoryItemFromCache = (queryClient, historyItemId) => {
+  queryClient.removeQueries({
+    queryKey: ["history-item", historyItemId],
+    exact: true,
+  });
+  queryClient.setQueryData(["history"], (oldData) => {
+    console.log(oldData);
+    if (!oldData) return oldData;
+    return {
+      ...oldData,
+      data: {
+        historyItems: oldData.data?.historyItems.filter(
+          (item) => item.id !== historyItemId,
+        ),
+      },
+    };
+  });
+};
 
 function useAddMediaToHistory() {
   const queryClient = useQueryClient();
@@ -86,7 +104,7 @@ function useAddEpisodeToHistory() {
         `Marked ${mediaItem.title} Season ${watchItem.seasonNumber} Episode ${watchItem.episodeNumber} as watched`,
       );
       queryClient.setQueryData(
-        ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
+        ["watched-episodes", historyItem.id],
         (prevWatchedEpisodesData) => {
           const prevWatchedEpisodes =
             prevWatchedEpisodesData?.data?.watchedEpisodes;
@@ -135,7 +153,9 @@ function useAddEpisodeThroughToHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: addEpisodeThroughToHistory,
     onSuccess: (data, variables) => {
-      const mediaItem = data?.data?.historyItem?.media;
+      console.log(data);
+      const historyItem = data?.data?.historyItem;
+      const mediaItem = historyItem?.media;
       const addedEpisodes = data?.data?.addedEpisodes;
       if (!mediaItem || !addedEpisodes) return;
       if (addedEpisodes.length === 0) {
@@ -148,7 +168,7 @@ function useAddEpisodeThroughToHistory() {
         `Marked all episodes until Season ${variables.seasonNumber} Episode ${variables.episodeNumber} as watched`,
       );
       queryClient.setQueryData(
-        ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
+        ["watched-episodes", historyItem.id],
         (prevWatchedEpisodesData) => {
           const prevWatchedEpisodes =
             prevWatchedEpisodesData?.data?.watchedEpisodes;
@@ -180,7 +200,7 @@ function useRemoveMediaFromHistory() {
       const mediaItem = deletedItem.media;
       if (mediaItem.type === "show")
         queryClient.removeQueries({
-          queryKey: ["watched-episodes", mediaItem.type, mediaItem.tmdbId],
+          queryKey: ["watched-episodes", deletedItem.historyItemId],
         });
       queryClient.setQueryData(["history"], (prevHistoryItems) => {
         const historyItems = prevHistoryItems?.data?.historyItems;
@@ -217,12 +237,13 @@ function useRemoveEpisodeFromHistory() {
     mutationFn: removeEpisodeFromHistory,
     onSuccess: (data) => {
       console.log(data);
-      const mediaData = data?.data?.historyItem?.media;
+      const historyItem = data?.data?.historyItem;
+      const mediaData = historyItem?.media;
       const deletedEpisodes = data?.data?.deletedEpisodes;
       if (!mediaData || !deletedEpisodes || deletedEpisodes.length === 0)
         return;
       queryClient.setQueryData(
-        ["watched-episodes", mediaData.type, mediaData.tmdbId],
+        ["watched-episodes", historyItem.id],
         (prevWatchedEpisodes) => {
           console.log(prevWatchedEpisodes);
           const watchedEpisodes = prevWatchedEpisodes.data?.watchedEpisodes;
@@ -252,12 +273,68 @@ function useRemoveEpisodeWatchEvent() {
     mutationFn: removeEpisodeWatchEvent,
     onSuccess: (data) => {
       console.log(data);
-      const deletedItem = data.data?.episodeWatch;
-      console.log(deletedItem);
+      const {
+        episodeWatch: deletedItem,
+        historyItemDeleted,
+        episodeBecameUnwatched,
+        updatedShowProgress,
+      } = data.data;
       if (!deletedItem) return;
+      console.log(deletedItem);
+      if (historyItemDeleted) {
+        removeHistoryItemFromCache(deletedItem.historyItemId);
+        return;
+      }
+
+      queryClient.setQueryData(
+        ["history-item", deletedItem.historyItemId],
+        (prevData) => {
+          if (!prevData) return prevData;
+          const historyItem = prevData.data.historyItem;
+          return {
+            ...prevData,
+            data: {
+              historyItem: {
+                ...historyItem,
+                ...(updatedShowProgress && {
+                  showProgress: updatedShowProgress,
+                }),
+                ...(historyItem.watchItems && {
+                  watchItems: historyItem.watchItems.filter(
+                    (item) => item.id !== deletedItem.id,
+                  ),
+                }),
+              },
+            },
+          };
+        },
+      );
+
+      if (episodeBecameUnwatched) {
+        queryClient.setQueryData(
+          ["watched-episodes", deletedItem.historyItemId],
+          (prevData) => {
+            console.log("inhere");
+            if (!prevData) return;
+            const prevWatchedEpisodes = prevData.data?.watchedEpisodes;
+            if (!prevWatchedEpisodes) return;
+            console.log(prevWatchedEpisodes);
+            return {
+              ...prevData,
+              data: {
+                watchedEpisodes: prevWatchedEpisodes.filter(
+                  (watchEpisodeId) => watchEpisodeId !== deletedItem.episodeId,
+                ),
+              },
+            };
+          },
+        );
+      }
+
       queryClient.setQueryData(
         ["episode-watches", deletedItem.episodeId],
         (prevEpisodeWatches) => {
+          if (!prevEpisodeWatches) return prevEpisodeWatches;
           console.log(prevEpisodeWatches);
           const watchEvents = prevEpisodeWatches?.data?.watchItems;
           console.log(watchEvents);
@@ -286,25 +363,9 @@ function useRemoveMovieWatchEvent() {
       console.log(data);
       const deletedWatchItem = data?.data?.watchItem;
       if (!deletedWatchItem) return;
-      if (data?.data?.historyItemDeleted) {
-        console.log("in here");
-        queryClient.removeQueries({
-          queryKey: ["history-item", deletedWatchItem.historyItemId],
-          exact: true,
-        });
-        queryClient.setQueryData(["history"], (oldData) => {
-          console.log(oldData);
-          if (!oldData) return oldData;
-          return {
-            ...oldData,
-            data: {
-              historyItems: oldData.data?.historyItems.filter(
-                (item) => item.id !== deletedWatchItem.historyItemId,
-              ),
-            },
-          };
-        });
-      } else
+      if (data?.data?.historyItemDeleted)
+        removeHistoryItemFromCache(queryClient, deletedWatchItem.historyItemId);
+      else
         queryClient.setQueryData(
           ["history-item", deletedWatchItem.historyItemId],
           (oldData) => {

@@ -25,7 +25,6 @@ export default function EpisodeListRow({
   const [currSeason, setCurrSeason] = useState(
     season || nextEpisodeSeasonNumber || 1,
   );
-  const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
 
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
