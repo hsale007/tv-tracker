@@ -30,11 +30,7 @@ export default function EpisodeListRow({
     slug,
     "episodes",
   );
-  const watchedEpisodes = useGetWatchedEpisodes(
-    mediaData.type,
-    mediaData.tmdbId,
-    historyItemId,
-  );
+  const watchedEpisodes = useGetWatchedEpisodes(historyItemId);
   let watchedEpisodesSet;
   if (!watchedEpisodes.isLoading && watchedEpisodes.data)
     watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);

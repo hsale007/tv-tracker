@@ -7,6 +7,7 @@ export default function Sidebar({
   onClose,
   side = "right",
   title,
+  stickyContent,
   children,
 }) {
   useEffect(() => {
@@ -41,7 +42,7 @@ export default function Sidebar({
         aria-label={title}
         className={`${finalSide} ${position} flex flex-col absolute top-0 bottom-0 w-full max-w-md bg-[#2c2224] transform transition-transform shadow-2xl duration-300 ease-out rounded-2xl`}
       >
-        <div className="flex items-center justify-between p-4 shrink-0">
+        <div className="flex items-center justify-between py-4 px-4 shrink-0">
           <h2 className="text-xl font-semibold text-offset tracking-widest">
             History
           </h2>
@@ -56,7 +57,8 @@ export default function Sidebar({
             />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 custom-scrollbar">
+        <div className="shrink-0 py-2 px-4 ">{stickyContent}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto py-2 px-4 custom-scrollbar">
           {children}
         </div>
       </aside>

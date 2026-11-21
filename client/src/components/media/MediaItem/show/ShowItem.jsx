@@ -38,11 +38,26 @@ export default function ShowItem({
   console.log(historyItem);
   const nextEpisodeInfo = historyItem.data?.data?.historyItem.showProgress;
   console.log(nextEpisodeInfo);
+
+  const episodeRuntimeMap = new Map();
+
+  mediaData.seasons
+    .flatMap((season) => season.episodes)
+    .forEach((episode) =>
+      episodeRuntimeMap.set(
+        `${episode.seasonNumber}-${episode.episodeNumber}`,
+        episode.runtime,
+      ),
+    );
+
+  console.log(episodeRuntimeMap);
+
   return (
     <MediaItemContainer>
       <HistorySidebar
         historySidebarTarget={historySidebarTarget}
         setHistorySidebarTarget={setHistorySidebarTarget}
+        episodeRuntimeMap={episodeRuntimeMap}
       />
       <MediaContainer>
         <MediaPoster
