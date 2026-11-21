@@ -96,6 +96,7 @@ model WatchItem {
 
   historyItem HistoryItem @relation(fields: [historyItemId], references: [id], onDelete: Cascade)
   @@map("watch_item")
+  @@unique([historyItemId, watchedAt])
 }
 
 model EpisodeWatch {

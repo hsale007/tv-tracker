@@ -28,7 +28,11 @@ async function addMediaToHistory({ type, tmdbId, dateInfo }) {
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -44,7 +48,11 @@ async function removeMediaFromHistory({ type, tmdbId }) {
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -67,7 +75,11 @@ async function addSeasonToHistory({ tmdbId, seasonNumber, dateInfo }) {
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -86,7 +98,11 @@ async function removeSeasonFromHistory({ tmdbId, seasonNumber }) {
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -115,7 +131,11 @@ async function addEpisodeToHistory({
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -144,7 +164,11 @@ async function addEpisodeThroughToHistory({
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -168,7 +192,11 @@ async function removeEpisodeFromHistory({
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -184,7 +212,11 @@ async function removeEpisodeWatchEvent({ watchItemId }) {
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -200,7 +232,11 @@ async function removeMovieWatchEvent({ watchItemId }) {
     throw error;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok) {
+    const error = new Error(data.message);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 

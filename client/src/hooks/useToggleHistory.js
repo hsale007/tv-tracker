@@ -14,7 +14,7 @@ import {
   removeMovieWatchEvent,
   removeSeasonFromHistory,
 } from "../api/userHistory";
-import { successToast } from "../helpers/toast";
+import { errorToast, successToast } from "../helpers/toast";
 
 const removeHistoryItemFromCache = (queryClient, historyItemId) => {
   queryClient.removeQueries({
@@ -35,6 +35,19 @@ const removeHistoryItemFromCache = (queryClient, historyItemId) => {
   });
 };
 
+// TODO : SEPERATE SHOW/MOVIE...
+const onAddShowSuccess = (data) => {
+  const historyItem = data.data?.historyItem;
+  const mediaItem = historyItem?.media;
+  successToast(`Marked all episodes of "${mediaItem.title}" as watched`);
+};
+
+const onAddMovieSuccess = (data) => {
+  const historyItem = data.data?.historyItem;
+  const mediaItem = historyItem?.media;
+  successToast(`Marked "${mediaItem.title}" as watched`);
+};
+
 function useAddMediaToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
@@ -42,8 +55,11 @@ function useAddMediaToHistory() {
     onSuccess: (data) => {
       const historyItem = data.data?.historyItem;
       const mediaItem = historyItem?.media;
-      const watchItem = data.data?.watchItem;
-      mediaItem.type === "show"
+      if (!historyItem || !mediaItem) return;
+      const type = mediaItem.type;
+      const watchItems =
+        type === "show" ? data.data?.watchItems : [data.data?.watchItem];
+      type === "show"
         ? successToast(`Marked all episodes of "${mediaItem.title}" as watched`)
         : successToast(`Marked "${mediaItem.title}" as watched`);
       queryClient.setQueryData(["history"], (prevHistoryItems) => {
@@ -67,11 +83,19 @@ function useAddMediaToHistory() {
           data: {
             historyItem: {
               ...historyItem,
-              watchItems: [...historyItem.watchItems, watchItem],
+              watchItems: [...historyItem.watchItems, ...watchItems],
             },
           },
         };
       });
+    },
+    onError: (error) => {
+      console.log(error.code);
+      if (error.code && error.message) {
+        errorToast(error.message);
+        return;
+      }
+      errorToast("Could not add to history");
     },
   });
 

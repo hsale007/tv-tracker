@@ -29,103 +29,143 @@ import { getReleasedWatchedAt } from "../utils/dateHelper.js";
 async function addMovieToHistory(userId, tmdbId, dateInfo) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
 
-  const results = await prisma.$transaction(async (tx) => {
-    const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
-    let watchedAt = dateInfo.watchedAt;
-    if (dateInfo.dateOption === "release") {
-      if (!mediaItem.releaseDate) {
-        watchedAt = new Date();
-      } else {
-        watchedAt = getReleasedWatchedAt(
-          mediaItem.releaseDate,
-          dateInfo.timeZone,
-        );
+  try {
+    const results = await prisma.$transaction(async (tx) => {
+      const historyItem = await getOrCreateHistoryItem(
+        userId,
+        mediaItem.id,
+        tx,
+      );
+      let watchedAt = dateInfo.watchedAt;
+      if (dateInfo.dateOption === "release") {
+        if (!mediaItem.releaseDate) {
+          watchedAt = new Date();
+        } else {
+          watchedAt = getReleasedWatchedAt(
+            mediaItem.releaseDate,
+            dateInfo.timeZone,
+          );
+        }
       }
-    }
-    const watchItem = await tx.watchItem.create({
-      data: {
-        historyItemId: historyItem.id,
-        watchedAt,
-      },
-      select: {
-        id: true,
-        watchedAt: true,
-      },
+      const watchItem = await tx.watchItem.create({
+        data: {
+          historyItemId: historyItem.id,
+          watchedAt,
+        },
+        select: {
+          id: true,
+          watchedAt: true,
+        },
+      });
+
+      return {
+        historyItem,
+        watchItem,
+      };
     });
-
     return {
-      historyItem,
-      watchItem,
+      message: "Successfully added movie to history",
+      data: results,
     };
-  });
-
-  return {
-    message: "Successfully added movie to history",
-    data: results,
-  };
+  } catch (error) {
+    if (error.code === "P2002")
+      throw new AppError(
+        "Already marked watched at this time",
+        409,
+        "WATCH_DATE_CONFLICT",
+      );
+    throw error;
+  }
 }
 
 async function addShowToHistory(userId, tmdbId, dateInfo) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
-  const results = await prisma.$transaction(async (tx) => {
-    const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
-    const episodeList = getFinalWatchEpisodeList(
-      showData.seasons.flatMap((season) => season.episodes),
-      historyItem.id,
-    );
+  try {
+    const results = await prisma.$transaction(async (tx) => {
+      const historyItem = await getOrCreateHistoryItem(
+        userId,
+        mediaItem.id,
+        tx,
+      );
+      const episodeList = getFinalWatchEpisodeList(
+        showData.seasons.flatMap((season) => season.episodes),
+        historyItem.id,
+      );
 
-    const newEpisodeList = await findAllUnwatchedEpisodes(
-      episodeList,
-      historyItem.id,
-      tx,
-    );
+      const newEpisodeList = await findAllUnwatchedEpisodes(
+        episodeList,
+        historyItem.id,
+        tx,
+      );
 
-    const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: newEpisodeList.map((e) => episodeWatchedMapping(e, dateInfo)),
-    });
+      let watchItems;
+      // if fully watched - rewatch entire series else mark all unwatched episodes as watched
+      if (newEpisodeList.length === 0) {
+        watchItems = episodeList.map((e) => episodeWatchedMapping(e, dateInfo));
+        console.log("user has already watched all episodes");
+      } else {
+        watchItems = newEpisodeList.map((e) =>
+          episodeWatchedMapping(e, dateInfo),
+        );
+        console.log("mark unwatched episodes as watched");
+      }
 
-    const showProgress = await tx.showProgress.upsert({
-      where: {
-        historyItemId: historyItem.id,
-      },
-      update: {
-        nextEpisodeId: null,
-        nextEpisodeSeasonNumber: null,
-        nextEpisodeNumber: null,
-        nextEpisodeTitle: null,
-        nextEpisodeStillPath: null,
-        caughtUp: true,
-      },
-      create: {
-        historyItemId: historyItem.id,
-        nextEpisodeId: null,
-        nextEpisodeSeasonNumber: null,
-        nextEpisodeNumber: null,
-        nextEpisodeTitle: null,
-        nextEpisodeStillPath: null,
-        caughtUp: true,
-      },
-      omit: {
-        id: true,
-        historyItemId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      let { count: episodesAddedCount } = await tx.episodeWatch.createMany({
+        data: watchItems,
+      });
+
+      const showProgress = await tx.showProgress.upsert({
+        where: {
+          historyItemId: historyItem.id,
+        },
+        update: {
+          nextEpisodeId: null,
+          nextEpisodeSeasonNumber: null,
+          nextEpisodeNumber: null,
+          nextEpisodeTitle: null,
+          nextEpisodeStillPath: null,
+          caughtUp: true,
+        },
+        create: {
+          historyItemId: historyItem.id,
+          nextEpisodeId: null,
+          nextEpisodeSeasonNumber: null,
+          nextEpisodeNumber: null,
+          nextEpisodeTitle: null,
+          nextEpisodeStillPath: null,
+          caughtUp: true,
+        },
+        omit: {
+          id: true,
+          historyItemId: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      return {
+        historyItem,
+        showProgress,
+        episodesAddedCount,
+        watchItems,
+      };
     });
 
     return {
-      historyItem,
-      showProgress,
-      episodesAddedCount,
+      message: "Successfully added show to history",
+      data: results,
     };
-  });
-
-  return {
-    message: "Successfully added show to history",
-    data: results,
-  };
+  } catch (error) {
+    if (error.code === "P2002")
+      throw new AppError(
+        "Already marked watched at this time",
+        409,
+        "WATCH_DATE_CONFLICT",
+      );
+    throw error;
+  }
 }
 
 async function addEpisodeToHistory(
