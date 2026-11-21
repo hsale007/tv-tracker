@@ -90,7 +90,8 @@ export default function EpisodeCard({
       episodeId: episodeItem.tmdbId,
       tmdbId: mediaData.tmdbId,
       type: "episode",
-      title: `${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber}`,
+      seasonNumber: episodeItem.seasonNumber,
+      episodeNumber: episodeItem.episodeNumber,
     });
   }
 

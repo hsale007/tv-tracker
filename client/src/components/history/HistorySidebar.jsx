@@ -11,6 +11,7 @@ import { useRemoveEpisodeWatchEvent } from "../../hooks/useToggleHistory";
 import ConfirmDialogModal from "../shared/ConfirmDialogModal";
 import ShowStats from "./ShowStats";
 import MovieStats from "./MovieStats";
+import EpisodeStats from "./EpisodeStats";
 
 export default function HistorySidebar({
   historySidebarTarget,
@@ -20,6 +21,7 @@ export default function HistorySidebar({
 }) {
   const type = historySidebarTarget?.type;
 
+  console.log(historySidebarTarget);
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
   const isMovie = type === "movie";
@@ -61,6 +63,14 @@ export default function HistorySidebar({
             (isMovie && (
               <MovieStats
                 movieRuntime={movieRuntime}
+                watchEvents={watchEvents}
+              />
+            )) ||
+            (isEpisode && (
+              <EpisodeStats
+                episodeRuntime={episodeRuntimeMap.get(
+                  `${historySidebarTarget.seasonNumber}-${historySidebarTarget.episodeNumber}`,
+                )}
                 watchEvents={watchEvents}
               />
             )))

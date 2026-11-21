@@ -25,7 +25,6 @@ export default function EpisodeItem({
     historyItemId,
   );
   const { isUnblurred, toggleBlur } = useIsUnblurred();
-  const { historySidebarTarget, setHistorySidebarTarget } = useState(null);
 
   const seasonItems = mediaData.seasons.find(
     (curr) => curr.seasonNumber === parseInt(season),
@@ -69,7 +68,6 @@ export default function EpisodeItem({
             seasons: mediaData.seasons,
           }}
           hideOverview={hideOverview && !isWatched}
-          setHistorySidebarTarget={setHistorySidebarTarget}
         />
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
       </MediaContainer>
