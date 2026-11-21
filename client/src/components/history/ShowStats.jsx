@@ -20,7 +20,7 @@ export default function ShowStats({
   return (
     <StatsContainer>
       <StatItem
-        title={"Progress"}
+        title={"Show Progress"}
         stat={`${episodesCount} / ${watchedEpisodesCount}`}
       />
       <StatItem title="Time Watched" stat={timeConverter(totalTimeWatched)} />

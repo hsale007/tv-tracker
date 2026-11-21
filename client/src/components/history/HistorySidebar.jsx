@@ -10,11 +10,13 @@ import { getFinalDateForHistorySidebar } from "../../utils/converters";
 import { useRemoveEpisodeWatchEvent } from "../../hooks/useToggleHistory";
 import ConfirmDialogModal from "../shared/ConfirmDialogModal";
 import ShowStats from "./ShowStats";
+import MovieStats from "./MovieStats";
 
 export default function HistorySidebar({
   historySidebarTarget,
   setHistorySidebarTarget,
   episodeRuntimeMap,
+  movieRuntime,
 }) {
   const type = historySidebarTarget?.type;
 
@@ -49,13 +51,19 @@ export default function HistorySidebar({
         stickyContent={
           historySidebarTarget !== null &&
           watchEvents &&
-          isShow && (
+          ((isShow && (
             <ShowStats
               watchEvents={watchEvents}
               episodeRuntimeMap={episodeRuntimeMap}
               watchedEpisodes={watchedEpisodes.data?.data?.watchedEpisodes}
             />
-          )
+          )) ||
+            (isMovie && (
+              <MovieStats
+                movieRuntime={movieRuntime}
+                watchEvents={watchEvents}
+              />
+            )))
         }
       >
         <>
