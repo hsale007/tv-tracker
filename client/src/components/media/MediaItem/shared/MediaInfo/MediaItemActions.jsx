@@ -146,9 +146,6 @@ export default function MediaItemActions({
         onRemove,
         onGetHistory,
         goToNextUp: () => {
-          console.log(
-            `/show/${tmdbId}-${title}/season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`,
-          );
           navigate(
             `season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`,
             { state: { scrollToTop: true } },

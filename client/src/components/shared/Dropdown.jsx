@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 export default function Dropdown({
   headerRef,
   isOpen,
-  close,
+  onClose,
   otherClassNames,
   align,
   children,
@@ -19,22 +19,21 @@ export default function Dropdown({
 
   useEffect(() => {
     if (!isOpen) return;
-
     function handleScroll(e) {
       const dropdown = dropdownRef.current;
       if (dropdown?.contains(e.target)) return;
-      close();
+      onClose();
     }
 
     function handleClick(e) {
       const dropdown = dropdownRef.current;
       const header = headerRef.current;
       if (dropdown?.contains(e.target) || header?.contains(e.target)) return;
-      close();
+      onClose();
     }
 
     function handleKeyDown(e) {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") onClose();
     }
 
     document.addEventListener("scroll", handleScroll, true);
@@ -46,7 +45,7 @@ export default function Dropdown({
       document.removeEventListener("click", handleClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [isOpen, onClose]);
 
   function updatePosition() {
     const rect = headerRef?.current?.getBoundingClientRect();
@@ -62,22 +61,16 @@ export default function Dropdown({
       top: rect?.bottom + window.scrollY + 5,
       ...positionStyle,
     });
-    console.log(dropdownPosition);
   }
-  return (
-    <>
-      {isOpen &&
-        dropdownPosition &&
-        createPortal(
-          <div
-            ref={dropdownRef}
-            style={dropdownPosition}
-            className={`z-99 absolute flex flex-col gap-4 bg-[#21181d] px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar ${otherClassNames}`}
-          >
-            {children}
-          </div>,
-          document.body,
-        )}
-    </>
+  return createPortal(
+    <div
+      ref={dropdownRef}
+      style={dropdownPosition}
+      className={`z-99 absolute flex flex-col gap-4 bg-[#21181d] px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar 
+              ${otherClassNames} ${isOpen ? "opacity-100" : "opacity-0"} transition-opacity duration-300`}
+    >
+      {children}
+    </div>,
+    document.body,
   );
 }

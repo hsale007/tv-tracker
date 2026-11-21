@@ -21,7 +21,6 @@ export default function HistorySidebar({
 }) {
   const type = historySidebarTarget?.type;
 
-  console.log(historySidebarTarget);
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
   const isMovie = type === "movie";

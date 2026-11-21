@@ -37,7 +37,7 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
         headerRef={headerRef}
         align={"end"}
         isOpen={isOpen}
-        close={() => setIsOpen(false)}
+        onClose={() => setIsOpen(false)}
       >
         {options &&
           options.map((option) => {

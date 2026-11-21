@@ -22,7 +22,6 @@ const removeHistoryItemFromCache = (queryClient, historyItemId) => {
     exact: true,
   });
   queryClient.setQueryData(["history"], (oldData) => {
-    console.log(oldData);
     if (!oldData) return oldData;
     return {
       ...oldData,
@@ -90,7 +89,6 @@ function useAddMediaToHistory() {
       });
     },
     onError: (error) => {
-      console.log(error.code);
       if (error.code && error.message) {
         errorToast(error.message);
         return;
@@ -134,7 +132,6 @@ function useAddEpisodeToHistory() {
     mutationKey: ["addEpisode"],
     mutationFn: addEpisodeToHistory,
     onSuccess: (data) => {
-      console.log(data);
       const historyItem = data.data?.historyItem;
       const mediaItem = historyItem?.media;
       const watchItem = data.data?.watchItem;
@@ -191,7 +188,6 @@ function useAddEpisodeThroughToHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: addEpisodeThroughToHistory,
     onSuccess: (data, variables) => {
-      console.log(data);
       const historyItem = data?.data?.historyItem;
       const mediaItem = historyItem?.media;
       const addedEpisodes = data?.data?.addedEpisodes;
@@ -213,7 +209,6 @@ function useAddEpisodeThroughToHistory() {
           if (!prevWatchedEpisodes) {
             return prevWatchedEpisodesData;
           }
-          console.log(addedEpisodes);
           return {
             ...prevWatchedEpisodesData,
             data: {
@@ -274,7 +269,6 @@ function useRemoveEpisodeFromHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeEpisodeFromHistory,
     onSuccess: (data) => {
-      console.log(data);
       const historyItem = data?.data?.historyItem;
       const mediaData = historyItem?.media;
       const deletedEpisodes = data?.data?.deletedEpisodes;
@@ -283,7 +277,6 @@ function useRemoveEpisodeFromHistory() {
       queryClient.setQueryData(
         ["watched-episodes", historyItem.id],
         (prevWatchedEpisodes) => {
-          console.log(prevWatchedEpisodes);
           const watchedEpisodes = prevWatchedEpisodes.data?.watchedEpisodes;
           const removedEpisodesSet = new Set(
             deletedEpisodes.map((item) => item.episodeId),
@@ -310,7 +303,6 @@ function useRemoveEpisodeWatchEvent() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: removeEpisodeWatchEvent,
     onSuccess: (data) => {
-      console.log(data);
       const {
         episodeWatch: deletedItem,
         historyItemDeleted,
@@ -318,7 +310,6 @@ function useRemoveEpisodeWatchEvent() {
         updatedShowProgress,
       } = data.data;
       if (!deletedItem) return;
-      console.log(deletedItem);
       if (historyItemDeleted) {
         removeHistoryItemFromCache(deletedItem.historyItemId);
         return;
@@ -352,11 +343,9 @@ function useRemoveEpisodeWatchEvent() {
         queryClient.setQueryData(
           ["watched-episodes", deletedItem.historyItemId],
           (prevData) => {
-            console.log("inhere");
             if (!prevData) return;
             const prevWatchedEpisodes = prevData.data?.watchedEpisodes;
             if (!prevWatchedEpisodes) return;
-            console.log(prevWatchedEpisodes);
             return {
               ...prevData,
               data: {
@@ -373,9 +362,7 @@ function useRemoveEpisodeWatchEvent() {
         ["episode-watches", deletedItem.episodeId],
         (prevEpisodeWatches) => {
           if (!prevEpisodeWatches) return prevEpisodeWatches;
-          console.log(prevEpisodeWatches);
           const watchEvents = prevEpisodeWatches?.data?.watchItems;
-          console.log(watchEvents);
           if (!watchEvents) return prevEpisodeWatches;
           return {
             ...prevEpisodeWatches,
@@ -398,18 +385,15 @@ function useRemoveMovieWatchEvent() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeMovieWatchEvent,
     onSuccess: (data) => {
-      console.log(data);
       const deletedWatchItem = data?.data?.watchItem;
       if (!deletedWatchItem) return;
       if (data?.data?.historyItemDeleted) {
-        console.log("in here");
         removeHistoryItemFromCache(queryClient, deletedWatchItem.historyItemId);
         return;
       }
       queryClient.setQueryData(
         ["history-item", deletedWatchItem.historyItemId],
         (oldData) => {
-          console.log(oldData);
           const historyItem = oldData?.data?.historyItem;
           if (!historyItem) return oldData;
           return {

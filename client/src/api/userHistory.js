@@ -254,7 +254,6 @@ async function getHistoryItem(historyItemId) {
 
 async function getEpisodeWatches(episodeId) {
   const url = `/api/history/episode-watches/${episodeId}`;
-  console.log(url);
   return getFromApi(url);
 }
 

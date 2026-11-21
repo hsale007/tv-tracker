@@ -170,10 +170,8 @@ function getMovieMoreOptions({
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) => {
-              console.log("add movie");
-              return getAddMovieConfirm({ onConfirm, title });
-            },
+            getConfirmConfig: ({ onConfirm }) =>
+              getAddMovieConfirm({ onConfirm, title }),
           },
         ]
       : [
@@ -184,10 +182,8 @@ function getMovieMoreOptions({
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) => {
-              console.log("rewatch movie");
-              return getRewatchMovieConfirm({ onConfirm, title });
-            },
+            getConfirmConfig: ({ onConfirm }) =>
+              getRewatchMovieConfirm({ onConfirm, title }),
           },
         ]),
     ...(isWatched

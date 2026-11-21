@@ -3,7 +3,6 @@ import StatItem from "./StatItem";
 import StatsContainer from "./StatsContainer";
 
 export default function MovieStats({ movieRuntime, watchEvents }) {
-  console.log("in movie stats");
   return (
     <StatsContainer>
       <StatItem title={"Total Plays"} stat={watchEvents.length} />
