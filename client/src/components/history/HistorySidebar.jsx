@@ -22,8 +22,6 @@ export default function HistorySidebar({
 }) {
   const type = historySidebarTarget?.type;
 
-  console.log(historySidebarTarget);
-
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
   const isMovie = type === "movie";
@@ -111,7 +109,6 @@ export default function HistorySidebar({
                     className="cursor-pointer hover:opacity-80"
                     onClick={() => {
                       if (historySidebarTarget?.requiresConfirmation) {
-                        console.log(historySidebarTarget.confirmation);
                         setPendingConfirmation({
                           ...historySidebarTarget.confirmation,
                           watchItemId: watch.id,

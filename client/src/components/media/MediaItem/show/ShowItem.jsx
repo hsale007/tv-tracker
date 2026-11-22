@@ -36,9 +36,6 @@ export default function ShowItem({
 
   const episodeRuntimeMap = new Map();
 
-  console.log(season);
-  console.log(mediaData.seasons);
-
   (isNaN(season)
     ? mediaData.seasons
     : mediaData.seasons.filter(

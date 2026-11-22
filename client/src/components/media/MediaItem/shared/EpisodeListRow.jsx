@@ -11,7 +11,8 @@ import {
   useGetWatchedEpisodes,
 } from "../../../../hooks/useUserHistory";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
-import { useEffect } from "react";
+import EmptyUserList from "../../../shared/EmptyUserList";
+import EmptyListRow from "../../../shared/EmptyListRow";
 
 export default function EpisodeListRow({
   mediaData,
@@ -32,17 +33,19 @@ export default function EpisodeListRow({
     slug,
     "episodes",
   );
-  const watchedEpisodes = useGetWatchedEpisodes(historyItemId);
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
+  const historyItem = mediaHistory.data?.data?.historyItem;
+  const watchedEpisodes = historyItem?.watchItems;
+  const showProgress = historyItem?.showProgress ?? {};
+
   let watchedEpisodesSet;
-  if (!watchedEpisodes.isLoading && watchedEpisodes.data)
-    watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);
+  if (watchedEpisodes)
+    watchedEpisodesSet = new Set(watchedEpisodes.map((e) => e.episodeId));
 
   if (isCollapsed === null) return null;
 
-  const showProgress = mediaHistory.data?.data?.historyItem?.showProgress ?? {};
   const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress;
 
   const currSeason = selectedSeason ?? (nextEpisodeSeasonNumber || season || 1);
@@ -51,6 +54,7 @@ export default function EpisodeListRow({
     (s) => s.seasonNumber === currSeason,
   );
 
+  console.log(seasonData);
   return (
     <section className="flex flex-col gap-2 group/row ">
       <div className="flex gap-3 w-full items-center ml-5">
@@ -61,7 +65,7 @@ export default function EpisodeListRow({
           <FaChevronCircleDown size={20} />
         </button>
         <SeasonDropdown
-          seasons={mediaData.seasons}
+          seasons={mediaData.seasons.map(({ seasonNumber }) => seasonNumber)}
           currSeason={currSeason}
           setSelectedSeason={setSelectedSeason}
           isCollapsed={isCollapsed}
@@ -78,34 +82,44 @@ export default function EpisodeListRow({
           />
         </Link>
       </div>
-      <HorizontalScrollableContainer
-        key={currSeason}
-        isCollapsed={isCollapsed}
-        data={seasonData}
-        type={"episode"}
-        scrollToRef={startingEpisodeRef}
-      >
-        {seasonData.episodes.map((e) => (
-          <div
-            className="min-w-0"
-            key={e.tmdbId}
-            ref={
-              e.episodeNumber === nextEpisodeNumber ? startingEpisodeRef : null
-            }
-          >
-            <EpisodeCard
-              mediaData={mediaData}
-              episodeItem={e}
-              historyItemId={historyItemId}
-              isUnblurred={isUnblurred}
-              setIsUnblurred={setIsUnblurred}
-              hideSpoilers={hideSpoilers}
-              isWatched={watchedEpisodesSet?.has(e.tmdbId)}
-              setHistorySidebarTarget={setHistorySidebarTarget}
-            />
+      {seasonData.episodes.length === 0 ? (
+        <EmptyListRow isCollapsed={isCollapsed}>
+          <div className="flex flex-col justify-center items-center h-full">
+            <p className="text-content">You're a bit too early</p>
           </div>
-        ))}
-      </HorizontalScrollableContainer>
+        </EmptyListRow>
+      ) : (
+        <HorizontalScrollableContainer
+          key={currSeason}
+          isCollapsed={isCollapsed}
+          data={seasonData}
+          type={"episode"}
+          scrollToRef={startingEpisodeRef}
+        >
+          {seasonData.episodes.map((e) => (
+            <div
+              className="min-w-0"
+              key={e.tmdbId}
+              ref={
+                e.episodeNumber === nextEpisodeNumber
+                  ? startingEpisodeRef
+                  : null
+              }
+            >
+              <EpisodeCard
+                mediaData={mediaData}
+                episodeItem={e}
+                historyItemId={historyItemId}
+                isUnblurred={isUnblurred}
+                setIsUnblurred={setIsUnblurred}
+                hideSpoilers={hideSpoilers}
+                isWatched={watchedEpisodesSet?.has(e.tmdbId)}
+                setHistorySidebarTarget={setHistorySidebarTarget}
+              />
+            </div>
+          ))}
+        </HorizontalScrollableContainer>
+      )}
     </section>
   );
 }

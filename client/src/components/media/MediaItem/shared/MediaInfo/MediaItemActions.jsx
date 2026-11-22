@@ -78,8 +78,6 @@ export default function MediaItemActions({
 
   let confirmation, onAdd, onRemove, onGetHistory, options, onRemoveWatch;
 
-  console.log(isCompleted);
-
   switch (actionType) {
     case "movie":
       onAdd = ({ dateInfo }) =>

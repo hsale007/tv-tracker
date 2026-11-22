@@ -46,9 +46,9 @@ export default function SeasonDropdown({
         headerRef={headerRef}
         otherClassNames={"max-h-[200px] overflow-y-auto"}
         isOpen={isOpen}
-        close={closeDropdown}
+        onClose={closeDropdown}
       >
-        {seasons.map(({ seasonNumber }) => (
+        {seasons.map((seasonNumber) => (
           <div
             key={seasonNumber}
             className="w-max flex items-center gap-5 px-2"
