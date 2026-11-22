@@ -84,6 +84,16 @@ async function getEpisodeWatches(req, res) {
   return res.status(200).json(body);
 }
 
+async function getSeasonEpisodeWatches(req, res) {
+  const { id: userId } = req.user;
+  const { seasonNumber } = req.params;
+  const body = await historyService.getSeasonEpisodeWatches(
+    userId,
+    parseInt(seasonNumber),
+  );
+  return res.status(200).json(body);
+}
+
 // History Status
 
 async function getMediaHistoryStatus(req, res) {
@@ -297,6 +307,7 @@ export {
   getEpisodeHistoryStatus,
   getAllWatchedEpisodes,
   getEpisodeWatches,
+  getSeasonEpisodeWatches,
   addMediaToHistory,
   addSeasonToHistory,
   addEpisodeToHistory,

@@ -329,14 +329,9 @@ async function addEpisodesThroughToHistory(
 async function getEpisodeWatches(userId, episodeId) {
   const watchItems = await prisma.episodeWatch.findMany({
     where: { episodeId, historyItem: { userId } },
-    select: {
-      id: true,
-      episodeId: true,
-      seasonNumber: true,
-      episodeNumber: true,
-      title: true,
-      stillPath: true,
-      watchedAt: true,
+    omit: {
+      createdAt: true,
+      historyItemId: true,
     },
     orderBy: {
       watchedAt: "desc",
@@ -345,6 +340,26 @@ async function getEpisodeWatches(userId, episodeId) {
 
   return {
     message: "Success retrived all watches for episode",
+    data: { watchItems },
+  };
+}
+
+async function getSeasonEpisodeWatches(userId, seasonNumber) {
+  const watchItems = await prisma.episodeWatch.findMany({
+    where: {
+      seasonNumber,
+      historyItem: {
+        userId,
+      },
+    },
+    omit: {
+      createdAt: true,
+      historyItemId: true,
+    },
+    orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
+  });
+  return {
+    message: "Success retrived all episode watches for this season",
     data: { watchItems },
   };
 }
@@ -986,6 +1001,7 @@ export {
   getSeasonStatus,
   getEpisodeStatus,
   getEpisodeWatches,
+  getSeasonEpisodeWatches,
   deleteMediaFromHistory,
   deleteEpisodeFromHistory,
   deleteHistoryItem,

@@ -242,8 +242,12 @@ async function removeMovieWatchEvent({ watchItemId }) {
 
 async function getWatchedEpisodes(historyItemId) {
   // await new Promise((resolve) => setTimeout(resolve, 2000));
-
   const url = `/api/history/watched-episodes/${historyItemId}`;
+  return getFromApi(url);
+}
+
+async function getWatchedEpisodesForSeason(seasonNumber) {
+  const url = `/api/history/episode-watches/season/${seasonNumber}`;
   return getFromApi(url);
 }
 
@@ -273,4 +277,5 @@ export {
   addEpisodeThroughToHistory,
   removeEpisodeWatchEvent,
   removeMovieWatchEvent,
+  getWatchedEpisodesForSeason,
 };

@@ -27,6 +27,7 @@ import {
 } from "../../../../history/getConfirmDialogConfig";
 import {
   getMovieMoreOptions,
+  getSeasonMoreOptions,
   getShowMoreOptions,
 } from "../../../../history/getMoreOptionsConfig";
 import { useNavigate } from "react-router";
@@ -70,14 +71,18 @@ export default function MediaItemActions({
   const isFavorite = mediaLists?.["favorites"];
   const isWatched = mediaLists?.["history"]?.inHistory;
   const isCompleted =
-    isWatched && mediaLists["history"]?.status === "completed";
+    isWatched &&
+    (mediaLists["history"]?.status === "completed" ||
+      (isSeason && seasonNumber < nextEpisodeSeasonNumber));
   const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
 
   let confirmation, onAdd, onRemove, onGetHistory, options, onRemoveWatch;
 
+  console.log(isCompleted);
+
   switch (actionType) {
     case "movie":
-      onAdd = (dateInfo) =>
+      onAdd = ({ dateInfo }) =>
         addMedia.mutate({ type: actionType, tmdbId, dateInfo });
       onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
       onRemoveWatch = ({ watchItemId }) =>
@@ -111,7 +116,7 @@ export default function MediaItemActions({
       });
       break;
     case "show":
-      onAdd = (dateInfo) =>
+      onAdd = ({ dateInfo }) =>
         addMedia.mutate({ type: actionType, tmdbId, dateInfo });
       onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
       onRemoveWatch = ({ watchItemId }) =>
@@ -154,24 +159,46 @@ export default function MediaItemActions({
       });
       break;
     case "season":
+      onAdd = ({ dateInfo }) => {
+        addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
+      };
+      onRemove = () => removeSeason.mutate({ tmdbId, seasonNumber });
+      onRemoveWatch = ({ watchItemId }) =>
+        removeEpisodeWatch.mutate({ watchItemId });
+      onGetHistory = () => {
+        setHistorySidebarTarget({
+          tmdbId,
+          type: actionType,
+          historyItemId,
+          seasonNumber,
+          requiresConfirmation: true,
+          confirmation: getRemoveEpisodeWatchConfirm({
+            title,
+            onConfirm: onRemoveWatch,
+          }),
+        });
+      };
       if (!isWatched) {
-        onAdd = (dateInfo) => {
-          addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
-        };
         confirmation = getAddSeasonConfirm({
           title,
           seasonNumber,
           onConfirm: onAdd,
         });
       } else {
-        onRemove = () => removeSeason.mutate({ tmdbId, seasonNumber });
         confirmation = getRemoveSeasonConfirm({
           title,
           seasonNumber,
           onConfirm: onRemove,
         });
       }
-      onGetHistory = () => console.log("getting history");
+      options = getSeasonMoreOptions({
+        isWatched,
+        isCompleted,
+        title,
+        onAdd,
+        onRemove,
+        onGetHistory,
+      });
   }
 
   return (

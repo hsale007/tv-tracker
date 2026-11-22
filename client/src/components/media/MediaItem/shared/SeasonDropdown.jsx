@@ -6,7 +6,7 @@ import { GoDotFill } from "react-icons/go";
 export default function SeasonDropdown({
   seasons,
   currSeason,
-  setCurrSeason,
+  setSelectedSeason,
   isCollapsed,
   toggleCollapsed,
 }) {
@@ -56,7 +56,7 @@ export default function SeasonDropdown({
             <button
               className=" text-lg  cursor-pointer hover:text-branding"
               onClick={() => {
-                setCurrSeason(seasonNumber);
+                setSelectedSeason(seasonNumber);
                 closeDropdown();
               }}
             >

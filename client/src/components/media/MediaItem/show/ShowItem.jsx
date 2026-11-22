@@ -7,7 +7,6 @@ import MediaPoster from "../../shared/MediaPoster";
 import MediaContainer from "../shared/MediaContainer";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import MediaItemContainer from "../shared/MediaItemContainer";
-import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
@@ -21,7 +20,7 @@ export default function ShowItem({
 }) {
   const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const { toggleBlur, isUnblurred } = useIsUnblurred();
-  const historyItem = useGetHistoryItem(mediaLists?.["history"]?.id);
+  const historyItemId = mediaLists?.["history"]?.id;
 
   const seasonData = mediaData.seasons?.find(
     ({ seasonNumber }) => seasonNumber === parseInt(season),
@@ -34,12 +33,18 @@ export default function ShowItem({
     seasonData && seasonData.posterPath
       ? seasonData.posterPath
       : mediaData.posterPath;
-  if (historyItem.isLoading) return <LoadingSpinnerPage />;
-  const nextEpisodeInfo = historyItem.data?.data?.historyItem.showProgress;
 
   const episodeRuntimeMap = new Map();
 
-  mediaData.seasons
+  console.log(season);
+  console.log(mediaData.seasons);
+
+  (isNaN(season)
+    ? mediaData.seasons
+    : mediaData.seasons.filter(
+        ({ seasonNumber }) => seasonNumber === parseInt(season),
+      )
+  )
     .flatMap((season) => season.episodes)
     .forEach((episode) =>
       episodeRuntimeMap.set(
@@ -68,9 +73,7 @@ export default function ShowItem({
           seasonData={seasonData}
           slug={slug}
           setHistorySidebarTarget={setHistorySidebarTarget}
-          historyItemId={mediaLists?.["history"]?.id}
-          nextEpisodeSeasonNumber={nextEpisodeInfo?.nextEpisodeSeasonNumber}
-          nextEpisodeNumber={nextEpisodeInfo?.nextEpisodeNumber}
+          historyItemId={historyItemId}
         />
         <ShowDetails mediaData={mediaData} seasonData={seasonData} />
       </MediaContainer>
@@ -82,9 +85,7 @@ export default function ShowItem({
         isUnblurred={(episodeId) => isUnblurred(episodeId)}
         hideSpoilers={hideSpoilers}
         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-        historyItemId={mediaLists?.["history"]?.id}
-        nextEpisodeSeasonNumber={nextEpisodeInfo?.nextEpisodeSeasonNumber}
-        nextEpisodeNumber={nextEpisodeInfo?.nextEpisodeNumber}
+        historyItemId={historyItemId}
         setHistorySidebarTarget={setHistorySidebarTarget}
       />
     </MediaItemContainer>

@@ -6,80 +6,17 @@ import {
   getAddEpisodeConfirm,
   getAddEpisodesThroughConfirm,
   getAddMovieConfirm,
+  getAddSeasonConfirm,
   getAddShowConfirm,
   getRemoveEpisodeConfirm,
   getRemoveMovieConfirm,
+  getRemoveSeasonConfirm,
   getRemoveShowConfirm,
   getRewatchEpisodeConfirm,
   getRewatchMovieConfirm,
+  getRewatchSeasonConfirm,
   getRewatchShowConfirm,
 } from "./getConfirmDialogConfig";
-
-function getEpisodeMoreOptions({
-  isWatched,
-  onAdd,
-  onRemove,
-  onAddThrough,
-  onGetHistory,
-  mediaData,
-  episodeItem,
-}) {
-  return [
-    ...(!isWatched
-      ? [
-          {
-            actionType: "add-episode",
-            icon: { type: FaCheck, size: 16 },
-            actionText: "Add Episode",
-            handleClick: onAdd,
-            variant: "default",
-            requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) =>
-              getAddEpisodeConfirm({ onConfirm, episodeItem }),
-          },
-        ]
-      : [
-          {
-            actionType: "rewatch-episode",
-            icon: { type: FaCheck, size: 16 },
-            actionText: "Rewatch Episode",
-            handleClick: onAdd,
-            variant: "default",
-            requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) =>
-              getRewatchEpisodeConfirm({ onConfirm, episodeItem }),
-          },
-          {
-            actionType: "remove-episode",
-            icon: { type: MdDeleteOutline, size: 20 },
-            actionText: "Remove Episode",
-            handleClick: onRemove,
-            variant: "danger",
-            requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) =>
-              getRemoveEpisodeConfirm({ onConfirm, episodeItem }),
-          },
-        ]),
-    {
-      actionType: "episodes-through",
-      icon: { type: FaCheck, size: 16 },
-      actionText: "Watched until here",
-      handleClick: onAddThrough,
-      variant: "default",
-      requiresConfirmation: true,
-      getConfirmConfig: ({ onConfirm }) =>
-        getAddEpisodesThroughConfirm({ onConfirm, episodeItem }),
-    },
-    {
-      actionType: "episode-history",
-      icon: { type: FaHistory, size: 16 },
-      handleClick: onGetHistory,
-      variant: "default",
-      requiresConfirmation: false,
-      actionText: "Watch History",
-    },
-  ];
-}
 
 function getShowMoreOptions({
   isWatched,
@@ -153,6 +90,132 @@ function getShowMoreOptions({
   ];
 }
 
+function getSeasonMoreOptions({
+  isWatched,
+  isCompleted,
+  onAdd,
+  onRemove,
+  onGetHistory,
+  title,
+  seasonNumber,
+}) {
+  return [
+    ...(!isCompleted
+      ? [
+          {
+            actionType: "add-season",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Add Season",
+            handleClick: onAdd,
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getAddSeasonConfirm({ onConfirm, title }),
+          },
+        ]
+      : [
+          {
+            actionType: "rewatch-season",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Rewatch Season",
+            handleClick: onAdd,
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getRewatchSeasonConfirm({ onConfirm, title }),
+          },
+        ]),
+    ...(isWatched
+      ? [
+          {
+            actionType: "remove-show",
+            icon: { type: MdDeleteOutline, size: 20 },
+            actionText: "Remove Show",
+            handleClick: onRemove,
+            variant: "danger",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getRemoveSeasonConfirm({ onConfirm, title }),
+          },
+          {
+            actionType: "show-history",
+            icon: { type: FaHistory, size: 16 },
+            handleClick: onGetHistory,
+            variant: "default",
+            requiresConfirmation: false,
+            actionText: "Watch History",
+          },
+        ]
+      : []),
+  ];
+}
+
+function getEpisodeMoreOptions({
+  isWatched,
+  onAdd,
+  onRemove,
+  onAddThrough,
+  onGetHistory,
+  mediaData,
+  episodeItem,
+}) {
+  return [
+    ...(!isWatched
+      ? [
+          {
+            actionType: "add-episode",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Add Episode",
+            handleClick: onAdd,
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getAddEpisodeConfirm({ onConfirm, episodeItem }),
+          },
+        ]
+      : [
+          {
+            actionType: "rewatch-episode",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Rewatch Episode",
+            handleClick: onAdd,
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getRewatchEpisodeConfirm({ onConfirm, episodeItem }),
+          },
+          {
+            actionType: "remove-episode",
+            icon: { type: MdDeleteOutline, size: 20 },
+            actionText: "Remove Episode",
+            handleClick: onRemove,
+            variant: "danger",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getRemoveEpisodeConfirm({ onConfirm, episodeItem }),
+          },
+        ]),
+    {
+      actionType: "episodes-through",
+      icon: { type: FaCheck, size: 16 },
+      actionText: "Watched until here",
+      handleClick: onAddThrough,
+      variant: "default",
+      requiresConfirmation: true,
+      getConfirmConfig: ({ onConfirm }) =>
+        getAddEpisodesThroughConfirm({ onConfirm, episodeItem }),
+    },
+    {
+      actionType: "episode-history",
+      icon: { type: FaHistory, size: 16 },
+      handleClick: onGetHistory,
+      variant: "default",
+      requiresConfirmation: false,
+      actionText: "Watch History",
+    },
+  ];
+}
+
 function getMovieMoreOptions({
   isWatched,
   onAdd,
@@ -211,4 +274,9 @@ function getMovieMoreOptions({
   ];
 }
 
-export { getEpisodeMoreOptions, getShowMoreOptions, getMovieMoreOptions };
+export {
+  getShowMoreOptions,
+  getEpisodeMoreOptions,
+  getSeasonMoreOptions,
+  getMovieMoreOptions,
+};

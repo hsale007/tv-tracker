@@ -13,8 +13,6 @@ export default function ShowInfo({
   slug,
   setHistorySidebarTarget,
   historyItemId,
-  nextEpisodeSeasonNumber,
-  nextEpisodeNumber,
 }) {
   const totalRuntime = getTotalLength(
     seasonData ? [seasonData] : mediaData.seasons,
@@ -56,8 +54,6 @@ export default function ShowInfo({
         seasonNumber={seasonData?.seasonNumber}
         setHistorySidebarTarget={setHistorySidebarTarget}
         historyItemId={historyItemId}
-        nextEpisodeSeasonNumber={nextEpisodeSeasonNumber}
-        nextEpisodeNumber={nextEpisodeNumber}
       />
     </MediaInfo>
   );

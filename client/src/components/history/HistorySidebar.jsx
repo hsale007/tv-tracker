@@ -4,14 +4,15 @@ import {
   useGetEpisodeWatches,
   useGetHistoryItem,
   useGetWatchedEpisodes,
+  useGetWatchedEpisodesForSeason,
 } from "../../hooks/useUserHistory";
 import { MdOutlineDelete } from "react-icons/md";
 import { getFinalDateForHistorySidebar } from "../../utils/converters";
-import { useRemoveEpisodeWatchEvent } from "../../hooks/useToggleHistory";
 import ConfirmDialogModal from "../shared/ConfirmDialogModal";
 import ShowStats from "./ShowStats";
 import MovieStats from "./MovieStats";
 import EpisodeStats from "./EpisodeStats";
+import SeasonStats from "./SeasonStats";
 
 export default function HistorySidebar({
   historySidebarTarget,
@@ -21,26 +22,31 @@ export default function HistorySidebar({
 }) {
   const type = historySidebarTarget?.type;
 
+  console.log(historySidebarTarget);
+
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
   const isMovie = type === "movie";
   const isSeason = type === "season";
   const isEpisode = type === "episode";
+
   const mediaHistory = useGetHistoryItem(
     isShow || isMovie ? historySidebarTarget?.historyItemId : undefined,
   );
   const episodeHistory = useGetEpisodeWatches(
     isEpisode ? historySidebarTarget?.episodeId : undefined,
   );
-  const watchedEpisodes = useGetWatchedEpisodes(
-    isShow ? historySidebarTarget?.historyItemId : undefined,
+  const seasonHistory = useGetWatchedEpisodesForSeason(
+    isSeason ? historySidebarTarget?.historyItemId : undefined,
+    historySidebarTarget?.seasonNumber,
   );
 
-  const removeEpisodeWatch = useRemoveEpisodeWatchEvent();
+  let watchEvents;
 
-  const watchEvents = isEpisode
-    ? episodeHistory.data?.data?.watchItems
-    : mediaHistory?.data?.data?.historyItem?.watchItems;
+  if (isEpisode) watchEvents = episodeHistory.data?.data?.watchItems;
+  else if (isShow || isMovie)
+    watchEvents = mediaHistory?.data?.data?.historyItem?.watchItems;
+  else if (isSeason) watchEvents = seasonHistory?.data?.data?.watchItems;
 
   return (
     <>
@@ -56,7 +62,6 @@ export default function HistorySidebar({
             <ShowStats
               watchEvents={watchEvents}
               episodeRuntimeMap={episodeRuntimeMap}
-              watchedEpisodes={watchedEpisodes.data?.data?.watchedEpisodes}
             />
           )) ||
             (isMovie && (
@@ -71,6 +76,12 @@ export default function HistorySidebar({
                   `${historySidebarTarget.seasonNumber}-${historySidebarTarget.episodeNumber}`,
                 )}
                 watchEvents={watchEvents}
+              />
+            )) ||
+            (isSeason && (
+              <SeasonStats
+                watchEvents={watchEvents}
+                episodeRuntimeMap={episodeRuntimeMap}
               />
             )))
         }
@@ -100,11 +111,12 @@ export default function HistorySidebar({
                     className="cursor-pointer hover:opacity-80"
                     onClick={() => {
                       if (historySidebarTarget?.requiresConfirmation) {
+                        console.log(historySidebarTarget.confirmation);
                         setPendingConfirmation({
                           ...historySidebarTarget.confirmation,
                           watchItemId: watch.id,
                         });
-                      } else historySidebarTarget.handleClick();
+                      } else historySidebarTarget?.handleClick();
                     }}
                   >
                     <MdOutlineDelete

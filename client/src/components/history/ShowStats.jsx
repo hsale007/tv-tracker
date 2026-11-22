@@ -2,11 +2,7 @@ import StatItem from "./StatItem";
 import StatsContainer from "./StatsContainer";
 import { getFinalDateForHistory, timeConverter } from "../../utils/converters";
 
-export default function ShowStats({
-  watchEvents,
-  watchedEpisodes,
-  episodeRuntimeMap,
-}) {
+export default function ShowStats({ watchEvents, episodeRuntimeMap }) {
   const totalTimeWatched = watchEvents.reduce((acc, watch) => {
     const runtime = episodeRuntimeMap.get(
       `${watch.seasonNumber}-${watch.episodeNumber}`,
@@ -15,7 +11,9 @@ export default function ShowStats({
   }, 0);
 
   const episodesCount = episodeRuntimeMap?.size;
-  const watchedEpisodesCount = watchedEpisodes.length;
+  const watchedEpisodesCount = new Set(
+    watchEvents.map((watch) => watch.episodeId),
+  );
 
   return (
     <StatsContainer>

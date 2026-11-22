@@ -40,6 +40,11 @@ router.get(
   authMiddleware,
   historyController.getEpisodeWatches,
 );
+router.get(
+  "/episode-watches/season/:seasonNumber",
+  authMiddleware,
+  historyController.getSeasonEpisodeWatches,
+);
 
 router.post(
   "/:type/:tmdbId",

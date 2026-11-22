@@ -6,7 +6,12 @@ import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableC
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import EpisodeCard from "./EpisodeCard";
-import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
+import {
+  useGetHistoryItem,
+  useGetWatchedEpisodes,
+} from "../../../../hooks/useUserHistory";
+import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
+import { useEffect } from "react";
 
 export default function EpisodeListRow({
   mediaData,
@@ -16,29 +21,35 @@ export default function EpisodeListRow({
   setIsUnblurred,
   hideSpoilers,
   historyItemId,
-  nextEpisodeSeasonNumber,
-  nextEpisodeNumber,
   setHistorySidebarTarget,
 }) {
   const startingEpisodeRef = useRef(null);
+  const mediaHistory = useGetHistoryItem(historyItemId);
 
-  const [currSeason, setCurrSeason] = useState(
-    season || nextEpisodeSeasonNumber || 1,
-  );
+  const [selectedSeason, setSelectedSeason] = useState(null);
 
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
   );
   const watchedEpisodes = useGetWatchedEpisodes(historyItemId);
+
+  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
+
   let watchedEpisodesSet;
   if (!watchedEpisodes.isLoading && watchedEpisodes.data)
     watchedEpisodesSet = new Set(watchedEpisodes.data.data.watchedEpisodes);
 
+  if (isCollapsed === null) return null;
+
+  const showProgress = mediaHistory.data?.data?.historyItem?.showProgress ?? {};
+  const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress;
+
+  const currSeason = selectedSeason ?? (nextEpisodeSeasonNumber || season || 1);
+
   const seasonData = mediaData.seasons.find(
     (s) => s.seasonNumber === currSeason,
   );
-  if (isCollapsed === null) return null;
 
   return (
     <section className="flex flex-col gap-2 group/row ">
@@ -52,18 +63,18 @@ export default function EpisodeListRow({
         <SeasonDropdown
           seasons={mediaData.seasons}
           currSeason={currSeason}
-          setCurrSeason={setCurrSeason}
+          setSelectedSeason={setSelectedSeason}
           isCollapsed={isCollapsed}
           toggleCollapsed={toggleCollapsed}
         />
         <Link
-          className={`${currSeason === season ? "pointer-events-none" : "cursor-pointer"}`}
+          className={`${selectedSeason === season ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
-          to={`/${mediaData.type}/${slug}/season/${currSeason}`}
+          to={`/${mediaData.type}/${slug}/season/${selectedSeason}`}
         >
           <FaChevronCircleRight
             size={20}
-            className={`${currSeason === season ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
+            className={`${selectedSeason === season ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
           />
         </Link>
       </div>

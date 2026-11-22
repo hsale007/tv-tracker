@@ -1,4 +1,3 @@
-import { useUserLists } from "../../../hooks/useUserLists";
 import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";
@@ -6,20 +5,13 @@ import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
 import { UserSettingsContext } from "../../../contexts/UserSettings";
-import {
-  useGetHistory,
-  useGetHistoryItem,
-} from "../../../hooks/useUserHistory";
 import useUserLibrary from "../../../hooks/useUserLibrary";
 import { mediaLibraryKey } from "../../../utils/mediaLibraryKey";
 
 export default function MediaItemComponent({ mediaData, season, episode }) {
-  const userLists = useUserLists();
-  const userHistory = useGetHistory();
   const userLibrary = useUserLibrary();
   const { userSettings } = useContext(UserSettingsContext);
-  if (userLists.isLoading || userHistory.isLoading || userLibrary.isLoading)
-    return <LoadingSpinnerPage />;
+  if (userLibrary.isLoading) return <LoadingSpinnerPage />;
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
 

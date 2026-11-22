@@ -9,7 +9,7 @@ export default function Dropdown({
   align,
   children,
 }) {
-  const [dropdownPosition, setDropdownPosition] = useState(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -62,6 +62,7 @@ export default function Dropdown({
       ...positionStyle,
     });
   }
+
   return createPortal(
     <div
       ref={dropdownRef}

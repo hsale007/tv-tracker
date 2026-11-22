@@ -166,23 +166,6 @@ function useAddEpisodeToHistory() {
   return { mutate, isPending, error, isError };
 }
 
-function useIsEpisodePending(tmdbId, seasonNumber, episodeNumber) {
-  const pendingEpisodes = useMutationState({
-    filters: {
-      mutationKey: ["addEpisode"],
-      status: "pending",
-    },
-    select: (mutation) => mutation.state.variables,
-  });
-  const isPending = pendingEpisodes.some(
-    (pendingItem) =>
-      pendingEpisodes.tmdbId === tmdbId &&
-      pendingItem.episodeNumber === episodeNumber &&
-      pendingItem.seasonNumber === seasonNumber,
-  );
-  return isPending;
-}
-
 function useAddEpisodeThroughToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
@@ -221,6 +204,23 @@ function useAddEpisodeThroughToHistory() {
     onError: (error) => console.error(error),
   });
   return { mutate, isPending, isError, error };
+}
+
+function useIsEpisodePending(tmdbId, seasonNumber, episodeNumber) {
+  const pendingEpisodes = useMutationState({
+    filters: {
+      mutationKey: ["addEpisode"],
+      status: "pending",
+    },
+    select: (mutation) => mutation.state.variables,
+  });
+  const isPending = pendingEpisodes.some(
+    (pendingItem) =>
+      pendingEpisodes.tmdbId === tmdbId &&
+      pendingItem.episodeNumber === episodeNumber &&
+      pendingItem.seasonNumber === seasonNumber,
+  );
+  return isPending;
 }
 
 function useRemoveMediaFromHistory() {
@@ -419,11 +419,11 @@ export {
   useAddMediaToHistory,
   useAddSeasonToHistory,
   useAddEpisodeToHistory,
+  useAddEpisodeThroughToHistory,
   useIsEpisodePending,
   useRemoveMediaFromHistory,
   useRemoveSeasonFromHistory,
   useRemoveEpisodeFromHistory,
-  useAddEpisodeThroughToHistory,
   useRemoveEpisodeWatchEvent,
   useRemoveMovieWatchEvent,
 };
