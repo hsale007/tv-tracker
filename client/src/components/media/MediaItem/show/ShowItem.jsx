@@ -10,6 +10,8 @@ import MediaItemContainer from "../shared/MediaItemContainer";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
+import ShowProgressBar from "../../../history/ShowProgressBar";
+import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 
 export default function ShowItem({
   mediaData,
@@ -28,6 +30,10 @@ export default function ShowItem({
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
 
   if (season && !seasonData) return <Navigate to={`/show/${slug}`} replace />;
+
+  const mediaHistory = useGetHistoryItem(historyItemId);
+
+  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const posterUrl =
     seasonData && seasonData.posterPath
@@ -49,7 +55,7 @@ export default function ShowItem({
         episode.runtime,
       ),
     );
-
+  const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
   return (
     <MediaItemContainer>
       <HistorySidebar
@@ -63,7 +69,16 @@ export default function ShowItem({
           title={mediaData.title}
           id={mediaData.id}
           type={"show"}
-        />
+        >
+          {watchItems &&
+            watchItems.length > 0 &&
+            episodeRuntimeMap.size > 0 && (
+              <ShowProgressBar
+                watchEpisodesCount={watchItems.length}
+                totalEpisodesCount={episodeRuntimeMap.size}
+              />
+            )}
+        </MediaPoster>
         <ShowInfo
           mediaData={mediaData}
           mediaLists={mediaLists}

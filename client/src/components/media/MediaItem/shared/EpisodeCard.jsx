@@ -58,7 +58,7 @@ export default function EpisodeCard({
 
   const dialogOption = confirmDialogOptions["episode"];
 
-  function handleAddEpisode(dateInfo) {
+  function handleAddEpisode({ dateInfo }) {
     addEpisode.mutate({
       tmdbId: mediaData.tmdbId,
       seasonNumber: episodeItem.seasonNumber,
@@ -75,7 +75,7 @@ export default function EpisodeCard({
     });
   }
 
-  function handleAddEpisodesThrough(dateInfo) {
+  function handleAddEpisodesThrough({ dateInfo }) {
     addEpisodesThrough.mutate({
       tmdbId: mediaData.tmdbId,
       seasonNumber: episodeItem.seasonNumber,
@@ -151,7 +151,7 @@ export default function EpisodeCard({
               message={dialogOption.message}
               action={dialogOption.action}
               closeModal={() => setWaitingForConfirmation(false)}
-              onConfirm={(dateInfo) =>
+              onConfirm={({ dateInfo }) =>
                 addEpisode.mutate({
                   tmdbId: mediaData.tmdbId,
                   seasonNumber: episodeItem.seasonNumber,

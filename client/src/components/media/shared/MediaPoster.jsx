@@ -8,6 +8,7 @@ export default function MediaPoster({
   isUnblurred = false,
   setIsUnblurred,
   id,
+  children,
 }) {
   const aspectMap = {
     episode: "aspect-[16/9]",
@@ -30,9 +31,9 @@ export default function MediaPoster({
   };
 
   return (
-    <>
+    <div className="relative">
       {posterUrl ? (
-        <div className="relative min-w-0">
+        <div className="min-w-0">
           <figure
             className={`my-auto overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} ${widthMap[type]} min-w-0`}
           >
@@ -57,7 +58,7 @@ export default function MediaPoster({
         </div>
       ) : (
         <div
-          className={`bg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]}`}
+          className={`relativebg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]}`}
         >
           <div className={`flex items-center justify-center gap-1.5 w-full`}>
             <PiTelevisionBold size={32} className="text-content" />
@@ -70,6 +71,7 @@ export default function MediaPoster({
           </div>
         </div>
       )}
-    </>
+      {children}
+    </div>
   );
 }
