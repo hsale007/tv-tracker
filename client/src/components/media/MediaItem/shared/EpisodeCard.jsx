@@ -36,7 +36,7 @@ export default function EpisodeCard({
     episodeItem.episodeNumber,
     episodeItem.seasonNumber,
   );
-  console.log(episodeItem.episodeNumber, isWatched);
+
   const confirmDialogOptions = {
     episode: !isWatched
       ? {

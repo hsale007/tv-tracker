@@ -35,7 +35,8 @@ export default function ShowItem({
   const posterUrl = mediaData.posterPath;
 
   const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
-  const episodeRuntimeMap = getEpisodeRuntimeMap(watchItems);
+  const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
+  const episodeRuntimeMap = getEpisodeRuntimeMap(episodeList);
   const uniqueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
 
   return (

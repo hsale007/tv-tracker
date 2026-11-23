@@ -49,7 +49,6 @@ export default function MediaItemActions({
     (mediaLists?.["history"]?.status === "completed" ||
       (isSeason && seasonNumber < nextEpisodeSeasonNumber));
   const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
-  console.log(mediaLists, nextEpisodeSeasonNumber);
 
   const { confirmation, options } = getHistoryActionConfig({
     actionType,

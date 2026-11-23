@@ -559,6 +559,7 @@ async function deleteEpisodeFromHistory(
         historyItemId: historyItem.id,
       },
     });
+
     const showData = await getMediaItemFromTmdb(tmdbId, "show");
     const nextEpisode = calculateNextEpisode(
       showData.seasons.flatMap((season) => season.episodes),
@@ -575,7 +576,9 @@ async function deleteEpisodeFromHistory(
     });
     return {
       deletedEpisodesIds,
-      historyItem: { ...historyItem, showProgress },
+      watchedEpisodes: watchedEpisodes,
+      historyItem,
+      updatedShowProgress: showProgress,
     };
   });
 
@@ -587,6 +590,8 @@ async function deleteEpisodeFromHistory(
     data: {
       deletedEpisodes: results.deletedEpisodesIds,
       historyItem: results.historyItem,
+      updatedShowProgress: results.updatedShowProgress,
+      historyItemDeleted: results.watchedEpisodes.length === 0,
     },
   };
 }

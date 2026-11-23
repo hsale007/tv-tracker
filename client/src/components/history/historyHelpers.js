@@ -1,4 +1,5 @@
 function getUniqueWatchedEpisodesCount(watchItems) {
+  if (!watchItems) return 0;
   return new Set(watchItems.map((watch) => watch.episodeId)).size;
 }
 function getEpisodeWatches(watchItems, episodeId) {}
@@ -10,7 +11,7 @@ function getSeasonWatches(watchItems, seasonNumber) {
 function getEpisodeRuntimeMap(episodeList) {
   const episodeRuntimeMap = new Map();
 
-  episodeList.forEach((episode) =>
+  episodeList?.forEach((episode) =>
     episodeRuntimeMap.set(
       `${episode.seasonNumber}-${episode.episodeNumber}`,
       episode.runtime,

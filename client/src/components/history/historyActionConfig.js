@@ -45,7 +45,6 @@ export default function getHistoryActionConfig({
   const navigate = useNavigate();
 
   let confirmation, onAdd, onRemove, onGetHistory, options, onRemoveWatch;
-  console.log("in here");
   switch (actionType) {
     case "movie":
       onAdd = ({ dateInfo }) =>

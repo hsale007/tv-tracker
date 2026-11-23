@@ -335,32 +335,70 @@ function useRemoveEpisodeFromHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeEpisodeFromHistory,
     onSuccess: (data, variables) => {
-      const historyItem = data?.data?.historyItem;
+      if (!data) return;
+      const {
+        historyItem,
+        deletedEpisodes,
+        historyItemDeleted,
+        updatedShowProgress,
+      } = data.data;
+      console.log(data);
       const mediaData = historyItem?.media;
-      const deletedEpisodes = data?.data?.deletedEpisodes;
-      console.log(variables);
-      if (!mediaData || !deletedEpisodes || deletedEpisodes.length === 0)
+      console.log(variables.seasonNumber, variables.episodeNumber);
+      if (
+        !mediaData ||
+        !historyItem ||
+        !deletedEpisodes ||
+        deletedEpisodes.length === 0
+      )
         return;
-      // queryClient.setQueryData(
-      //   ["watched-episodes", historyItem.id],
-      //   (prevWatchedEpisodes) => {
-      //     const watchedEpisodes = prevWatchedEpisodes.data?.watchedEpisodes;
-      //     const removedEpisodesSet = new Set(
-      //       deletedEpisodes.map((item) => item.episodeId),
-      //     );
-      //     if (!watchedEpisodes) return prevWatchedEpisodes;
-      //     return {
-      //       ...prevWatchedEpisodes,
-      //       data: {
-      //         watchedEpisodes: watchedEpisodes.filter(
-      //           (id) => !removedEpisodesSet.has(id),
-      //         ),
-      //       },
-      //     };
-      //   },
-      // );
-      // TODO: CHANGE
-      queryClient.invalidateQueries(["history-item", historyItem.id]);
+      if (historyItemDeleted) {
+        removeHistoryItemFromCache(queryClient, historyItem.id);
+        return;
+      }
+
+      queryClient.setQueryData(["history-item", historyItem.id], (oldData) => {
+        if (!oldData) return oldData;
+        const historyItem = oldData.data?.historyItem;
+        if (!historyItem) return oldData;
+        console.log(historyItem.watchItems);
+        console.log({
+          ...oldData,
+          data: {
+            historyItem: {
+              ...historyItem,
+              ...(updatedShowProgress && {
+                showProgress: updatedShowProgress,
+              }),
+              watchItems: historyItem.watchItems.filter(
+                (watchItem) =>
+                  !(
+                    watchItem.seasonNumber === variables.seasonNumber &&
+                    watchItem.episodeNumber === variables.episodeNumber
+                  ),
+              ),
+            },
+          },
+        });
+        return {
+          ...oldData,
+          data: {
+            historyItem: {
+              ...historyItem,
+              ...(updatedShowProgress && {
+                showProgress: updatedShowProgress,
+              }),
+              watchItems: historyItem.watchItems.filter(
+                (watchItem) =>
+                  !(
+                    watchItem.seasonNumber === variables.seasonNumber &&
+                    watchItem.episodeNumber === variables.episodeNumber
+                  ),
+              ),
+            },
+          },
+        };
+      });
     },
     onError: (error) => console.error(error),
   });
@@ -372,6 +410,7 @@ function useRemoveEpisodeWatchEvent() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: removeEpisodeWatchEvent,
     onSuccess: (data) => {
+      if (!data) return;
       const {
         episodeWatch: deletedItem,
         historyItemDeleted,
