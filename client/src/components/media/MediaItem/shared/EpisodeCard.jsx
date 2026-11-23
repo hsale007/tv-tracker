@@ -36,18 +36,20 @@ export default function EpisodeCard({
     episodeItem.episodeNumber,
     episodeItem.seasonNumber,
   );
-
+  console.log(episodeItem.episodeNumber, isWatched);
   const confirmDialogOptions = {
     episode: !isWatched
       ? {
           title: "Mark episode as watched?",
           message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
           action: "add",
+          onConfirm: handleAddEpisode,
         }
       : {
           title: "Remove episode from history?",
           message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
           action: "remove",
+          onConfirm: handleRemoveEpisode,
         },
     episodeThrough: {
       title: "Mark all episodes until here as watched?",
@@ -151,14 +153,7 @@ export default function EpisodeCard({
               message={dialogOption.message}
               action={dialogOption.action}
               closeModal={() => setWaitingForConfirmation(false)}
-              onConfirm={({ dateInfo }) =>
-                addEpisode.mutate({
-                  tmdbId: mediaData.tmdbId,
-                  seasonNumber: episodeItem.seasonNumber,
-                  episodeNumber: episodeItem.episodeNumber,
-                  dateInfo,
-                })
-              }
+              onConfirm={dialogOption.onConfirm}
             />
           )}
           <MediaActionButton

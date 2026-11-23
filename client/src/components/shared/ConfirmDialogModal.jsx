@@ -62,6 +62,7 @@ export default function ConfirmDialogModal({
                 onClick={() => {
                   if (action === "add") setStep("date-options");
                   else {
+                    console.log("need to remove: ", onConfirm);
                     closeModal();
                     onConfirm();
                   }

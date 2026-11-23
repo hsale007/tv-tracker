@@ -56,6 +56,7 @@ export default function MediaItemActions({
     isWatched,
     isCompleted,
     title,
+    tmdbId,
     seasonNumber,
     nextEpisodeSeasonNumber,
     nextEpisodeNumber,

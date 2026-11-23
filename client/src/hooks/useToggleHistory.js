@@ -334,30 +334,33 @@ function useRemoveEpisodeFromHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeEpisodeFromHistory,
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
       const historyItem = data?.data?.historyItem;
       const mediaData = historyItem?.media;
       const deletedEpisodes = data?.data?.deletedEpisodes;
+      console.log(variables);
       if (!mediaData || !deletedEpisodes || deletedEpisodes.length === 0)
         return;
-      queryClient.setQueryData(
-        ["watched-episodes", historyItem.id],
-        (prevWatchedEpisodes) => {
-          const watchedEpisodes = prevWatchedEpisodes.data?.watchedEpisodes;
-          const removedEpisodesSet = new Set(
-            deletedEpisodes.map((item) => item.episodeId),
-          );
-          if (!watchedEpisodes) return prevWatchedEpisodes;
-          return {
-            ...prevWatchedEpisodes,
-            data: {
-              watchedEpisodes: watchedEpisodes.filter(
-                (id) => !removedEpisodesSet.has(id),
-              ),
-            },
-          };
-        },
-      );
+      // queryClient.setQueryData(
+      //   ["watched-episodes", historyItem.id],
+      //   (prevWatchedEpisodes) => {
+      //     const watchedEpisodes = prevWatchedEpisodes.data?.watchedEpisodes;
+      //     const removedEpisodesSet = new Set(
+      //       deletedEpisodes.map((item) => item.episodeId),
+      //     );
+      //     if (!watchedEpisodes) return prevWatchedEpisodes;
+      //     return {
+      //       ...prevWatchedEpisodes,
+      //       data: {
+      //         watchedEpisodes: watchedEpisodes.filter(
+      //           (id) => !removedEpisodesSet.has(id),
+      //         ),
+      //       },
+      //     };
+      //   },
+      // );
+      // TODO: CHANGE
+      queryClient.invalidateQueries(["history-item", historyItem.id]);
     },
     onError: (error) => console.error(error),
   });
