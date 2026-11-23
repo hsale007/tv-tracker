@@ -16,7 +16,7 @@ import EmptyListRow from "../../../shared/EmptyListRow";
 
 export default function EpisodeListRow({
   mediaData,
-  season,
+  seasonNumber,
   slug,
   isUnblurred,
   setIsUnblurred,
@@ -48,7 +48,8 @@ export default function EpisodeListRow({
 
   const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress;
 
-  const currSeason = selectedSeason ?? (nextEpisodeSeasonNumber || season || 1);
+  const currSeason =
+    selectedSeason ?? (nextEpisodeSeasonNumber || seasonNumber || 1);
 
   const seasonData = mediaData.seasons.find(
     (s) => s.seasonNumber === currSeason,
@@ -71,13 +72,13 @@ export default function EpisodeListRow({
           toggleCollapsed={toggleCollapsed}
         />
         <Link
-          className={`${selectedSeason === season ? "pointer-events-none" : "cursor-pointer"}`}
+          className={`${currSeason === seasonNumber ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
-          to={`/${mediaData.type}/${slug}/season/${selectedSeason}`}
+          to={`/${mediaData.type}/${slug}/season/${currSeason}`}
         >
           <FaChevronCircleRight
             size={20}
-            className={`${selectedSeason === season ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
+            className={`${currSeason === seasonNumber ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
           />
         </Link>
       </div>

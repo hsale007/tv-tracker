@@ -9,20 +9,16 @@ import MediaOverview from "../shared/MediaInfo/MediaOverview";
 export default function ShowInfo({
   mediaData,
   mediaLists,
-  seasonData,
   slug,
   setHistorySidebarTarget,
   historyItemId,
 }) {
-  const totalRuntime = getTotalLength(
-    seasonData ? [seasonData] : mediaData.seasons,
-  );
+  const totalRuntime = getTotalLength(mediaData.seasons);
 
-  const runTimeLabel = seasonData
-    ? `Total time to watch S${seasonData.seasonNumber.toString().padStart(2, "0")} from start to finish`
-    : "Total time to watch the entire series from start to finish";
+  const runTimeLabel =
+    "Total time to watch the entire series from start to finish";
 
-  const releaseDate = seasonData?.airDate || mediaData.releaseDate;
+  const releaseDate = mediaData.releaseDate;
   const creator = mediaData.createdBy.map((creator) => creator.name).join(", ");
 
   return (
@@ -33,25 +29,16 @@ export default function ShowInfo({
         runtime={{ runtime: totalRuntime, label: runTimeLabel }}
         genres={mediaData.genres}
         ageRating={mediaData.ageRating}
-      >
-        {seasonData && (
-          <MediaBreadcrumbs
-            slug={slug}
-            title={mediaData.title}
-            seasonNumber={seasonData.seasonNumber}
-          />
-        )}
-      </MediaHeaderBlock>
+      ></MediaHeaderBlock>
       <MediaAttribution creator={creator} />
-      <MediaOverview overview={seasonData?.overview || mediaData.overview} />
+      <MediaOverview overview={mediaData.overview} />
       <MediaItemActions
         title={mediaData.title}
         mediaLists={mediaLists}
         releaseDate={mediaData.releaseDate}
         trailer={mediaData.trailer}
-        actionType={seasonData ? "season" : "show"}
+        actionType={"show"}
         tmdbId={mediaData.tmdbId}
-        seasonNumber={seasonData?.seasonNumber}
         setHistorySidebarTarget={setHistorySidebarTarget}
         historyItemId={historyItemId}
       />

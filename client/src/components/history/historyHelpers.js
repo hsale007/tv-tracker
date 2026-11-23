@@ -2,6 +2,24 @@ function getUniqueWatchedEpisodesCount(watchItems) {
   return new Set(watchItems.map((watch) => watch.episodeId)).size;
 }
 function getEpisodeWatches(watchItems, episodeId) {}
-function getSeasonWatches(watchItems, seasonNumber) {}
+function getSeasonWatches(watchItems, seasonNumber) {
+  return watchItems.filter(
+    (watchItem) => watchItem.seasonNumber === seasonNumber,
+  );
+}
+function getEpisodeRuntimeMap(episodeList) {
+  const episodeRuntimeMap = new Map();
 
-export { getUniqueWatchedEpisodesCount };
+  episodeList.forEach((episode) =>
+    episodeRuntimeMap.set(
+      `${episode.seasonNumber}-${episode.episodeNumber}`,
+      episode.runtime,
+    ),
+  );
+  return episodeRuntimeMap;
+}
+export {
+  getUniqueWatchedEpisodesCount,
+  getEpisodeRuntimeMap,
+  getSeasonWatches,
+};

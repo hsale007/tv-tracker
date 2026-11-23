@@ -74,3 +74,8 @@ export default function useUserLibrary() {
     error: userLists.error ?? userHistory.error,
   };
 }
+
+export function useGetMediaLists(tmdbId, type) {
+  const userLibrary = useUserLibrary();
+  return userLibrary.userLibraryMap.get(`${tmdbId}-${type}`);
+}

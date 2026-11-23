@@ -6,7 +6,7 @@ import { generateSlug } from "../utils/generateSlug";
 import useAuth from "../hooks/useAuth";
 
 export default function MediaItemPage() {
-  const { type, tmdbIdSlug, season, episode } = useParams();
+  const { type, tmdbIdSlug, seasonNumber, episodeNumber } = useParams();
   const userAuth = useAuth();
   const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
 
@@ -23,14 +23,16 @@ export default function MediaItemPage() {
   const slug = generateSlug(mediaItem.data?.data.title, tmdbId);
   if (!slug) throw new Response("Not Found", { status: 404 });
   const isBadSlug = parts.length !== 2 || tmdbIdSlug !== slug;
-  if (isBadSlug || (type === "movie" && (season || episode)))
+  if (isBadSlug || (type === "movie" && (seasonNumber || episodeNumber)))
     return <Navigate to={`/${type}/${slug}`} replace />;
 
   return (
     <MediaItemComponent
       mediaData={mediaItem.data.data}
-      season={season}
-      episode={episode}
+      seasonNumber={!isNaN(seasonNumber) ? parseInt(seasonNumber) : undefined}
+      episodeNumber={
+        !isNaN(episodeNumber) ? parseInt(episodeNumber) : undefined
+      }
     />
   );
 }
