@@ -94,8 +94,9 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
           message={pendingConfirmation.message}
           closeModal={() => setPendingConfirmation(null)}
           action={pendingConfirmation.action}
-          onConfirm={({ dateInfo }) => {
-            pendingConfirmation.onConfirm({ dateInfo });
+          onConfirm={(dateInfo) => {
+            console.log("in here: ", dateInfo);
+            pendingConfirmation.onConfirm(dateInfo);
             setIsOpen(false);
           }}
         />

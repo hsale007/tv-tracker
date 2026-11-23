@@ -14,6 +14,7 @@ import { useState } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MoreOptionsDropdown from "../../../shared/MoreOptionsDropdown";
 import { getEpisodeMoreOptions } from "../../../history/getMoreOptionsConfig";
+import { useEpisodeHistoryActions } from "../../../../hooks/useHistoryActions";
 
 export default function EpisodeCard({
   mediaData,
@@ -25,9 +26,21 @@ export default function EpisodeCard({
   setHistorySidebarTarget,
   historyItemId,
 }) {
-  const addEpisode = useAddEpisodeToHistory();
+  const {
+    handleAddEpisode,
+    isAdding,
+    handleRemoveEpisode,
+    isRemoving,
+    handleGetHistory,
+  } = useEpisodeHistoryActions({
+    tmdbId: mediaData.tmdbId,
+    seasonNumber: episodeItem.seasonNumber,
+    episodeNumber: episodeItem.episodeNumber,
+    episodeId: episodeItem.tmdbId,
+    setHistorySidebarTarget,
+    historyItemId,
+  });
   const addEpisodesThrough = useAddEpisodeThroughToHistory();
-  const removeEpisode = useRemoveEpisodeFromHistory();
 
   const [waitingForConfirmation, setWaitingForConfirmation] = useState(false);
 
@@ -60,40 +73,12 @@ export default function EpisodeCard({
 
   const dialogOption = confirmDialogOptions["episode"];
 
-  function handleAddEpisode({ dateInfo }) {
-    addEpisode.mutate({
-      tmdbId: mediaData.tmdbId,
-      seasonNumber: episodeItem.seasonNumber,
-      episodeNumber: episodeItem.episodeNumber,
-      dateInfo,
-    });
-  }
-
-  function handleRemoveEpisode() {
-    removeEpisode.mutate({
-      tmdbId: mediaData.tmdbId,
-      seasonNumber: episodeItem.seasonNumber,
-      episodeNumber: episodeItem.episodeNumber,
-    });
-  }
-
   function handleAddEpisodesThrough({ dateInfo }) {
     addEpisodesThrough.mutate({
       tmdbId: mediaData.tmdbId,
       seasonNumber: episodeItem.seasonNumber,
       episodeNumber: episodeItem.episodeNumber,
       dateInfo,
-    });
-  }
-
-  function handleGetHistory() {
-    setHistorySidebarTarget({
-      historyItemId,
-      episodeId: episodeItem.tmdbId,
-      tmdbId: mediaData.tmdbId,
-      type: "episode",
-      seasonNumber: episodeItem.seasonNumber,
-      episodeNumber: episodeItem.episodeNumber,
     });
   }
 
@@ -157,8 +142,7 @@ export default function EpisodeCard({
             />
           )}
           <MediaActionButton
-            disabled={isPending}
-            mutatePending={addEpisode.isPending}
+            mutatePending={isAdding || isRemoving}
             onClickFunc={() => setWaitingForConfirmation(true)}
           >
             <FaCheck

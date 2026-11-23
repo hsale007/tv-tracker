@@ -156,7 +156,6 @@ function getEpisodeMoreOptions({
   onRemove,
   onAddThrough,
   onGetHistory,
-  mediaData,
   episodeItem,
 }) {
   return [

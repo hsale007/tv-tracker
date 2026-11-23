@@ -228,6 +228,10 @@ function useAddEpisodeToHistory() {
       //   },
       // );
     },
+    onError: (error, variables) => {
+      console.error(error);
+      console.log(variables);
+    },
   });
   return { mutate, isPending, error, isError };
 }

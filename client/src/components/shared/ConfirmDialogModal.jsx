@@ -77,7 +77,7 @@ export default function ConfirmDialogModal({
               <button
                 className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
                 onClick={() => {
-                  onConfirm({ dateInfo: { dateOption: "now" } });
+                  onConfirm({ dateOption: "now" });
                   closeModal();
                 }}
               >
@@ -87,11 +87,8 @@ export default function ConfirmDialogModal({
                 className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
                 onClick={() => {
                   onConfirm({
-                    dateInfo: {
-                      dateOption: "release",
-                      timeZone:
-                        Intl.DateTimeFormat().resolvedOptions().timeZone,
-                    },
+                    dateOption: "release",
+                    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                   });
                   closeModal();
                 }}
@@ -137,10 +134,8 @@ export default function ConfirmDialogModal({
               hover:bg-[#421c26] hover:text-[#ffd5df]"
                 onClick={() => {
                   onConfirm({
-                    dateInfo: {
-                      dateOption: "custom",
-                      watchedAt: new Date(customDate).toISOString(),
-                    },
+                    dateOption: "custom",
+                    watchedAt: new Date(customDate).toISOString(),
                   });
                   closeModal();
                 }}
