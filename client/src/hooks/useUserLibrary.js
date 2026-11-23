@@ -27,43 +27,45 @@ export default function useUserLibrary() {
   const userLists = useUserLists();
   const userHistory = useGetHistory();
 
-  console.log("creating map for the first time");
+  // console.log("creating map for the first time");
 
-  const previousLists = useRef(userHistory);
+  // const previousLists = useRef(userHistory);
 
-  console.log(
-    "same lists?",
-    previousLists.current === userHistory,
-    previousLists.current,
-    userHistory,
-  );
+  // console.log(
+  //   "same lists?",
+  //   previousLists.current === userHistory,
+  //   previousLists.current,
+  //   userHistory,
+  // );
 
-  previousLists.current = userHistory;
+  // previousLists.current = userHistory;
 
-  const userLibraryMap = useMemo(() => {
-    console.log("need to create map again");
+  console.log(userHistory);
 
-    const map = new Map();
-    if (!userLists.isLoading & !userLists.isError)
-      userLists.data.data.forEach((list) =>
-        list.listItems.forEach((item) =>
-          addToUserLibrary(item.media.tmdbId, item.media.type, list.slug, map),
-        ),
-      );
-
-    if (!userHistory.isLoading & !userHistory.isError)
-      userHistory.data.data.historyItems.forEach((item) =>
+  const userLibraryMap = new Map();
+  if (!userLists.isLoading & !userLists.isError)
+    userLists.data.data.forEach((list) =>
+      list.listItems.forEach((item) =>
         addToUserLibrary(
           item.media.tmdbId,
           item.media.type,
-          "history",
-          map,
-          item.media.type === "movie" ? true : item.showProgress?.caughtUp,
-          item.id,
+          list.slug,
+          userLibraryMap,
         ),
-      );
-    return map;
-  }, [userLists, userHistory]);
+      ),
+    );
+
+  if (!userHistory.isLoading & !userHistory.isError)
+    userHistory.data.data.historyItems.forEach((item) =>
+      addToUserLibrary(
+        item.media.tmdbId,
+        item.media.type,
+        "history",
+        userLibraryMap,
+        item.media.type === "movie" ? true : item.showProgress?.caughtUp,
+        item.id,
+      ),
+    );
 
   return {
     userLibraryMap,

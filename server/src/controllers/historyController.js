@@ -142,7 +142,6 @@ async function addMediaToHistory(req, res) {
   errorStatus({ mediaType: "media", type, tmdbId });
 
   const dateInfo = getFinalDateInfo(req.body);
-  console.log(dateInfo);
   let body;
   if (type === "movie")
     body = await historyService.addMovieToHistory(
@@ -166,7 +165,7 @@ async function addEpisodeToHistory(req, res) {
   const { tmdbId, seasonNumber, episodeNumber } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
   const dateInfo = getFinalDateInfo(req.body);
-
+  console.log(dateInfo, tmdbId, seasonNumber, episodeNumber);
   const body = await historyService.addEpisodeToHistory(
     userId,
     parseInt(tmdbId),
@@ -181,7 +180,6 @@ async function addEpisodeToHistory(req, res) {
 async function addSeasonToHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNumber } = req.params;
-  console.log(tmdbId, seasonNumber);
   errorStatus({ mediaType: "season", tmdbId, seasonNumber });
   const dateInfo = getFinalDateInfo(req.body);
   const body = await historyService.addSeasonToHistory(
@@ -215,7 +213,6 @@ async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
-  console.log(type, tmdbId);
   const body = await historyService.deleteMediaFromHistory(
     userId,
     parseInt(tmdbId),

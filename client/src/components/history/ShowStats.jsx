@@ -10,16 +10,16 @@ export default function ShowStats({ watchEvents, episodeRuntimeMap }) {
     return acc + runtime;
   }, 0);
 
-  const episodesCount = episodeRuntimeMap?.size;
+  const totalEpisodesCount = episodeRuntimeMap?.size;
   const watchedEpisodesCount = new Set(
     watchEvents.map((watch) => watch.episodeId),
-  );
+  ).size;
 
   return (
     <StatsContainer>
       <StatItem
         title={"Show Progress"}
-        stat={`${episodesCount} / ${watchedEpisodesCount}`}
+        stat={`${watchedEpisodesCount} / ${totalEpisodesCount}`}
       />
       <StatItem title="Time Watched" stat={timeConverter(totalTimeWatched)} />
       <StatItem title={"Total Plays"} stat={watchEvents.length} />

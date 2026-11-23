@@ -23,9 +23,15 @@ export default function ShowProgressBar({
       relative flex justify-center items-center rounded-full p-0.5"
       >
         <p className="z-10 my-auto gap-1 font-heading text-sm font-semibold text-[#f8f4f5]">
-          <span>{watchEpisodesCount}</span>{" "}
-          <span className="text-[10px] font-normal opacity-70">/</span>{" "}
-          <span>{totalEpisodesCount}</span>
+          {watchEpisodesCount === totalEpisodesCount ? (
+            <span>Completed</span>
+          ) : (
+            <>
+              <span>{watchEpisodesCount}</span>{" "}
+              <span className="text-[10px] font-normal opacity-70">/</span>{" "}
+              <span>{totalEpisodesCount}</span>
+            </>
+          )}
         </p>
         <div
           className="absolute inset-y-0 left-0 bg-primary rounded-full overflow-hidden"

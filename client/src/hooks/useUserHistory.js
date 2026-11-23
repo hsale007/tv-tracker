@@ -34,6 +34,7 @@ function useGetHistory() {
   return { data, isError, error, isLoading };
 }
 
+// TODO: PROBABLY REDUDANT
 function useGetWatchedEpisodes(historyItemId) {
   const { data, isError, error, isLoading } = useQuery({
     queryKey: ["watched-episodes", historyItemId],

@@ -54,7 +54,6 @@ export default function EpisodeListRow({
     (s) => s.seasonNumber === currSeason,
   );
 
-  console.log(seasonData);
   return (
     <section className="flex flex-col gap-2 group/row ">
       <div className="flex gap-3 w-full items-center ml-5">

@@ -45,7 +45,7 @@ export default function HistorySidebar({
   else if (isShow || isMovie)
     watchEvents = mediaHistory?.data?.data?.historyItem?.watchItems;
   else if (isSeason) watchEvents = seasonHistory?.data?.data?.watchItems;
-
+  console.log(watchEvents);
   return (
     <>
       <Sidebar

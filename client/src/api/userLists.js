@@ -2,7 +2,6 @@ import { getFromApi } from "./apiClient";
 
 async function getUserLists() {
   const url = "/api/lists";
-  console.log("we dont need to be doing this");
   return getFromApi(url);
 }
 

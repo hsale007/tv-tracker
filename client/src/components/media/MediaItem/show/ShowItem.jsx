@@ -12,6 +12,7 @@ import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
 import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
+import { getUniqueWatchedEpisodesCount } from "../../../history/historyHelpers";
 
 export default function ShowItem({
   mediaData,
@@ -56,6 +57,8 @@ export default function ShowItem({
       ),
     );
   const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
+  const unqiueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
+
   return (
     <MediaItemContainer>
       <HistorySidebar
@@ -71,10 +74,10 @@ export default function ShowItem({
           type={"show"}
         >
           {watchItems &&
-            watchItems.length > 0 &&
+            unqiueWatchedEpisodesCount > 0 &&
             episodeRuntimeMap.size > 0 && (
               <ShowProgressBar
-                watchEpisodesCount={watchItems.length}
+                watchEpisodesCount={unqiueWatchedEpisodesCount}
                 totalEpisodesCount={episodeRuntimeMap.size}
               />
             )}

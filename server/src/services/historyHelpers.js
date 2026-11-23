@@ -88,7 +88,6 @@ const updateNextUp = async (
   episodeList,
   tx,
 ) => {
-  console.log(episodesBeingAdded);
   const currShowProgress = await tx.showProgress.findUnique({
     where: { historyItemId },
     omit: {
@@ -128,12 +127,7 @@ const updateNextUp = async (
       seasonNumber: lastEpisodeSeasonNumber,
       episodeNumber: lastEpisodeNumber,
     } = episodesBeingAdded[episodesBeingAdded.length - 1];
-    console.log(
-      firstEpisodeSeasonNumber,
-      firstEpisodeNumber,
-      lastEpisodeSeasonNumber,
-      lastEpisodeNumber,
-    );
+
     const isCurrNextEpisodeBefore =
       nextEpisodeSeasonNumber < firstEpisodeSeasonNumber ||
       (nextEpisodeSeasonNumber === firstEpisodeSeasonNumber &&
@@ -144,12 +138,8 @@ const updateNextUp = async (
       (nextEpisodeSeasonNumber === lastEpisodeSeasonNumber &&
         nextEpisodeNumber > lastEpisodeNumber);
 
-    console.log(isCurrNextEpisodeAfter, isCurrNextEpisodeBefore);
-
-    if (caughtUp || isCurrNextEpisodeBefore || isCurrNextEpisodeAfter) {
-      console.log("We already have the correct next up episode no need to");
+    if (caughtUp || isCurrNextEpisodeBefore || isCurrNextEpisodeAfter)
       return currShowProgress;
-    }
   }
 
   const watchedEpisodes = await tx.episodeWatch.findMany({

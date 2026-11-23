@@ -126,6 +126,23 @@ function useAddSeasonToHistory() {
   return { mutate, isPending, error, isError };
 }
 
+const addWatchItem = (watchItem, watchItems) => {
+  if (!watchItems) return [watchItem];
+  const finalWatchItems = [...watchItems];
+  const watchItemDate = new Date(watchItem.watchedAt);
+
+  const finalIndex = finalWatchItems.findIndex(
+    (watch) =>
+      watchItemDate > new Date(watch.watchedAt) ||
+      (watchItemDate.getTime() === new Date(watch.watchedAt).getTime() &&
+        watchItem.id > watch.id),
+  );
+
+  if (finalIndex === -1) finalWatchItems.push(watchItem);
+  else finalWatchItems.splice(finalIndex, 0, watchItem);
+  return finalWatchItems;
+};
+
 function useAddEpisodeToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
@@ -133,34 +150,83 @@ function useAddEpisodeToHistory() {
     mutationFn: addEpisodeToHistory,
     onSuccess: (data) => {
       const historyItem = data.data?.historyItem;
+      const showProgress = data.data?.showProgress;
       const mediaItem = historyItem?.media;
       const watchItem = data.data?.watchItem;
+      if (!watchItem) return;
       successToast(
         `Marked ${mediaItem.title} Season ${watchItem.seasonNumber} Episode ${watchItem.episodeNumber} as watched`,
       );
-      queryClient.setQueryData(
-        ["watched-episodes", historyItem.id],
-        (prevWatchedEpisodesData) => {
-          const prevWatchedEpisodes =
-            prevWatchedEpisodesData?.data?.watchedEpisodes;
-          if (!prevWatchedEpisodes) {
-            return prevWatchedEpisodesData;
-          }
 
-          const isEpisodeAlreadyWatched = prevWatchedEpisodes.find(
-            (episodeId) => episodeId === watchItem.episodeId,
-          );
+      queryClient.setQueryData(["history"], (oldData) => {
+        const historyItems = oldData?.data.historyItems || [];
+        const isInHistory = historyItems.find(
+          (item) => item.id === historyItem.id,
+        );
+        if (isInHistory) return oldData;
+        console.log({
+          ...oldData,
+          data: {
+            historyItems: [
+              ...historyItems,
+              { ...historyItem, ...showProgress, ...mediaItem },
+            ],
+          },
+        });
+        return {
+          ...oldData,
+          data: {
+            historyItems: [
+              ...historyItems,
+              { ...historyItem, ...showProgress, ...mediaItem },
+            ],
+          },
+        };
+      });
 
-          if (isEpisodeAlreadyWatched) return prevWatchedEpisodesData;
+      queryClient.setQueryData(["history-item", historyItem.id], (oldData) => {
+        const oldHistoryItem = oldData?.data?.historyItem;
 
-          return {
-            ...prevWatchedEpisodesData,
-            data: {
-              watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
+        return {
+          ...oldData,
+          data: {
+            historyItem: {
+              ...historyItem,
+              showProgress,
+              watchItems: addWatchItem(watchItem, oldHistoryItem?.watchItems),
             },
-          };
-        },
-      );
+          },
+        };
+      });
+
+      // queryClient.setQueryData(
+      //   ["watched-episodes", historyItem.id],
+      //   (prevWatchedEpisodesData) => {
+      //     const prevWatchedEpisodes =
+      //       prevWatchedEpisodesData?.data?.watchedEpisodes;
+      //     if (!prevWatchedEpisodes) {
+      //       return prevWatchedEpisodesData;
+      //     }
+
+      //     const isEpisodeAlreadyWatched = prevWatchedEpisodes.find(
+      //       (episodeId) => episodeId === watchItem.episodeId,
+      //     );
+
+      //     if (isEpisodeAlreadyWatched) return prevWatchedEpisodesData;
+      //     console.log({
+      //       ...prevWatchedEpisodesData,
+      //       data: {
+      //         watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
+      //       },
+      //     });
+      //     return {
+      //       ...prevWatchedEpisodesData,
+      //       data: {
+      //         watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
+      //       },
+      //     };
+      //   },
+      // );
     },
   });
   return { mutate, isPending, error, isError };

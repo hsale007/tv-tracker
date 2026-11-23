@@ -104,12 +104,10 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
       // if fully watched - rewatch entire series else mark all unwatched episodes as watched
       if (newEpisodeList.length === 0) {
         watchItems = episodeList.map((e) => episodeWatchedMapping(e, dateInfo));
-        console.log("user has already watched all episodes");
       } else {
         watchItems = newEpisodeList.map((e) =>
           episodeWatchedMapping(e, dateInfo),
         );
-        console.log("mark unwatched episodes as watched");
       }
 
       let { count: episodesAddedCount } = await tx.episodeWatch.createMany({
@@ -210,6 +208,7 @@ async function addEpisodeToHistory(
       showProgress,
     };
   });
+  console.log(results);
   return {
     message: "Successfully added episode to history",
     data: results,
@@ -500,7 +499,6 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
         media: true,
       },
     });
-    console.log(deletedHistoryItem);
     return {
       message: "Successfully removed media from history",
       data: { item: deletedHistoryItem },
