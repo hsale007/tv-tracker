@@ -60,6 +60,7 @@ export default function MediaItemActions({
     nextEpisodeSeasonNumber,
     nextEpisodeNumber,
     setHistorySidebarTarget,
+    historyItemId,
   });
 
   return (

@@ -68,6 +68,7 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
                         }),
                       );
                     } else {
+                      console.log(option);
                       option.handleClick();
                       setIsOpen(false);
                     }

@@ -22,6 +22,7 @@ import {
   getSeasonMoreOptions,
   getShowMoreOptions,
 } from "./getMoreOptionsConfig";
+import { useMovieHistoryActions } from "../../hooks/useHistoryActions";
 
 export default function getHistoryActionConfig({
   actionType,
@@ -33,6 +34,7 @@ export default function getHistoryActionConfig({
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
   setHistorySidebarTarget,
+  historyItemId,
 }) {
   const addMedia = useAddMediaToHistory();
   const addSeason = useAddSeasonToHistory();
@@ -42,41 +44,36 @@ export default function getHistoryActionConfig({
   const removeEpisodeWatch = useRemoveEpisodeWatchEvent();
   const removeMovieWatch = useRemoveMovieWatchEvent();
 
+  const {
+    handleAddMovie,
+    handleRemoveMovie,
+    isAdding: isAddingMovie,
+    isRemoving: isRemovingMovie,
+    handleGetMovieHistory,
+  } = useMovieHistoryActions({
+    tmdbId,
+    historyItemId,
+    setHistorySidebarTarget,
+  });
+
   const navigate = useNavigate();
 
   let confirmation, onAdd, onRemove, onGetHistory, options, onRemoveWatch;
   switch (actionType) {
     case "movie":
-      onAdd = ({ dateInfo }) =>
-        addMedia.mutate({ type: actionType, tmdbId, dateInfo });
-      onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
-      onRemoveWatch = ({ watchItemId }) =>
-        removeMovieWatch.mutate({ watchItemId });
-      onGetHistory = () =>
-        setHistorySidebarTarget({
-          tmdbId,
-          type: actionType,
-          historyItemId,
-          requiresConfirmation: true,
-          confirmation: getRemoveMovieWatchConfirm({
-            title,
-            onConfirm: onRemoveWatch,
-          }),
-        });
-
       if (!isWatched)
-        confirmation = getAddMovieConfirm({ title, onConfirm: onAdd });
+        confirmation = getAddMovieConfirm({ title, onConfirm: handleAddMovie });
       else
         confirmation = getRemoveMovieConfirm({
           title,
-          onConfirm: onRemove,
+          onConfirm: handleRemoveMovie,
         });
 
       options = getMovieMoreOptions({
         isWatched,
-        onAdd,
-        onRemove,
-        onGetHistory,
+        onAdd: handleAddMovie,
+        onRemove: handleRemoveMovie,
+        onGetHistory: handleGetMovieHistory,
         title,
       });
       break;

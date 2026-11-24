@@ -14,6 +14,33 @@ export default function ConfirmDialogModal({
   );
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
+
+  function handleConfirm({ dateOption }) {
+    const confirmData = {};
+
+    if (dateOption) {
+      switch (dateOption) {
+        case "now":
+          confirmData.dateInfo = {
+            dateOption: "now",
+          };
+          break;
+        case "release":
+          confirmData.dateInfo = {
+            dateOption: "release",
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          };
+          break;
+        case "custom":
+          confirmData.dateInfo = {
+            dateOption: "custom",
+            watchedAt: new Date(customDate).toISOString(),
+          };
+      }
+    }
+    onConfirm(confirmData);
+  }
+
   return createPortal(
     <div
       onClick={(e) => {
@@ -77,7 +104,7 @@ export default function ConfirmDialogModal({
               <button
                 className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
                 onClick={() => {
-                  onConfirm({ dateOption: "now" });
+                  handleConfirm({ dateOption: "now" });
                   closeModal();
                 }}
               >
@@ -86,10 +113,7 @@ export default function ConfirmDialogModal({
               <button
                 className="bg-[#242024]/60 font-content text-offset py-3 px-5 rounded-full text-sm cursor-pointer hover:bg-[#242024]"
                 onClick={() => {
-                  onConfirm({
-                    dateOption: "release",
-                    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                  });
+                  handleConfirm({ dateOption: "release" });
                   closeModal();
                 }}
               >
@@ -133,10 +157,7 @@ export default function ConfirmDialogModal({
                 className="bg-[#30171f] border-2 border-branding font-content text-[#ff8da5] py-3 px-5 rounded-full text-sm cursor-pointer 
               hover:bg-[#421c26] hover:text-[#ffd5df]"
                 onClick={() => {
-                  onConfirm({
-                    dateOption: "custom",
-                    watchedAt: new Date(customDate).toISOString(),
-                  });
+                  handleConfirm({ dateOption: "custom" });
                   closeModal();
                 }}
               >

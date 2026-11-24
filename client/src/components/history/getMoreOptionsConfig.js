@@ -10,6 +10,7 @@ import {
   getAddShowConfirm,
   getRemoveEpisodeConfirm,
   getRemoveMovieConfirm,
+  getRemoveMovieWatchConfirm,
   getRemoveSeasonConfirm,
   getRemoveShowConfirm,
   getRewatchEpisodeConfirm,
@@ -245,7 +246,7 @@ function getMovieMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRewatchMovieConfirm({ onConfirm, title }),
+              getRemoveMovieConfirm({ onConfirm, title }),
           },
         ]),
     ...(isWatched
