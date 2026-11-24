@@ -22,12 +22,16 @@ import {
   getSeasonMoreOptions,
   getShowMoreOptions,
 } from "./getMoreOptionsConfig";
-import { useMovieHistoryActions } from "../../hooks/useHistoryActions";
+import {
+  useMovieHistoryActions,
+  useShowHistoryActions,
+} from "../../hooks/useHistoryActions";
 
 export default function getHistoryActionConfig({
   actionType,
   isWatched,
   isCompleted,
+  isReleased,
   title,
   tmdbId,
   seasonNumber,
@@ -36,10 +40,8 @@ export default function getHistoryActionConfig({
   setHistorySidebarTarget,
   historyItemId,
 }) {
-  const addMedia = useAddMediaToHistory();
   const addSeason = useAddSeasonToHistory();
 
-  const removeMedia = useRemoveMediaFromHistory();
   const removeSeason = useRemoveSeasonFromHistory();
   const removeEpisodeWatch = useRemoveEpisodeWatchEvent();
   const removeMovieWatch = useRemoveMovieWatchEvent();
@@ -56,9 +58,17 @@ export default function getHistoryActionConfig({
     setHistorySidebarTarget,
   });
 
+  const {
+    handleAddShow,
+    handleRemoveShow,
+    isAdding: isAddingShow,
+    isRemoving: isRemovingShow,
+    handleGetShowHistory,
+  } = useShowHistoryActions({ tmdbId, setHistorySidebarTarget, title });
+
   const navigate = useNavigate();
 
-  let confirmation, onAdd, onRemove, onGetHistory, options, onRemoveWatch;
+  let confirmation, options, isAdding, isRemoving;
   switch (actionType) {
     case "movie":
       if (!isWatched)
@@ -68,7 +78,8 @@ export default function getHistoryActionConfig({
           title,
           onConfirm: handleRemoveMovie,
         });
-
+      isAdding = isAddingMovie;
+      isRemoving = isRemovingMovie;
       options = getMovieMoreOptions({
         isWatched,
         onAdd: handleAddMovie,
@@ -78,40 +89,22 @@ export default function getHistoryActionConfig({
       });
       break;
     case "show":
-      onAdd = ({ dateInfo }) =>
-        addMedia.mutate({ type: actionType, tmdbId, dateInfo });
-      onRemove = () => removeMedia.mutate({ type: actionType, tmdbId });
-      onRemoveWatch = ({ watchItemId }) =>
-        removeEpisodeWatch.mutate({ watchItemId });
-
-      onGetHistory = () => {
-        setHistorySidebarTarget({
-          tmdbId,
-          type: actionType,
-          historyItemId,
-          requiresConfirmation: true,
-          confirmation: getRemoveEpisodeWatchConfirm({
-            title,
-            onConfirm: onRemoveWatch,
-          }),
-        });
-      };
-
       if (!isWatched)
-        confirmation = getAddShowConfirm({ title, onConfirm: onAdd });
+        confirmation = getAddShowConfirm({ title, onConfirm: handleAddShow });
       else
         confirmation = getRemoveShowConfirm({
           title,
-          onConfirm: onRemove,
+          onConfirm: handleRemoveShow,
         });
-
+      isAdding = isAddingShow;
+      isRemoving = isRemovingShow;
       options = getShowMoreOptions({
         isWatched,
         isCompleted,
         title,
-        onAdd,
-        onRemove,
-        onGetHistory,
+        onAdd: handleAddShow,
+        onRemove: handleRemoveShow,
+        onGetHistory: handleGetShowHistory,
         goToNextUp: () => {
           navigate(
             `season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`,
@@ -163,12 +156,19 @@ export default function getHistoryActionConfig({
       });
   }
 
+  let historyTooltip = `${title} has not released yet`;
+  if (isReleased) {
+    if (isAdding) historyTooltip = `Adding ${title} to history`;
+    else if (isRemoving) historyTooltip = `Removing ${title} from history`;
+    else if (!isWatched) historyTooltip = `Add ${title} to history`;
+    else if (isWatched) historyTooltip = `Remove ${title} from history`;
+  }
+
   return {
     confirmation,
-    onAdd,
-    onRemove,
-    onGetHistory,
     options,
-    onRemoveWatch,
+    isAdding,
+    isRemoving,
+    historyTooltip,
   };
 }

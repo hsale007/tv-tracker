@@ -3,6 +3,7 @@ import {
   useAddEpisodeToHistory,
   useAddMediaToHistory,
   useRemoveEpisodeFromHistory,
+  useRemoveEpisodeWatchEvent,
   useRemoveMediaFromHistory,
   useRemoveMovieWatchEvent,
 } from "./useToggleHistory";
@@ -58,11 +59,59 @@ function useEpisodeHistoryActions({
   };
 }
 
-function useShowHistoryActions({}) {
+function useShowHistoryActions({
+  tmdbId,
+  historyItemId,
+  setHistorySidebarTarget,
+  title,
+}) {
   const { mutate: addShow, isPending: isAdding } = useAddMediaToHistory();
   const { mutate: removeShow, isPending: isRemoving } =
     useRemoveMediaFromHistory();
+  const { mutate: removeEpisodeWatch, isPending: isRemovingWatch } =
+    useRemoveEpisodeWatchEvent();
+
+  function handleAddShow(confirmData) {
+    addShow({ tmdbId, type: "show", ...confirmData });
+  }
+
+  function handleRemoveShow(confirmData) {
+    removeShow({ tmdbId, type: "show", ...confirmData });
+  }
+
+  function handleRemoveEpisodeWatch({ watchItemId, confirmData }) {
+    removeEpisodeWatch({ watchItemId, ...confirmData });
+  }
+
+  function handleGetShowHistory() {
+    setHistorySidebarTarget({
+      tmdbId,
+      type: actionType,
+      historyItemId,
+      requiresConfirmation: true,
+      confirmation: getRemoveEpisodeWatchConfirm({
+        title,
+        onConfirm: onRemoveWatch,
+      }),
+    });
+  }
+  return {
+    handleAddShow,
+    handleRemoveShow,
+    handleRemoveEpisodeWatch,
+    handleGetShowHistory,
+    isAdding,
+    isRemoving,
+    isRemovingWatch,
+  };
 }
+
+function useSeasonHistoryActions({
+  tmdbId,
+  seasonNumber,
+  historyItemId,
+  setHistorySidebarTarget,
+}) {}
 
 function useMovieHistoryActions({
   tmdbId,
@@ -73,7 +122,7 @@ function useMovieHistoryActions({
   const { mutate: addMovie, isPending: isAdding } = useAddMediaToHistory();
   const { mutate: removeMovie, isPending: isRemoving } =
     useRemoveMediaFromHistory();
-  const { mutate: removeMovieWatch, isPending: isRemoveWatch } =
+  const { mutate: removeMovieWatch, isPending: isRemovingWatch } =
     useRemoveMovieWatchEvent();
 
   function handleAddMovie(confirmData) {

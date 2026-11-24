@@ -13,6 +13,7 @@ async function getRecentlyWatched() {
 async function getNextUp() {}
 
 async function addMediaToHistory({ type, tmdbId, dateInfo }) {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
   let response;
   try {
     response = await fetch(`/api/history/${type}/${tmdbId}`, {
@@ -37,6 +38,8 @@ async function addMediaToHistory({ type, tmdbId, dateInfo }) {
 }
 
 async function removeMediaFromHistory({ type, tmdbId }) {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+
   let response;
   try {
     response = await fetch(`/api/history/${type}/${tmdbId}`, {

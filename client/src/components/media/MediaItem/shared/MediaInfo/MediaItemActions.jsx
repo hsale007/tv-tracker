@@ -25,6 +25,7 @@ export default function MediaItemActions({
   const isMedia = actionType === "show" || actionType === "movie";
   const isSeason = actionType === "season";
   const isEpisode = actionType === "episode";
+
   const mediaLists = useGetMediaLists(
     tmdbId,
     actionType === "movie" ? "movie" : "show",
@@ -50,18 +51,20 @@ export default function MediaItemActions({
       (isSeason && seasonNumber < nextEpisodeSeasonNumber));
   const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
 
-  const { confirmation, options } = getHistoryActionConfig({
-    actionType,
-    isWatched,
-    isCompleted,
-    title,
-    tmdbId,
-    seasonNumber,
-    nextEpisodeSeasonNumber,
-    nextEpisodeNumber,
-    setHistorySidebarTarget,
-    historyItemId,
-  });
+  const { confirmation, options, isAdding, isRemoving, historyTooltip } =
+    getHistoryActionConfig({
+      actionType,
+      isWatched,
+      isCompleted,
+      isReleased,
+      title,
+      tmdbId,
+      seasonNumber,
+      nextEpisodeSeasonNumber,
+      nextEpisodeNumber,
+      setHistorySidebarTarget,
+      historyItemId,
+    });
 
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
@@ -77,14 +80,8 @@ export default function MediaItemActions({
 
       <MediaActionButton
         disabled={!isReleased}
-        listItemToggleIsPending={listItemToggleIsPending}
-        toolTip={
-          isReleased
-            ? !isWatched
-              ? `Add ${title} to history`
-              : `Remove ${title} to history`
-            : `${title} has not released yet`
-        }
+        mutatePending={isAdding || isRemoving}
+        toolTip={historyTooltip}
         onClickFunc={() => {
           setWaitingForConfirmation(true);
         }}
