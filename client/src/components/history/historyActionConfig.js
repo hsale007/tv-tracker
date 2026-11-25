@@ -1,12 +1,3 @@
-import { useNavigate } from "react-router";
-import {
-  useAddMediaToHistory,
-  useAddSeasonToHistory,
-  useRemoveEpisodeWatchEvent,
-  useRemoveMediaFromHistory,
-  useRemoveMovieWatchEvent,
-  useRemoveSeasonFromHistory,
-} from "../../hooks/useToggleHistory";
 import {
   getAddMovieConfirm,
   getAddSeasonConfirm,
@@ -22,10 +13,6 @@ import {
   getSeasonMoreOptions,
   getShowMoreOptions,
 } from "./getMoreOptionsConfig";
-import {
-  useMovieHistoryActions,
-  useShowHistoryActions,
-} from "../../hooks/useHistoryActions";
 
 export default function getHistoryActionConfig({
   actionType,
@@ -33,127 +20,99 @@ export default function getHistoryActionConfig({
   isCompleted,
   isReleased,
   title,
-  tmdbId,
-  seasonNumber,
-  nextEpisodeSeasonNumber,
-  nextEpisodeNumber,
-  setHistorySidebarTarget,
-  historyItemId,
+  historyActions,
 }) {
-  const addSeason = useAddSeasonToHistory();
-
-  const removeSeason = useRemoveSeasonFromHistory();
-  const removeEpisodeWatch = useRemoveEpisodeWatchEvent();
-  const removeMovieWatch = useRemoveMovieWatchEvent();
-
   const {
-    handleAddMovie,
-    handleRemoveMovie,
-    isAdding: isAddingMovie,
-    isRemoving: isRemovingMovie,
-    handleGetMovieHistory,
-  } = useMovieHistoryActions({
-    tmdbId,
-    historyItemId,
-    setHistorySidebarTarget,
-  });
+    handleAdd,
+    handleRemove,
+    handleRemoveWatch,
+    handleGetHistory,
+    isAdding,
+    isRemoving,
+  } = historyActions;
 
-  const {
-    handleAddShow,
-    handleRemoveShow,
-    isAdding: isAddingShow,
-    isRemoving: isRemovingShow,
-    handleGetShowHistory,
-  } = useShowHistoryActions({ tmdbId, setHistorySidebarTarget, title });
-
-  const navigate = useNavigate();
-
-  let confirmation, options, isAdding, isRemoving;
+  let confirmation, options;
   switch (actionType) {
     case "movie":
       if (!isWatched)
-        confirmation = getAddMovieConfirm({ title, onConfirm: handleAddMovie });
+        confirmation = getAddMovieConfirm({ title, onConfirm: handleAdd });
       else
         confirmation = getRemoveMovieConfirm({
           title,
-          onConfirm: handleRemoveMovie,
+          onConfirm: handleRemove,
         });
-      isAdding = isAddingMovie;
-      isRemoving = isRemovingMovie;
       options = getMovieMoreOptions({
         isWatched,
-        onAdd: handleAddMovie,
-        onRemove: handleRemoveMovie,
-        onGetHistory: handleGetMovieHistory,
+        onAdd: handleAdd,
+        onRemove: handleRemove,
+        onGetHistory: handleGetHistory,
         title,
       });
       break;
     case "show":
       if (!isWatched)
-        confirmation = getAddShowConfirm({ title, onConfirm: handleAddShow });
+        confirmation = getAddShowConfirm({
+          title,
+          onConfirm: handleAdd,
+        });
       else
         confirmation = getRemoveShowConfirm({
           title,
-          onConfirm: handleRemoveShow,
+          onConfirm: handleRemove,
         });
-      isAdding = isAddingShow;
-      isRemoving = isRemovingShow;
       options = getShowMoreOptions({
         isWatched,
         isCompleted,
         title,
-        onAdd: handleAddShow,
-        onRemove: handleRemoveShow,
-        onGetHistory: handleGetShowHistory,
-        goToNextUp: () => {
-          navigate(
-            `season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`,
-            { state: { scrollToTop: true } },
-          );
-        },
+        onAdd: handleAdd,
+        onRemove: handleRemove,
+        onGetHistory: handleGetHistory,
+        ...(historyActions.handleGoToNextUp && {
+          goToNextUp: historyActions.handleGoToNextUp,
+        }),
       });
       break;
     case "season":
-      onAdd = ({ dateInfo }) => {
-        addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
-      };
-      onRemove = () => removeSeason.mutate({ tmdbId, seasonNumber });
-      onRemoveWatch = ({ watchItemId }) =>
-        removeEpisodeWatch.mutate({ watchItemId });
-      onGetHistory = () => {
-        setHistorySidebarTarget({
-          tmdbId,
-          type: actionType,
-          historyItemId,
-          seasonNumber,
-          requiresConfirmation: true,
-          confirmation: getRemoveEpisodeWatchConfirm({
-            title,
-            onConfirm: onRemoveWatch,
-          }),
-        });
-      };
-      if (!isWatched) {
-        confirmation = getAddSeasonConfirm({
-          title,
-          seasonNumber,
-          onConfirm: onAdd,
-        });
-      } else {
-        confirmation = getRemoveSeasonConfirm({
-          title,
-          seasonNumber,
-          onConfirm: onRemove,
-        });
-      }
-      options = getSeasonMoreOptions({
-        isWatched,
-        isCompleted,
-        title,
-        onAdd,
-        onRemove,
-        onGetHistory,
-      });
+    // onAdd = ({ dateInfo }) => {
+    //   addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
+    // };
+    // onRemove = () => removeSeason.mutate({ tmdbId, seasonNumber });
+    // onRemoveWatch = ({ watchItemId }) =>
+    //   removeEpisodeWatch.mutate({ watchItemId });
+    // onGetHistory = () => {
+    //   setHistorySidebarTarget({
+    //     tmdbId,
+    //     type: actionType,
+    //     historyItemId,
+    //     seasonNumber,
+    //     requiresConfirmation: true,
+    //     confirmation: getRemoveEpisodeWatchConfirm({
+    //       title,
+    //       onConfirm: onRemoveWatch,
+    //     }),
+    //   });
+    // };
+    // if (!isWatched) {
+    //   confirmation = getAddSeasonConfirm({
+    //     title,
+    //     seasonNumber,
+    //     onConfirm: onAdd,
+    //   });
+    // } else {
+    //   confirmation = getRemoveSeasonConfirm({
+    //     title,
+    //     seasonNumber,
+    //     onConfirm: onRemove,
+    //   });
+    // }
+    // options = getSeasonMoreOptions({
+    //   isWatched,
+    //   isCompleted,
+    //   title,
+    //   onAdd,
+    //   onRemove,
+    //   onGetHistory,
+    // });
   }
 
   let historyTooltip = `${title} has not released yet`;

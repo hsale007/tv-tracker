@@ -10,7 +10,6 @@ import {
   getAddShowConfirm,
   getRemoveEpisodeConfirm,
   getRemoveMovieConfirm,
-  getRemoveMovieWatchConfirm,
   getRemoveSeasonConfirm,
   getRemoveShowConfirm,
   getRewatchEpisodeConfirm,
@@ -66,17 +65,9 @@ function getShowMoreOptions({
             getConfirmConfig: ({ onConfirm }) =>
               getRemoveShowConfirm({ onConfirm, title }),
           },
-          {
-            actionType: "show-history",
-            icon: { type: FaHistory, size: 16 },
-            handleClick: onGetHistory,
-            variant: "default",
-            requiresConfirmation: false,
-            actionText: "Watch History",
-          },
         ]
       : []),
-    ...(isWatched && !isCompleted
+    ...(goToNextUp
       ? [
           {
             actionText: "go-to-next-up",
@@ -88,6 +79,14 @@ function getShowMoreOptions({
           },
         ]
       : []),
+    {
+      actionType: "show-history",
+      icon: { type: FaHistory, size: 16 },
+      handleClick: onGetHistory,
+      variant: "default",
+      requiresConfirmation: false,
+      actionText: "Watch History",
+    },
   ];
 }
 
@@ -246,7 +245,7 @@ function getMovieMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRemoveMovieConfirm({ onConfirm, title }),
+              getRewatchMovieConfirm({ onConfirm, title }),
           },
         ]),
     ...(isWatched
@@ -261,16 +260,16 @@ function getMovieMoreOptions({
             getConfirmConfig: ({ onConfirm }) =>
               getRemoveMovieConfirm({ onConfirm, title }),
           },
-          {
-            actionType: "movie-history",
-            icon: { type: FaHistory, size: 16 },
-            handleClick: onGetHistory,
-            variant: "default",
-            requiresConfirmation: false,
-            actionText: "Watch History",
-          },
         ]
       : []),
+    {
+      actionType: "movie-history",
+      icon: { type: FaHistory, size: 16 },
+      handleClick: onGetHistory,
+      variant: "default",
+      requiresConfirmation: false,
+      actionText: "Watch History",
+    },
   ];
 }
 

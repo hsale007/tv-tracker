@@ -1,18 +1,27 @@
 import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
 import { getTotalLength } from "../../../../utils/showInfo";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
-import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
+import { useShowHistoryActions } from "../../../../hooks/useHistoryActions";
 
 export default function ShowInfo({
   mediaData,
   mediaLists,
-  slug,
   setHistorySidebarTarget,
   historyItemId,
+  nextEpisodeNumber,
+  nextEpisodeSeasonNumber,
 }) {
+  const historyActions = useShowHistoryActions({
+    tmdbId: mediaData.tmdbId,
+    title: mediaData.tmdbId,
+    setHistorySidebarTarget,
+    historyItemId,
+    nextEpisodeNumber,
+    nextEpisodeSeasonNumber,
+  });
   const totalRuntime = getTotalLength(mediaData.seasons);
 
   const runTimeLabel =
@@ -41,6 +50,7 @@ export default function ShowInfo({
         tmdbId={mediaData.tmdbId}
         setHistorySidebarTarget={setHistorySidebarTarget}
         historyItemId={historyItemId}
+        historyActions={historyActions}
       />
     </MediaInfo>
   );

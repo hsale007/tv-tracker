@@ -60,7 +60,7 @@ async function addMovieToHistory(userId, tmdbId, dateInfo) {
 
       return {
         historyItem,
-        watchItem,
+        watchItems: [watchItem],
       };
     });
     return {
@@ -204,7 +204,7 @@ async function addEpisodeToHistory(
     );
     return {
       historyItem,
-      watchItem,
+      watchItems: [watchItem],
       showProgress,
     };
   });

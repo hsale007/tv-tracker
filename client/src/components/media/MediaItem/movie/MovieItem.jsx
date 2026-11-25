@@ -18,6 +18,7 @@ export default function MovieItem({ mediaData, mediaLists }) {
         historySidebarTarget={historySidebarTarget}
         setHistorySidebarTarget={setHistorySidebarTarget}
         movieRuntime={mediaData.runtime}
+        title={mediaData.title}
       />
       <MediaContainer>
         <MediaPoster

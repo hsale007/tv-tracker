@@ -4,6 +4,7 @@ import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
+import { useMovieHistoryActions } from "../../../../hooks/useHistoryActions";
 
 export default function MovieInfo({
   mediaData,
@@ -11,6 +12,13 @@ export default function MovieInfo({
   historyItemId,
   setHistorySidebarTarget,
 }) {
+  const historyActions = useMovieHistoryActions({
+    tmdbId: mediaData.tmdbId,
+    historyItemId,
+    setHistorySidebarTarget,
+    title: mediaData.title,
+  });
+
   const director = mediaData.cast
     ?.filter((cast) => cast.job && cast.job.toLowerCase() === "director")
     ?.map((d) => d.name)
@@ -37,8 +45,8 @@ export default function MovieInfo({
         tmdbId={mediaData.tmdbId}
         actionType={"movie"}
         trailer={mediaData.trailer}
-        setHistorySidebarTarget={setHistorySidebarTarget}
         historyItemId={historyItemId}
+        historyActions={historyActions}
       />
     </MediaInfo>
   );

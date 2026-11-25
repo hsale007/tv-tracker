@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { getRemoveMovieWatchConfirm } from "../components/history/getConfirmDialogConfig";
 import {
   useAddEpisodeToHistory,
@@ -64,26 +65,29 @@ function useShowHistoryActions({
   historyItemId,
   setHistorySidebarTarget,
   title,
+  nextEpisodeSeasonNumber,
+  nextEpisodeNumber,
 }) {
   const { mutate: addShow, isPending: isAdding } = useAddMediaToHistory();
   const { mutate: removeShow, isPending: isRemoving } =
     useRemoveMediaFromHistory();
   const { mutate: removeEpisodeWatch, isPending: isRemovingWatch } =
     useRemoveEpisodeWatchEvent();
+  const navigate = useNavigate();
 
-  function handleAddShow(confirmData) {
+  function handleAdd(confirmData) {
     addShow({ tmdbId, type: "show", ...confirmData });
   }
 
-  function handleRemoveShow(confirmData) {
+  function handleRemove(confirmData) {
     removeShow({ tmdbId, type: "show", ...confirmData });
   }
 
-  function handleRemoveEpisodeWatch({ watchItemId, confirmData }) {
+  function handleRemoveWatch({ watchItemId, confirmData }) {
     removeEpisodeWatch({ watchItemId, ...confirmData });
   }
 
-  function handleGetShowHistory() {
+  function handleGetHistory() {
     setHistorySidebarTarget({
       tmdbId,
       type: actionType,
@@ -95,11 +99,19 @@ function useShowHistoryActions({
       }),
     });
   }
+
+  function handleGoToNextUp() {
+    navigate(`season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`, {
+      state: { scrollToTop: true },
+    });
+  }
+
   return {
-    handleAddShow,
-    handleRemoveShow,
-    handleRemoveEpisodeWatch,
-    handleGetShowHistory,
+    handleAdd,
+    handleRemove,
+    handleRemoveWatch,
+    handleGetHistory,
+    ...(nextEpisodeSeasonNumber && nextEpisodeNumber && { handleGoToNextUp }),
     isAdding,
     isRemoving,
     isRemovingWatch,
@@ -125,19 +137,32 @@ function useMovieHistoryActions({
   const { mutate: removeMovieWatch, isPending: isRemovingWatch } =
     useRemoveMovieWatchEvent();
 
-  function handleAddMovie(confirmData) {
+  function handleAdd(confirmData) {
+    console.log("we have to handle adding movies");
     addMovie({ tmdbId, type: "movie", ...confirmData });
   }
 
-  function handleRemoveMovie(confirmData) {
+  function handleRemove(confirmData) {
+    console.log("we have to handle removing movies");
     removeMovie({ tmdbId, type: "movie", ...confirmData });
   }
 
-  function handleRemoveMovieWatch({ watchItemId, confirmData }) {
-    removeMovieWatch({ watchItemId, ...confirmData });
+  function handleRemoveWatch({ watchItemId, confirmData }) {
+    removeMovieWatch(
+      { watchItemId, ...confirmData },
+      {
+        onSuccess: (data) => {
+          if (data?.data?.historyItemDeleted)
+            setHistorySidebarTarget((prev) => ({
+              ...prev,
+              historyItemId: undefined,
+            }));
+        },
+      },
+    );
   }
 
-  function handleGetMovieHistory() {
+  function handleGetHistory() {
     setHistorySidebarTarget({
       tmdbId,
       type: "movie",
@@ -145,17 +170,18 @@ function useMovieHistoryActions({
       requiresConfirmation: true,
       confirmation: getRemoveMovieWatchConfirm({
         title,
-        onConfirm: handleRemoveMovieWatch,
+        onConfirm: handleRemoveWatch,
       }),
     });
   }
 
   return {
-    handleAddMovie,
-    handleRemoveMovie,
+    handleAdd,
+    handleRemove,
+    handleRemoveWatch,
     isAdding,
     isRemoving,
-    handleGetMovieHistory,
+    handleGetHistory,
   };
 }
 

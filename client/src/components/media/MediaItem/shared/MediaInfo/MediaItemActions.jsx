@@ -17,10 +17,10 @@ export default function MediaItemActions({
   trailer,
   releaseDate,
   seasonNumber,
-  setHistorySidebarTarget,
   historyItemId,
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
+  historyActions,
 }) {
   const isMedia = actionType === "show" || actionType === "movie";
   const isSeason = actionType === "season";
@@ -58,14 +58,9 @@ export default function MediaItemActions({
       isCompleted,
       isReleased,
       title,
-      tmdbId,
-      seasonNumber,
-      nextEpisodeSeasonNumber,
-      nextEpisodeNumber,
-      setHistorySidebarTarget,
-      historyItemId,
+      historyActions,
     });
-
+  // console.log(confirmation, options, isAdding, isRemoving, historyTooltip);
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
       {waitingForConfirmaiton && (
@@ -86,14 +81,10 @@ export default function MediaItemActions({
           setWaitingForConfirmation(true);
         }}
       >
-        {isWatched && isCompleted ? (
-          <FaCheckDouble size={36} className="fill-branding w-full" />
-        ) : (
-          <FaCheck
-            size={36}
-            className={`${isWatched ? "fill-branding" : "fill-white"}`}
-          />
-        )}
+        <FaCheck
+          size={36}
+          className={`${isWatched ? "fill-branding" : "fill-white"}`}
+        />
       </MediaActionButton>
       {isMedia && (
         <MediaActionButton

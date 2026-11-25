@@ -19,6 +19,7 @@ export default function HistorySidebar({
   setHistorySidebarTarget,
   episodeRuntimeMap,
   movieRuntime,
+  title,
 }) {
   const type = historySidebarTarget?.type;
 
@@ -27,7 +28,6 @@ export default function HistorySidebar({
   const isMovie = type === "movie";
   const isSeason = type === "season";
   const isEpisode = type === "episode";
-
   const mediaHistory = useGetHistoryItem(
     isShow || isMovie ? historySidebarTarget?.historyItemId : undefined,
   );
@@ -38,6 +38,8 @@ export default function HistorySidebar({
     isSeason ? historySidebarTarget?.historyItemId : undefined,
     historySidebarTarget?.seasonNumber,
   );
+
+  console.log(historySidebarTarget, mediaHistory);
 
   let watchEvents;
 
@@ -84,7 +86,7 @@ export default function HistorySidebar({
         }
       >
         <>
-          {watchEvents &&
+          {watchEvents ? (
             watchEvents.map((watch) => (
               <div
                 key={watch.id}
@@ -122,7 +124,14 @@ export default function HistorySidebar({
                   </button>
                 </>
               </div>
-            ))}
+            ))
+          ) : (
+            <div className="flex justify-center">
+              <p className="text-offset italic">
+                You have not watched "{title}" yet
+              </p>
+            </div>
+          )}
         </>
       </Sidebar>
       {pendingConfirmation && (

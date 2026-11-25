@@ -39,6 +39,11 @@ export default function ShowItem({
   const episodeRuntimeMap = getEpisodeRuntimeMap(episodeList);
   const uniqueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
 
+  const nextEpisodeNumber =
+    mediaHistory?.data?.data?.historyItem?.showProgress.nextEpisodeNumber;
+  const nextEpisodeSeasonNumber =
+    mediaHistory?.data?.data?.historyItem?.showProgress.nextEpisodeSeasonNumber;
+
   return (
     <MediaItemContainer>
       <HistorySidebar
@@ -65,9 +70,10 @@ export default function ShowItem({
         <ShowInfo
           mediaData={mediaData}
           mediaLists={mediaLists}
-          slug={slug}
           setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
+          nextEpisodeNumber={nextEpisodeNumber}
+          nextEpisodeSeasonNumber={nextEpisodeSeasonNumber}
         />
         <ShowDetails mediaData={mediaData} />
       </MediaContainer>

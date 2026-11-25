@@ -47,6 +47,24 @@ const onAddMovieSuccess = (data) => {
   successToast(`Marked "${mediaItem.title}" as watched`);
 };
 
+const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
+  if (!oldWatchItems) return newWatchItems;
+  if (!newWatchItems) return oldWatchItems;
+
+  const merged = [];
+  let i = 0,
+    j = 0;
+
+  while (i < oldWatchItems.length && j < newWatchItems.length) {
+    const oldDate = new Date(oldWatchItems[i].watchedAt).getTime();
+    const newDate = new Date(newWatchItems[j].watchedAt).getTime();
+    if (oldDate > newDate || (oldDate === newDate && oldDate.id > newDate.id))
+      merged.push(oldWatchItems[i++]);
+    else merged.push(newWatchItems[j++]);
+  }
+  return [...merged, ...oldWatchItems.slice(i), ...newWatchItems.slice(j)];
+};
+
 function useAddMediaToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
@@ -56,8 +74,7 @@ function useAddMediaToHistory() {
       const mediaItem = historyItem?.media;
       if (!historyItem || !mediaItem) return;
       const type = mediaItem.type;
-      const watchItems =
-        type === "show" ? data.data?.watchItems : [data.data?.watchItem];
+      const newWatchItems = data.data?.watchItems;
       type === "show"
         ? successToast(`Marked all episodes of "${mediaItem.title}" as watched`)
         : successToast(`Marked "${mediaItem.title}" as watched`);
@@ -82,7 +99,10 @@ function useAddMediaToHistory() {
           data: {
             historyItem: {
               ...historyItem,
-              watchItems: [...historyItem.watchItems, ...watchItems],
+              watchItems: addWatchItemsToHistory(
+                historyItem?.watchItems,
+                newWatchItems,
+              ),
             },
           },
         };
@@ -93,6 +113,7 @@ function useAddMediaToHistory() {
         errorToast(error.message);
         return;
       }
+      console.error(error);
       errorToast("Could not add to history");
     },
   });
@@ -125,23 +146,6 @@ function useAddSeasonToHistory() {
   });
   return { mutate, isPending, error, isError };
 }
-
-const addWatchItem = (watchItem, watchItems) => {
-  if (!watchItems) return [watchItem];
-  const finalWatchItems = [...watchItems];
-  const watchItemDate = new Date(watchItem.watchedAt);
-
-  const finalIndex = finalWatchItems.findIndex(
-    (watch) =>
-      watchItemDate > new Date(watch.watchedAt) ||
-      (watchItemDate.getTime() === new Date(watch.watchedAt).getTime() &&
-        watchItem.id > watch.id),
-  );
-
-  if (finalIndex === -1) finalWatchItems.push(watchItem);
-  else finalWatchItems.splice(finalIndex, 0, watchItem);
-  return finalWatchItems;
-};
 
 function useAddEpisodeToHistory() {
   const queryClient = useQueryClient();

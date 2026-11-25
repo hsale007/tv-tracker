@@ -68,7 +68,6 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
                         }),
                       );
                     } else {
-                      console.log(option);
                       option.handleClick();
                       setIsOpen(false);
                     }
@@ -96,7 +95,6 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
           closeModal={() => setPendingConfirmation(null)}
           action={pendingConfirmation.action}
           onConfirm={(dateInfo) => {
-            console.log("in here: ", dateInfo);
             pendingConfirmation.onConfirm(dateInfo);
             setIsOpen(false);
           }}
