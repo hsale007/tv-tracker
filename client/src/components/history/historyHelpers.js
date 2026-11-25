@@ -4,7 +4,11 @@ function getUniqueWatchedEpisodesCount(watchItems) {
   if (!watchItems) return 0;
   return new Set(watchItems.map((watch) => watch.episodeId)).size;
 }
-function getEpisodeWatches(watchItems, episodeId) {}
+function getEpisodeWatches(watchItems, episodeId) {
+  if (!watchItems) return [];
+  return watchItems.filter((watchItem) => watchItem.episodeId === episodeId);
+}
+
 function getSeasonWatches(watchItems, seasonNumber) {
   if (!watchItems) return [];
   return watchItems.filter(
@@ -54,4 +58,5 @@ export {
   getSeasonWatches,
   getAiredEpisodes,
   getWatchStatus,
+  getEpisodeWatches,
 };

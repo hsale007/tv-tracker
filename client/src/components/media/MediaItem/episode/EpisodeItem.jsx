@@ -7,83 +7,98 @@ import { Navigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
-import { useGetWatchedEpisodes } from "../../../../hooks/useUserHistory";
+import {
+  useGetHistoryItem,
+  useGetWatchedEpisodes,
+} from "../../../../hooks/useUserHistory";
 import { useState } from "react";
+import MediaItemLayout from "../MediaItemLayout";
+import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
+import { getEpisodeWatches } from "../../../history/historyHelpers";
 
 export default function EpisodeItem({
   mediaData,
-  season,
-  episode,
+  seasonNumber,
+  episodeNumber,
   userSettings,
   historyItemId,
 }) {
-  const watchedEpisodes = useGetWatchedEpisodes(
-    mediaData.type,
-    mediaData.tmdbId,
-    historyItemId,
-  );
   const { isUnblurred, toggleBlur } = useIsUnblurred();
 
-  const seasonItems = mediaData.seasons.find(
-    (curr) => curr.seasonNumber === parseInt(season),
+  const mediaHistory = useGetHistoryItem(historyItemId);
+
+  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+  const currSeasonItems = mediaData.seasons.find(
+    (season) => season.seasonNumber === parseInt(seasonNumber),
   );
-  const episodeData = seasonItems.episodes.find(
-    ({ episodeNumber }) => episodeNumber === parseInt(episode),
+  if (!currSeasonItems) return <Navigate to={`/show/${slug}`} replace />;
+  const episodeData = currSeasonItems.episodes.find(
+    (episode) => episode.episodeNumber === parseInt(episodeNumber),
   );
+  console.log(episodeNumber, episodeData);
+  if (!episodeNumber || !episodeData)
+    return <Navigate to={`/show/${slug}/season/${season}`} replace />;
+
+  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
   const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
 
-  const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+  console.log(episodeData);
+  const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
+  const episodeWatches = getEpisodeWatches(watchItems, episodeData.tmdbId);
+  const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
 
-  if (!seasonItems) return <Navigate to={`/show/${slug}`} replace />;
-  if (!episode || !episodeData)
-    return <Navigate to={`/show/${slug}/season/${season}`} replace />;
-  const isWatched = watchedEpisodes.data?.data?.watchedEpisodes?.find(
-    (episodeId) => episodeId === episodeData.tmdbId,
-  );
+  const isWatched = episodeWatches.length > 0;
+  console.log(watchItems);
 
   return (
-    <div></div>
-    // <MediaItemContainer>
-    //   <MediaContainer>
-    //     <div className="my-auto">
-    //       <MediaPoster
-    //         posterUrl={episodeData.stillPath}
-    //         id={episodeData.tmdbId}
-    //         type={"episode"}
-    //         isUnblurred={isUnblurred(episodeData.tmdbId)}
-    //         hideSpoilers={hideSpoilers && !isWatched}
-    //         setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-    //       />
-    //     </div>
-    //     <EpisodeInfo
-    //       episodeData={episodeData}
-    //       slug={slug}
-    //       mediaData={{
-    //         title: mediaData.title,
-    //         genres: mediaData.genres,
-    //         ageRating: mediaData.ageRating,
-    //         seasons: mediaData.seasons,
-    //       }}
-    //       hideOverview={hideOverview && !isWatched}
-    //     />
-    //     <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
-    //   </MediaContainer>
-
-    //   <CastList
-    //     cast={[...mediaData.cast, ...episodeData.guestStars]}
-    //     slug={`${mediaData.tmdbId}-${episodeData.tmdbId}`}
-    //   />
-    //   <EpisodeListRow
-    //     mediaData={mediaData}
-    //     season={parseInt(season)}
-    //     slug={slug}
-    //     hideSpoilers={hideSpoilers}
-    //     isUnblurred={(episodeId) => isUnblurred(episodeId)}
-    //     setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-    //     episodeItem={episodeData}
-    //   />
-    // </MediaItemContainer>
+    <MediaItemLayout
+      poster={
+        <div className="my-auto">
+          <MediaPoster
+            posterUrl={episodeData.stillPath}
+            id={episodeData.tmdbId}
+            type={"episode"}
+            isUnblurred={isUnblurred(episodeData.tmdbId)}
+            hideSpoilers={hideSpoilers && !isWatched}
+            setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          />
+        </div>
+      }
+      // info={
+      //   <EpisodeInfo
+      //     episodeData={episodeData}
+      //     slug={slug}
+      //     mediaData={{
+      //       title: mediaData.title,
+      //       genres: mediaData.genres,
+      //       ageRating: mediaData.ageRating,
+      //       seasons: mediaData.seasons,
+      //     }}
+      //     hideOverview={hideOverview && !isWatched}
+      //   />
+      // }
+      details={
+        <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
+      }
+      secondaryContent={
+        <CastList
+          cast={[...mediaData.cast, ...episodeData.guestStars]}
+          slug={`${mediaData.tmdbId}-${episodeData.tmdbId}`}
+        />
+      }
+      episodes={
+        <EpisodeListRow
+          mediaData={mediaData}
+          seasonNumber={seasonNumber}
+          slug={slug}
+          hideSpoilers={hideSpoilers}
+          isUnblurred={(episodeId) => isUnblurred(episodeId)}
+          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          episodeItem={episodeData}
+        />
+      }
+    />
   );
 }

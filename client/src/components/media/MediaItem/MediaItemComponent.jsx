@@ -32,7 +32,7 @@ export default function MediaItemComponent({
       {type === "movie" && (
         <MovieItem mediaData={mediaData} mediaLists={mediaLists} />
       )}
-      {type === "show" && seasonNumber && (
+      {type === "show" && seasonNumber && !episodeNumber && (
         <SeasonItem
           seasonNumber={parseInt(seasonNumber)}
           mediaData={mediaData}
