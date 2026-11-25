@@ -822,8 +822,24 @@ async function getHistoryItem(userId, historyItemId) {
     },
     select: {
       ...historyItemSelect,
-      media: { select: { type: true } },
+      media: true,
       showProgress: true,
+      watchItems: {
+        select: { id: true, watchedAt: true },
+        orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
+      },
+      episodeHistory: {
+        select: {
+          id: true,
+          episodeId: true,
+          title: true,
+          seasonNumber: true,
+          episodeNumber: true,
+          stillPath: true,
+          watchedAt: true,
+        },
+        orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
+      },
     },
   });
   if (!historyItem)
@@ -834,38 +850,15 @@ async function getHistoryItem(userId, historyItemId) {
       403,
       "FORBIDDEN",
     );
-
-  let watchItems;
-  const mediaType = historyItem.media.type;
-
-  if (mediaType === "movie")
-    watchItems = await prisma.watchItem.findMany({
-      where: { historyItemId },
-      select: { id: true, watchedAt: true },
-      orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
-    });
-  else if (mediaType === "show")
-    watchItems = await prisma.episodeWatch.findMany({
-      where: { historyItemId },
-      select: {
-        id: true,
-        episodeId: true,
-        title: true,
-        seasonNumber: true,
-        episodeNumber: true,
-        stillPath: true,
-        watchedAt: true,
-      },
-      orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
-    });
-
   return {
     message: "Successfully retrieved history item",
     data: {
       historyItem: {
-        id: historyItemId,
-        watchItems,
-        showProgress: historyItem.showProgress,
+        ...historyItem,
+        watchItems:
+          historyItem.watchItems.length === 0
+            ? historyItem.episodeHistory
+            : historyItem.watchItems,
       },
     },
   };

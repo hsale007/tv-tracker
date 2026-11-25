@@ -39,8 +39,6 @@ export default function HistorySidebar({
     historySidebarTarget?.seasonNumber,
   );
 
-  console.log(historySidebarTarget, mediaHistory);
-
   let watchEvents;
 
   if (isEpisode) watchEvents = episodeHistory.data?.data?.watchItems;

@@ -1,10 +1,10 @@
+import { format } from "date-fns";
+
 function getUniqueWatchedEpisodesCount(watchItems) {
   if (!watchItems) return 0;
   return new Set(watchItems.map((watch) => watch.episodeId)).size;
 }
-function getEpisodeWatches(watchItems, episodeId) {
-  s;
-}
+function getEpisodeWatches(watchItems, episodeId) {}
 function getSeasonWatches(watchItems, seasonNumber) {
   if (!watchItems) return [];
   return watchItems.filter(
@@ -22,8 +22,36 @@ function getEpisodeRuntimeMap(episodeList) {
   );
   return episodeRuntimeMap;
 }
+
+function getAiredEpisodes(episodeList) {
+  const userDate = format(new Date(), `yyyy-MM-dd`);
+  return episodeList.filter((episode) => episode.airDate <= userDate);
+}
+
+function getWatchStatus({
+  airedEpisodesCount,
+  watchedEpisodesCount,
+  totalEpisodesCount,
+  status,
+}) {
+  console.log(
+    airedEpisodesCount,
+    watchedEpisodesCount,
+    totalEpisodesCount,
+    status,
+  );
+  const isCompleted =
+    (status === "completed" || status === "ended") &&
+    watchedEpisodesCount === totalEpisodesCount;
+  const isCaughtUp =
+    status === "returning" && watchedEpisodesCount === airedEpisodesCount;
+  return { isCompleted, isCaughtUp };
+}
+
 export {
   getUniqueWatchedEpisodesCount,
   getEpisodeRuntimeMap,
   getSeasonWatches,
+  getAiredEpisodes,
+  getWatchStatus,
 };

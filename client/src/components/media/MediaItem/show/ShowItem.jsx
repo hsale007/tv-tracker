@@ -10,8 +10,10 @@ import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
 import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import {
+  getAiredEpisodes,
   getEpisodeRuntimeMap,
   getUniqueWatchedEpisodesCount,
+  getWatchStatus,
 } from "../../../history/historyHelpers";
 import MediaItemLayout from "../MediaItemLayout";
 
@@ -35,14 +37,23 @@ export default function ShowItem({
 
   const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
   const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
-  const episodeRuntimeMap = getEpisodeRuntimeMap(episodeList);
-  const uniqueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
 
+  const airedEpisodes = getAiredEpisodes(episodeList);
+  const episodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
+  const uniqueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
   const nextEpisodeNumber =
     mediaHistory?.data?.data?.historyItem?.showProgress?.nextEpisodeNumber;
   const nextEpisodeSeasonNumber =
     mediaHistory?.data?.data?.historyItem?.showProgress
       ?.nextEpisodeSeasonNumber;
+  const showStatus = mediaHistory.data?.data?.historyItem?.media?.status;
+
+  const { isCaughtUp, isCompleted } = getWatchStatus({
+    airedEpisodesCount: airedEpisodes.length,
+    watchedEpisodesCount: uniqueWatchedEpisodesCount,
+    totalEpisodesCount: episodeList.length,
+    status: showStatus,
+  });
 
   return (
     <MediaItemLayout
@@ -65,7 +76,9 @@ export default function ShowItem({
             episodeRuntimeMap.size > 0 && (
               <ShowProgressBar
                 watchEpisodesCount={uniqueWatchedEpisodesCount}
-                totalEpisodesCount={episodeRuntimeMap.size}
+                airedEpisodesCount={episodeRuntimeMap.size}
+                isCompleted={isCompleted}
+                isCaughtUp={isCaughtUp}
               />
             )}
         </MediaPoster>

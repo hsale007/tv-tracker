@@ -6,12 +6,8 @@ import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableC
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import EpisodeCard from "./EpisodeCard";
-import {
-  useGetHistoryItem,
-  useGetWatchedEpisodes,
-} from "../../../../hooks/useUserHistory";
+import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
-import EmptyUserList from "../../../shared/EmptyUserList";
 import EmptyListRow from "../../../shared/EmptyListRow";
 
 export default function EpisodeListRow({
