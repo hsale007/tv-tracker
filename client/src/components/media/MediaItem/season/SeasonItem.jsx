@@ -11,13 +11,12 @@ import ShowInfo from "../show/ShowInfo";
 import ShowDetails from "../show/ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import MediaPoster from "../../shared/MediaPoster";
-import MediaContainer from "../shared/MediaContainer";
-import MediaItemContainer from "../shared/MediaItemContainer";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
 import SeasonInfo from "./SeasonInfo";
 import SeasonDetails from "./SeasonDetails";
+import MediaItemLayout from "../MediaItemLayout";
 
 export default function SeasonItem({
   seasonNumber,
@@ -53,13 +52,15 @@ export default function SeasonItem({
     getUniqueWatchedEpisodesCount(seasonWatchedItems);
 
   return (
-    <MediaItemContainer>
-      <HistorySidebar
-        historySidebarTarget={historySidebarTarget}
-        setHistorySidebarTarget={setHistorySidebarTarget}
-        episodeRuntimeMap={seasonEpisodeRuntimeMap}
-      />
-      <MediaContainer>
+    <MediaItemLayout
+      historySidebar={
+        <HistorySidebar
+          historySidebarTarget={historySidebarTarget}
+          setHistorySidebarTarget={setHistorySidebarTarget}
+          episodeRuntimeMap={seasonEpisodeRuntimeMap}
+        />
+      }
+      poster={
         <MediaPoster
           posterUrl={posterUrl}
           title={mediaData.title}
@@ -75,6 +76,8 @@ export default function SeasonItem({
               />
             )}
         </MediaPoster>
+      }
+      info={
         <SeasonInfo
           mediaData={mediaData}
           seasonData={seasonData}
@@ -82,19 +85,21 @@ export default function SeasonItem({
           setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
         />
-        <SeasonDetails mediaData={mediaData} seasonData={seasonData} />
-      </MediaContainer>
-      <CastList cast={mediaData.cast} slug={slug} />
-      <EpisodeListRow
-        mediaData={mediaData}
-        slug={slug}
-        seasonNumber={seasonNumber}
-        isUnblurred={(episodeId) => isUnblurred(episodeId)}
-        hideSpoilers={hideSpoilers}
-        setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-        historyItemId={historyItemId}
-        setHistorySidebarTarget={setHistorySidebarTarget}
-      />
-    </MediaItemContainer>
+      }
+      details={<SeasonDetails mediaData={mediaData} seasonData={seasonData} />}
+      secondaryContent={<CastList cast={mediaData.cast} slug={slug} />}
+      episodes={
+        <EpisodeListRow
+          mediaData={mediaData}
+          slug={slug}
+          seasonNumber={seasonNumber}
+          isUnblurred={(episodeId) => isUnblurred(episodeId)}
+          hideSpoilers={hideSpoilers}
+          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          historyItemId={historyItemId}
+          setHistorySidebarTarget={setHistorySidebarTarget}
+        />
+      }
+    />
   );
 }
