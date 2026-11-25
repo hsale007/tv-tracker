@@ -5,16 +5,13 @@ import EpisodeDetails from "./EpisodeDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import { Navigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
-import { mergeAndDedupeCast } from "../../../../utils/mergeAndDedupe";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
-import {
-  useGetHistoryItem,
-  useGetWatchedEpisodes,
-} from "../../../../hooks/useUserHistory";
-import { useState } from "react";
+import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import MediaItemLayout from "../MediaItemLayout";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import { getEpisodeWatches } from "../../../history/historyHelpers";
+import { useState } from "react";
+import HistorySidebar from "../../../history/HistorySidebar";
 
 export default function EpisodeItem({
   mediaData,
@@ -24,7 +21,7 @@ export default function EpisodeItem({
   historyItemId,
 }) {
   const { isUnblurred, toggleBlur } = useIsUnblurred();
-
+  const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const mediaHistory = useGetHistoryItem(historyItemId);
 
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
@@ -54,6 +51,13 @@ export default function EpisodeItem({
 
   return (
     <MediaItemLayout
+      historySidebar={
+        <HistorySidebar
+          historySidebarTarget={historySidebarTarget}
+          setHistorySidebarTarget={setHistorySidebarTarget}
+          title={mediaData.title}
+        />
+      }
       poster={
         <div className="my-auto">
           <MediaPoster
@@ -66,19 +70,21 @@ export default function EpisodeItem({
           />
         </div>
       }
-      // info={
-      //   <EpisodeInfo
-      //     episodeData={episodeData}
-      //     slug={slug}
-      //     mediaData={{
-      //       title: mediaData.title,
-      //       genres: mediaData.genres,
-      //       ageRating: mediaData.ageRating,
-      //       seasons: mediaData.seasons,
-      //     }}
-      //     hideOverview={hideOverview && !isWatched}
-      //   />
-      // }
+      info={
+        <EpisodeInfo
+          episodeData={episodeData}
+          slug={slug}
+          mediaData={{
+            title: mediaData.title,
+            genres: mediaData.genres,
+            ageRating: mediaData.ageRating,
+            seasons: mediaData.seasons,
+          }}
+          hideOverview={hideOverview && !isWatched}
+          historyItemId={historyItemId}
+          setHistorySidebarTarget={setHistorySidebarTarget}
+        />
+      }
       details={
         <EpisodeDetails mediaData={mediaData} episodeData={episodeData} />
       }

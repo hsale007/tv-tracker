@@ -6,13 +6,25 @@ import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
+import { useEpisodeHistoryActions } from "../../../../hooks/useHistoryActions";
 
 export default function EpisodeInfo({
   episodeData,
   mediaData,
   slug,
   hideOverview,
+  historyItemId,
+  setHistorySidebarTarget,
 }) {
+  const historyActions = useEpisodeHistoryActions({
+    tmdbId: mediaData.tmdbId,
+    seasonNumber: episodeData.seasonNumber,
+    episodeNumber: episodeData.episodeNumber,
+    historyItemId,
+    setHistorySidebarTarget,
+    episodeId: episodeData.tmdbId,
+  });
+
   const episodeId = episodeData.tmdbId;
   const director = episodeData.crew
     .filter((crew) => crew.job.toLowerCase() === "director")
@@ -62,6 +74,9 @@ export default function EpisodeInfo({
         actionType={"episode"}
         trailer={mediaData.trailer}
         episodeItem={episodeData}
+        historyAction={historyActions}
+        seasonNumber={episodeData.seasonNumber}
+        episodeNumber={episodeData.episodeNumber}
       />
     </MediaInfo>
   );

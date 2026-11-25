@@ -16,6 +16,7 @@ export default function MediaItemActions({
   trailer,
   releaseDate,
   seasonNumber,
+  episodeNumber,
   historyItemId,
   nextEpisodeSeasonNumber,
   historyActions,
@@ -60,6 +61,7 @@ export default function MediaItemActions({
       title,
       historyActions,
       seasonNumber,
+      episodeNumber,
     });
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">

@@ -26,7 +26,7 @@ function useEpisodeHistoryActions({
   const { mutate: removeEpisode, isPending: isRemoving } =
     useRemoveEpisodeFromHistory();
 
-  function handleAddEpisode(confirmData) {
+  function handleAdd(confirmData) {
     console.log(confirmData);
     addEpisode({
       tmdbId,
@@ -36,7 +36,7 @@ function useEpisodeHistoryActions({
     });
   }
 
-  function handleRemoveEpisode(confirmData) {
+  function handleRemove(confirmData) {
     removeEpisode({
       tmdbId,
       seasonNumber,
@@ -57,9 +57,9 @@ function useEpisodeHistoryActions({
   }
 
   return {
-    handleAddEpisode,
+    handleAdd,
     isAdding,
-    handleRemoveEpisode,
+    handleRemove,
     isRemoving,
     handleGetHistory,
   };

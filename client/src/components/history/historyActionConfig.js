@@ -1,7 +1,9 @@
 import {
+  getAddEpisodeConfirm,
   getAddMovieConfirm,
   getAddSeasonConfirm,
   getAddShowConfirm,
+  getRemoveEpisodeConfirm,
   getRemoveEpisodeWatchConfirm,
   getRemoveMovieConfirm,
   getRemoveMovieWatchConfirm,
@@ -9,6 +11,7 @@ import {
   getRemoveShowConfirm,
 } from "./getConfirmDialogConfig";
 import {
+  getEpisodeMoreOptions,
   getMovieMoreOptions,
   getSeasonMoreOptions,
   getShowMoreOptions,
@@ -22,6 +25,7 @@ export default function getHistoryActionConfig({
   title,
   historyActions,
   seasonNumber,
+  episodeNumber,
 }) {
   const {
     handleAdd,
@@ -95,6 +99,32 @@ export default function getHistoryActionConfig({
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
       });
+      break;
+    case "episode": {
+      if (!isWatched) {
+        confirmation = getAddEpisodeConfirm({
+          title,
+          seasonNumber,
+          episodeNumber,
+          onConfirm: handleAdd,
+        });
+      } else {
+        confirmation = getRemoveEpisodeConfirm({
+          title,
+          seasonNumber,
+          episodeNumber,
+          onConfirm: handleRemove,
+        });
+      }
+      options = getEpisodeMoreOptions({
+        isWatched,
+        isCompleted,
+        title,
+        onAdd: handleAdd,
+        onRemove: handleRemove,
+        onGetHistory: handleGetHistory,
+      });
+    }
   }
 
   let historyTooltip = `${title} has not released yet`;
