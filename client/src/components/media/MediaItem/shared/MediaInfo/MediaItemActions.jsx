@@ -19,7 +19,6 @@ export default function MediaItemActions({
   seasonNumber,
   historyItemId,
   nextEpisodeSeasonNumber,
-  nextEpisodeNumber,
   historyActions,
 }) {
   const isMedia = actionType === "show" || actionType === "movie";

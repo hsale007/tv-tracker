@@ -1,5 +1,8 @@
 import { useNavigate } from "react-router";
-import { getRemoveMovieWatchConfirm } from "../components/history/getConfirmDialogConfig";
+import {
+  getRemoveEpisodeWatchConfirm,
+  getRemoveMovieWatchConfirm,
+} from "../components/history/getConfirmDialogConfig";
 import {
   useAddEpisodeToHistory,
   useAddMediaToHistory,
@@ -84,18 +87,29 @@ function useShowHistoryActions({
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {
-    removeEpisodeWatch({ watchItemId, ...confirmData });
+    removeEpisodeWatch(
+      { watchItemId, ...confirmData },
+      {
+        onSuccess: (data) => {
+          if (data?.data?.historyItemDeleted)
+            setHistorySidebarTarget((prev) => ({
+              ...prev,
+              historyItemId: undefined,
+            }));
+        },
+      },
+    );
   }
 
   function handleGetHistory() {
     setHistorySidebarTarget({
       tmdbId,
-      type: actionType,
+      type: "show",
       historyItemId,
       requiresConfirmation: true,
       confirmation: getRemoveEpisodeWatchConfirm({
         title,
-        onConfirm: onRemoveWatch,
+        onConfirm: handleRemoveWatch,
       }),
     });
   }

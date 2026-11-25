@@ -3,7 +3,10 @@ import { calculateNextEpisode } from "../utils/historyProgress.js";
 import { prisma } from "../lib/prisma.js";
 import { encodeCursor } from "../utils/cursorHelper.js";
 import { watchedAtSchema } from "../schemas/historySchema.js";
-import { getReleasedWatchedAt } from "../utils/dateHelper.js";
+import {
+  getDateInTimeZone,
+  getReleasedWatchedAt,
+} from "../utils/dateHelper.js";
 
 const historyItemSelect = {
   id: true,
@@ -160,10 +163,11 @@ const updateNextUp = async (
   return updatedShowProgress;
 };
 
-const getFinalWatchEpisodeList = (episodes, historyItemId) => {
-  const today = new Date();
+const getFinalWatchEpisodeList = (episodes, historyItemId, timeZone) => {
+  const userDate = getDateInTimeZone(timeZone);
   const episodeList = episodes.map((e) => getEpisodeItem(e, historyItemId));
-  return episodeList.filter((e) => new Date(e.airDate) <= today);
+  console.log(episodeList);
+  return episodeList.filter((e) => e.airDate < userDate);
 };
 
 const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {

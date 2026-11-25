@@ -58,8 +58,7 @@ const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
   while (i < oldWatchItems.length && j < newWatchItems.length) {
     const oldDate = new Date(oldWatchItems[i].watchedAt).getTime();
     const newDate = new Date(newWatchItems[j].watchedAt).getTime();
-    if (oldDate > newDate || (oldDate === newDate && oldDate.id > newDate.id))
-      merged.push(oldWatchItems[i++]);
+    if (oldDate > newDate) merged.push(oldWatchItems[i++]);
     else merged.push(newWatchItems[j++]);
   }
   return [...merged, ...oldWatchItems.slice(i), ...newWatchItems.slice(j)];

@@ -40,9 +40,10 @@ export default function ShowItem({
   const uniqueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
 
   const nextEpisodeNumber =
-    mediaHistory?.data?.data?.historyItem?.showProgress.nextEpisodeNumber;
+    mediaHistory?.data?.data?.historyItem?.showProgress?.nextEpisodeNumber;
   const nextEpisodeSeasonNumber =
-    mediaHistory?.data?.data?.historyItem?.showProgress.nextEpisodeSeasonNumber;
+    mediaHistory?.data?.data?.historyItem?.showProgress
+      ?.nextEpisodeSeasonNumber;
 
   return (
     <MediaItemContainer>

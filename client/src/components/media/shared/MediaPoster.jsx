@@ -31,7 +31,7 @@ export default function MediaPoster({
   };
 
   return (
-    <div className="relative">
+    <div className="relative my-auto">
       {posterUrl ? (
         <div className="min-w-0">
           <figure
@@ -58,7 +58,7 @@ export default function MediaPoster({
         </div>
       ) : (
         <div
-          className={`relativebg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]}`}
+          className={`bg-gray-950 rounded-2xl flex justify-center items-center ${aspectMap[type]}`}
         >
           <div className={`flex items-center justify-center gap-1.5 w-full`}>
             <PiTelevisionBold size={32} className="text-content" />

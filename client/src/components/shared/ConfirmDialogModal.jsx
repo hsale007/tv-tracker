@@ -31,6 +31,7 @@ export default function ConfirmDialogModal({
         case "now":
           confirmData.dateInfo = {
             dateOption: "now",
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           };
           break;
         case "release":
@@ -43,6 +44,7 @@ export default function ConfirmDialogModal({
           confirmData.dateInfo = {
             dateOption: "custom",
             watchedAt: new Date(customDate).toISOString(),
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           };
       }
     }

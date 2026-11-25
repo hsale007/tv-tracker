@@ -92,6 +92,7 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
       const episodeList = getFinalWatchEpisodeList(
         showData.seasons.flatMap((season) => season.episodes),
         historyItem.id,
+        dateInfo.timeZone,
       );
 
       const newEpisodeList = await findAllUnwatchedEpisodes(
@@ -147,7 +148,7 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
         historyItem,
         showProgress,
         episodesAddedCount,
-        watchItems,
+        watchItems: watchItems.reverse(),
       };
     });
 

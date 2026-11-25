@@ -18,6 +18,7 @@ const watchedAtSchema = z
   .discriminatedUnion("dateOption", [
     z.object({
       dateOption: z.literal("now"),
+      timeZone: timeZoneSchema,
     }),
     z.object({
       dateOption: z.literal("release"),
@@ -26,6 +27,7 @@ const watchedAtSchema = z
     z.object({
       dateOption: z.literal("custom"),
       watchedAt: z.iso.datetime(),
+      timeZone: timeZoneSchema,
     }),
   ])
   .nullish();
