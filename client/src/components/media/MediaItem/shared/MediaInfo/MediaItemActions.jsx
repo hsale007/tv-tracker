@@ -2,7 +2,6 @@ import { FaBookmark, FaHeart } from "react-icons/fa";
 import TrailerButton from "./TrailerButton";
 import { FaCheck } from "react-icons/fa6";
 import MediaActionButton from "../../../shared/MediaActionButton";
-import { FaCheckDouble } from "react-icons/fa6";
 import ConfirmDialogModal from "../../../../shared/ConfirmDialogModal";
 import { useState } from "react";
 import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
@@ -50,6 +49,8 @@ export default function MediaItemActions({
       (isSeason && seasonNumber < nextEpisodeSeasonNumber));
   const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
 
+  console.log(seasonNumber);
+
   const { confirmation, options, isAdding, isRemoving, historyTooltip } =
     getHistoryActionConfig({
       actionType,
@@ -58,8 +59,8 @@ export default function MediaItemActions({
       isReleased,
       title,
       historyActions,
+      seasonNumber,
     });
-  // console.log(confirmation, options, isAdding, isRemoving, historyTooltip);
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
       {waitingForConfirmaiton && (

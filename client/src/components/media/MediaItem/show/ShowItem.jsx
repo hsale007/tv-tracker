@@ -33,8 +33,6 @@ export default function ShowItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
-  const posterUrl = mediaData.posterPath;
-
   const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
   const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
 
@@ -66,7 +64,7 @@ export default function ShowItem({
       }
       poster={
         <MediaPoster
-          posterUrl={posterUrl}
+          posterUrl={mediaData.posterPath}
           title={mediaData.title}
           id={mediaData.id}
           type={"show"}

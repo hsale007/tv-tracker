@@ -1,14 +1,14 @@
 import { useState } from "react";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import {
+  getAiredEpisodes,
   getEpisodeRuntimeMap,
   getSeasonWatches,
   getUniqueWatchedEpisodesCount,
+  getWatchStatus,
 } from "../../../history/historyHelpers";
 import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import CastList from "../shared/CastList";
-import ShowInfo from "../show/ShowInfo";
-import ShowDetails from "../show/ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import MediaPoster from "../../shared/MediaPoster";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
@@ -37,19 +37,26 @@ export default function SeasonItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
-  const posterUrl =
-    seasonData && seasonData.posterPath
-      ? seasonData.posterPath
-      : mediaData.posterPath;
-
   const seasonEpisodeList = seasonData.episodes;
-  const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(seasonEpisodeList);
+  const airedEpisodes = getAiredEpisodes(seasonEpisodeList);
+  const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
+  console.log(airedEpisodes);
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
 
   const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
   const seasonWatchedItems = getSeasonWatches(watchItems, seasonNumber);
   const uniqueWatchedEpisodesCount =
     getUniqueWatchedEpisodesCount(seasonWatchedItems);
+  console.log(seasonData);
+  const { isCompleted, isCaughtUp } = getWatchStatus({
+    airedEpisodesCount: airedEpisodes.length,
+    watchedEpisodesCount: uniqueWatchedEpisodesCount,
+    totalEpisodesCount: seasonEpisodeList.length,
+    status:
+      airedEpisodes.length === seasonEpisodeList.length
+        ? "completed"
+        : "returning",
+  });
 
   return (
     <MediaItemLayout
@@ -62,7 +69,7 @@ export default function SeasonItem({
       }
       poster={
         <MediaPoster
-          posterUrl={posterUrl}
+          posterUrl={seasonData.posterPath ?? mediaData.posterPath}
           title={mediaData.title}
           id={mediaData.id}
           type={"show"}
@@ -72,7 +79,9 @@ export default function SeasonItem({
             seasonEpisodeRuntimeMap.size > 0 && (
               <ShowProgressBar
                 watchEpisodesCount={uniqueWatchedEpisodesCount}
-                totalEpisodesCount={seasonEpisodeRuntimeMap.size}
+                airedEpisodesCount={seasonEpisodeRuntimeMap.size}
+                isCompleted={isCompleted}
+                isCaughtUp={isCaughtUp}
               />
             )}
         </MediaPoster>

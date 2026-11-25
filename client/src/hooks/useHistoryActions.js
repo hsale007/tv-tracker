@@ -6,10 +6,12 @@ import {
 import {
   useAddEpisodeToHistory,
   useAddMediaToHistory,
+  useAddSeasonToHistory,
   useRemoveEpisodeFromHistory,
   useRemoveEpisodeWatchEvent,
   useRemoveMediaFromHistory,
   useRemoveMovieWatchEvent,
+  useRemoveSeasonFromHistory,
 } from "./useToggleHistory";
 
 function useEpisodeHistoryActions({
@@ -134,10 +136,56 @@ function useShowHistoryActions({
 
 function useSeasonHistoryActions({
   tmdbId,
+  title,
   seasonNumber,
   historyItemId,
   setHistorySidebarTarget,
-}) {}
+}) {
+  const { mutate: addSeason, isPending: isAdding } = useAddSeasonToHistory();
+  const { mutate: removeSeason, isPending: isRemoving } =
+    useRemoveSeasonFromHistory();
+  const { mutate: removeEpisodeWatch, isPending: isRemovingWatch } =
+    useRemoveEpisodeWatchEvent();
+  function handleAdd(confirmData) {
+    console.log("we have to handle adding season");
+    addSeason({ tmdbId, type: "show", seasonNumber, ...confirmData });
+  }
+  function handleRemove(confirmData) {
+    console.log("we have to remove season");
+    removeSeason({ tmdbId, type: "show", seasonNumber, ...confirmData });
+  }
+
+  function handleRemoveWatch({ watchItemId, confirmData }) {
+    removeEpisodeWatch(
+      { watchItemId, ...confirmData },
+      {
+        onSuccess: (data) => {
+          if (data?.data?.historyItemDeleted)
+            setHistorySidebarTarget((prev) => ({
+              ...prev,
+              historyItemId: undefined,
+            }));
+        },
+      },
+    );
+  }
+
+  function handleGetHistory() {
+    setHistorySidebarTarget({
+      tmdbId,
+      type: "show",
+      historyItemId,
+      seasonNumber,
+      requiresConfirmation: true,
+      confirmation: getRemoveEpisodeWatchConfirm({
+        title,
+        onConfirm: handleRemoveWatch,
+      }),
+    });
+  }
+
+  return { handleAdd, handleRemove, isAdding, isRemoving, handleGetHistory };
+}
 
 function useMovieHistoryActions({
   tmdbId,
@@ -203,4 +251,5 @@ export {
   useEpisodeHistoryActions,
   useShowHistoryActions,
   useMovieHistoryActions,
+  useSeasonHistoryActions,
 };

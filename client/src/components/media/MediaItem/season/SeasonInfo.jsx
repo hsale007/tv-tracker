@@ -5,6 +5,7 @@ import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
+import { useSeasonHistoryActions } from "../../../../hooks/useHistoryActions";
 
 export default function SeasonInfo({
   mediaData,
@@ -13,6 +14,13 @@ export default function SeasonInfo({
   setHistorySidebarTarget,
   historyItemId,
 }) {
+  const historyActions = useSeasonHistoryActions({
+    tmdbId: mediaData.tmdbId,
+    seasonNumber: seasonData.seasonNumber,
+    historyItemId,
+    setHistorySidebarTarget,
+  });
+
   const totalRuntime = getTotalLength([seasonData]);
 
   const runTimeLabel = `Total time to watch S${seasonData.seasonNumber.toString().padStart(2, "0")} from start to finish`;
@@ -44,8 +52,8 @@ export default function SeasonInfo({
         actionType={"season"}
         tmdbId={mediaData.tmdbId}
         seasonNumber={seasonData.seasonNumber}
-        setHistorySidebarTarget={setHistorySidebarTarget}
         historyItemId={historyItemId}
+        historyActions={historyActions}
       />
     </MediaInfo>
   );

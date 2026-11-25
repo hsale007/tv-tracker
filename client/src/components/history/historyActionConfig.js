@@ -21,6 +21,7 @@ export default function getHistoryActionConfig({
   isReleased,
   title,
   historyActions,
+  seasonNumber,
 }) {
   const {
     handleAdd,
@@ -73,46 +74,27 @@ export default function getHistoryActionConfig({
       });
       break;
     case "season":
-    // onAdd = ({ dateInfo }) => {
-    //   addSeason.mutate({ tmdbId, seasonNumber, dateInfo });
-    // };
-    // onRemove = () => removeSeason.mutate({ tmdbId, seasonNumber });
-    // onRemoveWatch = ({ watchItemId }) =>
-    //   removeEpisodeWatch.mutate({ watchItemId });
-    // onGetHistory = () => {
-    //   setHistorySidebarTarget({
-    //     tmdbId,
-    //     type: actionType,
-    //     historyItemId,
-    //     seasonNumber,
-    //     requiresConfirmation: true,
-    //     confirmation: getRemoveEpisodeWatchConfirm({
-    //       title,
-    //       onConfirm: onRemoveWatch,
-    //     }),
-    //   });
-    // };
-    // if (!isWatched) {
-    //   confirmation = getAddSeasonConfirm({
-    //     title,
-    //     seasonNumber,
-    //     onConfirm: onAdd,
-    //   });
-    // } else {
-    //   confirmation = getRemoveSeasonConfirm({
-    //     title,
-    //     seasonNumber,
-    //     onConfirm: onRemove,
-    //   });
-    // }
-    // options = getSeasonMoreOptions({
-    //   isWatched,
-    //   isCompleted,
-    //   title,
-    //   onAdd,
-    //   onRemove,
-    //   onGetHistory,
-    // });
+      if (!isWatched) {
+        confirmation = getAddSeasonConfirm({
+          title,
+          seasonNumber,
+          onConfirm: handleAdd,
+        });
+      } else {
+        confirmation = getRemoveSeasonConfirm({
+          title,
+          seasonNumber,
+          onConfirm: handleRemove,
+        });
+      }
+      options = getSeasonMoreOptions({
+        isWatched,
+        isCompleted,
+        title,
+        onAdd: handleAdd,
+        onRemove: handleRemove,
+        onGetHistory: handleGetHistory,
+      });
   }
 
   let historyTooltip = `${title} has not released yet`;
