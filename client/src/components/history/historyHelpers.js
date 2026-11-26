@@ -32,24 +32,27 @@ function getAiredEpisodes(episodeList) {
   return episodeList.filter((episode) => episode.airDate <= userDate);
 }
 
-function getWatchStatus({
+function getHistoryState({
+  isWatched,
   airedEpisodesCount,
   watchedEpisodesCount,
   totalEpisodesCount,
-  status,
+  mediaStatus,
+  releaseDate,
 }) {
-  console.log(
-    airedEpisodesCount,
-    watchedEpisodesCount,
-    totalEpisodesCount,
-    status,
-  );
+  console.log(mediaStatus, watchedEpisodesCount, totalEpisodesCount);
   const isCompleted =
-    (status === "completed" || status === "ended") &&
+    (mediaStatus === "completed" || mediaStatus === "ended") &&
     watchedEpisodesCount === totalEpisodesCount;
   const isCaughtUp =
-    status === "returning" && watchedEpisodesCount === airedEpisodesCount;
-  return { isCompleted, isCaughtUp };
+    mediaStatus === "returning" && watchedEpisodesCount === airedEpisodesCount;
+
+  return {
+    isCompleted,
+    isCaughtUp,
+    isWatched,
+    isReleased: format(new Date(), `yyyy-MM-dd`) >= releaseDate,
+  };
 }
 
 export {
@@ -57,6 +60,6 @@ export {
   getEpisodeRuntimeMap,
   getSeasonWatches,
   getAiredEpisodes,
-  getWatchStatus,
   getEpisodeWatches,
+  getHistoryState,
 };

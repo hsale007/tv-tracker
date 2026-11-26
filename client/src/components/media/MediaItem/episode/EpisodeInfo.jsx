@@ -69,12 +69,10 @@ export default function EpisodeInfo({
       <MediaItemActions
         title={mediaData.title}
         releaseDate={mediaData.releaseDate}
-        mediaLists={{}}
         tmdbId={mediaData.tmdbId}
         actionType={"episode"}
         trailer={mediaData.trailer}
-        episodeItem={episodeData}
-        historyAction={historyActions}
+        historyActions={historyActions}
         seasonNumber={episodeData.seasonNumber}
         episodeNumber={episodeData.episodeNumber}
       />

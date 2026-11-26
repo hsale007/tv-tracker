@@ -32,7 +32,7 @@ export default function EpisodeItem({
   const episodeData = currSeasonItems.episodes.find(
     (episode) => episode.episodeNumber === parseInt(episodeNumber),
   );
-  console.log(episodeNumber, episodeData);
+
   if (!episodeNumber || !episodeData)
     return <Navigate to={`/show/${slug}/season/${season}`} replace />;
 
@@ -41,13 +41,11 @@ export default function EpisodeItem({
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
   const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
 
-  console.log(episodeData);
   const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
   const episodeWatches = getEpisodeWatches(watchItems, episodeData.tmdbId);
   const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
 
   const isWatched = episodeWatches.length > 0;
-  console.log(watchItems);
 
   return (
     <MediaItemLayout
@@ -74,12 +72,7 @@ export default function EpisodeItem({
         <EpisodeInfo
           episodeData={episodeData}
           slug={slug}
-          mediaData={{
-            title: mediaData.title,
-            genres: mediaData.genres,
-            ageRating: mediaData.ageRating,
-            seasons: mediaData.seasons,
-          }}
+          mediaData={mediaData}
           hideOverview={hideOverview && !isWatched}
           historyItemId={historyItemId}
           setHistorySidebarTarget={setHistorySidebarTarget}

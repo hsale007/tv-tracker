@@ -19,13 +19,9 @@ import {
 
 export default function getHistoryActionConfig({
   actionType,
-  isWatched,
-  isCompleted,
-  isReleased,
-  title,
+  historyState,
+  displayTitle,
   historyActions,
-  seasonNumber,
-  episodeNumber,
 }) {
   const {
     handleAdd,
@@ -36,14 +32,19 @@ export default function getHistoryActionConfig({
     isRemoving,
   } = historyActions;
 
+  const { isWatched, isCompleted, isReleased } = historyState;
+
   let confirmation, options;
   switch (actionType) {
     case "movie":
       if (!isWatched)
-        confirmation = getAddMovieConfirm({ title, onConfirm: handleAdd });
+        confirmation = getAddMovieConfirm({
+          displayTitle,
+          onConfirm: handleAdd,
+        });
       else
         confirmation = getRemoveMovieConfirm({
-          title,
+          displayTitle,
           onConfirm: handleRemove,
         });
       options = getMovieMoreOptions({
@@ -51,24 +52,24 @@ export default function getHistoryActionConfig({
         onAdd: handleAdd,
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
-        title,
+        displayTitle,
       });
       break;
     case "show":
-      if (!isWatched)
+      if (!isWatched || (isWatched && !isCompleted))
         confirmation = getAddShowConfirm({
-          title,
+          displayTitle,
           onConfirm: handleAdd,
         });
       else
         confirmation = getRemoveShowConfirm({
-          title,
+          displayTitle,
           onConfirm: handleRemove,
         });
       options = getShowMoreOptions({
         isWatched,
         isCompleted,
-        title,
+        displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
@@ -78,23 +79,21 @@ export default function getHistoryActionConfig({
       });
       break;
     case "season":
-      if (!isWatched) {
+      if (!isWatched || (isWatched && !isCompleted))
         confirmation = getAddSeasonConfirm({
-          title,
-          seasonNumber,
+          displayTitle,
           onConfirm: handleAdd,
         });
-      } else {
+      else {
         confirmation = getRemoveSeasonConfirm({
-          title,
-          seasonNumber,
+          displayTitle,
           onConfirm: handleRemove,
         });
       }
       options = getSeasonMoreOptions({
         isWatched,
         isCompleted,
-        title,
+        displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
@@ -103,14 +102,14 @@ export default function getHistoryActionConfig({
     case "episode": {
       if (!isWatched) {
         confirmation = getAddEpisodeConfirm({
-          title,
+          displayTitle,
           seasonNumber,
           episodeNumber,
           onConfirm: handleAdd,
         });
       } else {
         confirmation = getRemoveEpisodeConfirm({
-          title,
+          displayTitle,
           seasonNumber,
           episodeNumber,
           onConfirm: handleRemove,
@@ -119,7 +118,7 @@ export default function getHistoryActionConfig({
       options = getEpisodeMoreOptions({
         isWatched,
         isCompleted,
-        title,
+        displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
@@ -127,12 +126,15 @@ export default function getHistoryActionConfig({
     }
   }
 
-  let historyTooltip = `${title} has not released yet`;
+  let historyTooltip = `${displayTitle} has not released yet`;
   if (isReleased) {
-    if (isAdding) historyTooltip = `Adding ${title} to history`;
-    else if (isRemoving) historyTooltip = `Removing ${title} from history`;
-    else if (!isWatched) historyTooltip = `Add ${title} to history`;
-    else if (isWatched) historyTooltip = `Remove ${title} from history`;
+    if (isAdding) historyTooltip = `Marking ${displayTitle} as watched`;
+    else if (isRemoving)
+      historyTooltip = `Removing ${displayTitle} from history`;
+    else if (!isWatched) historyTooltip = `Mark ${displayTitle} as watched`;
+    else if (isWatched && !isCompleted)
+      historyTooltip = `Mark remaining episodes of ${displayTitle} as watched`;
+    else if (isWatched) historyTooltip = `Remove ${displayTitle} from history`;
   }
 
   return {

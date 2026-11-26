@@ -1,8 +1,11 @@
 import { useMemo } from "react";
-import { mediaLibraryKey } from "../utils/mediaLibraryKey";
 import { useGetHistory } from "./useUserHistory";
 import { useUserLists } from "./useUserLists";
 import { useRef } from "react";
+
+const mediaLibraryKey = (tmdbId, type) => {
+  return `${tmdbId}-${type}`;
+};
 
 const addToUserLibrary = (
   tmdbId,
@@ -16,7 +19,7 @@ const addToUserLibrary = (
   if (!library.has(key)) library.set(key, {});
   if (slug === "history" || status !== null) {
     library.get(key)[slug] = {
-      inHistory: true,
+      isInHistory: true,
       status: status ? "completed" : "partial",
       id: historyItemId,
     };
@@ -40,8 +43,10 @@ export default function useUserLibrary() {
 
   // previousLists.current = userHistory;
 
+  console.log(userLists);
+
   const userLibraryMap = new Map();
-  if (!userLists.isLoading & !userLists.isError)
+  if (!userLists.isLoading && !userLists.isError)
     userLists.data.data.forEach((list) =>
       list.listItems.forEach((item) =>
         addToUserLibrary(
@@ -53,7 +58,7 @@ export default function useUserLibrary() {
       ),
     );
 
-  if (!userHistory.isLoading & !userHistory.isError)
+  if (!userHistory.isLoading && !userHistory.isError)
     userHistory.data.data.historyItems.forEach((item) =>
       addToUserLibrary(
         item.media.tmdbId,
@@ -75,5 +80,13 @@ export default function useUserLibrary() {
 
 export function useGetMediaLists(tmdbId, type) {
   const userLibrary = useUserLibrary();
-  return userLibrary.userLibraryMap.get(`${tmdbId}-${type}`);
+  if (userLibrary.isLoading) return null;
+  const foundLists =
+    userLibrary.userLibraryMap.get(mediaLibraryKey(tmdbId, type)) || {};
+  const mediaLists = {
+    watchlist: foundLists.watchlist ?? false,
+    favorites: foundLists.favorites ?? false,
+    history: foundLists.history ?? { isInHistory: false },
+  };
+  return mediaLists;
 }

@@ -1,6 +1,7 @@
 import { getFromApi } from "./apiClient";
 
 async function getHistory() {
+  // await new Promise((resolve) => setTimeout(resolve, 2000));
   const url = "/api/history";
   return getFromApi(url);
 }

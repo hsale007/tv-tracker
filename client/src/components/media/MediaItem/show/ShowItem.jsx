@@ -12,8 +12,8 @@ import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
+  getHistoryState,
   getUniqueWatchedEpisodesCount,
-  getWatchStatus,
 } from "../../../history/historyHelpers";
 import MediaItemLayout from "../MediaItemLayout";
 
@@ -25,7 +25,7 @@ export default function ShowItem({
 }) {
   const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const { toggleBlur, isUnblurred } = useIsUnblurred();
-  const historyItemId = mediaLists?.["history"]?.id;
+  const historyItemId = mediaLists["history"].id;
 
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
 
@@ -33,24 +33,24 @@ export default function ShowItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
-  const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
+  const historyItem = mediaHistory.data?.data?.historyItem;
+  const watchItems = historyItem?.watchItems;
+  const showProgress = historyItem?.showProgress;
+  const showStatus = historyItem?.media?.status;
+  console.log(showStatus);
   const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
 
   const airedEpisodes = getAiredEpisodes(episodeList);
   const episodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
   const uniqueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
-  const nextEpisodeNumber =
-    mediaHistory?.data?.data?.historyItem?.showProgress?.nextEpisodeNumber;
-  const nextEpisodeSeasonNumber =
-    mediaHistory?.data?.data?.historyItem?.showProgress
-      ?.nextEpisodeSeasonNumber;
-  const showStatus = mediaHistory.data?.data?.historyItem?.media?.status;
 
-  const { isCaughtUp, isCompleted } = getWatchStatus({
+  const historyState = getHistoryState({
+    isWatched: mediaLists["history"].isInHistory,
     airedEpisodesCount: airedEpisodes.length,
     watchedEpisodesCount: uniqueWatchedEpisodesCount,
     totalEpisodesCount: episodeList.length,
-    status: showStatus,
+    mediaStatus: showStatus,
+    releaseDate: mediaData.releaseDate,
   });
 
   return (
@@ -75,8 +75,8 @@ export default function ShowItem({
               <ShowProgressBar
                 watchEpisodesCount={uniqueWatchedEpisodesCount}
                 airedEpisodesCount={episodeRuntimeMap.size}
-                isCompleted={isCompleted}
-                isCaughtUp={isCaughtUp}
+                isCompleted={historyState.isCompleted}
+                isCaughtUp={historyState.isCaughtUp}
               />
             )}
         </MediaPoster>
@@ -87,8 +87,8 @@ export default function ShowItem({
           mediaLists={mediaLists}
           setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
-          nextEpisodeNumber={nextEpisodeNumber}
-          nextEpisodeSeasonNumber={nextEpisodeSeasonNumber}
+          historyState={historyState}
+          showProgress={showProgress}
         />
       }
       details={<ShowDetails mediaData={mediaData} />}

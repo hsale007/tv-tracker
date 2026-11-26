@@ -3,9 +3,9 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
+  getHistoryState,
   getSeasonWatches,
   getUniqueWatchedEpisodesCount,
-  getWatchStatus,
 } from "../../../history/historyHelpers";
 import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import CastList from "../shared/CastList";
@@ -37,25 +37,28 @@ export default function SeasonItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
-  const seasonEpisodeList = seasonData.episodes;
-  const airedEpisodes = getAiredEpisodes(seasonEpisodeList);
-  const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
-  console.log(airedEpisodes);
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
 
-  const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
+  const historyItem = mediaHistory.data?.data?.historyItem;
+  const watchItems = historyItem?.watchItems;
+
   const seasonWatchedItems = getSeasonWatches(watchItems, seasonNumber);
   const uniqueWatchedEpisodesCount =
     getUniqueWatchedEpisodesCount(seasonWatchedItems);
-  console.log(seasonData);
-  const { isCompleted, isCaughtUp } = getWatchStatus({
+  const seasonEpisodeList = seasonData.episodes;
+  const airedEpisodes = getAiredEpisodes(seasonEpisodeList);
+  const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
+
+  const historyState = getHistoryState({
+    isWatched: seasonWatchedItems.length > 0,
     airedEpisodesCount: airedEpisodes.length,
     watchedEpisodesCount: uniqueWatchedEpisodesCount,
     totalEpisodesCount: seasonEpisodeList.length,
-    status:
+    mediaStatus:
       airedEpisodes.length === seasonEpisodeList.length
         ? "completed"
         : "returning",
+    releaseDate: seasonData.airDate || mediaData.releaseDate,
   });
 
   return (
@@ -80,8 +83,8 @@ export default function SeasonItem({
               <ShowProgressBar
                 watchEpisodesCount={uniqueWatchedEpisodesCount}
                 airedEpisodesCount={seasonEpisodeRuntimeMap.size}
-                isCompleted={isCompleted}
-                isCaughtUp={isCaughtUp}
+                isCompleted={historyState.isCompleted}
+                isCaughtUp={historyState.isCaughtUp}
               />
             )}
         </MediaPoster>
@@ -90,9 +93,10 @@ export default function SeasonItem({
         <SeasonInfo
           mediaData={mediaData}
           seasonData={seasonData}
-          slug={slug}
           setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
+          historyState={historyState}
+          slug={slug}
         />
       }
       details={<SeasonDetails mediaData={mediaData} seasonData={seasonData} />}

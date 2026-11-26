@@ -5,15 +5,18 @@ import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import { useShowHistoryActions } from "../../../../hooks/useHistoryActions";
+import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
 
 export default function ShowInfo({
   mediaData,
   mediaLists,
   setHistorySidebarTarget,
   historyItemId,
-  nextEpisodeNumber,
-  nextEpisodeSeasonNumber,
+  historyState,
+  showProgress,
 }) {
+  const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress ?? {};
+
   const historyActions = useShowHistoryActions({
     tmdbId: mediaData.tmdbId,
     title: mediaData.tmdbId,
@@ -22,6 +25,21 @@ export default function ShowInfo({
     nextEpisodeNumber,
     nextEpisodeSeasonNumber,
   });
+
+  const listActions = useListItemToggleHandler({
+    type: "show",
+    tmdbId: mediaData.tmdbId,
+  });
+
+  console.log(mediaLists);
+
+  const listState = {
+    isInWatchlist: mediaLists.watchlist,
+    isInFavorites: mediaLists.favorites,
+  };
+
+  console.log(mediaLists);
+
   const totalRuntime = getTotalLength(mediaData.seasons);
 
   const runTimeLabel =
@@ -42,15 +60,13 @@ export default function ShowInfo({
       <MediaAttribution creator={creator} />
       <MediaOverview overview={mediaData.overview} />
       <MediaItemActions
-        title={mediaData.title}
-        mediaLists={mediaLists}
-        releaseDate={mediaData.releaseDate}
+        displayTitle={mediaData.title}
         trailer={mediaData.trailer}
         actionType={"show"}
-        tmdbId={mediaData.tmdbId}
-        setHistorySidebarTarget={setHistorySidebarTarget}
-        historyItemId={historyItemId}
         historyActions={historyActions}
+        historyState={historyState}
+        listActions={listActions}
+        listState={listState}
       />
     </MediaInfo>
   );

@@ -24,7 +24,7 @@ function getShowMoreOptions({
   onAdd,
   onRemove,
   onGetHistory,
-  title,
+  displayTitle,
   goToNextUp,
 }) {
   return [
@@ -38,7 +38,7 @@ function getShowMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getAddShowConfirm({ onConfirm, title }),
+              getAddShowConfirm({ onConfirm, displayTitle }),
           },
         ]
       : [
@@ -50,7 +50,7 @@ function getShowMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRewatchShowConfirm({ onConfirm, title }),
+              getRewatchShowConfirm({ onConfirm, displayTitle }),
           },
         ]),
     ...(isWatched
@@ -63,7 +63,7 @@ function getShowMoreOptions({
             variant: "danger",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRemoveShowConfirm({ onConfirm, title }),
+              getRemoveShowConfirm({ onConfirm, displayTitle }),
           },
         ]
       : []),
@@ -96,8 +96,7 @@ function getSeasonMoreOptions({
   onAdd,
   onRemove,
   onGetHistory,
-  title,
-  seasonNumber,
+  displayTitle,
 }) {
   return [
     ...(!isCompleted
@@ -110,7 +109,7 @@ function getSeasonMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getAddSeasonConfirm({ onConfirm, title }),
+              getAddSeasonConfirm({ onConfirm, displayTitle }),
           },
         ]
       : [
@@ -122,7 +121,7 @@ function getSeasonMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRewatchSeasonConfirm({ onConfirm, title }),
+              getRewatchSeasonConfirm({ onConfirm, displayTitle }),
           },
         ]),
     ...(isWatched
@@ -135,7 +134,7 @@ function getSeasonMoreOptions({
             variant: "danger",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRemoveSeasonConfirm({ onConfirm, title }),
+              getRemoveSeasonConfirm({ onConfirm, displayTitle }),
           },
           {
             actionType: "show-history",
@@ -220,7 +219,7 @@ function getMovieMoreOptions({
   onAdd,
   onRemove,
   onGetHistory,
-  title,
+  displayTitle,
 }) {
   return [
     ...(!isWatched
@@ -233,7 +232,7 @@ function getMovieMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getAddMovieConfirm({ onConfirm, title }),
+              getAddMovieConfirm({ onConfirm, displayTitle }),
           },
         ]
       : [
@@ -245,7 +244,7 @@ function getMovieMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRewatchMovieConfirm({ onConfirm, title }),
+              getRewatchMovieConfirm({ onConfirm, displayTitle }),
           },
         ]),
     ...(isWatched
@@ -258,7 +257,7 @@ function getMovieMoreOptions({
             variant: "danger",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRemoveMovieConfirm({ onConfirm, title }),
+              getRemoveMovieConfirm({ onConfirm, displayTitle }),
           },
         ]
       : []),

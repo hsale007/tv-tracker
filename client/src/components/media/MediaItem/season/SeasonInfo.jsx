@@ -6,14 +6,32 @@ import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import { useSeasonHistoryActions } from "../../../../hooks/useHistoryActions";
+import { useGetMediaLists } from "../../../../hooks/useUserLibrary";
+import { getHistoryState } from "../../../history/historyHelpers";
 
 export default function SeasonInfo({
   mediaData,
   seasonData,
-  slug,
   setHistorySidebarTarget,
   historyItemId,
+  historyState,
+  slug,
 }) {
+  const {
+    title,
+    overview: mediaOverview,
+    genres,
+    createdBy,
+    ageRating,
+    releaseDate: mediaReleaseDate,
+    trailer,
+  } = mediaData;
+  const {
+    seasonNumber,
+    overview: seasonOverview,
+    airDate: seasonAirDate,
+  } = seasonData;
+
   const historyActions = useSeasonHistoryActions({
     tmdbId: mediaData.tmdbId,
     seasonNumber: seasonData.seasonNumber,
@@ -22,38 +40,37 @@ export default function SeasonInfo({
   });
 
   const totalRuntime = getTotalLength([seasonData]);
+  const displayTitle = `Season ${seasonNumber}`;
 
-  const runTimeLabel = `Total time to watch S${seasonData.seasonNumber.toString().padStart(2, "0")} from start to finish`;
+  const runTimeLabel = `Total time to watch ${displayTitle} from start to finish`;
 
-  const releaseDate = seasonData?.airDate || mediaData.releaseDate;
-  const creator = mediaData.createdBy.map((creator) => creator.name).join(", ");
+  const creator = createdBy.map((creator) => creator.name).join(", ");
+  const releaseDate = seasonAirDate || mediaReleaseDate;
 
   return (
     <MediaInfo>
       <MediaHeaderBlock
-        title={mediaData.title}
+        title={title}
         releaseDate={releaseDate}
         runtime={{ runtime: totalRuntime, label: runTimeLabel }}
-        genres={mediaData.genres}
-        ageRating={mediaData.ageRating}
+        genres={genres}
+        ageRating={ageRating}
       >
         <MediaBreadcrumbs
           slug={slug}
-          title={mediaData.title}
-          seasonNumber={seasonData.seasonNumber}
+          title={title}
+          seasonNumber={seasonNumber}
         />
       </MediaHeaderBlock>
       <MediaAttribution creator={creator} />
-      <MediaOverview overview={seasonData.overview || mediaData.overview} />
+      <MediaOverview overview={seasonOverview || mediaOverview} />
       <MediaItemActions
-        title={mediaData.title}
-        releaseDate={mediaData.releaseDate}
-        trailer={mediaData.trailer}
+        displayTitle={displayTitle}
+        trailer={trailer}
         actionType={"season"}
-        tmdbId={mediaData.tmdbId}
-        seasonNumber={seasonData.seasonNumber}
         historyItemId={historyItemId}
         historyActions={historyActions}
+        historyState={historyState}
       />
     </MediaInfo>
   );

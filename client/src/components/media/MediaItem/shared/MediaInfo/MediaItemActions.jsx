@@ -4,65 +4,33 @@ import { FaCheck } from "react-icons/fa6";
 import MediaActionButton from "../../../shared/MediaActionButton";
 import ConfirmDialogModal from "../../../../shared/ConfirmDialogModal";
 import { useState } from "react";
-import useListItemToggleHandler from "../../../../../hooks/useToggleUserListItem";
 import MoreOptionsDropdown from "../../../../shared/MoreOptionsDropdown";
-import { useGetMediaLists } from "../../../../../hooks/useUserLibrary";
 import getHistoryActionConfig from "../../../../history/historyActionConfig";
 
 export default function MediaItemActions({
-  title,
-  tmdbId,
+  displayTitle,
   actionType,
   trailer,
-  releaseDate,
-  seasonNumber,
-  episodeNumber,
-  historyItemId,
-  nextEpisodeSeasonNumber,
   historyActions,
+  historyState,
+  listActions,
+  listState,
 }) {
   const isMedia = actionType === "show" || actionType === "movie";
-  const isSeason = actionType === "season";
-  const isEpisode = actionType === "episode";
-
-  const mediaLists = useGetMediaLists(
-    tmdbId,
-    actionType === "movie" ? "movie" : "show",
-  );
-
-  const {
-    handleListItemToggle,
-    isPending: listItemToggleIsPending,
-    isError,
-    error,
-  } = useListItemToggleHandler(mediaLists !== null);
 
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
-
-  const isWatchlist = mediaLists?.["watchlist"];
-  const isFavorite = mediaLists?.["favorites"];
-  const isWatched =
-    mediaLists?.["history"]?.inHistory !== undefined ||
-    historyItemId !== undefined;
-  const isCompleted =
-    isWatched &&
-    (mediaLists?.["history"]?.status === "completed" ||
-      (isSeason && seasonNumber < nextEpisodeSeasonNumber));
-  const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : true;
-
-  console.log(seasonNumber);
 
   const { confirmation, options, isAdding, isRemoving, historyTooltip } =
     getHistoryActionConfig({
       actionType,
-      isWatched,
-      isCompleted,
-      isReleased,
-      title,
+      displayTitle,
       historyActions,
-      seasonNumber,
-      episodeNumber,
+      historyState,
     });
+
+  const { isReleased, isWatched, isCompleted } = historyState;
+  const { isInFavorites, isInWatchlist } = listState || {};
+
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
       {waitingForConfirmaiton && (
@@ -90,39 +58,35 @@ export default function MediaItemActions({
       </MediaActionButton>
       {isMedia && (
         <MediaActionButton
-          listItemToggleIsPending={listItemToggleIsPending}
-          toolTip={`Add ${title} to watchlist`}
+          mutatePending={listActions.listItemToggleIsPending}
+          toolTip={`${isInWatchlist ? `Remove ${displayTitle} from watchlist` : `Add ${displayTitle} to watchlist`}`}
           onClickFunc={() =>
-            handleListItemToggle(
-              actionType === "movie" ? "movie" : "show",
-              tmdbId,
-              isWatchlist,
-              "watchlist",
-            )
+            listActions.handleListItemToggle({
+              inList: isInWatchlist,
+              slug: "watchlist",
+            })
           }
         >
           <FaBookmark
             size={28}
-            className={`${isWatchlist ? "fill-branding" : "fill-white"}`}
+            className={`${isInWatchlist ? "fill-branding" : "fill-white"}`}
           />
         </MediaActionButton>
       )}
       {isMedia && (
         <MediaActionButton
-          listItemToggleIsPending={listItemToggleIsPending}
-          toolTip={`Add ${title} to favorites`}
+          mutatePending={listActions.listItemToggleIsPending}
+          toolTip={`${isInFavorites ? `Remove ${displayTitle} from favorites` : `Add ${displayTitle} to favorites`}`}
           onClickFunc={() =>
-            handleListItemToggle(
-              actionType === "movie" ? "movie" : "show",
-              tmdbId,
-              isFavorite,
-              "favorites",
-            )
+            listActions.handleListItemToggle({
+              inList: isInFavorites,
+              slug: "favorites",
+            })
           }
         >
           <FaHeart
             size={30}
-            className={`${isFavorite ? "fill-branding" : "fill-white"}`}
+            className={`${isInFavorites ? "fill-branding" : "fill-white"}`}
           />
         </MediaActionButton>
       )}

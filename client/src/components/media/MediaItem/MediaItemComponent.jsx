@@ -1,30 +1,28 @@
-import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";
 import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
 import { UserSettingsContext } from "../../../contexts/UserSettings";
-import useUserLibrary from "../../../hooks/useUserLibrary";
-import { mediaLibraryKey } from "../../../utils/mediaLibraryKey";
+import { useGetMediaLists } from "../../../hooks/useUserLibrary";
 import SeasonItem from "./season/SeasonItem";
+import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 
 export default function MediaItemComponent({
   mediaData,
   seasonNumber,
   episodeNumber,
 }) {
-  const userLibrary = useUserLibrary();
   const { userSettings } = useContext(UserSettingsContext);
-  if (userLibrary.isLoading) return <LoadingSpinnerPage />;
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
     throw new Response("Not Found", { status: 404 });
-  const mediaLists = userLibrary.userLibraryMap.get(
-    mediaLibraryKey(mediaData.tmdbId, mediaData.type),
-  );
+  const mediaLists = useGetMediaLists(mediaData.tmdbId, mediaData.type);
+
+  if (!mediaLists) return <LoadingSpinnerPage />;
+
   const historyItemId = mediaLists?.["history"]?.id;
 
   return (
