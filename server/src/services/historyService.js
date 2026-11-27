@@ -8,7 +8,6 @@ import {
   mediaItemSelect,
   episodeWatchItemSelect,
   getEpisodeItem,
-  getOrCreateHistoryItem,
   updateNextUp,
   findAllUnwatchedEpisodes,
   getUserSelectedEpisode,
@@ -25,6 +24,25 @@ import {
   recentlyWatchedCursorSchema,
 } from "../schemas/cursorSchema.js";
 import { getReleasedWatchedAt } from "../utils/dateHelper.js";
+
+const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
+  const historyItem = await prisma.historyItem.upsert({
+    where: {
+      userId_mediaId: {
+        userId,
+        mediaId,
+      },
+    },
+    update: {},
+    create: { userId, mediaId },
+    select: {
+      ...historyItemSelect,
+      media: { select: { ...mediaItemSelect } },
+    },
+  });
+  await removeFromWatchList(userId, mediaId, tx);
+  return historyItem;
+};
 
 const sortNewlyAddedEpisodes = (addedEpisodes) => {
   return addedEpisodes.sort((a, b) => {
@@ -402,7 +420,7 @@ async function getMediaStatus(userId, type, tmdbId) {
     where: {
       userId_mediaId: { userId, mediaId: mediaItem.id },
     },
-    include: { showProgress: true, media: true },
+    include: { showProgress: true, media: { select: mediaItemSelect } },
   });
   if (!historyItem)
     return {
@@ -523,7 +541,7 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
       },
       select: {
         id: true,
-        media: true,
+        media: { select: mediaItemSelect },
       },
     });
     return {
@@ -848,7 +866,7 @@ async function getHistoryItem(userId, historyItemId) {
     },
     select: {
       ...historyItemSelect,
-      media: true,
+      media: { select: mediaItemSelect },
       showProgress: true,
       watchItems: {
         select: { id: true, watchedAt: true },

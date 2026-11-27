@@ -19,6 +19,7 @@ const mediaItemSelect = {
   title: true,
   releaseDate: true,
   posterPath: true,
+  status: true,
   backdropPath: true,
 };
 
@@ -51,25 +52,6 @@ const getEpisodeItem = (episode, historyItemId) => {
     stillPath,
     airDate,
   };
-};
-
-const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
-  const historyItem = await prisma.historyItem.upsert({
-    where: {
-      userId_mediaId: {
-        userId,
-        mediaId,
-      },
-    },
-    update: {},
-    create: { userId, mediaId },
-    select: {
-      ...historyItemSelect,
-      media: { select: { ...mediaItemSelect } },
-    },
-  });
-  await removeFromWatchList(userId, mediaId, tx);
-  return historyItem;
 };
 
 const removeFromWatchList = async (userId, mediaId, tx) => {
@@ -299,7 +281,6 @@ export {
   episodeWatchItemSelect,
   watchItemSelect,
   getEpisodeItem,
-  getOrCreateHistoryItem,
   updateNextUp,
   findAllUnwatchedEpisodes,
   getUserSelectedEpisode,

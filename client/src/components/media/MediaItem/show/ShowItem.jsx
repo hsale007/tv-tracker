@@ -51,6 +51,12 @@ export default function ShowItem({
     mediaStatus: showStatus,
     releaseDate: mediaData.releaseDate,
   });
+  console.log({
+    airedEpisodesCount: airedEpisodes.length,
+    watchedEpisodesCount: uniqueWatchedEpisodesCount,
+    totalEpisodesCount: episodeList.length,
+  });
+  console.log(historyState, historyItem?.media);
 
   return (
     <MediaItemLayout
