@@ -27,7 +27,7 @@ function HorizontalScrollableContainer({
       if (spacerWidth > 0)
         spacerRef.current.style.width = `${Math.ceil(spacerWidth / scrollToRef.current.offsetWidth) * scrollToRef.current.offsetWidth}px`;
     }
-    scrollTo(scrollToRef);
+    scrollTo(scrollToRef.current.offsetLeft);
   }, []);
 
   useEffect(() => {

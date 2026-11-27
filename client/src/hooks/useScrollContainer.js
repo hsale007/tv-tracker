@@ -93,13 +93,12 @@ export default function useScrollContainer(scrollContainer, id, data) {
     });
   }
 
-  function scrollTo(targetElem) {
-    if (!targetElem?.current) return;
+  function scrollTo(left) {
+    if (!scrollContainer?.current) return;
     setScrollStatus((prevStatus) => ({ ...prevStatus, left: true }));
-    targetElem.current.scrollIntoView({
-      behavior: "instant",
-      inline: "start",
-      block: "nearest",
+    scrollContainer.current.scrollTo({
+      behavior: "auto",
+      left,
     });
   }
 
