@@ -32,8 +32,9 @@ export default function getHistoryActionConfig({
     isRemoving,
   } = historyActions;
 
-  const { isWatched, isCompleted, isReleased } = historyState;
-
+  const { isWatched, isCompleted, isCaughtUp, isReleased } = historyState;
+  console.log({ isWatched, isCompleted, isCaughtUp, isReleased });
+  console.log(isWatched && !(isCompleted || isCaughtUp));
   let confirmation, options;
   switch (actionType) {
     case "movie":
@@ -56,7 +57,7 @@ export default function getHistoryActionConfig({
       });
       break;
     case "show":
-      if (!isWatched || (isWatched && !isCompleted))
+      if (!isWatched || (isWatched && !(isCompleted || isCaughtUp)))
         confirmation = getAddShowConfirm({
           displayTitle,
           onConfirm: handleAdd,
@@ -66,9 +67,11 @@ export default function getHistoryActionConfig({
           displayTitle,
           onConfirm: handleRemove,
         });
+
       options = getShowMoreOptions({
         isWatched,
         isCompleted,
+        isCaughtUp,
         displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,
@@ -132,7 +135,7 @@ export default function getHistoryActionConfig({
     else if (isRemoving)
       historyTooltip = `Removing ${displayTitle} from history`;
     else if (!isWatched) historyTooltip = `Mark ${displayTitle} as watched`;
-    else if (isWatched && !isCompleted)
+    else if (isWatched && !(isCompleted || isCaughtUp))
       historyTooltip = `Mark remaining episodes of ${displayTitle} as watched`;
     else if (isWatched) historyTooltip = `Remove ${displayTitle} from history`;
   }

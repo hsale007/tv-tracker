@@ -15,6 +15,7 @@ export default function ShowInfo({
   historyState,
   showProgress,
 }) {
+  console.log(showProgress);
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress ?? {};
 
   const historyActions = useShowHistoryActions({

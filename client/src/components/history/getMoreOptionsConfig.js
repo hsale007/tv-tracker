@@ -21,6 +21,7 @@ import {
 function getShowMoreOptions({
   isWatched,
   isCompleted,
+  isCaughtUp,
   onAdd,
   onRemove,
   onGetHistory,
@@ -28,7 +29,7 @@ function getShowMoreOptions({
   goToNextUp,
 }) {
   return [
-    ...(!isCompleted
+    ...(!isCompleted && !isCaughtUp
       ? [
           {
             actionType: "add-show",

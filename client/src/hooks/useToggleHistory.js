@@ -50,7 +50,7 @@ const onAddMovieSuccess = (data) => {
 const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
   if (!oldWatchItems) return newWatchItems;
   if (!newWatchItems) return oldWatchItems;
-
+  console.log("in here: ", { oldWatchItems, newWatchItems });
   const merged = [];
   let i = 0,
     j = 0;
@@ -98,6 +98,10 @@ function useAddMediaToHistory() {
           data: {
             historyItem: {
               ...historyItem,
+              ...(type === "show" &&
+                data.data?.updatedShowProgress && {
+                  showProgress: data.data?.updatedShowProgress,
+                }),
               watchItems: addWatchItemsToHistory(
                 historyItem?.watchItems,
                 newWatchItems,

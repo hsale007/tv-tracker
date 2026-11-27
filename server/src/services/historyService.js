@@ -102,8 +102,6 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
       );
 
       let watchItems;
-      console.log("ALL EPISODES: ", episodeList);
-      console.log("UNWATCHED EPISODES: ", newEpisodeList);
       // if fully watched - rewatch entire series else mark all unwatched episodes as watched
       if (newEpisodeList.length === 0) {
         watchItems = episodeList.map((e) => episodeWatchedMapping(e, dateInfo));
@@ -113,8 +111,9 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
         );
       }
 
-      let { count: episodesAddedCount } = await tx.episodeWatch.createMany({
+      let addedEpisodes = await tx.episodeWatch.createManyAndReturn({
         data: watchItems,
+        omit: { createdAt: true, historyItemId: true, stillPath: true },
       });
 
       const showProgress = await tx.showProgress.upsert({
@@ -148,9 +147,14 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
 
       return {
         historyItem,
-        showProgress,
-        episodesAddedCount,
-        watchItems: watchItems.reverse(),
+        updatedShowProgress: showProgress,
+        episodesAddedCount: addedEpisodes.length,
+        watchItems: addedEpisodes.sort((a, b) => {
+          const dateA = new Date(a.watchedAt).getTime();
+          const dateB = new Date(b.watchedAt).getTime();
+          if (dateA !== dateB) return dateB - dateA;
+          return b.id - a.id;
+        }),
       };
     });
 
@@ -831,15 +835,7 @@ async function getHistoryItem(userId, historyItemId) {
         orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
       },
       episodeHistory: {
-        select: {
-          id: true,
-          episodeId: true,
-          title: true,
-          seasonNumber: true,
-          episodeNumber: true,
-          stillPath: true,
-          watchedAt: true,
-        },
+        omit: { createdAt: true, historyItemId: true, stillPath: true },
         orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
       },
     },
