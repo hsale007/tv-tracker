@@ -1,5 +1,5 @@
 import { AppError } from "../utils/AppError.js";
-import * as historyService from "../services/historyService.js";
+import * as historyService from "../services/historyServiceHelpers.js";
 import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
 import { getFinalDateInfo } from "../services/historyHelpers.js";
@@ -239,7 +239,7 @@ async function deleteSeasonFromHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNumber } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNumber });
-  const body = await historyService.deleteEpisodeFromHistory(
+  const body = await historyService.deleteSeasonFromHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNumber),

@@ -34,19 +34,6 @@ const removeHistoryItemFromCache = (queryClient, historyItemId) => {
   });
 };
 
-// TODO : SEPERATE SHOW/MOVIE...
-const onAddShowSuccess = (data) => {
-  const historyItem = data.data?.historyItem;
-  const mediaItem = historyItem?.media;
-  successToast(`Marked all episodes of "${mediaItem.title}" as watched`);
-};
-
-const onAddMovieSuccess = (data) => {
-  const historyItem = data.data?.historyItem;
-  const mediaItem = historyItem?.media;
-  successToast(`Marked "${mediaItem.title}" as watched`);
-};
-
 const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
   if (!oldWatchItems) return newWatchItems;
   if (!newWatchItems) return oldWatchItems;
