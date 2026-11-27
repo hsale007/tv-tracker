@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import TrailerModal from "./TrailerModal";
 import { GoVideo } from "react-icons/go";
+import Tooltip from "../../../../shared/Tooltip";
 
 export default function TrailerButton({ trailer }) {
   const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef(null);
+  const [isHovered, setIsHovered] = useState(false);
   return (
     <>
       <button
+        ref={buttonRef}
         className="hover:bg-white/20 p-3 rounded-full text-content cursor-pointer flex-1 flex justify-center items-center"
         onClick={() => setIsOpen(true)}
-        title={`Play ${trailer.type || "Trailer"}`}
+        onMouseOver={() => setIsHovered(true)}
+        onFocus={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onBlur={() => setIsHovered(false)}
       >
         <GoVideo size={36} />
       </button>
@@ -18,6 +25,7 @@ export default function TrailerButton({ trailer }) {
         id={trailer.key}
         onClose={() => setIsOpen(false)}
       />
+      {isHovered && <Tooltip label={"Play Trailer"} elem={buttonRef.current} />}
     </>
   );
 }

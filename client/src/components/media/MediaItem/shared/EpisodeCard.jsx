@@ -10,11 +10,12 @@ import {
   useIsEpisodePending,
   useRemoveEpisodeFromHistory,
 } from "../../../../hooks/useToggleHistory";
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MoreOptionsDropdown from "../../../shared/MoreOptionsDropdown";
 import { getEpisodeMoreOptions } from "../../../history/getMoreOptionsConfig";
 import { useEpisodeHistoryActions } from "../../../../hooks/useHistoryActions";
+import Tooltip from "../../../shared/Tooltip";
 
 export default function EpisodeCard({
   mediaData,
@@ -26,6 +27,9 @@ export default function EpisodeCard({
   setHistorySidebarTarget,
   historyItemId,
 }) {
+  const [isTruncatedAndHovered, setIsTruncatedAndHovered] = useState(false);
+  const cardTitleRef = useRef(null);
+
   const {
     handleAddEpisode,
     isAdding,
@@ -115,32 +119,35 @@ export default function EpisodeCard({
           />
         </div>
       </div>
-      <div className="flex justify-between items-center min-w-0">
-        <Link
-          state={{ scrollToTop: true }}
-          to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}
-        >
-          <div className="flex justify-between items-center">
-            <div className="flex flex-col text-[.93rem]">
-              <p className="text-content font-heading font-bold font-offset truncate text-lg">
-                {episodeItem.episodeNumber}. {episodeItem.title}
-              </p>
-              <p className="text-muted font-content font-offset truncate text-md -mt-1">
-                {convertDate(episodeItem.airDate)}
-              </p>
-            </div>
-          </div>
-        </Link>
-        <div className=" max-w-max">
-          {waitingForConfirmation && (
-            <ConfirmDialogModal
-              title={dialogOption.title}
-              message={dialogOption.message}
-              action={dialogOption.action}
-              closeModal={() => setWaitingForConfirmation(false)}
-              onConfirm={dialogOption.onConfirm}
-            />
-          )}
+      <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center min-w-0 flex-1">
+          <Link
+            className="flex flex-col text-[.93rem] min-w-0"
+            state={{ scrollToTop: true }}
+            to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}
+          >
+            <p
+              ref={cardTitleRef}
+              onMouseEnter={(e) => {
+                console.log(e.target);
+                console.log(e.target.clientWidth < e.target.scrollWidth);
+                if (e.target.clientWidth < e.target.scrollWidth)
+                  setIsTruncatedAndHovered(true);
+              }}
+              onMouseLeave={() => setIsTruncatedAndHovered(false)}
+              className="text-content font-heading font-bold font-offset truncate text-lg"
+            >
+              {episodeItem.episodeNumber}. {episodeItem.title}
+            </p>
+            {isTruncatedAndHovered && (
+              <Tooltip elem={cardTitleRef.current} label={episodeItem.title} />
+            )}
+            <p className="text-muted font-content font-offset truncate text-md -mt-1">
+              {convertDate(episodeItem.airDate)}
+            </p>
+          </Link>
+        </div>
+        <div className="max-w-max shrink-0">
           <MediaActionButton
             mutatePending={isAdding || isRemoving}
             onClickFunc={() => setWaitingForConfirmation(true)}
@@ -151,6 +158,15 @@ export default function EpisodeCard({
             />
           </MediaActionButton>
         </div>
+        {waitingForConfirmation && (
+          <ConfirmDialogModal
+            title={dialogOption.title}
+            message={dialogOption.message}
+            action={dialogOption.action}
+            closeModal={() => setWaitingForConfirmation(false)}
+            onConfirm={dialogOption.onConfirm}
+          />
+        )}
       </div>
     </div>
   );

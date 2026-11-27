@@ -102,6 +102,8 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
       );
 
       let watchItems;
+      console.log("ALL EPISODES: ", episodeList);
+      console.log("UNWATCHED EPISODES: ", newEpisodeList);
       // if fully watched - rewatch entire series else mark all unwatched episodes as watched
       if (newEpisodeList.length === 0) {
         watchItems = episodeList.map((e) => episodeWatchedMapping(e, dateInfo));

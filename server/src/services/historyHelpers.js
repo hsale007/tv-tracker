@@ -165,9 +165,10 @@ const updateNextUp = async (
 
 const getFinalWatchEpisodeList = (episodes, historyItemId, timeZone) => {
   const userDate = getDateInTimeZone(timeZone);
+  console.log(userDate);
   const episodeList = episodes.map((e) => getEpisodeItem(e, historyItemId));
   console.log(episodeList);
-  return episodeList.filter((e) => e.airDate < userDate);
+  return episodeList.filter((e) => e.airDate <= userDate);
 };
 
 const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {

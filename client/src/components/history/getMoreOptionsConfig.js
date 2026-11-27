@@ -33,7 +33,7 @@ function getShowMoreOptions({
           {
             actionType: "add-show",
             icon: { type: FaCheck, size: 16 },
-            actionText: "Add Show",
+            actionText: "Mark Show as watched",
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -45,7 +45,7 @@ function getShowMoreOptions({
           {
             actionType: "rewatch-show",
             icon: { type: FaCheck, size: 16 },
-            actionText: "Rewatch Show",
+            actionText: "Mark Show as rewatched",
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -58,7 +58,7 @@ function getShowMoreOptions({
           {
             actionType: "remove-show",
             icon: { type: MdDeleteOutline, size: 20 },
-            actionText: "Remove Show",
+            actionText: "Mark Show as unwatched",
             handleClick: onRemove,
             variant: "danger",
             requiresConfirmation: true,
@@ -104,7 +104,7 @@ function getSeasonMoreOptions({
           {
             actionType: "add-season",
             icon: { type: FaCheck, size: 16 },
-            actionText: "Add Season",
+            actionText: "Mark Season as watched",
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -116,7 +116,7 @@ function getSeasonMoreOptions({
           {
             actionType: "rewatch-season",
             icon: { type: FaCheck, size: 16 },
-            actionText: "Rewatch Season",
+            actionText: "Mark Season as rewatched",
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -129,7 +129,7 @@ function getSeasonMoreOptions({
           {
             actionType: "remove-show",
             icon: { type: MdDeleteOutline, size: 20 },
-            actionText: "Remove Show",
+            actionText: "Mark Season as unwatched",
             handleClick: onRemove,
             variant: "danger",
             requiresConfirmation: true,
