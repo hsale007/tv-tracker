@@ -54,19 +54,6 @@ const getEpisodeItem = (episode, historyItemId) => {
   };
 };
 
-const removeFromWatchList = async (userId, mediaId, tx) => {
-  const watchList = await tx.user.findUnique({
-    where: { id: userId },
-    include: { lists: { where: { type: "watchlist" } } },
-  });
-  const { count: deleteItemsCount } = await tx.listItems.deleteMany({
-    where: {
-      listId: watchList.id,
-      mediaId,
-    },
-  });
-};
-
 const updateNextUp = async (
   historyItemId,
   episodesBeingAdded,

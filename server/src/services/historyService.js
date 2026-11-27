@@ -25,6 +25,31 @@ import {
 } from "../schemas/cursorSchema.js";
 import { getReleasedWatchedAt } from "../utils/dateHelper.js";
 
+const errorStatus = (error) => {
+  switch (error.code) {
+    case "P2002":
+      throw new AppError(
+        "Already marked watched at this time",
+        409,
+        "WATCH_DATE_CONFLICT",
+      );
+  }
+  throw error;
+};
+
+const removeFromWatchList = async (userId, mediaId, tx) => {
+  const watchList = await tx.user.findUnique({
+    where: { id: userId },
+    include: { lists: { where: { type: "watchlist" } } },
+  });
+  const { count: deleteItemsCount } = await tx.listItems.deleteMany({
+    where: {
+      listId: watchList.id,
+      mediaId,
+    },
+  });
+};
+
 const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
   const historyItem = await prisma.historyItem.upsert({
     where: {
@@ -202,13 +227,7 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
       data: results,
     };
   } catch (error) {
-    if (error.code === "P2002")
-      throw new AppError(
-        "Already marked watched at this time",
-        409,
-        "WATCH_DATE_CONFLICT",
-      );
-    throw error;
+    errorStatus(error);
   }
 }
 
@@ -273,38 +292,41 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber, dateInfo) {
       404,
       "BAD_PARAMS",
     );
+  try {
+    const results = await prisma.$transaction(async (tx) => {
+      let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
 
-  const results = await prisma.$transaction(async (tx) => {
-    let historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
+      const { watchItems, episodesAddedCount, airedEpisodes } =
+        await addEpisodesToHistory({
+          episodesList: season.episodes,
+          historyItemId: historyItem.id,
+          dateInfo,
+          tx,
+        });
 
-    const { watchItems, episodesAddedCount, airedEpisodes } =
-      await addEpisodesToHistory({
-        episodesList: season.episodes,
-        historyItemId: historyItem.id,
-        dateInfo,
+      const updatedShowProgress = await updateNextUp(
+        historyItem.id,
+        airedEpisodes,
+        showData.seasons
+          .filter((season) => season.seasonNumber !== seasonNumber)
+          .flatMap((season) => season.episodes),
         tx,
-      });
+      );
+      return {
+        historyItem,
+        updatedShowProgress,
+        episodesAddedCount,
+        watchItems,
+      };
+    });
 
-    const updatedShowProgress = await updateNextUp(
-      historyItem.id,
-      airedEpisodes,
-      showData.seasons
-        .filter((season) => season.seasonNumber !== seasonNumber)
-        .flatMap((season) => season.episodes),
-      tx,
-    );
     return {
-      historyItem,
-      updatedShowProgress,
-      episodesAddedCount,
-      watchItems,
+      message: "Successfully added season to history",
+      data: results,
     };
-  });
-
-  return {
-    message: "Successfully added season to history",
-    data: results,
-  };
+  } catch (error) {
+    errorStatus(error);
+  }
 }
 
 async function addEpisodesThroughToHistory(

@@ -148,23 +148,34 @@ function useAddSeasonToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: addSeasonToHistory,
-    onSuccess: (data) => {
-      const historyItem = data.data?.historyItem;
+    onSuccess: (data, variables) => {
+      const {
+        historyItem,
+        updatedShowProgress,
+        watchItems: newWatchItems,
+      } = data?.data || {};
+      console.log(data);
       const mediaItem = historyItem?.media;
-      successToast(`Marked all aired episodes as watched`);
-      queryClient.setQueryData(["history"], (prevHistoryItems) => {
-        const historyItems = prevHistoryItems.data.historyItems;
-        const isInHistory = historyItems.find(
-          (item) => item.id === historyItem?.id,
-        );
-        if (!historyItem || isInHistory) return prevHistoryItems;
-        return {
-          ...prevHistoryItems,
-          data: {
-            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
-          },
-        };
+      if (!historyItem || !newWatchItems) return;
+      successToast(
+        `Marked all aired episodes of Season ${variables.seasonNumber} as watched`,
+      );
+      addHistoryItemToCache({ queryClient, historyItem });
+      addWatchItemsToHistoryCache({
+        queryClient,
+        newWatchItems,
+        type: "show",
+        updatedShowProgress,
+        historyItem,
       });
+    },
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast(error.message);
+        return;
+      }
+      console.error(error);
+      errorToast("Could not add season to history");
     },
   });
   return { mutate, isPending, error, isError };
