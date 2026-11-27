@@ -39,7 +39,7 @@ async function addMediaToHistory({ type, tmdbId, dateInfo }) {
 }
 
 async function removeMediaFromHistory({ type, tmdbId }) {
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  await new Promise((resolve) => setTimeout(resolve, 4000));
 
   let response;
   try {

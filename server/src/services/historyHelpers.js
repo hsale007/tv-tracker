@@ -163,7 +163,7 @@ const updateNextUp = async (
   return updatedShowProgress;
 };
 
-const getFinalWatchEpisodeList = (episodes, historyItemId, timeZone) => {
+const getAiredEpisodesList = (episodes, historyItemId, timeZone) => {
   const userDate = getDateInTimeZone(timeZone);
   console.log(userDate);
   const episodeList = episodes.map((e) => getEpisodeItem(e, historyItemId));
@@ -307,5 +307,5 @@ export {
   getRecentlyWatchedCursors,
   getFinalDateInfo,
   episodeWatchedMapping,
-  getFinalWatchEpisodeList,
+  getAiredEpisodesList,
 };

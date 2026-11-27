@@ -4,7 +4,6 @@ import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import MediaPoster from "../../shared/MediaPoster";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
-import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
@@ -31,7 +30,7 @@ export default function ShowItem({
 
   const mediaHistory = useGetHistoryItem(historyItemId);
 
-  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
+  // if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
@@ -60,6 +59,7 @@ export default function ShowItem({
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
           episodeRuntimeMap={episodeRuntimeMap}
+          displayTitle={mediaData.title}
         />
       }
       poster={

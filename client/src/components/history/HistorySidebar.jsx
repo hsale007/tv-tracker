@@ -19,7 +19,7 @@ export default function HistorySidebar({
   setHistorySidebarTarget,
   episodeRuntimeMap,
   movieRuntime,
-  title,
+  displayTitle,
 }) {
   const type = historySidebarTarget?.type;
 
@@ -45,13 +45,15 @@ export default function HistorySidebar({
   else if (isShow || isMovie)
     watchEvents = mediaHistory?.data?.data?.historyItem?.watchItems;
   else if (isSeason) watchEvents = seasonHistory?.data?.data?.watchItems;
+
+  console.log({ mediaHistory, watchEvents });
   return (
     <>
       <Sidebar
         isOpen={historySidebarTarget !== null}
         onClose={() => setHistorySidebarTarget(null)}
         side="right"
-        title={historySidebarTarget?.title}
+        displayTitle={`${displayTitle} History Sidebar`}
         stickyContent={
           historySidebarTarget !== null &&
           watchEvents &&
@@ -126,7 +128,7 @@ export default function HistorySidebar({
           ) : (
             <div className="flex justify-center">
               <p className="text-offset italic">
-                You have not watched "{title}" yet
+                You have not watched "{displayTitle}" yet
               </p>
             </div>
           )}

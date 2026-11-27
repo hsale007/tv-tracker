@@ -64,6 +64,50 @@ const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
   return [...merged, ...oldWatchItems.slice(i), ...newWatchItems.slice(j)];
 };
 
+const addHistoryItemToCache = ({ queryClient, historyItem }) => {
+  queryClient.setQueryData(["history"], (prevHistoryItems) => {
+    const historyItems = prevHistoryItems.data.historyItems;
+    const isInHistory = historyItems.find(
+      (item) => item.id === historyItem?.id,
+    );
+    if (!historyItem || isInHistory) return prevHistoryItems;
+    return {
+      ...prevHistoryItems,
+      data: {
+        historyItems: [...prevHistoryItems.data.historyItems, historyItem],
+      },
+    };
+  });
+};
+
+const addWatchItemsToHistoryCache = ({
+  queryClient,
+  newWatchItems,
+  type,
+  historyItem,
+  updatedShowProgress,
+}) => {
+  queryClient.setQueryData(["history-item", historyItem.id], (prevData) => {
+    const oldHistoryItem = prevData?.data?.historyItem;
+    return {
+      ...prevData,
+      data: {
+        historyItem: {
+          ...historyItem,
+          ...(type === "show" &&
+            data.data?.updatedShowProgress && {
+              showProgress: updatedShowProgress,
+            }),
+          watchItems: addWatchItemsToHistory(
+            oldHistoryItem?.watchItems,
+            newWatchItems,
+          ),
+        },
+      },
+    };
+  });
+};
+
 function useAddMediaToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
@@ -74,41 +118,17 @@ function useAddMediaToHistory() {
       if (!historyItem || !mediaItem) return;
       const type = mediaItem.type;
       const newWatchItems = data.data?.watchItems;
+      const updatedShowProgress = data.data?.showProgress;
       type === "show"
         ? successToast(`Marked all episodes of "${mediaItem.title}" as watched`)
         : successToast(`Marked "${mediaItem.title}" as watched`);
-      queryClient.setQueryData(["history"], (prevHistoryItems) => {
-        const historyItems = prevHistoryItems.data.historyItems;
-        const isInHistory = historyItems.find(
-          (item) => item.id === historyItem?.id,
-        );
-        if (!historyItem || isInHistory) return prevHistoryItems;
-        return {
-          ...prevHistoryItems,
-          data: {
-            historyItems: [...prevHistoryItems.data.historyItems, historyItem],
-          },
-        };
-      });
-      queryClient.setQueryData(["history-item", historyItem.id], (prevData) => {
-        const historyItem = prevData?.data?.historyItem;
-        if (!historyItem) return prevData;
-        return {
-          ...prevData,
-          data: {
-            historyItem: {
-              ...historyItem,
-              ...(type === "show" &&
-                data.data?.updatedShowProgress && {
-                  showProgress: data.data?.updatedShowProgress,
-                }),
-              watchItems: addWatchItemsToHistory(
-                historyItem?.watchItems,
-                newWatchItems,
-              ),
-            },
-          },
-        };
+      addHistoryItemToCache({ queryClient, historyItem });
+      addWatchItemsToHistoryCache({
+        queryClient,
+        historyItem,
+        newWatchItems,
+        historyItem,
+        updatedShowProgress,
       });
     },
     onError: (error) => {

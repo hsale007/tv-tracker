@@ -14,6 +14,16 @@ import {
   useRemoveSeasonFromHistory,
 } from "./useToggleHistory";
 
+const clearHistorySidebar = (setHistorySidebarTarget) => {
+  setHistorySidebarTarget((prev) => {
+    if (prev === null) return null;
+    return {
+      ...prev,
+      historyItemId: undefined,
+    };
+  });
+};
+
 function useEpisodeHistoryActions({
   tmdbId,
   seasonNumber,
@@ -81,11 +91,37 @@ function useShowHistoryActions({
   const navigate = useNavigate();
 
   function handleAdd(confirmData) {
-    addShow({ tmdbId, type: "show", ...confirmData });
+    addShow(
+      { tmdbId, type: "show", ...confirmData },
+      {
+        onSuccess: (data) => {
+          if (!data) return null;
+          const historyItemId = data.data?.historyItem.id;
+          setHistorySidebarTarget((prev) => {
+            if (prev === null) return null;
+            return {
+              tmdbId,
+              type: "show",
+              historyItemId,
+              requiresConfirmation: true,
+              confirmation: getRemoveEpisodeWatchConfirm({
+                title,
+                onConfirm: handleRemoveWatch,
+              }),
+            };
+          });
+        },
+      },
+    );
   }
 
   function handleRemove(confirmData) {
-    removeShow({ tmdbId, type: "show", ...confirmData });
+    removeShow(
+      { tmdbId, type: "show", ...confirmData },
+      {
+        onSuccess: () => clearHistorySidebar(setHistorySidebarTarget),
+      },
+    );
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {
@@ -94,10 +130,7 @@ function useShowHistoryActions({
       {
         onSuccess: (data) => {
           if (data?.data?.historyItemDeleted)
-            setHistorySidebarTarget((prev) => ({
-              ...prev,
-              historyItemId: undefined,
-            }));
+            clearHistorySidebar(setHistorySidebarTarget);
         },
       },
     );
@@ -161,10 +194,7 @@ function useSeasonHistoryActions({
       {
         onSuccess: (data) => {
           if (data?.data?.historyItemDeleted)
-            setHistorySidebarTarget((prev) => ({
-              ...prev,
-              historyItemId: undefined,
-            }));
+            clearHistorySidebar(setHistorySidebarTarget);
         },
       },
     );
@@ -215,10 +245,7 @@ function useMovieHistoryActions({
       {
         onSuccess: (data) => {
           if (data?.data?.historyItemDeleted)
-            setHistorySidebarTarget((prev) => ({
-              ...prev,
-              historyItemId: undefined,
-            }));
+            clearHistorySidebar(setHistorySidebarTarget);
         },
       },
     );

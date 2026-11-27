@@ -6,7 +6,7 @@ export default function Sidebar({
   isOpen,
   onClose,
   side = "right",
-  title,
+  displayTitle,
   stickyContent,
   children,
 }) {
@@ -39,7 +39,7 @@ export default function Sidebar({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={displayTitle}
         className={`${finalSide} ${position} flex flex-col absolute top-0 bottom-0 w-full max-w-md bg-[#2c2224] transform transition-transform shadow-2xl duration-300 ease-out rounded-2xl`}
       >
         <div className="flex items-center justify-between py-4 px-4 shrink-0">
