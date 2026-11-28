@@ -53,6 +53,7 @@ const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
 };
 
 const getHistoryItemByMedia = async ({ userId, tmdbId, type }) => {
+  console.log(tmdbId, type);
   const mediaItem = await getMediaItem(tmdbId, type);
   if (!mediaItem)
     throw new AppError("Media item not found", 404, "MEDIA_ITEM_NOT_FOUND");
