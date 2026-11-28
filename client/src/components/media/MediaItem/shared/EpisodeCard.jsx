@@ -26,6 +26,7 @@ export default function EpisodeCard({
   isWatched,
   setHistorySidebarTarget,
   historyItemId,
+  nextEpisodeId,
 }) {
   const [isTruncatedAndHovered, setIsTruncatedAndHovered] = useState(false);
   const cardTitleRef = useRef(null);
@@ -101,9 +102,14 @@ export default function EpisodeCard({
             setIsUnblurred={setIsUnblurred}
             hideSpoilers={hideSpoilers && !isWatched}
           />
-          <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
+          <p className="absolute bottom-1 left-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem]">
             {timeConverter(episodeItem.runtime)}
           </p>
+          {episodeItem.tmdbId === nextEpisodeId && (
+            <p className="absolute top-1 left-1 bg-background rounded-xl px-2 py-1 text-xs text-content font-medium tracking-wider truncate">
+              Next Up
+            </p>
+          )}
         </Link>
         <div className="absolute top-1 right-2">
           <MoreOptionsDropdown

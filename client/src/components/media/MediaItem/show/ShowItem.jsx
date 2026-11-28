@@ -12,7 +12,7 @@ import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
   getHistoryState,
-  getUniqueWatchedEpisodesCount,
+  getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
 import MediaItemLayout from "../MediaItemLayout";
 
@@ -42,7 +42,8 @@ export default function ShowItem({
 
   const airedEpisodes = getAiredEpisodes(episodeList);
   const episodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
-  const uniqueWatchedEpisodesCount = getUniqueWatchedEpisodesCount(watchItems);
+  const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);
+  const uniqueWatchedEpisodesCount = uniqueWatchedEpisodesSet.size;
 
   const historyState = getHistoryState({
     isWatched: mediaLists["history"].isInHistory,
@@ -60,6 +61,7 @@ export default function ShowItem({
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
           episodeRuntimeMap={episodeRuntimeMap}
+          watchEvents={watchItems}
           displayTitle={mediaData.title}
         />
       }
@@ -103,6 +105,8 @@ export default function ShowItem({
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           historyItemId={historyItemId}
           setHistorySidebarTarget={setHistorySidebarTarget}
+          showProgress={showProgress}
+          watchedEpisodesSet={uniqueWatchedEpisodesSet}
         />
       }
     ></MediaItemLayout>

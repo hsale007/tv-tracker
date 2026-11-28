@@ -19,6 +19,7 @@ function HorizontalScrollableContainer({
 
   useLayoutEffect(() => {
     if (!scrollToRef?.current || !scrollContainer.current) return;
+    console.log("scrolling to new card");
     if (spacerRef.current) {
       const spacerWidth =
         scrollToRef.current.offsetLeft +
@@ -28,7 +29,7 @@ function HorizontalScrollableContainer({
         spacerRef.current.style.width = `${Math.ceil(spacerWidth / scrollToRef.current.offsetWidth) * scrollToRef.current.offsetWidth}px`;
     }
     scrollTo(scrollToRef.current.offsetLeft);
-  }, []);
+  }, [data]);
 
   useEffect(() => {
     const spacer = spacerRef.current;

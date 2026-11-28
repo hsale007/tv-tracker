@@ -5,7 +5,7 @@ import {
   getEpisodeRuntimeMap,
   getHistoryState,
   getSeasonWatches,
-  getUniqueWatchedEpisodesCount,
+  getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
 import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
 import CastList from "../shared/CastList";
@@ -25,6 +25,7 @@ export default function SeasonItem({
   slug,
   userSettings,
 }) {
+  console.log("in season item");
   const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const { toggleBlur, isUnblurred } = useIsUnblurred();
   const mediaHistory = useGetHistoryItem(historyItemId);
@@ -42,10 +43,12 @@ export default function SeasonItem({
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
+  const showProgress = historyItem?.showProgress;
 
   const seasonWatchedItems = getSeasonWatches(watchItems, seasonNumber);
-  const uniqueWatchedEpisodesCount =
-    getUniqueWatchedEpisodesCount(seasonWatchedItems);
+  const uniqueWatchedEpisodesSet =
+    getUniqueWatchedEpisodesSet(seasonWatchedItems);
+  const uniqueWatchedEpisodesCount = uniqueWatchedEpisodesSet.size;
   const seasonEpisodeList = seasonData.episodes;
   const airedEpisodes = getAiredEpisodes(seasonEpisodeList);
   const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
@@ -69,6 +72,7 @@ export default function SeasonItem({
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
           episodeRuntimeMap={seasonEpisodeRuntimeMap}
+          watchEvents={seasonWatchedItems}
         />
       }
       poster={
@@ -96,6 +100,7 @@ export default function SeasonItem({
           seasonData={seasonData}
           setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
+          showProgress
           historyState={historyState}
           slug={slug}
         />
@@ -112,6 +117,8 @@ export default function SeasonItem({
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           historyItemId={historyItemId}
           setHistorySidebarTarget={setHistorySidebarTarget}
+          watchedEpisodesSet={uniqueWatchedEpisodesSet}
+          showProgress={showProgress}
         />
       }
     />

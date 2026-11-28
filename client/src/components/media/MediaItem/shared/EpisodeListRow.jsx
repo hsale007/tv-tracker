@@ -6,8 +6,6 @@ import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableC
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
 import EpisodeCard from "./EpisodeCard";
-import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
-import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import EmptyListRow from "../../../shared/EmptyListRow";
 
 export default function EpisodeListRow({
@@ -19,36 +17,28 @@ export default function EpisodeListRow({
   hideSpoilers,
   historyItemId,
   setHistorySidebarTarget,
+  showProgress,
+  watchedEpisodesSet,
 }) {
-  const startingEpisodeRef = useRef(null);
-  const mediaHistory = useGetHistoryItem(historyItemId);
+  const { nextEpisodeSeasonNumber, nextEpisodeNumber, nextEpisodeId } =
+    showProgress || {};
 
-  const [selectedSeason, setSelectedSeason] = useState(null);
+  const startingEpisodeRef = useRef(null);
+  const hasUserSelectedSeason = useRef(null);
+
+  const [selectedSeason, setSelectedSeason] = useState(
+    seasonNumber || nextEpisodeSeasonNumber || 1,
+  );
 
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
   );
 
-  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
-
-  const historyItem = mediaHistory.data?.data?.historyItem;
-  const watchedEpisodes = historyItem?.watchItems;
-  const showProgress = historyItem?.showProgress ?? {};
-
-  let watchedEpisodesSet;
-  if (watchedEpisodes)
-    watchedEpisodesSet = new Set(watchedEpisodes.map((e) => e.episodeId));
-
   if (isCollapsed === null) return null;
 
-  const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress;
-
-  const currSeason =
-    selectedSeason ?? (nextEpisodeSeasonNumber || seasonNumber || 1);
-
   const seasonData = mediaData.seasons.find(
-    (s) => s.seasonNumber === currSeason,
+    (s) => s.seasonNumber === selectedSeason,
   );
 
   return (
@@ -62,19 +52,22 @@ export default function EpisodeListRow({
         </button>
         <SeasonDropdown
           seasons={mediaData.seasons.map(({ seasonNumber }) => seasonNumber)}
-          currSeason={currSeason}
-          setSelectedSeason={setSelectedSeason}
+          selectedSeason={selectedSeason}
+          setSelectedSeason={(seasonNumber) => {
+            setSelectedSeason(seasonNumber);
+            hasUserSelectedSeason.current = true;
+          }}
           isCollapsed={isCollapsed}
           toggleCollapsed={toggleCollapsed}
         />
         <Link
-          className={`${currSeason === seasonNumber ? "pointer-events-none" : "cursor-pointer"}`}
+          className={`${selectedSeason === seasonNumber ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
-          to={`/${mediaData.type}/${slug}/season/${currSeason}`}
+          to={`/${mediaData.type}/${slug}/season/${selectedSeason}`}
         >
           <FaChevronCircleRight
             size={20}
-            className={`${currSeason === seasonNumber ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
+            className={`${selectedSeason === seasonNumber ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
           />
         </Link>
       </div>
@@ -86,7 +79,6 @@ export default function EpisodeListRow({
         </EmptyListRow>
       ) : (
         <HorizontalScrollableContainer
-          key={currSeason}
           isCollapsed={isCollapsed}
           data={seasonData}
           type={"episode"}
@@ -97,9 +89,13 @@ export default function EpisodeListRow({
               className="min-w-0"
               key={e.tmdbId}
               ref={
-                e.episodeNumber === nextEpisodeNumber
-                  ? startingEpisodeRef
-                  : null
+                hasUserSelectedSeason.current || seasonNumber
+                  ? e.episodeNumber === 1
+                    ? startingEpisodeRef
+                    : null
+                  : e.episodeNumber === nextEpisodeNumber
+                    ? startingEpisodeRef
+                    : null
               }
             >
               <EpisodeCard
@@ -111,6 +107,7 @@ export default function EpisodeListRow({
                 hideSpoilers={hideSpoilers}
                 isWatched={watchedEpisodesSet?.has(e.tmdbId)}
                 setHistorySidebarTarget={setHistorySidebarTarget}
+                nextEpisodeId={nextEpisodeId}
               />
             </div>
           ))}

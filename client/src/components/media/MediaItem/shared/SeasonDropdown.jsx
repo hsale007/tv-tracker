@@ -5,7 +5,7 @@ import { GoDotFill } from "react-icons/go";
 
 export default function SeasonDropdown({
   seasons,
-  currSeason,
+  selectedSeason,
   setSelectedSeason,
   isCollapsed,
   toggleCollapsed,
@@ -33,7 +33,7 @@ export default function SeasonDropdown({
           aria-expanded={isOpen}
         >
           <h2 className="text-2xl text-primary font-heading font-bold">
-            Season {currSeason}
+            Season {selectedSeason}
           </h2>
 
           <TiArrowSortedDown
@@ -62,7 +62,7 @@ export default function SeasonDropdown({
             >
               <span>Season {seasonNumber}</span>
             </button>
-            {seasonNumber === currSeason && (
+            {seasonNumber === selectedSeason && (
               <GoDotFill className="text-branding" />
             )}
           </div>

@@ -1,9 +1,9 @@
 import { format } from "date-fns";
 
-function getUniqueWatchedEpisodesCount(watchItems) {
-  if (!watchItems) return 0;
-  return new Set(watchItems.map((watch) => watch.episodeId)).size;
+function getUniqueWatchedEpisodesSet(watchItems) {
+  return new Set(watchItems?.map((watch) => watch.episodeId));
 }
+
 function getEpisodeWatches(watchItems, episodeId) {
   if (!watchItems) return [];
   return watchItems.filter((watchItem) => watchItem.episodeId === episodeId);
@@ -55,7 +55,7 @@ function getHistoryState({
 }
 
 export {
-  getUniqueWatchedEpisodesCount,
+  getUniqueWatchedEpisodesSet,
   getEpisodeRuntimeMap,
   getSeasonWatches,
   getAiredEpisodes,

@@ -202,7 +202,7 @@ function useSeasonHistoryActions({
   function handleGetHistory() {
     setHistorySidebarTarget({
       tmdbId,
-      type: "show",
+      type: "season",
       historyItemId,
       seasonNumber,
       requiresConfirmation: true,

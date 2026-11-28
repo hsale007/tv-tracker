@@ -17,6 +17,7 @@ import SeasonStats from "./SeasonStats";
 export default function HistorySidebar({
   historySidebarTarget,
   setHistorySidebarTarget,
+  watchEvents,
   episodeRuntimeMap,
   movieRuntime,
   displayTitle,
@@ -28,23 +29,6 @@ export default function HistorySidebar({
   const isMovie = type === "movie";
   const isSeason = type === "season";
   const isEpisode = type === "episode";
-  const mediaHistory = useGetHistoryItem(
-    isShow || isMovie ? historySidebarTarget?.historyItemId : undefined,
-  );
-  const episodeHistory = useGetEpisodeWatches(
-    isEpisode ? historySidebarTarget?.episodeId : undefined,
-  );
-  const seasonHistory = useGetWatchedEpisodesForSeason(
-    isSeason ? historySidebarTarget?.historyItemId : undefined,
-    historySidebarTarget?.seasonNumber,
-  );
-
-  let watchEvents;
-
-  if (isEpisode) watchEvents = episodeHistory.data?.data?.watchItems;
-  else if (isShow || isMovie)
-    watchEvents = mediaHistory?.data?.data?.historyItem?.watchItems;
-  else if (isSeason) watchEvents = seasonHistory?.data?.data?.watchItems;
 
   return (
     <>
@@ -93,15 +77,13 @@ export default function HistorySidebar({
               >
                 <>
                   <div className="flex flex-col py-4">
-                    {historySidebarTarget.type !== "movie" && (
+                    {!isMovie && (
                       <p className="text-offset">
                         {`S${watch.seasonNumber}`} &middot;{" "}
                         {`E${watch.episodeNumber}`} - {`${watch.title}`}
                       </p>
                     )}
-                    <p
-                      className={`${historySidebarTarget.type === "movie" ? "text-offset" : "text-muted"}`}
-                    >
+                    <p className={`${isMovie ? "text-offset" : "text-muted"}`}>
                       {getFinalDateForHistorySidebar(watch.watchedAt)}
                     </p>
                   </div>

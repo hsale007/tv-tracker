@@ -1,6 +1,7 @@
 import StatItem from "./StatItem";
 import StatsContainer from "./StatsContainer";
 import { getFinalDateForHistory, timeConverter } from "../../utils/converters";
+import { getUniqueWatchedEpisodesSet } from "./historyHelpers";
 
 export default function SeasonStats({ watchEvents, episodeRuntimeMap }) {
   const totalTimeWatched = watchEvents.reduce((acc, watch) => {
@@ -11,15 +12,12 @@ export default function SeasonStats({ watchEvents, episodeRuntimeMap }) {
   }, 0);
 
   const episodesCount = episodeRuntimeMap?.size;
-  const watchedEpisodesCount = new Set(
-    watchEvents.map((watch) => watch.episodeId),
-  ).size;
-
+  const watchedEpisodesCount = getUniqueWatchedEpisodesSet(watchEvents).size;
   return (
     <StatsContainer>
       <StatItem
         title={"Season Progress"}
-        stat={`${episodesCount} / ${watchedEpisodesCount}`}
+        stat={`${watchedEpisodesCount} / ${episodesCount}`}
       />
       <StatItem title="Time Watched" stat={timeConverter(totalTimeWatched)} />
       <StatItem title={"Total Plays"} stat={watchEvents.length} />
