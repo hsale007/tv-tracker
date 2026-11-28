@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useGetHistory } from "./useUserHistory";
+import { useGetHistory } from "./history/useGetHistory";
 import { useUserLists } from "./useUserLists";
 import { useRef } from "react";
 

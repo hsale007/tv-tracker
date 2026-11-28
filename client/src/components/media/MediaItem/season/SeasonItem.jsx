@@ -7,7 +7,7 @@ import {
   getSeasonWatches,
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
-import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
+import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import CastList from "../shared/CastList";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import MediaPoster from "../../shared/MediaPoster";
@@ -25,7 +25,6 @@ export default function SeasonItem({
   slug,
   userSettings,
 }) {
-  console.log("in season item");
   const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const { toggleBlur, isUnblurred } = useIsUnblurred();
   const mediaHistory = useGetHistoryItem(historyItemId);
@@ -117,7 +116,7 @@ export default function SeasonItem({
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           historyItemId={historyItemId}
           setHistorySidebarTarget={setHistorySidebarTarget}
-          watchedEpisodesSet={uniqueWatchedEpisodesSet}
+          watchedEpisodesSet={getUniqueWatchedEpisodesSet(watchItems)}
           showProgress={showProgress}
         />
       }

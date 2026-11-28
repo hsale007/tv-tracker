@@ -23,6 +23,7 @@ export default function EpisodeListRow({
   const { nextEpisodeSeasonNumber, nextEpisodeNumber, nextEpisodeId } =
     showProgress || {};
 
+  console.log(showProgress);
   const startingEpisodeRef = useRef(null);
   const hasUserSelectedSeason = useRef(null);
 

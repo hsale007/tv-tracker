@@ -5,7 +5,7 @@ import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
-import { useSeasonHistoryActions } from "../../../../hooks/useHistoryActions";
+import { useSeasonHistoryActions } from "../../../../hooks/history/useHistoryActions";
 
 export default function SeasonInfo({
   mediaData,

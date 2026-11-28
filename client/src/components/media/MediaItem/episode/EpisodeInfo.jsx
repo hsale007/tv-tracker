@@ -6,7 +6,7 @@ import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
-import { useEpisodeHistoryActions } from "../../../../hooks/useHistoryActions";
+import { useEpisodeHistoryActions } from "../../../../hooks/history/useHistoryActions";
 
 export default function EpisodeInfo({
   episodeData,

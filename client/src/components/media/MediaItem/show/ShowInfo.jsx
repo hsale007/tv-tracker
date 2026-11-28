@@ -4,7 +4,7 @@ import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
-import { useShowHistoryActions } from "../../../../hooks/useHistoryActions";
+import { useShowHistoryActions } from "../../../../hooks/history/useHistoryActions";
 import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
 
 export default function ShowInfo({

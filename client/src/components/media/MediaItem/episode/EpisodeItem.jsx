@@ -6,7 +6,7 @@ import EpisodeListRow from "../shared/EpisodeListRow";
 import { Navigate } from "react-router";
 import { generateSlug } from "../../../../utils/generateSlug";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
-import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
+import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import MediaItemLayout from "../MediaItemLayout";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import { getEpisodeWatches } from "../../../history/historyHelpers";

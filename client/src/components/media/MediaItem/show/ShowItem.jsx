@@ -7,7 +7,7 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
-import { useGetHistoryItem } from "../../../../hooks/useUserHistory";
+import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,

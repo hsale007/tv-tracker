@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "./useAuth";
+import useAuth from "../useAuth";
 import {
   getHistory,
   getRecentlyWatched,
@@ -7,7 +7,7 @@ import {
   getHistoryItem,
   getEpisodeWatches,
   getWatchedEpisodesForSeason,
-} from "../api/userHistory";
+} from "../../api/userHistory";
 
 function useGetRecentlyWatched() {
   const userAuth = useAuth();

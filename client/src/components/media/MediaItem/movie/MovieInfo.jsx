@@ -4,7 +4,7 @@ import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
-import { useMovieHistoryActions } from "../../../../hooks/useHistoryActions";
+import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActions";
 
 export default function MovieInfo({
   mediaData,

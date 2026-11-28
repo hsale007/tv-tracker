@@ -2,17 +2,19 @@ import { useNavigate } from "react-router";
 import {
   getRemoveEpisodeWatchConfirm,
   getRemoveMovieWatchConfirm,
-} from "../components/history/getConfirmDialogConfig";
+} from "../../components/history/getConfirmDialogConfig";
 import {
-  useAddEpisodeToHistory,
-  useAddMediaToHistory,
-  useAddSeasonToHistory,
   useRemoveEpisodeFromHistory,
   useRemoveEpisodeWatchEvent,
   useRemoveMediaFromHistory,
   useRemoveMovieWatchEvent,
   useRemoveSeasonFromHistory,
-} from "./useToggleHistory";
+} from "./useRemoveFromHistory";
+import {
+  useAddEpisodeToHistory,
+  useAddMediaToHistory,
+  useAddSeasonToHistory,
+} from "./useAddToHistory";
 
 const clearHistorySidebar = (setHistorySidebarTarget) => {
   setHistorySidebarTarget((prev) => {

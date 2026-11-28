@@ -8,13 +8,12 @@ import {
   useAddEpisodeThroughToHistory,
   useAddEpisodeToHistory,
   useIsEpisodePending,
-  useRemoveEpisodeFromHistory,
-} from "../../../../hooks/useToggleHistory";
+} from "../../../../hooks/history/useAddToHistory";
 import { useState, useRef, useLayoutEffect } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MoreOptionsDropdown from "../../../shared/MoreOptionsDropdown";
 import { getEpisodeMoreOptions } from "../../../history/getMoreOptionsConfig";
-import { useEpisodeHistoryActions } from "../../../../hooks/useHistoryActions";
+import { useEpisodeHistoryActions } from "../../../../hooks/history/useHistoryActions";
 import Tooltip from "../../../shared/Tooltip";
 
 export default function EpisodeCard({

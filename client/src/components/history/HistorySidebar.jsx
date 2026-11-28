@@ -5,7 +5,7 @@ import {
   useGetHistoryItem,
   useGetWatchedEpisodes,
   useGetWatchedEpisodesForSeason,
-} from "../../hooks/useUserHistory";
+} from "../../hooks/history/useGetHistory";
 import { MdOutlineDelete } from "react-icons/md";
 import { getFinalDateForHistorySidebar } from "../../utils/converters";
 import ConfirmDialogModal from "../shared/ConfirmDialogModal";

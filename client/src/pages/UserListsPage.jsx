@@ -4,7 +4,7 @@ import { useUserLists } from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import ListsSection from "../components/lists/ListRows/ListsSection";
 import HistoryListRow from "../components/history/HistoryListRow";
-import { useGetRecentlyWatched } from "../hooks/useUserHistory";
+import { useGetRecentlyWatched } from "../hooks/history/useGetHistory";
 
 export default function UserListsPage() {
   const userLists = useUserLists();
