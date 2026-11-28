@@ -38,6 +38,15 @@ const watchItemSelect = {
   watchedAt: true,
 };
 
+const showProgessSelect = {
+  nextEpisodeId: true,
+  nextEpisodeTitle: true,
+  nextEpisodeSeasonNumber: true,
+  nextEpisodeNumber: true,
+  nextEpisodeStillPath: true,
+  caughtUp: true,
+};
+
 const getEpisodeItem = (episode, historyItemId) => {
   const { tmdbId, seasonNumber, episodeNumber, title, stillPath, airDate } =
     episode;
@@ -148,6 +157,7 @@ export {
   mediaItemSelect,
   episodeWatchItemSelect,
   watchItemSelect,
+  showProgessSelect,
   getEpisodeItem,
   getUserSelectedEpisode,
   getRecentlyWatchedCursors,

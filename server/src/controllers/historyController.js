@@ -212,6 +212,7 @@ async function addEpisodesThroughToHistory(req, res) {
 }
 
 // Delete From History
+
 async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;

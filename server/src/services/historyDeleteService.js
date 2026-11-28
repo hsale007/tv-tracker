@@ -7,7 +7,121 @@ import { mediaItemSelect } from "./historyHelpers.js";
 import {
   validateHistoryItemOwnership,
   errorStatus,
+  getHistoryItemByMedia,
 } from "../services/historyServiceHelpers.js";
+
+// TODO: PROBABLY MAKE THIS MORE THAN LOCAL HELPER
+const shouldUpdateNextEpisode = ({
+  showProgress,
+  isSeason,
+  isEpisode,
+  seasonNumber,
+  episodeNumber,
+}) => {
+  const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
+
+  if (nextEpisode == null || nextEpisodeSeasonNumber == null) return true;
+
+  if (isSeason && nextEpisodeSeasonNumber >= seasonNumber) return true;
+
+  if (
+    isEpisode &&
+    (nextEpisodeSeasonNumber > seasonNumber ||
+      (nextEpisodeSeasonNumber === seasonNumber &&
+        nextEpisodeNumber >= episodeNumber))
+  )
+    return true;
+  return false;
+};
+
+const deleteWatchItems = async ({
+  historyItemId,
+  showProgress,
+  seasonNumber,
+  episodeNumber,
+  tx,
+}) => {
+  const isSeason = seasonNumber !== undefined && episodeNumber === undefined;
+  const isEpisode = seasonNumber !== undefined && episodeNumber !== undefined;
+
+  if (!isSeason && !isEpisode)
+    throw new AppError(
+      "Record does not exist, nothing was deleted",
+      404,
+      "NO_MATCHING_RECORD",
+    );
+
+  const shouldUpdateShowProgress = shouldUpdateNextEpisode({
+    showProgress,
+    seasonNumber,
+    episodeNumber,
+    isSeason,
+    isEpisode,
+  });
+
+  const firstEpisode = shouldUpdateShowProgress
+    ? isSeason
+      ? await tx.episodeWatch.findFirst({
+          where: { historyItemId, seasonNumber },
+          orderBy: { episodeNumber: "asc" },
+        })
+      : await tx.episodeWatch.findFirst({
+          where: { historyItemId, seasonNumber, episodeNumber },
+        })
+    : null;
+
+  const { count: deletedEpisodesCount } = await tx.episodeWatch.deleteMany({
+    where: {
+      historyItemId,
+      seasonNumber,
+      ...(episodeNumber !== undefined && { episodeNumber }),
+    },
+  });
+
+  if (deletedEpisodesCount === 0)
+    throw new AppError(
+      "Record does not exist, nothing was deleted",
+      404,
+      "NO_MATCHING_RECORD",
+    );
+
+  const remainingWatch = await tx.episodeWatch.findFirst({
+    where: { historyItemId },
+    select: { id: true },
+  });
+
+  if (!remainingWatch) {
+    await tx.historyItem.delete({ where: { id: historyItemId } });
+
+    return {
+      historyItemDeleted: true,
+      historyItemId: historyItemId,
+      showProgress: null,
+      deletedEpisodesCount,
+    };
+  }
+
+  const updatedShowProgress = firstEpisode
+    ? await tx.showProgress.update({
+        where: { historyItemId },
+        data: {
+          nextEpisodeId: firstEpisode.episodeId,
+          nextEpisodeSeasonNumber: firstEpisode.seasonNumber,
+          nextEpisodeNumber: firstEpisode.episodeNumber,
+          nextEpisodeTitle: firstEpisode.title,
+          nextEpisodeStillPath: firstEpisode.stillPath,
+          caughtUp: false,
+        },
+      })
+    : showProgress;
+
+  return {
+    deletedEpisodesCount,
+    showProgress: updatedShowProgress,
+    historyItemDeleted: false,
+    historyItemId: historyItemId,
+  };
+};
 
 async function deleteMediaFromHistory(userId, tmdbId, type) {
   const mediaItem = await getMediaItem(tmdbId, type);
@@ -39,7 +153,22 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
   }
 }
 
-async function deleteSeasonFromHistory({ userId, tmdbId, seasonNumber }) {}
+async function deleteSeasonFromHistory({ userId, tmdbId, seasonNumber }) {
+  const { historyItem } = getHistoryItemByMedia({
+    userId,
+    tmdbId,
+    type: "show",
+  });
+
+  const results = await prisma.$transaction(async (tx) =>
+    deleteWatchItems({ historyItemId: historyItem.id, seasonNumber, tx }),
+  );
+
+  return {
+    message: "Successfully removed season from history",
+    data: results,
+  };
+}
 
 async function deleteEpisodeFromHistory(
   userId,

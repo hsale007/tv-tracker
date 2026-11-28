@@ -115,6 +115,10 @@ model EpisodeWatch {
   @@map("episode_watch")
   @@unique([historyItemId, episodeId, watchedAt])
   @@unique([historyItemId, seasonNumber, episodeNumber, watchedAt])
+
+  @@index([historyItemId, watchedAt, id])
+  @@index([historyItemId, seasonNumber, watchedAt, id])
+
 }
 
 model Lists {

@@ -1,7 +1,11 @@
 import { prisma } from "../lib/prisma.js";
 import { getMediaItem } from "./mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
-import { historyItemSelect, mediaItemSelect } from "./historyHelpers.js";
+import {
+  historyItemSelect,
+  mediaItemSelect,
+  showProgessSelect,
+} from "./historyHelpers.js";
 import { calculateNextEpisode } from "../utils/historyProgress.js";
 
 const errorStatus = (error) => {
@@ -48,7 +52,7 @@ const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
   return historyItem;
 };
 
-const getHistoryItemByMedia = async ({ tmdbId, type }) => {
+const getHistoryItemByMedia = async ({ userId, tmdbId, type }) => {
   const mediaItem = await getMediaItem(tmdbId, type);
   if (!mediaItem)
     throw new AppError("Media item not found", 404, "MEDIA_ITEM_NOT_FOUND");
@@ -59,7 +63,11 @@ const getHistoryItemByMedia = async ({ tmdbId, type }) => {
         mediaId: mediaItem.id,
       },
     },
-    select: { id: true, media: { select: mediaItemSelect } },
+    select: {
+      id: true,
+      media: { select: mediaItemSelect },
+      showProgress: { select: showProgessSelect },
+    },
   });
   if (!historyItem)
     throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
