@@ -37,7 +37,6 @@ const removeHistoryItemFromCache = (queryClient, historyItemId) => {
 const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
   if (!oldWatchItems) return newWatchItems;
   if (!newWatchItems) return oldWatchItems;
-  console.log("in here: ", { oldWatchItems, newWatchItems });
   const merged = [];
   let i = 0,
     j = 0;
@@ -53,7 +52,7 @@ const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
 
 const addHistoryItemToCache = ({ queryClient, historyItem }) => {
   queryClient.setQueryData(["history"], (prevHistoryItems) => {
-    const historyItems = prevHistoryItems.data.historyItems;
+    const historyItems = prevHistoryItems?.data?.historyItems ?? [];
     const isInHistory = historyItems.find(
       (item) => item.id === historyItem?.id,
     );
@@ -61,7 +60,7 @@ const addHistoryItemToCache = ({ queryClient, historyItem }) => {
     return {
       ...prevHistoryItems,
       data: {
-        historyItems: [...prevHistoryItems.data.historyItems, historyItem],
+        historyItems: [...historyItems, historyItem],
       },
     };
   });
@@ -82,7 +81,7 @@ const addWatchItemsToHistoryCache = ({
         historyItem: {
           ...historyItem,
           ...(type === "show" &&
-            data.data?.updatedShowProgress && {
+            updatedShowProgress && {
               showProgress: updatedShowProgress,
             }),
           watchItems: addWatchItemsToHistory(
@@ -100,7 +99,7 @@ function useAddMediaToHistory() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: addMediaToHistory,
     onSuccess: (data) => {
-      const historyItem = data.data?.historyItem;
+      const historyItem = data?.data?.historyItem;
       const mediaItem = historyItem?.media;
       if (!historyItem || !mediaItem) return;
       const type = mediaItem.type;
@@ -141,7 +140,6 @@ function useAddSeasonToHistory() {
         updatedShowProgress,
         watchItems: newWatchItems,
       } = data?.data || {};
-      console.log(data);
       const mediaItem = historyItem?.media;
       if (!historyItem || !newWatchItems) return;
       successToast(

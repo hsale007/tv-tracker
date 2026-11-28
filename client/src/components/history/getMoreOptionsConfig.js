@@ -59,7 +59,7 @@ function getShowMoreOptions({
           {
             actionType: "remove-show",
             icon: { type: MdDeleteOutline, size: 20 },
-            actionText: "Mark Show as unwatched",
+            actionText: "Remove Show from history",
             handleClick: onRemove,
             variant: "danger",
             requiresConfirmation: true,
@@ -105,7 +105,7 @@ function getSeasonMoreOptions({
           {
             actionType: "add-season",
             icon: { type: FaCheck, size: 16 },
-            actionText: "Mark Season as watched",
+            actionText: `Mark ${displayTitle} as watched`,
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -117,7 +117,7 @@ function getSeasonMoreOptions({
           {
             actionType: "rewatch-season",
             icon: { type: FaCheck, size: 16 },
-            actionText: "Mark Season as rewatched",
+            actionText: `Mark ${displayTitle} as rewatched`,
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -130,7 +130,7 @@ function getSeasonMoreOptions({
           {
             actionType: "remove-show",
             icon: { type: MdDeleteOutline, size: 20 },
-            actionText: "Mark Season as unwatched",
+            actionText: `Remove ${displayTitle} from history`,
             handleClick: onRemove,
             variant: "danger",
             requiresConfirmation: true,

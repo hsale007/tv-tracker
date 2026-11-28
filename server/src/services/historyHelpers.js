@@ -54,114 +54,12 @@ const getEpisodeItem = (episode, historyItemId) => {
   };
 };
 
-const updateNextUp = async (
-  historyItemId,
-  episodesBeingAdded,
-  episodeList,
-  tx,
-) => {
-  const currShowProgress = await tx.showProgress.findUnique({
-    where: { historyItemId },
-    omit: {
-      id: true,
-      historyItemId: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-
-  if (!currShowProgress) {
-    const nextEpisode = calculateNextEpisode(episodeList, episodesBeingAdded);
-    return await prisma.showProgress.create({
-      data: {
-        historyItemId,
-        ...nextEpisode,
-      },
-      omit: {
-        id: true,
-        historyItemId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-  }
-
-  //check if showProgress is in need of an update
-  if (currShowProgress && episodesBeingAdded.length > 0) {
-    const { caughtUp, nextEpisodeSeasonNumber, nextEpisodeNumber } =
-      currShowProgress;
-    const {
-      seasonNumber: firstEpisodeSeasonNumber,
-      episodeNumber: firstEpisodeNumber,
-    } = episodesBeingAdded[0];
-
-    const {
-      seasonNumber: lastEpisodeSeasonNumber,
-      episodeNumber: lastEpisodeNumber,
-    } = episodesBeingAdded[episodesBeingAdded.length - 1];
-
-    const isCurrNextEpisodeBefore =
-      nextEpisodeSeasonNumber < firstEpisodeSeasonNumber ||
-      (nextEpisodeSeasonNumber === firstEpisodeSeasonNumber &&
-        nextEpisodeNumber < firstEpisodeNumber);
-
-    const isCurrNextEpisodeAfter =
-      nextEpisodeSeasonNumber > lastEpisodeSeasonNumber ||
-      (nextEpisodeSeasonNumber === lastEpisodeSeasonNumber &&
-        nextEpisodeNumber > lastEpisodeNumber);
-
-    if (caughtUp || isCurrNextEpisodeBefore || isCurrNextEpisodeAfter)
-      return currShowProgress;
-  }
-
-  const watchedEpisodes = await tx.episodeWatch.findMany({
-    where: { historyItemId },
-  });
-
-  const nextEpisode = calculateNextEpisode(episodeList, watchedEpisodes);
-  const updatedShowProgress = await tx.showProgress.update({
-    where: { historyItemId },
-    data: { ...nextEpisode },
-    omit: {
-      id: true,
-      historyItemId: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-  return updatedShowProgress;
-};
-
 const getAiredEpisodesList = (episodes, historyItemId, timeZone) => {
   const userDate = getDateInTimeZone(timeZone);
   console.log(userDate);
   const episodeList = episodes.map((e) => getEpisodeItem(e, historyItemId));
   console.log(episodeList);
   return episodeList.filter((e) => e.airDate <= userDate);
-};
-
-const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {
-  if (!episodeList || episodeList.length === 0)
-    throw new AppError(
-      "Incomplete Episode List, Action Aborted",
-      404,
-      "EPISODES_NOT_FOUND",
-    );
-
-  const incomingIds = episodeList.map((e) => e.episodeId);
-  const existingWatchedItems = await tx.episodeWatch.findMany({
-    where: {
-      historyItemId,
-      episodeId: { in: incomingIds },
-    },
-    select: { episodeId: true },
-  });
-
-  const existingIds = new Set(existingWatchedItems.map((e) => e.episodeId));
-  const newEpisodeList = episodeList.filter(
-    (e) => !existingIds.has(e.episodeId),
-  );
-  return newEpisodeList;
 };
 
 const getUserSelectedEpisode = (seasonNumber, episodeNumber, showData) => {
@@ -175,23 +73,6 @@ const getUserSelectedEpisode = (seasonNumber, episodeNumber, showData) => {
       "EPISODE_NOT_FOUND",
     );
   return episodeInfo;
-};
-
-const validateHistoryItemOwnership = async (userId, historyItemId) => {
-  const historyItem = await prisma.historyItem.findUnique({
-    where: {
-      id: historyItemId,
-    },
-  });
-  if (!historyItem)
-    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
-  if (historyItem.userId !== userId)
-    throw new AppError(
-      "You do not have permission to modify this item",
-      403,
-      "FORBIDDEN",
-    );
-  return historyItem;
 };
 
 const getRecentlyWatchedCursors = (watchedItems) => {
@@ -268,10 +149,7 @@ export {
   episodeWatchItemSelect,
   watchItemSelect,
   getEpisodeItem,
-  updateNextUp,
-  findAllUnwatchedEpisodes,
   getUserSelectedEpisode,
-  validateHistoryItemOwnership,
   getRecentlyWatchedCursors,
   getFinalDateInfo,
   episodeWatchedMapping,

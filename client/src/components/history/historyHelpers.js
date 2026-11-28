@@ -40,7 +40,6 @@ function getHistoryState({
   mediaStatus,
   releaseDate,
 }) {
-  console.log(mediaStatus, watchedEpisodesCount, totalEpisodesCount);
   const isCompleted =
     (mediaStatus === "completed" || mediaStatus === "ended") &&
     watchedEpisodesCount === totalEpisodesCount;

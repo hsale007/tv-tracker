@@ -3,10 +3,11 @@ import { prisma } from "../lib/prisma.js";
 import { getMediaItem } from "./mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
 import { calculateNextEpisode } from "../utils/historyProgress.js";
+import { mediaItemSelect } from "./historyHelpers.js";
 import {
-  mediaItemSelect,
   validateHistoryItemOwnership,
-} from "./historyHelpers.js";
+  errorStatus,
+} from "../services/historyServiceHelpers.js";
 
 async function deleteMediaFromHistory(userId, tmdbId, type) {
   const mediaItem = await getMediaItem(tmdbId, type);

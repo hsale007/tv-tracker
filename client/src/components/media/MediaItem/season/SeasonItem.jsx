@@ -36,6 +36,7 @@ export default function SeasonItem({
     return <Navigate to={`/show/${slug}`} replace />;
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
+  console.log({ mediaHistory });
 
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
 

@@ -15,7 +15,6 @@ export default function ShowInfo({
   historyState,
   showProgress,
 }) {
-  console.log(showProgress);
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress ?? {};
 
   const historyActions = useShowHistoryActions({
@@ -32,14 +31,10 @@ export default function ShowInfo({
     tmdbId: mediaData.tmdbId,
   });
 
-  console.log(mediaLists);
-
   const listState = {
     isInWatchlist: mediaLists.watchlist,
     isInFavorites: mediaLists.favorites,
   };
-
-  console.log(mediaLists);
 
   const totalRuntime = getTotalLength(mediaData.seasons);
 

@@ -33,8 +33,6 @@ export default function getHistoryActionConfig({
   } = historyActions;
 
   const { isWatched, isCompleted, isCaughtUp, isReleased } = historyState;
-  console.log({ isWatched, isCompleted, isCaughtUp, isReleased });
-  console.log(isWatched && !(isCompleted || isCaughtUp));
   let confirmation, options;
   switch (actionType) {
     case "movie":

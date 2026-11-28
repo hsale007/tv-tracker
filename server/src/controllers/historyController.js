@@ -1,5 +1,8 @@
 import { AppError } from "../utils/AppError.js";
-import * as historyService from "../services/historyServiceHelpers.js";
+import * as historyAddService from "../services/historyAddService.js";
+import * as historyGetService from "../services/historyGetService.js";
+import * as historyDeleteService from "../services/historyDeleteService.js";
+
 import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
 import { getFinalDateInfo } from "../services/historyHelpers.js";
@@ -35,7 +38,7 @@ const errorStatus = ({
 
 async function getHistory(req, res) {
   const { id: userId } = req.user;
-  const body = await historyService.getHistory(userId);
+  const body = await historyGetService.getHistory(userId);
   return res.status(200).json(body);
 }
 
@@ -43,7 +46,7 @@ async function getRecentlyWatched(req, res) {
   const { id: userId } = req.user;
   const { cursor } = req.query;
   const results = validCursorSchema.safeParse(cursor);
-  const body = await historyService.getRecentlyWatched(userId, results.data);
+  const body = await historyGetService.getRecentlyWatched(userId, results.data);
   return res.status(200).json(body);
 }
 
@@ -51,7 +54,7 @@ async function getNextUp(req, res) {
   const { id: userId } = req.user;
   const { cursor } = req.query;
   const results = validCursorSchema.safeParse(cursor);
-  const body = await historyService.getNextUp(userId, results.data);
+  const body = await historyGetService.getNextUp(userId, results.data);
   return res.status(200).json(body);
 }
 
@@ -60,14 +63,14 @@ async function getHistoryItem(req, res) {
   const { historyItemId } = req.params;
   if (!historyItemId)
     throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
-  const body = await historyService.getHistoryItem(userId, historyItemId);
+  const body = await historyGetService.getHistoryItem(userId, historyItemId);
   return res.status(200).json(body);
 }
 
 async function getAllWatchedEpisodes(req, res) {
   const { id: userId } = req.user;
   const { historyItemId } = req.params;
-  const body = await historyService.getAllWatchedEpisodes(
+  const body = await historyGetService.getAllWatchedEpisodes(
     userId,
     historyItemId,
   );
@@ -77,7 +80,7 @@ async function getAllWatchedEpisodes(req, res) {
 async function getEpisodeWatches(req, res) {
   const { id: userId } = req.user;
   const { episodeId } = req.params;
-  const body = await historyService.getEpisodeWatches(
+  const body = await historyGetService.getEpisodeWatches(
     userId,
     parseInt(episodeId),
   );
@@ -87,7 +90,7 @@ async function getEpisodeWatches(req, res) {
 async function getSeasonEpisodeWatches(req, res) {
   const { id: userId } = req.user;
   const { seasonNumber } = req.params;
-  const body = await historyService.getSeasonEpisodeWatches(
+  const body = await historyGetService.getSeasonEpisodeWatches(
     userId,
     parseInt(seasonNumber),
   );
@@ -100,7 +103,7 @@ async function getMediaHistoryStatus(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
-  const body = await historyService.getMediaStatus(
+  const body = await historyGetService.getMediaStatus(
     userId,
     type,
     parseInt(tmdbId),
@@ -112,7 +115,7 @@ async function getSeasonHistoryStatus(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNo });
-  const body = await historyService.getSeasonStatus(
+  const body = await historyGetService.getSeasonStatus(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
@@ -124,7 +127,7 @@ async function getEpisodeHistoryStatus(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNo, episodeNo } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
-  const body = await historyService.getEpisodeStatus(
+  const body = await historyGetService.getEpisodeStatus(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNo),
@@ -144,14 +147,14 @@ async function addMediaToHistory(req, res) {
   const dateInfo = getFinalDateInfo(req.body);
   let body;
   if (type === "movie")
-    body = await historyService.addMovieToHistory(
+    body = await historyAddService.addMovieToHistory(
       userId,
       parseInt(tmdbId),
       dateInfo,
     );
 
   if (type === "show")
-    body = await historyService.addShowToHistory(
+    body = await historyAddService.addShowToHistory(
       userId,
       parseInt(tmdbId),
       dateInfo,
@@ -166,7 +169,7 @@ async function addEpisodeToHistory(req, res) {
   errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
   const dateInfo = getFinalDateInfo(req.body);
   console.log(dateInfo, tmdbId, seasonNumber, episodeNumber);
-  const body = await historyService.addEpisodeToHistory(
+  const body = await historyAddService.addEpisodeToHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNumber),
@@ -182,7 +185,7 @@ async function addSeasonToHistory(req, res) {
   const { tmdbId, seasonNumber } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNumber });
   const dateInfo = getFinalDateInfo(req.body);
-  const body = await historyService.addSeasonToHistory(
+  const body = await historyAddService.addSeasonToHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNumber),
@@ -197,7 +200,7 @@ async function addEpisodesThroughToHistory(req, res) {
   errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
   const watchedAt = getFinalDateInfo(req.body);
 
-  const body = await historyService.addEpisodesThroughToHistory(
+  const body = await historyAddService.addEpisodesThroughToHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNumber),
@@ -213,7 +216,7 @@ async function deleteMediaFromHistory(req, res) {
   const { id: userId } = req.user;
   const { type, tmdbId } = req.params;
   errorStatus({ mediaType: "media", type, tmdbId });
-  const body = await historyService.deleteMediaFromHistory(
+  const body = await historyDeleteService.deleteMediaFromHistory(
     userId,
     parseInt(tmdbId),
     type,
@@ -225,7 +228,7 @@ async function deleteEpisodeFromHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNumber, episodeNumber } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
-  const body = await historyService.deleteEpisodeFromHistory(
+  const body = await historyDeleteService.deleteEpisodeFromHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNumber),
@@ -239,7 +242,7 @@ async function deleteSeasonFromHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNumber } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNumber });
-  const body = await historyService.deleteSeasonFromHistory(
+  const body = await historyDeleteService.deleteSeasonFromHistory(
     userId,
     parseInt(tmdbId),
     parseInt(seasonNumber),
@@ -253,7 +256,10 @@ async function deleteHistoryItem(req, res) {
   const { historyItemId } = req.params;
   if (!historyItemId)
     throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
-  const body = await historyService.deleteHistoryItem(userId, historyItemId);
+  const body = await historyDeleteService.deleteHistoryItem(
+    userId,
+    historyItemId,
+  );
   return res.status(200).json(body);
 }
 
@@ -262,7 +268,7 @@ async function deleteMovieWatchItem(req, res) {
   const { watchItemId } = req.params;
   if (isNaN(watchItemId))
     throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
-  const body = await historyService.deleteMovieWatchItem(
+  const body = await historyDeleteService.deleteMovieWatchItem(
     userId,
     parseInt(watchItemId),
   );
@@ -274,7 +280,7 @@ async function deleteEpisodeWatchItem(req, res) {
   const { watchItemId } = req.params;
   if (isNaN(watchItemId))
     throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
-  const body = await historyService.deleteEpisodeWatchItem(
+  const body = await historyDeleteService.deleteEpisodeWatchItem(
     userId,
     parseInt(watchItemId),
   );

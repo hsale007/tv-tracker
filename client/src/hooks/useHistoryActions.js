@@ -37,7 +37,6 @@ function useEpisodeHistoryActions({
     useRemoveEpisodeFromHistory();
 
   function handleAdd(confirmData) {
-    console.log(confirmData);
     addEpisode({
       tmdbId,
       seasonNumber,

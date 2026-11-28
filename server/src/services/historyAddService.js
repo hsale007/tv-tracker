@@ -1,15 +1,19 @@
 import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
 import { prisma } from "../lib/prisma.js";
-import { getOrCreateMediaItem, getMediaItem } from "./mediaItemService.js";
+import { getOrCreateMediaItem } from "./mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
 import {
   getEpisodeItem,
-  updateNextUp,
-  findAllUnwatchedEpisodes,
   getUserSelectedEpisode,
   episodeWatchedMapping,
   getAiredEpisodesList,
 } from "./historyHelpers.js";
+import {
+  updateNextUp,
+  findAllUnwatchedEpisodes,
+  errorStatus,
+  getOrCreateHistoryItem,
+} from "./historyServiceHelpers.js";
 import { getReleasedWatchedAt } from "../utils/dateHelper.js";
 
 const sortNewlyAddedEpisodes = (addedEpisodes) => {

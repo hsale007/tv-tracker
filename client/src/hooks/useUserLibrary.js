@@ -30,6 +30,8 @@ export default function useUserLibrary() {
   const userLists = useUserLists();
   const userHistory = useGetHistory();
 
+  console.log({ userHistory });
+
   // console.log("creating map for the first time");
 
   // const previousLists = useRef(userHistory);

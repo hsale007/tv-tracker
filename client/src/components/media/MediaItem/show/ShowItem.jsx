@@ -30,13 +30,14 @@ export default function ShowItem({
 
   const mediaHistory = useGetHistoryItem(historyItemId);
 
+  console.log({ mediaHistory });
+
   // if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
   const showProgress = historyItem?.showProgress;
   const showStatus = historyItem?.media?.status;
-  console.log(showStatus);
   const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
 
   const airedEpisodes = getAiredEpisodes(episodeList);
@@ -51,12 +52,6 @@ export default function ShowItem({
     mediaStatus: showStatus,
     releaseDate: mediaData.releaseDate,
   });
-  console.log({
-    airedEpisodesCount: airedEpisodes.length,
-    watchedEpisodesCount: uniqueWatchedEpisodesCount,
-    totalEpisodesCount: episodeList.length,
-  });
-  console.log(historyState, historyItem?.media);
 
   return (
     <MediaItemLayout

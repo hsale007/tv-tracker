@@ -129,8 +129,6 @@ export default function EpisodeCard({
             <p
               ref={cardTitleRef}
               onMouseEnter={(e) => {
-                console.log(e.target);
-                console.log(e.target.clientWidth < e.target.scrollWidth);
                 if (e.target.clientWidth < e.target.scrollWidth)
                   setIsTruncatedAndHovered(true);
               }}

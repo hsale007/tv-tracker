@@ -15,6 +15,7 @@ import {
   nextUpCursorSchema,
   recentlyWatchedCursorSchema,
 } from "../schemas/cursorSchema.js";
+import { errorStatus } from "./historyServiceHelpers.js";
 
 async function getEpisodeWatches(userId, episodeId) {
   const watchItems = await prisma.episodeWatch.findMany({
