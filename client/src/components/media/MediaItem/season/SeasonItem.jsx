@@ -72,6 +72,7 @@ export default function SeasonItem({
           setHistorySidebarTarget={setHistorySidebarTarget}
           episodeRuntimeMap={seasonEpisodeRuntimeMap}
           watchEvents={seasonWatchedItems}
+          displayTitle={`${mediaData.title} Season ${seasonNumber}`}
         />
       }
       poster={

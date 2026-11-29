@@ -137,16 +137,17 @@ function getSeasonMoreOptions({
             getConfirmConfig: ({ onConfirm }) =>
               getRemoveSeasonConfirm({ onConfirm, displayTitle }),
           },
-          {
-            actionType: "show-history",
-            icon: { type: FaHistory, size: 16 },
-            handleClick: onGetHistory,
-            variant: "default",
-            requiresConfirmation: false,
-            actionText: "Watch History",
-          },
         ]
       : []),
+    {
+      actionType: "show-history",
+      icon: { type: FaHistory, size: 16 },
+      handleClick: onGetHistory,
+      variant: "default",
+      requiresConfirmation: false,
+      actionText: "Watch History",
+    },
+    ,
   ];
 }
 

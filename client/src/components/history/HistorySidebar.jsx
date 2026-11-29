@@ -23,7 +23,7 @@ export default function HistorySidebar({
   const isMovie = type === "movie";
   const isSeason = type === "season";
   const isEpisode = type === "episode";
-
+  console.log(watchEvents);
   return (
     <>
       <Sidebar
@@ -34,6 +34,7 @@ export default function HistorySidebar({
         stickyContent={
           historySidebarTarget !== null &&
           watchEvents &&
+          watchEvents.length !== 0 &&
           ((isShow && (
             <ShowStats
               watchEvents={watchEvents}
@@ -63,7 +64,7 @@ export default function HistorySidebar({
         }
       >
         <>
-          {watchEvents ? (
+          {watchEvents && watchEvents.length !== 0 ? (
             watchEvents.map((watch) => (
               <div
                 key={watch.id}

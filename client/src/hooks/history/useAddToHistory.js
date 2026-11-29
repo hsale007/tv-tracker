@@ -145,12 +145,13 @@ function useAddSeasonToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: addSeasonToHistory,
-    onSuccess: (data, variables) => {
+    onSuccess: (response, variables) => {
+      console.log(response);
       const {
         historyItem,
         updatedShowProgress,
         watchItems: newWatchItems,
-      } = data?.data || {};
+      } = response?.data || {};
       const mediaItem = historyItem?.media;
       if (!historyItem || !newWatchItems) return;
       successToast(
@@ -164,8 +165,14 @@ function useAddSeasonToHistory() {
         updatedShowProgress,
         historyItem,
       });
+      if (response.data?.removedFromWatchlist)
+        removeMediaFromWatchlistCache({
+          queryClient,
+          watchlistItemId: response.data.watchlistItemId,
+        });
     },
     onError: (error) => {
+      console.error(error);
       if (error.code && error.message) {
         errorToast(error.message);
         return;
