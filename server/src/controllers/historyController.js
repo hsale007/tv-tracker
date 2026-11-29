@@ -243,7 +243,6 @@ async function deleteSeasonFromHistory(req, res) {
   const { id: userId } = req.user;
   const { tmdbId, seasonNumber } = req.params;
   errorStatus({ mediaType: "season", tmdbId, seasonNumber });
-  console.log(tmdbId);
   const body = await historyDeleteService.deleteSeasonFromHistory(
     userId,
     parseInt(tmdbId),

@@ -100,7 +100,6 @@ function useAddMediaToHistory() {
         errorToast(error.message);
         return;
       }
-      console.error(error);
       errorToast("Could not add to history");
     },
   });

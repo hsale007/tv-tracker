@@ -9,7 +9,6 @@ import {
   errorStatus,
   getHistoryItemByMedia,
 } from "../services/historyServiceHelpers.js";
-import { type } from "node:os";
 
 // TODO: PROBABLY MAKE THIS MORE THAN LOCAL HELPER
 const shouldUpdateNextEpisode = ({
@@ -155,7 +154,6 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
 }
 
 async function deleteSeasonFromHistory(userId, tmdbId, seasonNumber) {
-  console.log({ tmdbId });
   const { historyItem } = await getHistoryItemByMedia({
     userId,
     tmdbId,

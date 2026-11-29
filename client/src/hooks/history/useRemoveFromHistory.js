@@ -6,6 +6,7 @@ import {
   removeMovieWatchEvent,
   removeSeasonFromHistory,
 } from "../../api/userHistory";
+import { errorToast, successToast } from "../../helpers/toast";
 
 const removeHistoryItemFromCache = (queryClient, historyItemId) => {
   queryClient.removeQueries({
@@ -60,8 +61,74 @@ function useRemoveSeasonFromHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeSeasonFromHistory,
-    onSuccess: (data) => console.log(data),
-    onError: (error) => console.error(error),
+    onSuccess: (response, variables) => {
+      console.log(response, variables);
+      const {
+        historyItemId,
+        historyItemDeleted,
+        showProgress,
+        deletedEpisodesCount,
+      } = response?.data;
+
+      successToast(
+        `Removed all watched episodes from Season ${variables.seasonNumber}`,
+      );
+
+      if (historyItemDeleted) {
+        removeHistoryItemFromCache({ queryClient, historyItemId });
+        return;
+      }
+
+      queryClient.setQueryData(
+        ["history-item", historyItemId],
+        (prevResponse) => {
+          console.log("in here");
+          console.log({ prevResponse });
+          const oldHistoryItem = prevResponse?.data?.historyItem;
+
+          if (!oldHistoryItem || !showProgress) {
+            queryClient.invalidateQueries({
+              queryKey: ["history-item", historyItemId],
+              exact: true,
+            });
+            return;
+          }
+
+          const oldWatchItems = oldHistoryItem.watchItems || [];
+          const newWatchItems = oldWatchItems.filter(
+            (watchItem) => watchItem.seasonNumber !== variables.seasonNumber,
+          );
+          console.log({ oldWatchItems, newWatchItems });
+          if (
+            deletedEpisodesCount !==
+            oldWatchItems.length - newWatchItems.length
+          ) {
+            queryClient.invalidateQueries({
+              queryKey: ["history-item", historyItemId],
+              exact: true,
+            });
+            return;
+          }
+          return {
+            ...prevResponse,
+            data: {
+              historyItem: {
+                ...oldHistoryItem,
+                showProgress,
+                watchItems: newWatchItems,
+              },
+            },
+          };
+        },
+      );
+    },
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast(error.message);
+        return;
+      }
+      errorToast("Could not add to history");
+    },
   });
   return { mutate, isPending, isError, error };
 }
