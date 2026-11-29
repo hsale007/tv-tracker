@@ -19,6 +19,8 @@ export default function MediaItemActions({
   const isMedia = actionType === "show" || actionType === "movie";
 
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
+  const { isReleased, isWatched, isCompleted } = historyState;
+  const { isInFavorites, isInWatchlist } = listState || {};
 
   const { confirmation, options, isAdding, isRemoving, historyTooltip } =
     getHistoryActionConfig({
@@ -28,8 +30,7 @@ export default function MediaItemActions({
       historyState,
     });
 
-  const { isReleased, isWatched, isCompleted } = historyState;
-  const { isInFavorites, isInWatchlist } = listState || {};
+  console.log(listState);
 
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
@@ -56,6 +57,7 @@ export default function MediaItemActions({
           className={`${isWatched ? "fill-branding" : "fill-white"}`}
         />
       </MediaActionButton>
+
       {isMedia && (
         <MediaActionButton
           mutatePending={listActions.listItemToggleIsPending}

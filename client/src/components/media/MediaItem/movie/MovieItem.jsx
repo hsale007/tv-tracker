@@ -7,10 +7,17 @@ import { generateSlug } from "../../../../utils/generateSlug";
 import HistorySidebar from "../../../history/HistorySidebar";
 import { useState } from "react";
 import MediaItemLayout from "../MediaItemLayout";
+import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 
 export default function MovieItem({ mediaData, mediaLists }) {
   const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
+  const historyItemId = mediaLists?.["history"]?.id;
+
+  const mediaHistory = useGetHistoryItem(historyItemId);
+  const historyItem = mediaHistory.data?.data?.historyItem;
+  const watchItems = historyItem?.watchItems;
+
   return (
     <MediaItemLayout
       historySidebar={
@@ -18,7 +25,8 @@ export default function MovieItem({ mediaData, mediaLists }) {
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
           movieRuntime={mediaData.runtime}
-          title={mediaData.title}
+          displayTitle={mediaData.title}
+          watchEvents={watchItems}
         />
       }
       poster={
@@ -34,7 +42,7 @@ export default function MovieItem({ mediaData, mediaLists }) {
           mediaData={mediaData}
           mediaLists={mediaLists}
           setHistorySidebarTarget={setHistorySidebarTarget}
-          historyItemId={mediaLists?.["history"]?.id}
+          historyItemId={historyItemId}
         />
       }
       details={<MovieDetails mediaData={mediaData} />}

@@ -33,7 +33,7 @@ export default function getHistoryActionConfig({
   } = historyActions;
 
   const { isWatched, isCompleted, isCaughtUp, isReleased } = historyState;
-  let confirmation, options;
+  let confirmation, options, historyTooltipAction;
   switch (actionType) {
     case "movie":
       if (!isWatched)
@@ -48,11 +48,13 @@ export default function getHistoryActionConfig({
         });
       options = getMovieMoreOptions({
         isWatched,
+        isReleased,
         onAdd: handleAdd,
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
         displayTitle,
       });
+      historyTooltipAction = "Mark";
       break;
     case "show":
       if (!isWatched || (isWatched && !(isCompleted || isCaughtUp)))
@@ -78,6 +80,7 @@ export default function getHistoryActionConfig({
           goToNextUp: historyActions.handleGoToNextUp,
         }),
       });
+      historyTooltipAction = "Mark remaining episodes of";
       break;
     case "season":
       if (!isWatched || (isWatched && !isCompleted))
@@ -99,6 +102,7 @@ export default function getHistoryActionConfig({
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
       });
+      historyTooltipAction = "Mark remaining episodes of";
       break;
     case "episode": {
       if (!isWatched) {
@@ -124,6 +128,7 @@ export default function getHistoryActionConfig({
         onRemove: handleRemove,
         onGetHistory: handleGetHistory,
       });
+      historyTooltipAction = "Mark";
     }
   }
 
@@ -134,10 +139,9 @@ export default function getHistoryActionConfig({
       historyTooltip = `Removing ${displayTitle} from history`;
     else if (!isWatched) historyTooltip = `Mark ${displayTitle} as watched`;
     else if (isWatched && !(isCompleted || isCaughtUp))
-      historyTooltip = `Mark remaining episodes of ${displayTitle} as watched`;
+      historyTooltip = `${historyTooltipAction} ${displayTitle} as watched`;
     else if (isWatched) historyTooltip = `Remove ${displayTitle} from history`;
   }
-
   return {
     confirmation,
     options,

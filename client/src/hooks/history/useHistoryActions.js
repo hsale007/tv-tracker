@@ -95,11 +95,10 @@ function useShowHistoryActions({
     addShow(
       { tmdbId, type: "show", ...confirmData },
       {
-        onSuccess: (data) => {
-          if (!data) return null;
-          const historyItemId = data.data?.historyItem.id;
+        onSuccess: (response) => {
+          if (!response) return null;
+          const historyItemId = response.data?.historyItem.id;
           setHistorySidebarTarget((prev) => {
-            if (prev === null) return null;
             return {
               tmdbId,
               type: "show",
@@ -129,8 +128,8 @@ function useShowHistoryActions({
     removeEpisodeWatch(
       { watchItemId, ...confirmData },
       {
-        onSuccess: (data) => {
-          if (data?.data?.historyItemDeleted)
+        onSuccess: (response) => {
+          if (response?.data?.historyItemDeleted)
             clearHistorySidebar(setHistorySidebarTarget);
         },
       },
@@ -244,8 +243,8 @@ function useMovieHistoryActions({
     removeMovieWatch(
       { watchItemId, ...confirmData },
       {
-        onSuccess: (data) => {
-          if (data?.data?.historyItemDeleted)
+        onSuccess: (response) => {
+          if (response?.data?.historyItemDeleted)
             clearHistorySidebar(setHistorySidebarTarget);
         },
       },

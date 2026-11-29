@@ -5,6 +5,9 @@ import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
 import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActions";
+import { getHistoryState } from "../../../history/historyHelpers";
+import { format } from "date-fns";
+import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
 
 export default function MovieInfo({
   mediaData,
@@ -12,14 +15,43 @@ export default function MovieInfo({
   historyItemId,
   setHistorySidebarTarget,
 }) {
+  const {
+    title,
+    releaseDate,
+    runtime,
+    genres,
+    ageRating,
+    cast,
+    overview,
+    trailer,
+    tmdbId,
+    type,
+  } = mediaData;
+
   const historyActions = useMovieHistoryActions({
-    tmdbId: mediaData.tmdbId,
+    tmdbId,
     historyItemId,
     setHistorySidebarTarget,
-    title: mediaData.title,
+    title,
   });
 
-  const director = mediaData.cast
+  const historyState = {
+    isWatched: mediaLists["history"].isInHistory,
+    isCompleted: mediaLists["history"].isInHistory,
+    isReleased: format(new Date(), `yyyy-MM-dd`) >= releaseDate,
+  };
+
+  const listActions = useListItemToggleHandler({
+    type,
+    tmdbId,
+  });
+
+  const listState = {
+    isInWatchlist: mediaLists["watchlist"],
+    isInFavorites: mediaLists["favorites"],
+  };
+
+  const director = cast
     ?.filter((cast) => cast.job && cast.job.toLowerCase() === "director")
     ?.map((d) => d.name)
     .join(", ");
@@ -27,26 +59,25 @@ export default function MovieInfo({
   return (
     <MediaInfo>
       <MediaHeaderBlock
-        title={mediaData.title}
-        releaseDate={mediaData.releaseDate}
+        title={title}
+        releaseDate={releaseDate}
         runtime={{
-          runtime: timeConverter(mediaData.runtime),
+          runtime: timeConverter(runtime),
           label: "Movie Duration",
         }}
-        genres={mediaData.genres}
-        ageRating={mediaData.ageRating}
+        genres={genres}
+        ageRating={ageRating}
       />
       <MediaAttribution director={director} />
-      <MediaOverview overview={mediaData.overview} />
+      <MediaOverview overview={overview} />
       <MediaItemActions
-        title={mediaData.title}
-        releaseDate={mediaData.releaseDate}
-        mediaLists={mediaLists}
-        tmdbId={mediaData.tmdbId}
+        displayTitle={title}
         actionType={"movie"}
-        trailer={mediaData.trailer}
-        historyItemId={historyItemId}
+        trailer={trailer}
         historyActions={historyActions}
+        historyState={historyState}
+        listActions={listActions}
+        listState={listState}
       />
     </MediaInfo>
   );

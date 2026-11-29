@@ -1,11 +1,5 @@
 import { useState } from "react";
 import Sidebar from "../shared/Sidebar";
-import {
-  useGetEpisodeWatches,
-  useGetHistoryItem,
-  useGetWatchedEpisodes,
-  useGetWatchedEpisodesForSeason,
-} from "../../hooks/history/useGetHistory";
 import { MdOutlineDelete } from "react-icons/md";
 import { getFinalDateForHistorySidebar } from "../../utils/converters";
 import ConfirmDialogModal from "../shared/ConfirmDialogModal";
@@ -23,7 +17,7 @@ export default function HistorySidebar({
   displayTitle,
 }) {
   const type = historySidebarTarget?.type;
-
+  console.log(historySidebarTarget);
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
   const isMovie = type === "movie";

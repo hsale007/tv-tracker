@@ -71,7 +71,7 @@ function getShowMoreOptions({
     ...(goToNextUp
       ? [
           {
-            actionText: "go-to-next-up",
+            actionType: "go-to-next-up",
             icon: { type: FiSkipForward, size: 20 },
             actionText: "Go to next episode",
             variant: "default",
@@ -217,37 +217,40 @@ function getEpisodeMoreOptions({
 
 function getMovieMoreOptions({
   isWatched,
+  isReleased,
   onAdd,
   onRemove,
   onGetHistory,
   displayTitle,
 }) {
   return [
-    ...(!isWatched
-      ? [
-          {
-            actionType: "add-movie",
-            icon: { type: FaCheck, size: 16 },
-            actionText: "Add Movie",
-            handleClick: onAdd,
-            variant: "default",
-            requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) =>
-              getAddMovieConfirm({ onConfirm, displayTitle }),
-          },
-        ]
-      : [
-          {
-            actionType: "rewatch-movie",
-            icon: { type: FaCheck, size: 16 },
-            actionText: "Rewatch Movie",
-            handleClick: onAdd,
-            variant: "default",
-            requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) =>
-              getRewatchMovieConfirm({ onConfirm, displayTitle }),
-          },
-        ]),
+    ...(isReleased
+      ? !isWatched
+        ? [
+            {
+              actionType: "add-movie",
+              icon: { type: FaCheck, size: 16 },
+              actionText: "Add Movie",
+              handleClick: onAdd,
+              variant: "default",
+              requiresConfirmation: true,
+              getConfirmConfig: ({ onConfirm }) =>
+                getAddMovieConfirm({ onConfirm, displayTitle }),
+            },
+          ]
+        : [
+            {
+              actionType: "rewatch-movie",
+              icon: { type: FaCheck, size: 16 },
+              actionText: "Rewatch Movie",
+              handleClick: onAdd,
+              variant: "default",
+              requiresConfirmation: true,
+              getConfirmConfig: ({ onConfirm }) =>
+                getRewatchMovieConfirm({ onConfirm, displayTitle }),
+            },
+          ]
+      : []),
     ...(isWatched
       ? [
           {
