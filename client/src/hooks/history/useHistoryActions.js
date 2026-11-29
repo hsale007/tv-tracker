@@ -94,24 +94,24 @@ function useShowHistoryActions({
   function handleAdd(confirmData) {
     addShow(
       { tmdbId, type: "show", ...confirmData },
-      {
-        onSuccess: (response) => {
-          if (!response) return null;
-          const historyItemId = response.data?.historyItem.id;
-          setHistorySidebarTarget((prev) => {
-            return {
-              tmdbId,
-              type: "show",
-              historyItemId,
-              requiresConfirmation: true,
-              confirmation: getRemoveEpisodeWatchConfirm({
-                title,
-                onConfirm: handleRemoveWatch,
-              }),
-            };
-          });
-        },
-      },
+      // {
+      //   onSuccess: (response) => {
+      //     if (!response) return null;
+      //     const historyItemId = response.data?.historyItem.id;
+      //     setHistorySidebarTarget((prev) => {
+      //       return {
+      //         tmdbId,
+      //         type: "show",
+      //         historyItemId,
+      //         requiresConfirmation: true,
+      //         confirmation: getRemoveEpisodeWatchConfirm({
+      //           title,
+      //           onConfirm: handleRemoveWatch,
+      //         }),
+      //       };
+      //     });
+      //   },
+      // },
     );
   }
 

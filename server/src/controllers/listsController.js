@@ -20,10 +20,12 @@ async function getLists(req, res) {
     if (!lists) return res.status(404).json({ message: "Lists not found" });
     return res.status(200).json({
       message: "Successfully retrived lists",
-      data: lists.map((list) => ({
-        ...list,
-        listItems: normalizeUserLists(list["listItems"]),
-      })),
+      data: {
+        userLists: lists.map((list) => ({
+          ...list,
+          listItems: normalizeUserLists(list["listItems"]),
+        })),
+      },
     });
   } catch (error) {
     console.error(error);

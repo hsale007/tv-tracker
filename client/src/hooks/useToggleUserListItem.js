@@ -29,8 +29,10 @@ function useListItemToggle() {
         }
       };
       queryClient.setQueryData(["user", "lists"], (prevLists) => {
-        if (!selectedItem || !method) return prevLists;
-        const newLists = prevLists.data.map((list) => {
+        if (!selectedItem || !method || !prevLists) return prevLists;
+        const { userLists } = prevLists.data.userLists;
+        if (!userLists) return prevLists;
+        const newLists = userLists.map((list) => {
           if (list.id === selectedItem.listId) return updateList(list);
           else return list;
         });

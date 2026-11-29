@@ -58,7 +58,7 @@ const addWatchItemsToHistoryCache = ({
       data: {
         historyItem: {
           ...historyItem,
-          ...(type === "show" &&
+          ...(type !== "movie" &&
             updatedShowProgress && {
               showProgress: updatedShowProgress,
             }),
@@ -72,17 +72,46 @@ const addWatchItemsToHistoryCache = ({
   });
 };
 
+const removeMediaFromWatchlistCache = ({ queryClient, watchlistItemId }) => {
+  console.log(watchlistItemId);
+  if (!watchlistItemId) {
+    queryClient.invalidateQueries({ queryKey: ["user", "lists"], exact: true });
+    return;
+  }
+  queryClient.setQueryData(["user", "lists"], (prevData) => {
+    if (!prevData) return prevData;
+    const { userLists } = prevData.data;
+    if (!userLists) return prevData;
+    const watchlist = userLists.find(({ slug }) => slug === "watchlist");
+    if (!watchlist || watchlist.listItems?.length === 0) return prevData;
+    const updatedWatchlist = {
+      ...watchlist,
+      listItems: watchlist.listItems.filter(({ id }) => id !== watchlistItemId),
+    };
+    return {
+      ...prevData,
+      data: {
+        userLists: [
+          ...userLists.filter(({ slug }) => slug !== "watchlist"),
+          updatedWatchlist,
+        ],
+      },
+    };
+  });
+};
+
 function useAddMediaToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: addMediaToHistory,
-    onSuccess: (data) => {
-      const historyItem = data?.data?.historyItem;
+    onSuccess: (response) => {
+      console.log(response);
+      const historyItem = response?.data?.historyItem;
       const mediaItem = historyItem?.media;
       if (!historyItem || !mediaItem) return;
       const type = mediaItem.type;
-      const newWatchItems = data.data?.watchItems;
-      const updatedShowProgress = data.data?.showProgress;
+      const newWatchItems = response.data?.watchItems;
+      const updatedShowProgress = response.data?.showProgress;
       type === "show"
         ? successToast(`Marked all episodes of "${mediaItem.title}" as watched`)
         : successToast(`Marked "${mediaItem.title}" as watched`);
@@ -94,6 +123,11 @@ function useAddMediaToHistory() {
         historyItem,
         updatedShowProgress,
       });
+      if (response.data?.removedFromWatchlist)
+        removeMediaFromWatchlistCache({
+          queryClient,
+          watchlistItemId: response.data.watchlistItemId,
+        });
     },
     onError: (error) => {
       if (error.code && error.message) {

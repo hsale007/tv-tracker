@@ -61,6 +61,24 @@ const addEpisodesToHistory = async ({
   };
 };
 
+const removeFromWatchList = async (userId, mediaId, tx) => {
+  const watchListItem = await tx.listItems.findFirst({
+    where: { list: { user: { id: userId } }, mediaId },
+    select: { id: true },
+  });
+
+  if (watchListItem) {
+    await tx.listItems.deleteMany({
+      where: { id: watchListItem.id },
+    });
+  }
+  return {
+    ...(watchListItem
+      ? { removedFromWatchlist: true, watchlistItemId: watchListItem.id }
+      : { removedFromWatchList: false }),
+  };
+};
+
 async function addMovieToHistory(userId, tmdbId, dateInfo) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "movie");
 
@@ -92,10 +110,15 @@ async function addMovieToHistory(userId, tmdbId, dateInfo) {
           watchedAt: true,
         },
       });
-
+      const removeFromWatchlistInfo = await removeFromWatchList(
+        userId,
+        mediaItem.id,
+        tx,
+      );
       return {
         historyItem,
         watchItems: [watchItem],
+        ...removeFromWatchlistInfo,
       };
     });
     return {
@@ -160,12 +183,17 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
           updatedAt: true,
         },
       });
-
+      const removeFromWatchlistInfo = await removeFromWatchList(
+        userId,
+        mediaItem.id,
+        tx,
+      );
       return {
         historyItem,
         updatedShowProgress: showProgress,
         episodesAddedCount,
         watchItems,
+        ...removeFromWatchlistInfo,
       };
     });
 
@@ -259,11 +287,19 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber, dateInfo) {
           .flatMap((season) => season.episodes),
         tx,
       );
+
+      const removeFromWatchlistInfo = await removeFromWatchList(
+        userId,
+        mediaItem.id,
+        tx,
+      );
+
       return {
         historyItem,
         updatedShowProgress,
         episodesAddedCount,
         watchItems,
+        ...removeFromWatchlistInfo,
       };
     });
 

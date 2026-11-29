@@ -20,19 +20,6 @@ const errorStatus = (error) => {
   throw error;
 };
 
-const removeFromWatchList = async (userId, mediaId, tx) => {
-  const watchList = await tx.user.findUnique({
-    where: { id: userId },
-    include: { lists: { where: { type: "watchlist" } } },
-  });
-  const { count: deleteItemsCount } = await tx.listItems.deleteMany({
-    where: {
-      listId: watchList.id,
-      mediaId,
-    },
-  });
-};
-
 const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
   const historyItem = await prisma.historyItem.upsert({
     where: {
@@ -48,7 +35,6 @@ const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
       media: { select: { ...mediaItemSelect } },
     },
   });
-  await removeFromWatchList(userId, mediaId, tx);
   return historyItem;
 };
 
@@ -195,7 +181,6 @@ const validateHistoryItemOwnership = async (userId, historyItemId) => {
 
 export {
   errorStatus,
-  removeFromWatchList,
   getOrCreateHistoryItem,
   getHistoryItemByMedia,
   updateNextUp,

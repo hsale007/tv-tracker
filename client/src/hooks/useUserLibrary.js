@@ -29,7 +29,7 @@ const addToUserLibrary = (
 export default function useUserLibrary() {
   const userLists = useUserLists();
   const userHistory = useGetHistory();
-
+  console.log(userLists);
   console.log({ userHistory });
 
   // console.log("creating map for the first time");
@@ -49,7 +49,7 @@ export default function useUserLibrary() {
 
   const userLibraryMap = new Map();
   if (!userLists.isLoading && !userLists.isError)
-    userLists.data.data.forEach((list) =>
+    userLists.data.data.userLists.forEach((list) =>
       list.listItems.forEach((item) =>
         addToUserLibrary(
           item.media.tmdbId,
