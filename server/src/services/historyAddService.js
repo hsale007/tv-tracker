@@ -7,6 +7,7 @@ import {
   getUserSelectedEpisode,
   episodesWatchedAtMapping,
   getAiredEpisodesList,
+  showProgessSelect,
 } from "./historyHelpers.js";
 import {
   updateNextUp,
@@ -23,6 +24,24 @@ const sortNewlyAddedEpisodes = (addedEpisodes) => {
     if (dateA !== dateB) return dateB - dateA;
     return b.id - a.id;
   });
+};
+
+const removeFromWatchList = async (userId, mediaId, tx) => {
+  const watchListItem = await tx.listItems.findFirst({
+    where: { list: { user: { id: userId } }, mediaId },
+    select: { id: true },
+  });
+
+  if (watchListItem) {
+    await tx.listItems.deleteMany({
+      where: { id: watchListItem.id },
+    });
+  }
+  return {
+    ...(watchListItem
+      ? { removedFromWatchlist: true, watchlistItemId: watchListItem.id }
+      : { removedFromWatchList: false }),
+  };
 };
 
 const addEpisodesToHistory = async ({
@@ -58,24 +77,6 @@ const addEpisodesToHistory = async ({
     watchItems: sortNewlyAddedEpisodes(addedEpisodes),
     episodesAddedCount: addedEpisodes.length,
     airedEpisodes,
-  };
-};
-
-const removeFromWatchList = async (userId, mediaId, tx) => {
-  const watchListItem = await tx.listItems.findFirst({
-    where: { list: { user: { id: userId } }, mediaId },
-    select: { id: true },
-  });
-
-  if (watchListItem) {
-    await tx.listItems.deleteMany({
-      where: { id: watchListItem.id },
-    });
-  }
-  return {
-    ...(watchListItem
-      ? { removedFromWatchlist: true, watchlistItemId: watchListItem.id }
-      : { removedFromWatchList: false }),
   };
 };
 
@@ -155,34 +156,27 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
         tx,
       });
 
+      const clearShowProgress = {
+        nextEpisodeId: null,
+        nextEpisodeSeasonNumber: null,
+        nextEpisodeNumber: null,
+        nextEpisodeTitle: null,
+        nextEpisodeStillPath: null,
+        caughtUp: true,
+      };
+
       const showProgress = await tx.showProgress.upsert({
         where: {
           historyItemId: historyItem.id,
         },
-        update: {
-          nextEpisodeId: null,
-          nextEpisodeSeasonNumber: null,
-          nextEpisodeNumber: null,
-          nextEpisodeTitle: null,
-          nextEpisodeStillPath: null,
-          caughtUp: true,
-        },
+        update: clearShowProgress,
         create: {
           historyItemId: historyItem.id,
-          nextEpisodeId: null,
-          nextEpisodeSeasonNumber: null,
-          nextEpisodeNumber: null,
-          nextEpisodeTitle: null,
-          nextEpisodeStillPath: null,
-          caughtUp: true,
+          ...clearShowProgress,
         },
-        omit: {
-          id: true,
-          historyItemId: true,
-          createdAt: true,
-          updatedAt: true,
-        },
+        select: showProgessSelect,
       });
+
       const removeFromWatchlistInfo = await removeFromWatchList(
         userId,
         mediaItem.id,
