@@ -8,7 +8,8 @@ import {
 } from "../../api/userHistory";
 import { errorToast, successToast } from "../../helpers/toast";
 
-const removeHistoryItemFromCache = (queryClient, historyItemId) => {
+const removeHistoryItemFromCache = ({ queryClient, historyItemId }) => {
+  console.log(historyItemId);
   queryClient.removeQueries({
     queryKey: ["history-item", historyItemId],
     exact: true,
@@ -26,30 +27,72 @@ const removeHistoryItemFromCache = (queryClient, historyItemId) => {
   });
 };
 
+// removes full watches (not plays)
+const removeWatchedEpisodesFromHistory = ({
+  queryClient,
+  historyItemId,
+  showProgress,
+  seasonNumber,
+  episodeNumber,
+}) => {
+  const isSeason = seasonNumber != null && episodeNumber == null;
+  const isEpisode = seasonNumber != null && episodeNumber != null;
+  if (!isSeason && !isEpisode) return;
+
+  queryClient.setQueryData(["history-item", historyItemId], (prevResponse) => {
+    if (!prevResponse?.data) {
+      queryClient.invalidateQueries({
+        queryKey: ["history-item", historyItemId],
+        exact: true,
+      });
+      return;
+    }
+    const historyItem = prevResponse.data.historyItem;
+    const oldWatchItems = historyItem?.watchItems;
+
+    return {
+      ...prevResponse,
+      data: {
+        historyItem: {
+          ...historyItem,
+          ...(showProgress && { showProgress }),
+          watchItems: isSeason
+            ? oldWatchItems.filter(
+                (watchItem) => watchItem.seasonNumber !== seasonNumber,
+              )
+            : oldWatchItems.filter(
+                (watchItem) =>
+                  !(
+                    watchItem.seasonNumber === seasonNumber &&
+                    watchItem.episodeNumber === episodeNumber
+                  ),
+              ),
+        },
+      },
+    };
+  });
+};
+
 function useRemoveMediaFromHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: removeMediaFromHistory,
-    onSuccess: (data) => {
-      const deletedItem = data?.data?.item;
-      if (!deletedItem) return;
-      const mediaItem = deletedItem.media;
-      if (mediaItem.type === "show")
-        queryClient.removeQueries({
-          queryKey: ["watched-episodes", deletedItem.historyItemId],
-        });
-      queryClient.setQueryData(["history"], (prevHistoryItems) => {
-        const historyItems = prevHistoryItems?.data?.historyItems;
-        if (!deletedItem || !historyItems) return prevHistoryItems;
+    onSuccess: (response, variables) => {
+      const { historyItemId } = response?.data;
+      console.log(variables);
+      if (!historyItemId) return;
+      if (variables.type === "show")
+        successToast(
+          `Removed all episodes of "${variables.title}" from history`,
+        );
+      else if (variables.type === "movie")
+        successToast(`Removed "${variables.title}" from history`);
 
-        return {
-          ...prevHistoryItems,
-          data: {
-            historyItems: historyItems.filter(
-              (item) => item.id !== deletedItem.id,
-            ),
-          },
-        };
+      removeHistoryItemFromCache({ queryClient, historyItemId });
+
+      const queries = queryClient.getQueryCache().getAll();
+      queries.forEach((query) => {
+        console.log("Key:", query.queryKey, "State:", query.state);
       });
     },
     onError: (error) => console.error(error),
@@ -62,13 +105,13 @@ function useRemoveSeasonFromHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeSeasonFromHistory,
     onSuccess: (response, variables) => {
-      console.log(response, variables);
       const {
         historyItemId,
         historyItemDeleted,
         showProgress,
         deletedEpisodesCount,
       } = response?.data;
+      if (!historyItemId) return;
 
       successToast(
         `Removed all watched episodes from Season ${variables.seasonNumber}`,
@@ -78,49 +121,12 @@ function useRemoveSeasonFromHistory() {
         removeHistoryItemFromCache({ queryClient, historyItemId });
         return;
       }
-
-      queryClient.setQueryData(
-        ["history-item", historyItemId],
-        (prevResponse) => {
-          console.log("in here");
-          console.log({ prevResponse });
-          const oldHistoryItem = prevResponse?.data?.historyItem;
-
-          if (!oldHistoryItem || !showProgress) {
-            queryClient.invalidateQueries({
-              queryKey: ["history-item", historyItemId],
-              exact: true,
-            });
-            return;
-          }
-
-          const oldWatchItems = oldHistoryItem.watchItems || [];
-          const newWatchItems = oldWatchItems.filter(
-            (watchItem) => watchItem.seasonNumber !== variables.seasonNumber,
-          );
-          console.log({ oldWatchItems, newWatchItems });
-          if (
-            deletedEpisodesCount !==
-            oldWatchItems.length - newWatchItems.length
-          ) {
-            queryClient.invalidateQueries({
-              queryKey: ["history-item", historyItemId],
-              exact: true,
-            });
-            return;
-          }
-          return {
-            ...prevResponse,
-            data: {
-              historyItem: {
-                ...oldHistoryItem,
-                showProgress,
-                watchItems: newWatchItems,
-              },
-            },
-          };
-        },
-      );
+      removeWatchedEpisodesFromHistory({
+        queryClient,
+        historyItemId,
+        showProgress,
+        seasonNumber: variables.seasonNumber,
+      });
     },
     onError: (error) => {
       if (error.code && error.message) {
@@ -137,70 +143,29 @@ function useRemoveEpisodeFromHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeEpisodeFromHistory,
-    onSuccess: (data, variables) => {
-      if (!data) return;
+    onSuccess: (response, variables) => {
       const {
-        historyItem,
-        deletedEpisodes,
+        historyItemId,
         historyItemDeleted,
-        updatedShowProgress,
-      } = data.data;
-      console.log(data);
-      const mediaData = historyItem?.media;
-      console.log(variables.seasonNumber, variables.episodeNumber);
-      if (
-        !mediaData ||
-        !historyItem ||
-        !deletedEpisodes ||
-        deletedEpisodes.length === 0
-      )
-        return;
+        showProgress,
+        deletedEpisodesCount,
+      } = response?.data;
+
+      if (!historyItemId) return;
+
       if (historyItemDeleted) {
-        removeHistoryItemFromCache(queryClient, historyItem.id);
+        removeHistoryItemFromCache({
+          queryClient,
+          historyItemId,
+        });
         return;
       }
-
-      queryClient.setQueryData(["history-item", historyItem.id], (oldData) => {
-        if (!oldData) return oldData;
-        const historyItem = oldData.data?.historyItem;
-        if (!historyItem) return oldData;
-        console.log(historyItem.watchItems);
-        console.log({
-          ...oldData,
-          data: {
-            historyItem: {
-              ...historyItem,
-              ...(updatedShowProgress && {
-                showProgress: updatedShowProgress,
-              }),
-              watchItems: historyItem.watchItems.filter(
-                (watchItem) =>
-                  !(
-                    watchItem.seasonNumber === variables.seasonNumber &&
-                    watchItem.episodeNumber === variables.episodeNumber
-                  ),
-              ),
-            },
-          },
-        });
-        return {
-          ...oldData,
-          data: {
-            historyItem: {
-              ...historyItem,
-              ...(updatedShowProgress && {
-                showProgress: updatedShowProgress,
-              }),
-              watchItems: historyItem.watchItems.filter(
-                (watchItem) =>
-                  !(
-                    watchItem.seasonNumber === variables.seasonNumber &&
-                    watchItem.episodeNumber === variables.episodeNumber
-                  ),
-              ),
-            },
-          },
-        };
+      removeWatchedEpisodesFromHistory({
+        queryClient,
+        historyItemId,
+        showProgress,
+        seasonNumber: variables.seasonNumber,
+        episodeNumber: variables.episodeNumber,
       });
     },
     onError: (error) => console.error(error),

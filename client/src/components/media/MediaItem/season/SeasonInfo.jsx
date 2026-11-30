@@ -34,6 +34,7 @@ export default function SeasonInfo({
     tmdbId: mediaData.tmdbId,
     seasonNumber: seasonData.seasonNumber,
     historyItemId,
+    title: mediaData.title,
     setHistorySidebarTarget,
   });
 

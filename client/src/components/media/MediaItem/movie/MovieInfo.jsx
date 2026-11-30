@@ -5,7 +5,6 @@ import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
 import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActions";
-import { getHistoryState } from "../../../history/historyHelpers";
 import { format } from "date-fns";
 import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
 
@@ -30,9 +29,9 @@ export default function MovieInfo({
 
   const historyActions = useMovieHistoryActions({
     tmdbId,
+    title: mediaData.title,
     historyItemId,
     setHistorySidebarTarget,
-    title,
   });
 
   const historyState = {

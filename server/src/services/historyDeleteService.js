@@ -78,6 +78,8 @@ const deleteWatchItems = async ({
     },
   });
 
+  console.log({ deletedEpisodesCount });
+
   if (deletedEpisodesCount === 0)
     throw new AppError(
       "Record does not exist, nothing was deleted",
@@ -124,14 +126,14 @@ const deleteWatchItems = async ({
 };
 
 async function deleteMediaFromHistory(userId, tmdbId, type) {
-  const mediaItem = await getMediaItem(tmdbId, type);
-  if (!mediaItem)
-    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
+  const { historyItem } = await getHistoryItemByMedia({
+    userId,
+    tmdbId,
+    type,
+  });
   try {
-    const deletedHistoryItem = await prisma.historyItem.delete({
-      where: {
-        userId_mediaId: { userId, mediaId: mediaItem.id },
-      },
+    await prisma.historyItem.delete({
+      where: { id: historyItem.id },
       select: {
         id: true,
         media: { select: mediaItemSelect },
@@ -139,7 +141,7 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
     });
     return {
       message: "Successfully removed media from history",
-      data: { item: deletedHistoryItem },
+      data: { historyItemId: historyItem.id },
     };
   } catch (error) {
     if (error?.code === "P2025") {
@@ -149,7 +151,7 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
         "NO_MATCHING_RECORD",
       );
     }
-    return next(error);
+    throw error;
   }
 }
 
@@ -174,79 +176,26 @@ async function deleteEpisodeFromHistory(
   userId,
   tmdbId,
   seasonNumber,
-  epsisodeNumber,
+  episodeNumber,
 ) {
-  const mediaItem = await getMediaItem(tmdbId, "show");
-  if (!mediaItem)
-    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
-  const historyItem = await prisma.historyItem.findUnique({
-    where: {
-      userId_mediaId: {
-        userId,
-        mediaId: mediaItem.id,
-      },
-    },
-    select: { id: true, media: { select: mediaItemSelect } },
+  const { historyItem } = await getHistoryItemByMedia({
+    userId,
+    tmdbId,
+    type: "show",
   });
-  const results = await prisma.$transaction(async (tx) => {
-    const deletedEpisodesIds = await tx.episodeWatch.findMany({
-      where: {
-        historyItemId: historyItem.id,
-        seasonNumber,
-        ...(epsisodeNumber !== undefined && { episodeNumber: epsisodeNumber }),
-      },
-      select: { id: true, episodeId: true },
-    });
-    if (deletedEpisodesIds.count === 0)
-      throw new AppError(
-        "Record does not exist, nothing was deleted",
-        404,
-        "NO_MATCHING_RECORD",
-      );
 
-    await tx.episodeWatch.deleteMany({
-      where: { id: { in: deletedEpisodesIds.map((item) => item.id) } },
-    });
-
-    const watchedEpisodes = await tx.episodeWatch.findMany({
-      where: {
-        historyItemId: historyItem.id,
-      },
-    });
-
-    const showData = await getMediaItemFromTmdb(tmdbId, "show");
-    const nextEpisode = calculateNextEpisode(
-      showData.seasons.flatMap((season) => season.episodes),
-      watchedEpisodes,
-    );
-
-    const showProgress = await tx.showProgress.update({
-      where: {
-        historyItemId: historyItem.id,
-      },
-      data: {
-        ...nextEpisode,
-      },
-    });
-    return {
-      deletedEpisodesIds,
-      watchedEpisodes: watchedEpisodes,
-      historyItem,
-      updatedShowProgress: showProgress,
-    };
-  });
+  const results = await prisma.$transaction(async (tx) =>
+    deleteWatchItems({
+      historyItemId: historyItem.id,
+      seasonNumber,
+      episodeNumber,
+      tx,
+    }),
+  );
 
   return {
-    message:
-      epsisodeNumber !== undefined
-        ? "Successfully removed episode from history"
-        : "Successfully removed season from history",
-    data: {
-      deletedEpisodes: results.deletedEpisodesIds,
-      historyItem: results.historyItem,
-      updatedShowProgress: results.updatedShowProgress,
-      historyItemDeleted: results.watchedEpisodes.length === 0,
-    },
+    message: "Successfully removed episode from history",
+    data: results,
   };
 }
 

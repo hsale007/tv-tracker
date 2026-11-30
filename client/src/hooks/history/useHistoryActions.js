@@ -133,7 +133,7 @@ function useShowHistoryActions({
 
   function handleRemove(confirmData) {
     removeShow(
-      { tmdbId, type: "show", ...confirmData },
+      { tmdbId, type: "show", title, ...confirmData },
       {
         onSuccess: () => clearHistorySidebar(setHistorySidebarTarget),
       },
@@ -254,7 +254,7 @@ function useMovieHistoryActions({
 
   function handleRemove(confirmData) {
     console.log("we have to handle removing movies");
-    removeMovie({ tmdbId, type: "movie", ...confirmData });
+    removeMovie({ tmdbId, type: "movie", title, ...confirmData });
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {

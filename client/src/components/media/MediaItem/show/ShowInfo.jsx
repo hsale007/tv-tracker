@@ -19,7 +19,7 @@ export default function ShowInfo({
 
   const historyActions = useShowHistoryActions({
     tmdbId: mediaData.tmdbId,
-    title: mediaData.tmdbId,
+    title: mediaData.title,
     setHistorySidebarTarget,
     historyItemId,
     nextEpisodeNumber,
