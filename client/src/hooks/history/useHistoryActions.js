@@ -11,6 +11,7 @@ import {
   useRemoveSeasonFromHistory,
 } from "./useRemoveFromHistory";
 import {
+  useAddEpisodeThroughToHistory,
   useAddEpisodeToHistory,
   useAddMediaToHistory,
   useAddSeasonToHistory,
@@ -37,6 +38,8 @@ function useEpisodeHistoryActions({
   const { mutate: addEpisode, isPending: isAdding } = useAddEpisodeToHistory();
   const { mutate: removeEpisode, isPending: isRemoving } =
     useRemoveEpisodeFromHistory();
+  const { mutate: addEpisodesThrough, isPending: isAddingThrough } =
+    useAddEpisodeThroughToHistory();
 
   function handleAdd(confirmData) {
     addEpisode({
@@ -52,6 +55,15 @@ function useEpisodeHistoryActions({
       tmdbId,
       seasonNumber,
       episodeNumber,
+      ...confirmData,
+    });
+  }
+
+  function handleAddThrough(confirmData) {
+    addEpisodesThrough({
+      tmdbId: tmdbId,
+      seasonNumber: seasonNumber,
+      episodeNumber: episodeNumber,
       ...confirmData,
     });
   }
@@ -73,6 +85,8 @@ function useEpisodeHistoryActions({
     handleRemove,
     isRemoving,
     handleGetHistory,
+    handleAddThrough,
+    isAddingThrough,
   };
 }
 

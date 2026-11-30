@@ -7,8 +7,9 @@ async function main() {
     "=============================Updating Status of TV Shows================================",
   );
   const mediaItems = await prisma.mediaItems.findMany({
-    where: { type: "show" },
+    where: { type: "show", status: null },
   });
+  console.log(mediaItems);
 
   const updatedMediaItems = await Promise.all(
     mediaItems.map(async (item) => {

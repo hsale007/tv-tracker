@@ -15,6 +15,9 @@ import MoreOptionsDropdown from "../../../shared/MoreOptionsDropdown";
 import { getEpisodeMoreOptions } from "../../../history/getMoreOptionsConfig";
 import { useEpisodeHistoryActions } from "../../../../hooks/history/useHistoryActions";
 import Tooltip from "../../../shared/Tooltip";
+import getHistoryActionConfig from "../../../history/historyActionConfig";
+import { format } from "date-fns";
+import { getHistoryState } from "../../../history/historyHelpers";
 
 export default function EpisodeCard({
   mediaData,
@@ -30,13 +33,7 @@ export default function EpisodeCard({
   const [isTruncatedAndHovered, setIsTruncatedAndHovered] = useState(false);
   const cardTitleRef = useRef(null);
 
-  const {
-    handleAddEpisode,
-    isAdding,
-    handleRemoveEpisode,
-    isRemoving,
-    handleGetHistory,
-  } = useEpisodeHistoryActions({
+  const episodeActions = useEpisodeHistoryActions({
     tmdbId: mediaData.tmdbId,
     seasonNumber: episodeItem.seasonNumber,
     episodeNumber: episodeItem.episodeNumber,
@@ -44,7 +41,6 @@ export default function EpisodeCard({
     setHistorySidebarTarget,
     historyItemId,
   });
-  const addEpisodesThrough = useAddEpisodeThroughToHistory();
 
   const [waitingForConfirmation, setWaitingForConfirmation] = useState(false);
 
@@ -54,37 +50,15 @@ export default function EpisodeCard({
     episodeItem.seasonNumber,
   );
 
-  const confirmDialogOptions = {
-    episode: !isWatched
-      ? {
-          title: "Mark episode as watched?",
-          message: `Are you sure you want to mark ${mediaData.title} Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
-          action: "add",
-          onConfirm: handleAddEpisode,
-        }
-      : {
-          title: "Remove episode from history?",
-          message: `All watches of "${episodeItem.title}" will be remove. This action can't be undone.`,
-          action: "remove",
-          onConfirm: handleRemoveEpisode,
-        },
-    episodeThrough: {
-      title: "Mark all episodes until here as watched?",
-      message: `Are you sure you want to mark all episodes of ${mediaData.title} up to Season ${episodeItem.seasonNumber} Episode ${episodeItem.episodeNumber} as watched?`,
-      action: "add",
-    },
-  };
-
-  const dialogOption = confirmDialogOptions["episode"];
-
-  function handleAddEpisodesThrough({ dateInfo }) {
-    addEpisodesThrough.mutate({
-      tmdbId: mediaData.tmdbId,
-      seasonNumber: episodeItem.seasonNumber,
-      episodeNumber: episodeItem.episodeNumber,
-      dateInfo,
-    });
-  }
+  const { confirmation, options } = getHistoryActionConfig({
+    actionType: "episode",
+    historyState: getHistoryState({
+      isWatched,
+      releaseDate: episodeItem.airDate,
+    }),
+    displayTitle: episodeItem.title,
+    historyActions: episodeActions,
+  });
 
   return (
     <div className="flex flex-col gap-2 min-w-0 snap-start">
@@ -111,17 +85,7 @@ export default function EpisodeCard({
           )}
         </Link>
         <div className="absolute top-1 right-2">
-          <MoreOptionsDropdown
-            options={getEpisodeMoreOptions({
-              isWatched,
-              onAdd: handleAddEpisode,
-              onRemove: handleRemoveEpisode,
-              onAddThrough: handleAddEpisodesThrough,
-              onGetHistory: handleGetHistory,
-              mediaData,
-              episodeItem,
-            })}
-          />
+          <MoreOptionsDropdown options={options} />
         </div>
       </div>
       <div className="flex justify-between items-center">
@@ -152,7 +116,7 @@ export default function EpisodeCard({
         </div>
         <div className="max-w-max shrink-0">
           <MediaActionButton
-            mutatePending={isAdding || isRemoving}
+            mutatePending={isPending}
             onClickFunc={() => setWaitingForConfirmation(true)}
           >
             <FaCheck
@@ -163,11 +127,11 @@ export default function EpisodeCard({
         </div>
         {waitingForConfirmation && (
           <ConfirmDialogModal
-            title={dialogOption.title}
-            message={dialogOption.message}
-            action={dialogOption.action}
+            title={confirmation.title}
+            message={confirmation.message}
+            action={confirmation.action}
             closeModal={() => setWaitingForConfirmation(false)}
-            onConfirm={dialogOption.onConfirm}
+            onConfirm={confirmation.onConfirm}
           />
         )}
       </div>

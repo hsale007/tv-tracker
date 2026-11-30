@@ -89,10 +89,10 @@ function getRemoveEpisodeWatchConfirm({ displayTitle, onConfirm }) {
   };
 }
 
-function getAddEpisodesThroughConfirm({ episodeItem, onConfirm }) {
+function getAddEpisodesThroughConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark all episodes until here as watched?",
-    message: `Are you sure you want to mark all episodes until ${episodeItem.displayTitle} as watched?`,
+    message: `Are you sure you want to mark all episodes until ${displayTitle} as watched?`,
     action: "add",
     onConfirm,
   };

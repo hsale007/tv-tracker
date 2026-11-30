@@ -40,11 +40,13 @@ function getHistoryState({
   mediaStatus,
   releaseDate,
 }) {
+  console.log(mediaStatus);
   const isCompleted =
     (mediaStatus === "completed" || mediaStatus === "ended") &&
     watchedEpisodesCount === totalEpisodesCount;
   const isCaughtUp =
-    mediaStatus === "returning" && watchedEpisodesCount === airedEpisodesCount;
+    (mediaStatus === "returning" || mediaStatus == null) &&
+    watchedEpisodesCount === airedEpisodesCount;
 
   return {
     isCompleted,

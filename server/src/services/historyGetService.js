@@ -284,7 +284,7 @@ async function getHistoryItem(userId, historyItemId) {
     },
     select: {
       ...historyItemSelect,
-      media: { select: mediaItemSelect },
+      media: true,
       showProgress: true,
       watchItems: {
         select: { id: true, watchedAt: true },
@@ -304,6 +304,12 @@ async function getHistoryItem(userId, historyItemId) {
       403,
       "FORBIDDEN",
     );
+
+  if (historyItem.media?.status == null) {
+    console.log("need to update media status");
+    console.log(historyItem.media);
+  }
+
   return {
     message: "Successfully retrieved history item",
     data: {

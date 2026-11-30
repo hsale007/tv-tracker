@@ -105,18 +105,15 @@ export default function getHistoryActionConfig({
       historyTooltipAction = "Mark remaining episodes of";
       break;
     case "episode": {
+      console.log(displayTitle);
       if (!isWatched) {
         confirmation = getAddEpisodeConfirm({
           displayTitle,
-          seasonNumber,
-          episodeNumber,
           onConfirm: handleAdd,
         });
       } else {
         confirmation = getRemoveEpisodeConfirm({
           displayTitle,
-          seasonNumber,
-          episodeNumber,
           onConfirm: handleRemove,
         });
       }
@@ -126,11 +123,14 @@ export default function getHistoryActionConfig({
         displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,
+        onAddThrough: historyActions.handleAddThrough,
         onGetHistory: handleGetHistory,
       });
       historyTooltipAction = "Mark";
     }
   }
+
+  console.log({ isWatched, isCompleted, isCaughtUp, isReleased });
 
   let historyTooltip = `${displayTitle} has not released yet`;
   if (isReleased) {

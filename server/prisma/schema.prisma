@@ -170,6 +170,9 @@ model MediaItems {
   listItems ListItems[]
   historyItems HistoryItem[]
 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
   @@unique([type, slug])
   @@unique([tmdbId, type])
   @@map("media_items")
