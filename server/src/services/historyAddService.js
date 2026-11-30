@@ -320,25 +320,26 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber, dateInfo) {
 async function addEpisodesThroughToHistory(
   userId,
   tmdbId,
-  seasonNo,
-  episodeNo,
+  seasonNumber,
+  episodeNumber,
   dateInfo,
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
 
-  getUserSelectedEpisode(seasonNo, episodeNo, showData);
+  getUserSelectedEpisode({ seasonNumber, episodeNumber, showData });
 
   const results = await prisma.$transaction(async (tx) => {
     const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
     const seasons = showData.seasons.filter(
-      ({ seasonNumber }) => seasonNumber <= seasonNo,
+      (season) => season.seasonNumber <= seasonNumber,
     );
 
     const episodesList = seasons.flatMap((season) =>
       season?.episodes.filter(
         (episode) =>
-          season.seasonNumber < seasonNo || episode.episodeNumber <= episodeNo,
+          season.seasonNumber < seasonNumber ||
+          episode.episodeNumber <= episodeNumber,
       ),
     );
 
