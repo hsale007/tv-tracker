@@ -19,7 +19,12 @@ const shouldUpdateNextEpisode = ({
   episodeNumber,
 }) => {
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
-
+  console.log({
+    nextEpisodeNumber,
+    nextEpisodeSeasonNumber,
+    seasonNumber,
+    episodeNumber,
+  });
   if (nextEpisodeNumber == null || nextEpisodeSeasonNumber == null) return true;
 
   if (isSeason && nextEpisodeSeasonNumber >= seasonNumber) return true;
@@ -58,7 +63,7 @@ const deleteWatchItems = async ({
     isSeason,
     isEpisode,
   });
-
+  console.log({ shouldUpdateNextEpisode });
   const firstEpisode = shouldUpdateShowProgress
     ? isSeason
       ? await tx.episodeWatch.findFirst({
@@ -163,7 +168,12 @@ async function deleteSeasonFromHistory(userId, tmdbId, seasonNumber) {
   });
 
   const results = await prisma.$transaction(async (tx) =>
-    deleteWatchItems({ historyItemId: historyItem.id, seasonNumber, tx }),
+    deleteWatchItems({
+      historyItemId: historyItem.id,
+      showProgress: historyItem.showProgress,
+      seasonNumber,
+      tx,
+    }),
   );
 
   return {
@@ -187,6 +197,7 @@ async function deleteEpisodeFromHistory(
   const results = await prisma.$transaction(async (tx) =>
     deleteWatchItems({
       historyItemId: historyItem.id,
+      showProgress: historyItem.showProgress,
       seasonNumber,
       episodeNumber,
       tx,
