@@ -47,7 +47,7 @@ const showProgessSelect = {
   caughtUp: true,
 };
 
-const getEpisodeItem = (episode, historyItemId) => {
+const mapTmdbEpisodeToEpisodeWatch = (episode, historyItemId) => {
   const { tmdbId, seasonNumber, episodeNumber, title, stillPath, airDate } =
     episode;
   if (!tmdbId || !seasonNumber || !episodeNumber)
@@ -55,23 +55,22 @@ const getEpisodeItem = (episode, historyItemId) => {
   return {
     historyItemId,
     episodeId: tmdbId,
-    seasonNumber: seasonNumber,
-    episodeNumber: episodeNumber,
+    seasonNumber,
+    episodeNumber,
     title,
     stillPath,
     airDate,
   };
 };
 
-const getAiredEpisodesList = (episodes, historyItemId, timeZone) => {
+const getAiredEpisodesList = ({ episodesList, historyItemId, timeZone }) => {
   const userDate = getDateInTimeZone(timeZone);
-  console.log(userDate);
-  const episodeList = episodes.map((e) => getEpisodeItem(e, historyItemId));
-  console.log(episodeList);
-  return episodeList.filter((e) => e.airDate <= userDate);
+  return episodesList
+    .filter((e) => e.airDate <= userDate)
+    .map((e) => mapTmdbEpisodeToEpisodeWatch(e, historyItemId));
 };
 
-const getUserSelectedEpisode = (seasonNumber, episodeNumber, showData) => {
+const getUserSelectedEpisode = ({ seasonNumber, episodeNumber, showData }) => {
   const episodeInfo = showData.seasons
     .find((season) => season.seasonNumber === seasonNumber)
     ?.episodes.find((episode) => episode.episodeNumber === episodeNumber);
@@ -140,7 +139,7 @@ const getFinalDateInfo = (body) => {
   };
 };
 
-const episodeWatchedMapping = (episodeInfo, dateInfo) => {
+const episodesWatchedAtMapping = (episodeInfo, dateInfo) => {
   const { airDate, ...mappedEpisode } = episodeInfo;
   return {
     ...mappedEpisode,
@@ -158,10 +157,10 @@ export {
   episodeWatchItemSelect,
   watchItemSelect,
   showProgessSelect,
-  getEpisodeItem,
+  mapTmdbEpisodeToEpisodeWatch,
   getUserSelectedEpisode,
   getRecentlyWatchedCursors,
   getFinalDateInfo,
-  episodeWatchedMapping,
+  episodesWatchedAtMapping,
   getAiredEpisodesList,
 };

@@ -23,7 +23,6 @@ export default function EpisodeListRow({
   const { nextEpisodeSeasonNumber, nextEpisodeNumber, nextEpisodeId } =
     showProgress || {};
 
-  console.log(showProgress);
   const startingEpisodeRef = useRef(null);
   const hasUserSelectedSeason = useRef(null);
 
@@ -79,40 +78,42 @@ export default function EpisodeListRow({
           </div>
         </EmptyListRow>
       ) : (
-        <HorizontalScrollableContainer
-          isCollapsed={isCollapsed}
-          data={seasonData}
-          type={"episode"}
-          scrollToRef={startingEpisodeRef}
-        >
-          {seasonData.episodes.map((e) => (
-            <div
-              className="min-w-0"
-              key={e.tmdbId}
-              ref={
-                hasUserSelectedSeason.current || seasonNumber
-                  ? e.episodeNumber === 1
-                    ? startingEpisodeRef
-                    : null
-                  : e.episodeNumber === nextEpisodeNumber
-                    ? startingEpisodeRef
-                    : null
-              }
-            >
-              <EpisodeCard
-                mediaData={mediaData}
-                episodeItem={e}
-                historyItemId={historyItemId}
-                isUnblurred={isUnblurred}
-                setIsUnblurred={setIsUnblurred}
-                hideSpoilers={hideSpoilers}
-                isWatched={watchedEpisodesSet?.has(e.tmdbId)}
-                setHistorySidebarTarget={setHistorySidebarTarget}
-                nextEpisodeId={nextEpisodeId}
-              />
-            </div>
-          ))}
-        </HorizontalScrollableContainer>
+        <>
+          <HorizontalScrollableContainer
+            isCollapsed={isCollapsed}
+            data={seasonData}
+            type={"episode"}
+            scrollToRef={startingEpisodeRef}
+          >
+            {seasonData.episodes.map((e) => (
+              <div
+                className="min-w-0"
+                key={e.tmdbId}
+                ref={
+                  hasUserSelectedSeason.current || seasonNumber
+                    ? e.episodeNumber === 1
+                      ? startingEpisodeRef
+                      : null
+                    : e.episodeNumber === nextEpisodeNumber
+                      ? startingEpisodeRef
+                      : null
+                }
+              >
+                <EpisodeCard
+                  mediaData={mediaData}
+                  episodeItem={e}
+                  historyItemId={historyItemId}
+                  isUnblurred={isUnblurred}
+                  setIsUnblurred={setIsUnblurred}
+                  hideSpoilers={hideSpoilers}
+                  isWatched={watchedEpisodesSet?.has(e.tmdbId)}
+                  setHistorySidebarTarget={setHistorySidebarTarget}
+                  nextEpisodeId={nextEpisodeId}
+                />
+              </div>
+            ))}
+          </HorizontalScrollableContainer>
+        </>
       )}
     </section>
   );

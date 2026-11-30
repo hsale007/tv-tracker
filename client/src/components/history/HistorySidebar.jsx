@@ -11,61 +11,57 @@ import SeasonStats from "./SeasonStats";
 export default function HistorySidebar({
   historySidebarTarget,
   setHistorySidebarTarget,
-  watchEvents,
+  watchItems,
   episodeRuntimeMap,
   movieRuntime,
-  displayTitle,
 }) {
   const type = historySidebarTarget?.type;
-  console.log(historySidebarTarget);
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
   const isMovie = type === "movie";
   const isSeason = type === "season";
   const isEpisode = type === "episode";
-  console.log(watchEvents);
+
   return (
     <>
       <Sidebar
-        isOpen={historySidebarTarget !== null}
+        isOpen={historySidebarTarget != null}
         onClose={() => setHistorySidebarTarget(null)}
         side="right"
-        displayTitle={`${displayTitle} History Sidebar`}
+        displayTitle={`${type != null ? `${type.charAt(0).toUpperCase() + type.slice(1)} History` : "Watch History"}`}
+        ariaLabel={`${historySidebarTarget?.displayTitle ? `${historySidebarTarget?.displayTitle} Watch History` : `Watch History`}`}
         stickyContent={
           historySidebarTarget !== null &&
-          watchEvents &&
-          watchEvents.length !== 0 &&
+          watchItems &&
+          watchItems.length !== 0 &&
           ((isShow && (
             <ShowStats
-              watchEvents={watchEvents}
+              watchItems={watchItems}
               episodeRuntimeMap={episodeRuntimeMap}
             />
           )) ||
             (isMovie && (
-              <MovieStats
-                movieRuntime={movieRuntime}
-                watchEvents={watchEvents}
-              />
+              <MovieStats movieRuntime={movieRuntime} watchItems={watchItems} />
             )) ||
             (isEpisode && (
               <EpisodeStats
                 episodeRuntime={episodeRuntimeMap.get(
                   `${historySidebarTarget.seasonNumber}-${historySidebarTarget.episodeNumber}`,
                 )}
-                watchEvents={watchEvents}
+                watchItems={watchItems}
               />
             )) ||
             (isSeason && (
               <SeasonStats
-                watchEvents={watchEvents}
+                watchItems={watchItems}
                 episodeRuntimeMap={episodeRuntimeMap}
               />
             )))
         }
       >
         <>
-          {watchEvents && watchEvents.length !== 0 ? (
-            watchEvents.map((watch) => (
+          {watchItems && watchItems.length !== 0 ? (
+            watchItems.map((watch) => (
               <div
                 key={watch.id}
                 className="flex items-center justify-between border-b-[0.5px] border-muted/80"
@@ -104,7 +100,7 @@ export default function HistorySidebar({
           ) : (
             <div className="flex justify-center">
               <p className="text-offset italic">
-                You have not watched "{displayTitle}" yet
+                You have not watched "{historySidebarTarget?.displayTitle}" yet
               </p>
             </div>
           )}

@@ -49,7 +49,7 @@ const addWatchItemsToHistoryCache = ({
   newWatchItems,
   type,
   historyItem,
-  updatedShowProgress,
+  showProgress,
 }) => {
   queryClient.setQueryData(["history-item", historyItem.id], (prevData) => {
     const oldHistoryItem = prevData?.data?.historyItem;
@@ -59,8 +59,8 @@ const addWatchItemsToHistoryCache = ({
         historyItem: {
           ...historyItem,
           ...(type !== "movie" &&
-            updatedShowProgress && {
-              showProgress: updatedShowProgress,
+            showProgress && {
+              showProgress,
             }),
           watchItems: addWatchItemsToHistory(
             oldHistoryItem?.watchItems,
@@ -73,7 +73,6 @@ const addWatchItemsToHistoryCache = ({
 };
 
 const removeMediaFromWatchlistCache = ({ queryClient, watchlistItemId }) => {
-  console.log(watchlistItemId);
   if (!watchlistItemId) {
     queryClient.invalidateQueries({ queryKey: ["user", "lists"], exact: true });
     return;
@@ -100,34 +99,55 @@ const removeMediaFromWatchlistCache = ({ queryClient, watchlistItemId }) => {
   });
 };
 
+const syncAddToHistoryCache = ({
+  queryClient,
+  historyItem,
+  newWatchItems,
+  showProgress,
+  type,
+  removedFromWatchlist,
+  watchlistItemId,
+}) => {
+  addHistoryItemToCache({ queryClient, historyItem });
+  addWatchItemsToHistoryCache({
+    queryClient,
+    historyItem,
+    newWatchItems,
+    historyItem,
+    showProgress,
+    type,
+  });
+  if (removedFromWatchlist)
+    removeMediaFromWatchlistCache({
+      queryClient,
+      watchlistItemId,
+    });
+};
+
 function useAddMediaToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: addMediaToHistory,
     onSuccess: (response) => {
-      console.log(response);
       const historyItem = response?.data?.historyItem;
       const mediaItem = historyItem?.media;
       if (!historyItem || !mediaItem) return;
       const type = mediaItem.type;
       const newWatchItems = response.data?.watchItems;
-      const updatedShowProgress = response.data?.showProgress;
+      const showProgress = response.data?.showProgress;
       type === "show"
         ? successToast(`Marked all episodes of "${mediaItem.title}" as watched`)
         : successToast(`Marked "${mediaItem.title}" as watched`);
-      addHistoryItemToCache({ queryClient, historyItem });
-      addWatchItemsToHistoryCache({
+      syncAddToHistoryCache({
         queryClient,
         historyItem,
         newWatchItems,
         historyItem,
-        updatedShowProgress,
+        showProgress,
+        type,
+        removedFromWatchlist: response.data?.removedFromWatchlist,
+        watchlistItemId: response.data?.watchlistItemId,
       });
-      if (response.data?.removedFromWatchlist)
-        removeMediaFromWatchlistCache({
-          queryClient,
-          watchlistItemId: response.data.watchlistItemId,
-        });
     },
     onError: (error) => {
       if (error.code && error.message) {
@@ -149,7 +169,7 @@ function useAddSeasonToHistory() {
       console.log(response);
       const {
         historyItem,
-        updatedShowProgress,
+        showProgress,
         watchItems: newWatchItems,
       } = response?.data || {};
       const mediaItem = historyItem?.media;
@@ -157,19 +177,16 @@ function useAddSeasonToHistory() {
       successToast(
         `Marked all aired episodes of Season ${variables.seasonNumber} as watched`,
       );
-      addHistoryItemToCache({ queryClient, historyItem });
-      addWatchItemsToHistoryCache({
+      syncAddToHistoryCache({
         queryClient,
-        newWatchItems,
-        type: "show",
-        updatedShowProgress,
         historyItem,
+        newWatchItems,
+        historyItem,
+        showProgress,
+        type: "season",
+        removedFromWatchlist: response.data?.removedFromWatchlist,
+        watchlistItemId: response.data?.watchlistItemId,
       });
-      if (response.data?.removedFromWatchlist)
-        removeMediaFromWatchlistCache({
-          queryClient,
-          watchlistItemId: response.data.watchlistItemId,
-        });
     },
     onError: (error) => {
       console.error(error);
@@ -189,85 +206,24 @@ function useAddEpisodeToHistory() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationKey: ["addEpisode"],
     mutationFn: addEpisodeToHistory,
-    onSuccess: (data) => {
-      const historyItem = data.data?.historyItem;
-      const showProgress = data.data?.showProgress;
-      const mediaItem = historyItem?.media;
-      const watchItem = data.data?.watchItem;
-      if (!watchItem) return;
-      successToast(
-        `Marked ${mediaItem.title} Season ${watchItem.seasonNumber} Episode ${watchItem.episodeNumber} as watched`,
-      );
-
-      queryClient.setQueryData(["history"], (oldData) => {
-        const historyItems = oldData?.data.historyItems || [];
-        const isInHistory = historyItems.find(
-          (item) => item.id === historyItem.id,
-        );
-        if (isInHistory) return oldData;
-        console.log({
-          ...oldData,
-          data: {
-            historyItems: [
-              ...historyItems,
-              { ...historyItem, ...showProgress, ...mediaItem },
-            ],
-          },
-        });
-        return {
-          ...oldData,
-          data: {
-            historyItems: [
-              ...historyItems,
-              { ...historyItem, ...showProgress, ...mediaItem },
-            ],
-          },
-        };
+    onSuccess: (response) => {
+      const {
+        historyItem,
+        watchItems: newWatchItems,
+        showProgress,
+      } = response?.data || {};
+      if (!historyItem || !newWatchItems || newWatchItems.length === 0) return;
+      successToast(`Marked ${newWatchItems[0].title} as watched`);
+      syncAddToHistoryCache({
+        queryClient,
+        historyItem,
+        newWatchItems,
+        historyItem,
+        showProgress,
+        type: "episode",
+        removedFromWatchlist: response.data?.removedFromWatchlist,
+        watchlistItemId: response.data?.watchlistItemId,
       });
-
-      queryClient.setQueryData(["history-item", historyItem.id], (oldData) => {
-        const oldHistoryItem = oldData?.data?.historyItem;
-
-        return {
-          ...oldData,
-          data: {
-            historyItem: {
-              ...historyItem,
-              showProgress,
-              watchItems: addWatchItem(watchItem, oldHistoryItem?.watchItems),
-            },
-          },
-        };
-      });
-
-      // queryClient.setQueryData(
-      //   ["watched-episodes", historyItem.id],
-      //   (prevWatchedEpisodesData) => {
-      //     const prevWatchedEpisodes =
-      //       prevWatchedEpisodesData?.data?.watchedEpisodes;
-      //     if (!prevWatchedEpisodes) {
-      //       return prevWatchedEpisodesData;
-      //     }
-
-      //     const isEpisodeAlreadyWatched = prevWatchedEpisodes.find(
-      //       (episodeId) => episodeId === watchItem.episodeId,
-      //     );
-
-      //     if (isEpisodeAlreadyWatched) return prevWatchedEpisodesData;
-      //     console.log({
-      //       ...prevWatchedEpisodesData,
-      //       data: {
-      //         watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
-      //       },
-      //     });
-      //     return {
-      //       ...prevWatchedEpisodesData,
-      //       data: {
-      //         watchedEpisodes: [...prevWatchedEpisodes, watchItem.episodeId],
-      //       },
-      //     };
-      //   },
-      // );
     },
     onError: (error, variables) => {
       console.error(error);
@@ -281,36 +237,25 @@ function useAddEpisodeThroughToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: addEpisodeThroughToHistory,
-    onSuccess: (data, variables) => {
-      const historyItem = data?.data?.historyItem;
-      const mediaItem = historyItem?.media;
-      const addedEpisodes = data?.data?.addedEpisodes;
-      if (!mediaItem || !addedEpisodes) return;
-      if (addedEpisodes.length === 0) {
-        successToast(
-          `All episodes until Season ${variables.seasonNumber} Episode ${variables.episodeNumber} have already been marked as watched`,
-        );
-        return;
-      }
+    onSuccess: (response, variables) => {
+      const {
+        historyItem,
+        watchItems: newWatchItems,
+        showProgress,
+      } = response?.data || {};
+      if (!historyItem || !newWatchItems || newWatchItems.length === 0) return;
       successToast(
-        `Marked all episodes until Season ${variables.seasonNumber} Episode ${variables.episodeNumber} as watched`,
+        `All aired episodes until ${newWatchItems[0].title} have been marked as watched`,
       );
-      queryClient.setQueryData(
-        ["watched-episodes", historyItem.id],
-        (prevWatchedEpisodesData) => {
-          const prevWatchedEpisodes =
-            prevWatchedEpisodesData?.data?.watchedEpisodes;
-          if (!prevWatchedEpisodes) {
-            return prevWatchedEpisodesData;
-          }
-          return {
-            ...prevWatchedEpisodesData,
-            data: {
-              watchedEpisodes: [...prevWatchedEpisodes, ...addedEpisodes],
-            },
-          };
-        },
-      );
+      syncAddToHistoryCache({
+        queryClient,
+        historyItem,
+        newWatchItems,
+        showProgress,
+        type: "episodes-through",
+        removedFromWatchlist: response.data?.removedFromWatchlist,
+        watchlistItemId: response?.data.watchlistItemId,
+      });
     },
     onError: (error) => console.error(error),
   });

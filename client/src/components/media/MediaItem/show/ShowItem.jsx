@@ -15,6 +15,7 @@ import {
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
 import MediaItemLayout from "../MediaItemLayout";
+import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 
 export default function ShowItem({
   mediaData,
@@ -30,9 +31,8 @@ export default function ShowItem({
 
   const mediaHistory = useGetHistoryItem(historyItemId);
 
+  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
   console.log({ mediaHistory });
-
-  // if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
@@ -54,6 +54,13 @@ export default function ShowItem({
     releaseDate: mediaData.releaseDate,
   });
 
+  const sidebarWatchItems =
+    historySidebarTarget?.type === "episode"
+      ? watchItems.filter(
+          (watchItem) => watchItem.episodeId === historySidebarTarget.episodeId,
+        )
+      : watchItems;
+
   return (
     <MediaItemLayout
       historySidebar={
@@ -61,8 +68,7 @@ export default function ShowItem({
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
           episodeRuntimeMap={episodeRuntimeMap}
-          watchEvents={watchItems}
-          displayTitle={mediaData.title}
+          watchItems={sidebarWatchItems}
         />
       }
       poster={

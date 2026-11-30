@@ -54,6 +54,7 @@ export default function EpisodeItem({
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
           title={mediaData.title}
+          historyType={"episode"}
         />
       }
       poster={

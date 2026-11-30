@@ -3,9 +3,9 @@ import { prisma } from "../lib/prisma.js";
 import { getOrCreateMediaItem } from "./mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
 import {
-  getEpisodeItem,
+  mapTmdbEpisodeToEpisodeWatch,
   getUserSelectedEpisode,
-  episodeWatchedMapping,
+  episodesWatchedAtMapping,
   getAiredEpisodesList,
 } from "./historyHelpers.js";
 import {
@@ -31,11 +31,11 @@ const addEpisodesToHistory = async ({
   dateInfo,
   tx,
 }) => {
-  const airedEpisodes = getAiredEpisodesList(
+  const airedEpisodes = getAiredEpisodesList({
     episodesList,
     historyItemId,
-    dateInfo.timeZone,
-  );
+    timeZone: dateInfo.timeZone,
+  });
 
   const unWatchedEpisodes = await findAllUnwatchedEpisodes(
     airedEpisodes,
@@ -46,8 +46,8 @@ const addEpisodesToHistory = async ({
   // if fully watched - rewatch entire series else mark all unwatched episodes as watched
   const watchItems =
     unWatchedEpisodes.length === 0
-      ? airedEpisodes.map((e) => episodeWatchedMapping(e, dateInfo))
-      : unWatchedEpisodes.map((e) => episodeWatchedMapping(e, dateInfo));
+      ? airedEpisodes.map((e) => episodesWatchedAtMapping(e, dateInfo))
+      : unWatchedEpisodes.map((e) => episodesWatchedAtMapping(e, dateInfo));
 
   const addedEpisodes = await tx.episodeWatch.createManyAndReturn({
     data: watchItems,
@@ -190,7 +190,7 @@ async function addShowToHistory(userId, tmdbId, dateInfo) {
       );
       return {
         historyItem,
-        updatedShowProgress: showProgress,
+        showProgress,
         episodesAddedCount,
         watchItems,
         ...removeFromWatchlistInfo,
@@ -215,19 +215,19 @@ async function addEpisodeToHistory(
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
-  const episodeInfo = getUserSelectedEpisode(
+  const episodeInfo = getUserSelectedEpisode({
     seasonNumber,
     episodeNumber,
     showData,
-  );
+  });
 
   const results = await prisma.$transaction(async (tx) => {
     const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
     const watchItem = await tx.episodeWatch.create({
       data: {
         historyItemId: historyItem.id,
-        ...episodeWatchedMapping(
-          getEpisodeItem(episodeInfo, historyItem.id),
+        ...episodesWatchedAtMapping(
+          mapTmdbEpisodeToEpisodeWatch(episodeInfo, historyItem.id),
           dateInfo,
         ),
       },
@@ -242,13 +242,18 @@ async function addEpisodeToHistory(
       showData.seasons.flatMap((season) => season.episodes),
       tx,
     );
+    const removeFromWatchlistInfo = await removeFromWatchList(
+      userId,
+      mediaItem.id,
+      tx,
+    );
     return {
       historyItem,
       watchItems: [watchItem],
       showProgress,
+      ...removeFromWatchlistInfo,
     };
   });
-  console.log(results);
   return {
     message: "Successfully added episode to history",
     data: results,
@@ -279,7 +284,7 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber, dateInfo) {
           tx,
         });
 
-      const updatedShowProgress = await updateNextUp(
+      const showProgress = await updateNextUp(
         historyItem.id,
         airedEpisodes,
         showData.seasons
@@ -296,7 +301,7 @@ async function addSeasonToHistory(userId, tmdbId, seasonNumber, dateInfo) {
 
       return {
         historyItem,
-        updatedShowProgress,
+        showProgress,
         episodesAddedCount,
         watchItems,
         ...removeFromWatchlistInfo,
@@ -330,42 +335,38 @@ async function addEpisodesThroughToHistory(
       ({ seasonNumber }) => seasonNumber <= seasonNo,
     );
 
-    const episodeList = seasons.flatMap((season) =>
-      season?.episodes
-        .filter(
-          (episode) =>
-            season.seasonNumber < seasonNo ||
-            episode.episodeNumber <= episodeNo,
-        )
-        .map((episode) => {
-          return getEpisodeItem(episode, historyItem.id);
-        }),
+    const episodesList = seasons.flatMap((season) =>
+      season?.episodes.filter(
+        (episode) =>
+          season.seasonNumber < seasonNo || episode.episodeNumber <= episodeNo,
+      ),
     );
 
-    const unwatchedEpisodes = await findAllUnwatchedEpisodes(
-      episodeList,
-      historyItem.id,
-      tx,
-    );
-    const { count: episodesAddedCount } = await tx.episodeWatch.createMany({
-      data: unwatchedEpisodes.map((e) => episodeWatchedMapping(e, dateInfo)),
-    });
-    if (unwatchedEpisodes.length !== episodesAddedCount)
-      throw new AppError(
-        "Could not add all episodes as watched",
-        500,
-        "INTERNAL_SERVER_ERROR",
-      );
+    const { watchItems, episodesAddedCount, airedEpisodes } =
+      await addEpisodesToHistory({
+        episodesList,
+        historyItemId: historyItem.id,
+        dateInfo,
+        tx,
+      });
+
     const showProgress = await updateNextUp(
       historyItem.id,
-      unwatchedEpisodes,
+      airedEpisodes,
       showData.seasons.flatMap((season) => season.episodes),
       tx,
     );
+    const removeFromWatchlistInfo = await removeFromWatchList(
+      userId,
+      mediaItem.id,
+      tx,
+    );
     return {
-      historyItem: { ...historyItem, showProgress },
-      addedEpisodes: unwatchedEpisodes.map((item) => item.episodeId),
+      historyItem,
+      showProgress,
+      watchItems,
       episodesAddedCount,
+      ...removeFromWatchlistInfo,
     };
   });
 

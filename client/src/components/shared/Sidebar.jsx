@@ -7,6 +7,7 @@ export default function Sidebar({
   onClose,
   side = "right",
   displayTitle,
+  ariaLabel,
   stickyContent,
   children,
 }) {
@@ -39,12 +40,12 @@ export default function Sidebar({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={displayTitle}
+        aria-label={ariaLabel}
         className={`${finalSide} ${position} flex flex-col absolute top-0 bottom-0 w-full max-w-md bg-[#2c2224] transform transition-transform shadow-2xl duration-300 ease-out rounded-2xl`}
       >
         <div className="flex items-center justify-between py-4 px-4 shrink-0">
           <h2 className="text-xl font-semibold text-offset tracking-widest">
-            History
+            {displayTitle}
           </h2>
           <button
             className="cursor-pointer"

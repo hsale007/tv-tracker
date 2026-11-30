@@ -40,7 +40,6 @@ function getHistoryState({
   mediaStatus,
   releaseDate,
 }) {
-  console.log(mediaStatus);
   const isCompleted =
     (mediaStatus === "completed" || mediaStatus === "ended") &&
     watchedEpisodesCount === totalEpisodesCount;
@@ -56,6 +55,26 @@ function getHistoryState({
   };
 }
 
+function getWatchItemsforTarget({ watchItems, target }) {
+  if (!target) return [];
+
+  if (target.type === "show") return [];
+
+  if (type.target === "season")
+    return watchItems.filter(
+      (watchItem) => watchItem.seasonNumber === target.seasonNumber,
+    );
+
+  if (type.target === "episode")
+    return watchItems.filter(
+      (watchItem) =>
+        watchItem.seasonNumber === target.seasonNumber &&
+        watchItem.episodeNumber === target.episodeNumber,
+    );
+
+  return [];
+}
+
 export {
   getUniqueWatchedEpisodesSet,
   getEpisodeRuntimeMap,
@@ -63,4 +82,5 @@ export {
   getAiredEpisodes,
   getEpisodeWatches,
   getHistoryState,
+  getWatchItemsforTarget,
 };

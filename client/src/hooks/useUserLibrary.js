@@ -29,8 +29,6 @@ const addToUserLibrary = (
 export default function useUserLibrary() {
   const userLists = useUserLists();
   const userHistory = useGetHistory();
-  console.log(userLists);
-  console.log({ userHistory });
 
   // console.log("creating map for the first time");
 
@@ -44,8 +42,6 @@ export default function useUserLibrary() {
   // );
 
   // previousLists.current = userHistory;
-
-  console.log(userLists);
 
   const userLibraryMap = new Map();
   if (!userLists.isLoading && !userLists.isError)

@@ -30,8 +30,6 @@ export default function MediaItemActions({
       historyState,
     });
 
-  console.log(listState);
-
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
       {waitingForConfirmaiton && (

@@ -105,7 +105,6 @@ export default function getHistoryActionConfig({
       historyTooltipAction = "Mark remaining episodes of";
       break;
     case "episode": {
-      console.log(displayTitle);
       if (!isWatched) {
         confirmation = getAddEpisodeConfirm({
           displayTitle,
@@ -130,7 +129,7 @@ export default function getHistoryActionConfig({
     }
   }
 
-  console.log({ isWatched, isCompleted, isCaughtUp, isReleased });
+  // console.log({ isWatched, isCompleted, isCaughtUp, isReleased });
 
   let historyTooltip = `${displayTitle} has not released yet`;
   if (isReleased) {

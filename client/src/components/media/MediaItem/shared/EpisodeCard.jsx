@@ -4,19 +4,13 @@ import { convertDate, timeConverter } from "../../../../utils/converters";
 import ConfirmDialogModal from "../../../shared/ConfirmDialogModal";
 import MediaActionButton from "../../shared/MediaActionButton";
 import { FaCheck } from "react-icons/fa";
-import {
-  useAddEpisodeThroughToHistory,
-  useAddEpisodeToHistory,
-  useIsEpisodePending,
-} from "../../../../hooks/history/useAddToHistory";
-import { useState, useRef, useLayoutEffect } from "react";
+import { useIsEpisodePending } from "../../../../hooks/history/useAddToHistory";
+import { useState, useRef } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MoreOptionsDropdown from "../../../shared/MoreOptionsDropdown";
-import { getEpisodeMoreOptions } from "../../../history/getMoreOptionsConfig";
 import { useEpisodeHistoryActions } from "../../../../hooks/history/useHistoryActions";
 import Tooltip from "../../../shared/Tooltip";
 import getHistoryActionConfig from "../../../history/historyActionConfig";
-import { format } from "date-fns";
 import { getHistoryState } from "../../../history/historyHelpers";
 
 export default function EpisodeCard({
@@ -40,6 +34,7 @@ export default function EpisodeCard({
     episodeId: episodeItem.tmdbId,
     setHistorySidebarTarget,
     historyItemId,
+    episodeTitle: episodeItem.title,
   });
 
   const [waitingForConfirmation, setWaitingForConfirmation] = useState(false);

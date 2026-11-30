@@ -37,7 +37,6 @@ export default function SeasonItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
   console.log({ mediaHistory });
-
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
@@ -72,7 +71,6 @@ export default function SeasonItem({
           setHistorySidebarTarget={setHistorySidebarTarget}
           episodeRuntimeMap={seasonEpisodeRuntimeMap}
           watchEvents={seasonWatchedItems}
-          displayTitle={`${mediaData.title} Season ${seasonNumber}`}
         />
       }
       poster={

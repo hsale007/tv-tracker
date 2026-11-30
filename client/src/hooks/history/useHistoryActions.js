@@ -34,6 +34,7 @@ function useEpisodeHistoryActions({
   setHistorySidebarTarget,
   historyItemId,
   episodeId,
+  episodeTitle,
 }) {
   const { mutate: addEpisode, isPending: isAdding } = useAddEpisodeToHistory();
   const { mutate: removeEpisode, isPending: isRemoving } =
@@ -76,6 +77,7 @@ function useEpisodeHistoryActions({
       type: "episode",
       seasonNumber,
       episodeNumber,
+      displayTitle: episodeTitle,
     });
   }
 
@@ -156,6 +158,7 @@ function useShowHistoryActions({
       type: "show",
       historyItemId,
       requiresConfirmation: true,
+      displayTitle: title,
       confirmation: getRemoveEpisodeWatchConfirm({
         title,
         onConfirm: handleRemoveWatch,
@@ -220,6 +223,7 @@ function useSeasonHistoryActions({
       type: "season",
       historyItemId,
       seasonNumber,
+      displayTitle: `${title} Season ${seasonNumber}`,
       requiresConfirmation: true,
       confirmation: getRemoveEpisodeWatchConfirm({
         title,
@@ -271,6 +275,7 @@ function useMovieHistoryActions({
       type: "movie",
       historyItemId,
       requiresConfirmation: true,
+      displayTitle: title,
       confirmation: getRemoveMovieWatchConfirm({
         title,
         onConfirm: handleRemoveWatch,
