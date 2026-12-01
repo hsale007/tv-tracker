@@ -50,7 +50,7 @@ export default function ShowItem({
     airedEpisodesCount: airedEpisodes.length,
     watchedEpisodesCount: uniqueWatchedEpisodesCount,
     totalEpisodesCount: episodeList.length,
-    mediaStatus: showStatus,
+    showStatus,
     releaseDate: mediaData.releaseDate,
   });
 

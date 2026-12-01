@@ -9,9 +9,13 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import MediaItemLayout from "../MediaItemLayout";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
-import { getEpisodeWatches } from "../../../history/historyHelpers";
 import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
+import { format } from "date-fns";
+import {
+  getEpisodeRuntimeMap,
+  getUniqueWatchedEpisodesSet,
+} from "../../../history/historyHelpers";
 
 export default function EpisodeItem({
   mediaData,
@@ -23,6 +27,9 @@ export default function EpisodeItem({
   const { isUnblurred, toggleBlur } = useIsUnblurred();
   const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const mediaHistory = useGetHistoryItem(historyItemId);
+
+  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
+  console.log({ mediaHistory });
 
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const currSeasonItems = mediaData.seasons.find(
@@ -38,12 +45,21 @@ export default function EpisodeItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
+  const historyItem = mediaHistory.data?.data?.historyItem;
+  const watchItems = historyItem?.watchItems ?? [];
+  const episodeWatches = watchItems.filter(
+    (watchItem) =>
+      watchItem.seasonNumber === seasonNumber &&
+      watchItem.episodeNumber === episodeNumber,
+  );
+  const historyState = {
+    isWatched: episodeWatches.length > 0,
+    isReleased: format(new Date(), `yyyy-MM-dd`) >= episodeData.airDate,
+  };
+
+  const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
   const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
-
-  const watchItems = mediaHistory?.data?.data?.historyItem?.watchItems;
-  const episodeWatches = getEpisodeWatches(watchItems, episodeData.tmdbId);
-  const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
 
   const isWatched = episodeWatches.length > 0;
 
@@ -53,8 +69,8 @@ export default function EpisodeItem({
         <HistorySidebar
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
-          title={mediaData.title}
-          historyType={"episode"}
+          watchItems={episodeWatches}
+          episodeRuntime={episodeData.runtime}
         />
       }
       poster={
@@ -77,6 +93,7 @@ export default function EpisodeItem({
           hideOverview={hideOverview && !isWatched}
           historyItemId={historyItemId}
           setHistorySidebarTarget={setHistorySidebarTarget}
+          historyState={historyState}
         />
       }
       details={
@@ -92,11 +109,13 @@ export default function EpisodeItem({
         <EpisodeListRow
           mediaData={mediaData}
           seasonNumber={seasonNumber}
+          episodeNumber={episodeNumber}
           slug={slug}
           hideSpoilers={hideSpoilers}
           isUnblurred={(episodeId) => isUnblurred(episodeId)}
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-          episodeItem={episodeData}
+          watchedEpisodesSet={uniqueWatchedEpisodesSet}
+          setHistorySidebarTarget={setHistorySidebarTarget}
         />
       }
     />

@@ -11,6 +11,7 @@ import EmptyListRow from "../../../shared/EmptyListRow";
 export default function EpisodeListRow({
   mediaData,
   seasonNumber,
+  episodeNumber,
   slug,
   isUnblurred,
   setIsUnblurred,
@@ -40,7 +41,12 @@ export default function EpisodeListRow({
   const seasonData = mediaData.seasons.find(
     (s) => s.seasonNumber === selectedSeason,
   );
+  const targetEpisodeNumber =
+    hasUserSelectedSeason.current || seasonNumber != null
+      ? (episodeNumber ?? 1)
+      : nextEpisodeNumber;
 
+  console.log({ episodeNumber, targetEpisodeNumber, startingEpisodeRef });
   return (
     <section className="flex flex-col gap-2 group/row ">
       <div className="flex gap-3 w-full items-center ml-5">
@@ -84,19 +90,16 @@ export default function EpisodeListRow({
             data={seasonData}
             type={"episode"}
             scrollToRef={startingEpisodeRef}
+            scrollTargetKey={`${selectedSeason}-${episodeNumber}`}
           >
             {seasonData.episodes.map((e) => (
               <div
                 className="min-w-0"
                 key={e.tmdbId}
                 ref={
-                  hasUserSelectedSeason.current || seasonNumber
-                    ? e.episodeNumber === 1
-                      ? startingEpisodeRef
-                      : null
-                    : e.episodeNumber === nextEpisodeNumber
-                      ? startingEpisodeRef
-                      : null
+                  e.episodeNumber === targetEpisodeNumber
+                    ? startingEpisodeRef
+                    : null
                 }
               >
                 <EpisodeCard

@@ -70,7 +70,7 @@ export default function SeasonItem({
           historySidebarTarget={historySidebarTarget}
           setHistorySidebarTarget={setHistorySidebarTarget}
           episodeRuntimeMap={seasonEpisodeRuntimeMap}
-          watchEvents={seasonWatchedItems}
+          watchItems={seasonWatchedItems}
         />
       }
       poster={

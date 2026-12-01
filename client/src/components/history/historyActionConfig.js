@@ -9,7 +9,7 @@ import {
   getRemoveMovieWatchConfirm,
   getRemoveSeasonConfirm,
   getRemoveShowConfirm,
-} from "./getConfirmDialogConfig";
+} from "./getConfirmDialogConfig.jsx";
 import {
   getEpisodeMoreOptions,
   getMovieMoreOptions,
@@ -129,15 +129,18 @@ export default function getHistoryActionConfig({
     }
   }
 
-  // console.log({ isWatched, isCompleted, isCaughtUp, isReleased });
-
   let historyTooltip = `${displayTitle} has not released yet`;
   if (isReleased) {
     if (isAdding) historyTooltip = `Marking ${displayTitle} as watched`;
     else if (isRemoving)
       historyTooltip = `Removing ${displayTitle} from history`;
     else if (!isWatched) historyTooltip = `Mark ${displayTitle} as watched`;
-    else if (isWatched && !(isCompleted || isCaughtUp))
+    else if (
+      isWatched &&
+      isCompleted != null &&
+      isCaughtUp != null &&
+      !(isCompleted || isCaughtUp)
+    )
       historyTooltip = `${historyTooltipAction} ${displayTitle} as watched`;
     else if (isWatched) historyTooltip = `Remove ${displayTitle} from history`;
   }

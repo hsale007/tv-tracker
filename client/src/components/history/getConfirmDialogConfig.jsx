@@ -1,7 +1,12 @@
 function getAddShowConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark show as watched?",
-    message: `Are you sure you want to mark all unwatched episodes of "${displayTitle}" as watched?`,
+    message: (
+      <>
+        Are you sure you want to mark all unwatched episodes of{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -10,7 +15,13 @@ function getAddShowConfirm({ displayTitle, onConfirm }) {
 function getRewatchShowConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark show as rewatched?",
-    message: `Are you sure you want to mark all episodes of "${displayTitle}" as watched again?`,
+    message: (
+      <>
+        Are you sure you want to mark all episodes of{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched
+        again?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -19,7 +30,13 @@ function getRewatchShowConfirm({ displayTitle, onConfirm }) {
 function getRemoveShowConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Remove show from history?",
-    message: `All episode watche of "${displayTitle}" will be removed. This action can't be undone.`,
+    message: (
+      <>
+        All episode watche of{" "}
+        <span className="italic font-medium">{displayTitle}</span> will be
+        removed. This action can't be undone.
+      </>
+    ),
     action: "remove",
     onConfirm,
   };
@@ -28,7 +45,12 @@ function getRemoveShowConfirm({ displayTitle, onConfirm }) {
 function getAddSeasonConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark season as watched?",
-    message: `Are you sure you want to mark all unwatched episodes of "${displayTitle}" as watched?`,
+    message: (
+      <>
+        Are you sure you want to mark all unwatched episodes of{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -37,7 +59,13 @@ function getAddSeasonConfirm({ displayTitle, onConfirm }) {
 function getRemoveSeasonConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Remove season from history?",
-    message: `All episodes watches of "${displayTitle}" will be removed. This action can't be undone.`,
+    message: (
+      <>
+        All episodes watches of{" "}
+        <span className="italic font-medium">{displayTitle}</span> will be
+        removed. This action can't be undone.
+      </>
+    ),
     action: "remove",
     onConfirm,
   };
@@ -46,7 +74,13 @@ function getRemoveSeasonConfirm({ displayTitle, onConfirm }) {
 function getRewatchSeasonConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark season as rewatched?",
-    message: `Are you sure you want to mark all episodes of "${displayTitle}" as watched again?`,
+    message: (
+      <>
+        Are you sure you want to mark all episodes of{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched
+        again?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -55,7 +89,12 @@ function getRewatchSeasonConfirm({ displayTitle, onConfirm }) {
 function getAddEpisodeConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark episode as watched?",
-    message: `Are you sure you want to mark "${displayTitle}" as watched?`,
+    message: (
+      <>
+        Are you sure you want to mark{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -64,7 +103,12 @@ function getAddEpisodeConfirm({ displayTitle, onConfirm }) {
 function getRewatchEpisodeConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark episode as rewatched?",
-    message: `Are you sure you want to mark "${displayTitle}" as rewatched?`,
+    message: (
+      <>
+        Are you sure you want to mark{" "}
+        <span className="italic font-medium">{displayTitle}</span> as rewatched?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -73,7 +117,13 @@ function getRewatchEpisodeConfirm({ displayTitle, onConfirm }) {
 function getRemoveEpisodeConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Remove episode from history?",
-    message: `All watches of "${displayTitle}" will be removed. This action can't be undone.`,
+    message: (
+      <>
+        All watches of{" "}
+        <span className="italic font-medium">{displayTitle}</span> will be
+        removed. This action can't be undone.
+      </>
+    ),
     action: "remove",
     onConfirm,
   };
@@ -82,8 +132,12 @@ function getRemoveEpisodeConfirm({ displayTitle, onConfirm }) {
 function getRemoveEpisodeWatchConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Remove episode watch event?",
-    message:
-      "Are you sure you want to remove this watch event? This action can't be undone.",
+    message: (
+      <>
+        "Are you sure you want to remove this watch event? This action can't be
+        undone."
+      </>
+    ),
     action: "remove",
     onConfirm,
   };
@@ -92,7 +146,12 @@ function getRemoveEpisodeWatchConfirm({ displayTitle, onConfirm }) {
 function getAddEpisodesThroughConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark all episodes until here as watched?",
-    message: `Are you sure you want to mark all episodes until ${displayTitle} as watched?`,
+    message: (
+      <>
+        Are you sure you want to mark all episodes until{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -101,7 +160,12 @@ function getAddEpisodesThroughConfirm({ displayTitle, onConfirm }) {
 function getAddMovieConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark movie as watched?",
-    message: `Are you sure you want to mark "${displayTitle}" as watched?`,
+    message: (
+      <>
+        Are you sure you want to mark{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -110,7 +174,13 @@ function getAddMovieConfirm({ displayTitle, onConfirm }) {
 function getRewatchMovieConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Mark movie as rewatched?",
-    message: `Are you sure you want to mark "${displayTitle}" as watched again?`,
+    message: (
+      <>
+        Are you sure you want to mark{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched
+        again?
+      </>
+    ),
     action: "add",
     onConfirm,
   };
@@ -119,7 +189,14 @@ function getRewatchMovieConfirm({ displayTitle, onConfirm }) {
 function getRemoveMovieConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Remove movie from history?",
-    message: `All watches of "${displayTitle}" will be remove. This action can't be undone.`,
+    message: (
+      <>
+        {" "}
+        All watches of{" "}
+        <span className="italic font-medium">{displayTitle}</span> will be
+        remove. This action can't be undone.
+      </>
+    ),
     action: "remove",
     onConfirm,
   };
@@ -128,8 +205,12 @@ function getRemoveMovieConfirm({ displayTitle, onConfirm }) {
 function getRemoveMovieWatchConfirm({ displayTitle, onConfirm }) {
   return {
     title: "Remove movie watch event?",
-    message:
-      "Are you sure you want to remove this watch event? This action can't be undone.",
+    message: (
+      <>
+        "Are you sure you want to remove this watch event? This action can't be
+        undone."
+      </>
+    ),
     action: "remove",
     onConfirm,
   };

@@ -8,28 +8,38 @@ function HorizontalScrollableContainer({
   data,
   id = null,
   scrollToRef,
+  scrollTargetKey,
   children,
 }) {
   const spacerRef = useRef(null);
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
-
+  console.log({ scrollTargetKey });
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
 
   useLayoutEffect(() => {
-    if (!scrollToRef?.current || !scrollContainer.current) return;
+    const container = scrollContainer?.current;
+    const scrollToElem = scrollToRef?.current;
+    if (!scrollToElem || !container) return;
     console.log("scrolling to new card");
+    console.log({ spacerRef });
     if (spacerRef.current) {
+      if (
+        scrollToElem.offsetLeft + container.clientWidth <=
+        container.scrollWidth
+      ) {
+        console.log("no spacer needed byeeeee");
+        return;
+      }
+      const gap = parseFloat(window.getComputedStyle(container).columnGap) || 0;
       const spacerWidth =
-        scrollToRef.current.offsetLeft +
-        scrollContainer.current.clientWidth -
-        scrollContainer.current.scrollWidth;
-      if (spacerWidth > 0)
-        spacerRef.current.style.width = `${Math.ceil(spacerWidth / scrollToRef.current.offsetWidth) * scrollToRef.current.offsetWidth}px`;
+        container.clientWidth - scrollToElem.offsetWidth - gap;
+      console.log({ spacerWidth });
+      spacerRef.current.style.width = `${spacerWidth}px`;
     }
-    scrollTo(scrollToRef.current.offsetLeft);
-  }, [data]);
+    scrollTo(scrollToElem.offsetLeft);
+  }, [data, scrollTargetKey]);
 
   useEffect(() => {
     const spacer = spacerRef.current;
@@ -37,10 +47,11 @@ function HorizontalScrollableContainer({
     if (!spacer || !scroller || !spacer.style.width) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (spacer.style.width === "0px") return;
+
         if (!entry.isIntersecting) {
-          // console.log("i dont feel so good... i dont want to go");
+          console.log("i dont feel so good... i dont want to go");
           spacer.style.width = "0px";
-          observer.disconnect();
         }
       },
       {
@@ -86,7 +97,6 @@ function HorizontalScrollableContainer({
       <div
         ref={scrollContainer}
         onScroll={() => {
-          spacerRef.current = null;
           handleScroll();
         }}
         style={{

@@ -21,7 +21,6 @@ export default function MediaItemActions({
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
   const { isReleased, isWatched, isCompleted } = historyState;
   const { isInFavorites, isInWatchlist } = listState || {};
-
   const { confirmation, options, isAdding, isRemoving, historyTooltip } =
     getHistoryActionConfig({
       actionType,

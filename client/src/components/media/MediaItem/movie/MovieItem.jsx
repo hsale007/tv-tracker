@@ -26,7 +26,7 @@ export default function MovieItem({ mediaData, mediaLists }) {
           setHistorySidebarTarget={setHistorySidebarTarget}
           movieRuntime={mediaData.runtime}
           displayTitle={mediaData.title}
-          watchEvents={watchItems}
+          watchItems={watchItems}
         />
       }
       poster={

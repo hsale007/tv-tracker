@@ -15,6 +15,7 @@ export default function EpisodeInfo({
   hideOverview,
   historyItemId,
   setHistorySidebarTarget,
+  historyState,
 }) {
   const historyActions = useEpisodeHistoryActions({
     tmdbId: mediaData.tmdbId,
@@ -23,6 +24,7 @@ export default function EpisodeInfo({
     historyItemId,
     setHistorySidebarTarget,
     episodeId: episodeData.tmdbId,
+    episodeTitle: episodeData.title,
   });
 
   const episodeId = episodeData.tmdbId;
@@ -67,14 +69,11 @@ export default function EpisodeInfo({
         setIsUnredacted={(state) => toggleUnredacted(state)}
       />
       <MediaItemActions
-        title={mediaData.title}
-        releaseDate={mediaData.releaseDate}
-        tmdbId={mediaData.tmdbId}
+        displayTitle={episodeData.title}
         actionType={"episode"}
         trailer={mediaData.trailer}
+        historyState={historyState}
         historyActions={historyActions}
-        seasonNumber={episodeData.seasonNumber}
-        episodeNumber={episodeData.episodeNumber}
       />
     </MediaInfo>
   );

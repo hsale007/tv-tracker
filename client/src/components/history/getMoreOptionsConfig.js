@@ -16,7 +16,7 @@ import {
   getRewatchMovieConfirm,
   getRewatchSeasonConfirm,
   getRewatchShowConfirm,
-} from "./getConfirmDialogConfig";
+} from "./getConfirmDialogConfig.jsx";
 
 function getShowMoreOptions({
   isWatched,
@@ -157,7 +157,7 @@ function getEpisodeMoreOptions({
   onRemove,
   onAddThrough,
   onGetHistory,
-  episodeItem,
+  displayTitle,
 }) {
   return [
     ...(!isWatched
@@ -170,7 +170,7 @@ function getEpisodeMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getAddEpisodeConfirm({ onConfirm, episodeItem }),
+              getAddEpisodeConfirm({ onConfirm, displayTitle }),
           },
         ]
       : [
@@ -182,7 +182,7 @@ function getEpisodeMoreOptions({
             variant: "default",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRewatchEpisodeConfirm({ onConfirm, episodeItem }),
+              getRewatchEpisodeConfirm({ onConfirm, displayTitle }),
           },
           {
             actionType: "remove-episode",
@@ -192,7 +192,7 @@ function getEpisodeMoreOptions({
             variant: "danger",
             requiresConfirmation: true,
             getConfirmConfig: ({ onConfirm }) =>
-              getRemoveEpisodeConfirm({ onConfirm, episodeItem }),
+              getRemoveEpisodeConfirm({ onConfirm, displayTitle }),
           },
         ]),
     {
@@ -203,7 +203,7 @@ function getEpisodeMoreOptions({
       variant: "default",
       requiresConfirmation: true,
       getConfirmConfig: ({ onConfirm }) =>
-        getAddEpisodesThroughConfirm({ onConfirm, episodeItem }),
+        getAddEpisodesThroughConfirm({ onConfirm, displayTitle }),
     },
     {
       actionType: "episode-history",

@@ -2,7 +2,7 @@ import { useNavigate } from "react-router";
 import {
   getRemoveEpisodeWatchConfirm,
   getRemoveMovieWatchConfirm,
-} from "../../components/history/getConfirmDialogConfig";
+} from "../../components/history/getConfirmDialogConfig.jsx";
 import {
   useRemoveEpisodeFromHistory,
   useRemoveEpisodeWatchEvent,
