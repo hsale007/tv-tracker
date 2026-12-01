@@ -19,12 +19,6 @@ const shouldUpdateNextEpisode = ({
   episodeNumber,
 }) => {
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
-  console.log({
-    nextEpisodeNumber,
-    nextEpisodeSeasonNumber,
-    seasonNumber,
-    episodeNumber,
-  });
   if (nextEpisodeNumber == null || nextEpisodeSeasonNumber == null) return true;
 
   if (isSeason && nextEpisodeSeasonNumber >= seasonNumber) return true;

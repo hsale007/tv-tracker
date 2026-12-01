@@ -6,7 +6,7 @@ import {
   mediaItemSelect,
   showProgessSelect,
 } from "./historyHelpers.js";
-import { calculateNextEpisode } from "../utils/historyProgress.js";
+import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
 
 const errorStatus = (error) => {
   switch (error.code) {
@@ -19,6 +19,8 @@ const errorStatus = (error) => {
   }
   throw error;
 };
+
+const refreshShowProgress = async ({ showProgress }) => {};
 
 const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
   const historyItem = await prisma.historyItem.upsert({
@@ -60,108 +62,6 @@ const getHistoryItemByMedia = async ({ userId, tmdbId, type }) => {
   return { historyItem, mediaItem };
 };
 
-const updateNextUp = async (
-  historyItemId,
-  episodesBeingAdded,
-  episodeList,
-  tx,
-) => {
-  const currShowProgress = await tx.showProgress.findUnique({
-    where: { historyItemId },
-    omit: {
-      id: true,
-      historyItemId: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-
-  if (!currShowProgress) {
-    const nextEpisode = calculateNextEpisode(episodeList, episodesBeingAdded);
-    return await prisma.showProgress.create({
-      data: {
-        historyItemId,
-        ...nextEpisode,
-      },
-      omit: {
-        id: true,
-        historyItemId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-  }
-
-  //check if showProgress is in need of an update
-  if (currShowProgress && episodesBeingAdded.length > 0) {
-    const { caughtUp, nextEpisodeSeasonNumber, nextEpisodeNumber } =
-      currShowProgress;
-    const {
-      seasonNumber: firstEpisodeSeasonNumber,
-      episodeNumber: firstEpisodeNumber,
-    } = episodesBeingAdded[0];
-
-    const {
-      seasonNumber: lastEpisodeSeasonNumber,
-      episodeNumber: lastEpisodeNumber,
-    } = episodesBeingAdded[episodesBeingAdded.length - 1];
-
-    const isCurrNextEpisodeBefore =
-      nextEpisodeSeasonNumber < firstEpisodeSeasonNumber ||
-      (nextEpisodeSeasonNumber === firstEpisodeSeasonNumber &&
-        nextEpisodeNumber < firstEpisodeNumber);
-
-    const isCurrNextEpisodeAfter =
-      nextEpisodeSeasonNumber > lastEpisodeSeasonNumber ||
-      (nextEpisodeSeasonNumber === lastEpisodeSeasonNumber &&
-        nextEpisodeNumber > lastEpisodeNumber);
-
-    if (caughtUp || isCurrNextEpisodeBefore || isCurrNextEpisodeAfter)
-      return currShowProgress;
-  }
-
-  const watchedEpisodes = await tx.episodeWatch.findMany({
-    where: { historyItemId },
-  });
-
-  const nextEpisode = calculateNextEpisode(episodeList, watchedEpisodes);
-  const updatedShowProgress = await tx.showProgress.update({
-    where: { historyItemId },
-    data: { ...nextEpisode },
-    omit: {
-      id: true,
-      historyItemId: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-  return updatedShowProgress;
-};
-
-const findAllUnwatchedEpisodes = async (episodeList, historyItemId, tx) => {
-  if (!episodeList || episodeList.length === 0)
-    throw new AppError(
-      "Incomplete Episode List, Action Aborted",
-      404,
-      "EPISODES_NOT_FOUND",
-    );
-
-  const incomingIds = episodeList.map((e) => e.episodeId);
-  const existingWatchedItems = await tx.episodeWatch.findMany({
-    where: {
-      historyItemId,
-      episodeId: { in: incomingIds },
-    },
-    select: { episodeId: true },
-  });
-
-  const existingIds = new Set(existingWatchedItems.map((e) => e.episodeId));
-  const newEpisodeList = episodeList.filter(
-    (e) => !existingIds.has(e.episodeId),
-  );
-  return newEpisodeList;
-};
-
 const validateHistoryItemOwnership = async (userId, historyItemId) => {
   const historyItem = await prisma.historyItem.findUnique({
     where: {
@@ -179,11 +79,58 @@ const validateHistoryItemOwnership = async (userId, historyItemId) => {
   return historyItem;
 };
 
+const updateNextUp = async ({
+  historyItemId,
+  watchItems,
+  episodesList,
+  dateInfo,
+  tx,
+}) => {
+  const watchedEpisodes =
+    watchItems ??
+    (await tx.episodeWatch.findMany({
+      where: { historyItemId },
+    }));
+
+  nextEpisode = calculateNextEpisode({ episodesList, watchedEpisodes });
+
+  const showProgressInfo = getUpdatedShowProgressInfo({
+    nextEpisode,
+    dateInfo,
+  });
+
+  return await tx.showProgress.upsert({
+    where: { historyItemId },
+    create: { historyItemId, ...showProgressInfo },
+    update: { ...showProgressInfo },
+    select: showProgessSelect,
+  });
+};
+
+const updateShowProgressIfNeeded = async ({
+  historyItemId,
+  showProgress,
+  tmdbId,
+}) => {
+  if (
+    !showProgress?.nextProgressCheckAt ||
+    showProgress.nextProgressCheckAt > new Date()
+  )
+    return showProgress;
+
+  const showData = await getMediaItemFromTmdb(tmdbId, "show");
+  const episodesList = showData.seasons.flatMap((season) => season.episodes);
+
+  return prisma.$transaction(async (tx) =>
+    updateNextUp({ historyItemId, episodesList, tx }),
+  );
+};
+
 export {
   errorStatus,
   getOrCreateHistoryItem,
   getHistoryItemByMedia,
-  updateNextUp,
   validateHistoryItemOwnership,
-  findAllUnwatchedEpisodes,
+  refreshShowProgress,
+  updateNextUp,
 };

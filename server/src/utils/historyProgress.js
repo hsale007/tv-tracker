@@ -1,5 +1,8 @@
-function calculateNextEpisode(episodes, watchedEpisodes) {
-  const sortedEpisodes = episodes.toSorted(
+import { getDateInTimeZone } from "./dateHelper.js";
+
+function calculateNextEpisode({ episodesList, watchedEpisodes }) {
+  console.log({ episodesList, watchedEpisodes });
+  const sortedEpisodes = episodesList.toSorted(
     (a, b) =>
       a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber,
   );
@@ -8,23 +11,37 @@ function calculateNextEpisode(episodes, watchedEpisodes) {
     watchedMap.add(`${e.seasonNumber}-${e.episodeNumber}`),
   );
 
-  const {
-    tmdbId: nextEpisodeId = null,
-    seasonNumber: nextEpisodeSeasonNumber = null,
-    episodeNumber: nextEpisodeNumber = null,
-    title: nextEpisodeTitle = null,
-    stillPath: nextEpisodeStillPath = null,
-  } = sortedEpisodes.find(
+  const nextUpEpisode = sortedEpisodes.find(
     (e) => !watchedMap.has(`${e.seasonNumber}-${e.episodeNumber}`),
-  ) || {};
+  );
+
+  return nextUpEpisode;
+}
+
+function getUpdatedShowProgressInfo({ nextEpisode, dateInfo }) {
+  const userDate = getDateInTimeZone(dateInfo.timeZone);
+
+  if (!nextEpisode || nextEpisode.airDate > userDate)
+    return {
+      nextEpisodeId: null,
+      nextEpisodeSeasonNumber: null,
+      nextEpisodeNumber: null,
+      nextEpisodeTitle: null,
+      nextEpisodeStillPath: null,
+      caughtUp: true,
+      nextProgressCheckAt: nextEpisode
+        ? new Date(nextEpisode.airDate)
+        : new Date(Date.now() + 1000 * 60 * 60 * 24),
+    };
 
   return {
-    nextEpisodeId,
-    nextEpisodeSeasonNumber,
-    nextEpisodeNumber,
-    nextEpisodeTitle,
-    nextEpisodeStillPath,
-    caughtUp: nextEpisodeId === null,
+    nextEpisodeId: nextEpisode.tmdbId,
+    nextEpisodeSeasonNumber: nextEpisode.seasonNumber,
+    nextEpisodeNumber: nextEpisode.episodeNumber,
+    nextEpisodeTitle: nextEpisode.title,
+    nextEpisodeStillPath: nextEpisode.stillPath,
+    caughtUp: false,
+    nextProgressCheckAt: null,
   };
 }
 
@@ -83,4 +100,9 @@ function getFirstUnwatchedEpisode(episodes, watchedSeasonNo, watchedEpisodeNo) {
   };
 }
 
-export { calculateNextEpisode, getNextEpisode, getFirstUnwatchedEpisode };
+export {
+  calculateNextEpisode,
+  getNextEpisode,
+  getFirstUnwatchedEpisode,
+  getUpdatedShowProgressInfo,
+};

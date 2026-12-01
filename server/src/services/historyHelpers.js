@@ -1,6 +1,4 @@
 import { AppError } from "../utils/AppError.js";
-import { calculateNextEpisode } from "../utils/historyProgress.js";
-import { prisma } from "../lib/prisma.js";
 import { encodeCursor } from "../utils/cursorHelper.js";
 import { watchedAtSchema } from "../schemas/historySchema.js";
 import {
@@ -45,6 +43,7 @@ const showProgessSelect = {
   nextEpisodeNumber: true,
   nextEpisodeStillPath: true,
   caughtUp: true,
+  nextProgressCheckAt: true,
 };
 
 const mapTmdbEpisodeToEpisodeWatch = (episode, historyItemId) => {
@@ -65,9 +64,7 @@ const mapTmdbEpisodeToEpisodeWatch = (episode, historyItemId) => {
 
 const getAiredEpisodesList = ({ episodesList, historyItemId, timeZone }) => {
   const userDate = getDateInTimeZone(timeZone);
-  return episodesList
-    .filter((e) => e.airDate <= userDate)
-    .map((e) => mapTmdbEpisodeToEpisodeWatch(e, historyItemId));
+  return episodesList.filter((e) => e.airDate <= userDate);
 };
 
 const getUserSelectedEpisode = ({ seasonNumber, episodeNumber, showData }) => {

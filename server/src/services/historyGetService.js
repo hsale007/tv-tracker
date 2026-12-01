@@ -15,7 +15,7 @@ import {
   nextUpCursorSchema,
   recentlyWatchedCursorSchema,
 } from "../schemas/cursorSchema.js";
-import { errorStatus } from "./historyServiceHelpers.js";
+import { errorStatus, refreshShowProgress } from "./historyServiceHelpers.js";
 
 async function getEpisodeWatches(userId, episodeId) {
   const watchItems = await prisma.episodeWatch.findMany({
@@ -304,6 +304,14 @@ async function getHistoryItem(userId, historyItemId) {
       403,
       "FORBIDDEN",
     );
+
+  const showProgress = historyItem.showProgress;
+
+  historyItem.showProgress = await refreshShowProgress({
+    showProgress,
+    historyItemId,
+    tmdbId: historyItem.media.tmdbId,
+  });
 
   if (historyItem.media?.status == null) {
     console.log("need to update media status");
