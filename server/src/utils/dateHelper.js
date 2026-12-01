@@ -21,4 +21,8 @@ const getDateInTimeZone = (timeZone) => {
   return `${year}-${month}-${day}`;
 };
 
-export { getReleasedWatchedAt, getDateInTimeZone };
+const convertAirDateByTimeZone = (airDate, timeZone) => {
+  return DateTime.fromISO(airDate, { zone: timeZone }).toUTC().toJSDate();
+};
+
+export { getReleasedWatchedAt, getDateInTimeZone, convertAirDateByTimeZone };

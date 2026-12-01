@@ -7,6 +7,11 @@ import {
   showProgessSelect,
 } from "./historyHelpers.js";
 import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
+import {
+  calculateNextEpisode,
+  getUpdatedShowProgressInfo,
+} from "../utils/historyProgress.js";
+import { getDateInTimeZone } from "../utils/dateHelper.js";
 
 const errorStatus = (error) => {
   switch (error.code) {
@@ -19,8 +24,6 @@ const errorStatus = (error) => {
   }
   throw error;
 };
-
-const refreshShowProgress = async ({ showProgress }) => {};
 
 const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
   const historyItem = await prisma.historyItem.upsert({
@@ -83,7 +86,7 @@ const updateNextUp = async ({
   historyItemId,
   watchItems,
   episodesList,
-  dateInfo,
+  timeZone,
   tx,
 }) => {
   const watchedEpisodes =
@@ -92,11 +95,11 @@ const updateNextUp = async ({
       where: { historyItemId },
     }));
 
-  nextEpisode = calculateNextEpisode({ episodesList, watchedEpisodes });
-
+  const nextEpisode = calculateNextEpisode({ episodesList, watchedEpisodes });
+  console.log(nextEpisode);
   const showProgressInfo = getUpdatedShowProgressInfo({
     nextEpisode,
-    dateInfo,
+    timeZone,
   });
 
   return await tx.showProgress.upsert({
@@ -111,8 +114,16 @@ const updateShowProgressIfNeeded = async ({
   historyItemId,
   showProgress,
   tmdbId,
+  timeZone,
 }) => {
+  console.log("checking if we need to update show progress: ", {
+    showProgress,
+    timeZone,
+    userDate: new Date(),
+    needToCheck: showProgress.nextProgressCheckAt <= new Date(),
+  });
   if (
+    !timeZone ||
     !showProgress?.nextProgressCheckAt ||
     showProgress.nextProgressCheckAt > new Date()
   )
@@ -122,7 +133,7 @@ const updateShowProgressIfNeeded = async ({
   const episodesList = showData.seasons.flatMap((season) => season.episodes);
 
   return prisma.$transaction(async (tx) =>
-    updateNextUp({ historyItemId, episodesList, tx }),
+    updateNextUp({ historyItemId, episodesList, timeZone, tx }),
   );
 };
 
@@ -131,6 +142,6 @@ export {
   getOrCreateHistoryItem,
   getHistoryItemByMedia,
   validateHistoryItemOwnership,
-  refreshShowProgress,
   updateNextUp,
+  updateShowProgressIfNeeded,
 };

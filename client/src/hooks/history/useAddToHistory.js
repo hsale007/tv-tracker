@@ -227,7 +227,12 @@ function useAddEpisodeToHistory() {
     },
     onError: (error, variables) => {
       console.error(error);
-      console.log(variables);
+      if (error.code && error.message) {
+        errorToast(error.message);
+        return;
+      }
+      console.error(error);
+      errorToast("Could not add episode to history");
     },
   });
   return { mutate, isPending, error, isError };

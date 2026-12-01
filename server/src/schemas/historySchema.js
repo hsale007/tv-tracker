@@ -14,6 +14,12 @@ const timeZoneSchema = z.string().refine(
   },
 );
 
+const userTimeZoneSchema = z
+  .object({
+    timeZone: timeZoneSchema,
+  })
+  .nullish();
+
 const watchedAtSchema = z
   .discriminatedUnion("dateOption", [
     z.object({
@@ -32,4 +38,4 @@ const watchedAtSchema = z
   ])
   .nullish();
 
-export { watchedAtSchema };
+export { watchedAtSchema, userTimeZoneSchema };

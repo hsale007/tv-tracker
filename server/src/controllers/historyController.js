@@ -6,6 +6,8 @@ import * as historyDeleteService from "../services/historyDeleteService.js";
 import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
 import { getFinalDateInfo } from "../services/historyHelpers.js";
+import { getDateInTimeZone } from "../utils/dateHelper.js";
+import { userTimeZoneSchema } from "../schemas/historySchema.js";
 
 const errorStatus = ({
   mediaType,
@@ -61,9 +63,31 @@ async function getNextUp(req, res) {
 async function getHistoryItem(req, res) {
   const { id: userId } = req.user;
   const { historyItemId } = req.params;
+  const { timeZone } = req.query;
+
+  const isValidTimeZoneResults = userTimeZoneSchema.safeParse({ timeZone });
+
+  if (!isValidTimeZoneResults.success)
+    throw new AppError(
+      "Please enter a valid timezone",
+      404,
+      "INVALID_TIMEZONE",
+    );
+
+  console.log({
+    historyItemId,
+    timeZone,
+    userDate: getDateInTimeZone(isValidTimeZoneResults.data?.timeZone),
+    dateObj: new Date(getDateInTimeZone(isValidTimeZoneResults.data?.timeZone)),
+  });
+
   if (!historyItemId)
     throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
-  const body = await historyGetService.getHistoryItem(userId, historyItemId);
+  const body = await historyGetService.getHistoryItem({
+    userId,
+    historyItemId,
+    timeZone: isValidTimeZoneResults.data?.timeZone,
+  });
   return res.status(200).json(body);
 }
 
@@ -168,7 +192,7 @@ async function addEpisodeToHistory(req, res) {
   const { tmdbId, seasonNumber, episodeNumber } = req.params;
   errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
   const dateInfo = getFinalDateInfo(req.body);
-  console.log(dateInfo, tmdbId, seasonNumber, episodeNumber);
+
   const body = await historyAddService.addEpisodeToHistory(
     userId,
     parseInt(tmdbId),

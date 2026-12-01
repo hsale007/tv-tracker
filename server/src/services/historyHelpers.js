@@ -62,7 +62,7 @@ const mapTmdbEpisodeToEpisodeWatch = (episode, historyItemId) => {
   };
 };
 
-const getAiredEpisodesList = ({ episodesList, historyItemId, timeZone }) => {
+const getAiredEpisodesList = ({ episodesList, timeZone }) => {
   const userDate = getDateInTimeZone(timeZone);
   return episodesList.filter((e) => e.airDate <= userDate);
 };

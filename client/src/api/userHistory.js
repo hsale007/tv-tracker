@@ -256,7 +256,8 @@ async function getWatchedEpisodesForSeason(seasonNumber) {
 }
 
 async function getHistoryItem(historyItemId) {
-  const url = `/api/history/items/${historyItemId}`;
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const url = `/api/history/items/${historyItemId}?timeZone=${timeZone}`;
   return getFromApi(url);
 }
 

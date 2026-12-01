@@ -1,7 +1,6 @@
-import { getDateInTimeZone } from "./dateHelper.js";
+import { convertAirDateByTimeZone, getDateInTimeZone } from "./dateHelper.js";
 
 function calculateNextEpisode({ episodesList, watchedEpisodes }) {
-  console.log({ episodesList, watchedEpisodes });
   const sortedEpisodes = episodesList.toSorted(
     (a, b) =>
       a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber,
@@ -18,8 +17,8 @@ function calculateNextEpisode({ episodesList, watchedEpisodes }) {
   return nextUpEpisode;
 }
 
-function getUpdatedShowProgressInfo({ nextEpisode, dateInfo }) {
-  const userDate = getDateInTimeZone(dateInfo.timeZone);
+function getUpdatedShowProgressInfo({ nextEpisode, timeZone }) {
+  const userDate = getDateInTimeZone(timeZone);
 
   if (!nextEpisode || nextEpisode.airDate > userDate)
     return {
@@ -30,7 +29,7 @@ function getUpdatedShowProgressInfo({ nextEpisode, dateInfo }) {
       nextEpisodeStillPath: null,
       caughtUp: true,
       nextProgressCheckAt: nextEpisode
-        ? new Date(nextEpisode.airDate)
+        ? new Date(convertAirDateByTimeZone(nextEpisode.airDate, timeZone))
         : new Date(Date.now() + 1000 * 60 * 60 * 24),
     };
 

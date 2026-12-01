@@ -8,6 +8,7 @@ import {
   episodeWatchItemSelect,
   getRecentlyWatchedCursors,
   watchItemSelect,
+  showProgessSelect,
 } from "./historyHelpers.js";
 import normalizeHistoryItemCards from "../utils/normalizeHistory.js";
 import { encodeCursor, validateCursor } from "../utils/cursorHelper.js";
@@ -15,7 +16,10 @@ import {
   nextUpCursorSchema,
   recentlyWatchedCursorSchema,
 } from "../schemas/cursorSchema.js";
-import { errorStatus, refreshShowProgress } from "./historyServiceHelpers.js";
+import {
+  errorStatus,
+  updateShowProgressIfNeeded,
+} from "./historyServiceHelpers.js";
 
 async function getEpisodeWatches(userId, episodeId) {
   const watchItems = await prisma.episodeWatch.findMany({
@@ -277,15 +281,15 @@ async function getNextUp(userId, cursor) {
   };
 }
 
-async function getHistoryItem(userId, historyItemId) {
+async function getHistoryItem({ userId, historyItemId, timeZone }) {
   const historyItem = await prisma.historyItem.findUnique({
     where: {
       id: historyItemId,
     },
     select: {
       ...historyItemSelect,
-      media: true,
-      showProgress: true,
+      media: { select: mediaItemSelect },
+      showProgress: { select: showProgessSelect },
       watchItems: {
         select: { id: true, watchedAt: true },
         orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
@@ -307,16 +311,17 @@ async function getHistoryItem(userId, historyItemId) {
 
   const showProgress = historyItem.showProgress;
 
-  historyItem.showProgress = await refreshShowProgress({
+  historyItem.showProgress = await updateShowProgressIfNeeded({
     showProgress,
     historyItemId,
     tmdbId: historyItem.media.tmdbId,
+    timeZone,
   });
 
-  if (historyItem.media?.status == null) {
-    console.log("need to update media status");
-    console.log(historyItem.media);
-  }
+  // if (historyItem.media?.status == null) {
+  //   console.log("need to update media status");
+  //   console.log(historyItem.media);
+  // }
 
   return {
     message: "Successfully retrieved history item",

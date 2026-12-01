@@ -10,7 +10,6 @@ import {
   getHistoryItemByMedia,
 } from "../services/historyServiceHelpers.js";
 
-// TODO: PROBABLY MAKE THIS MORE THAN LOCAL HELPER
 const shouldUpdateNextEpisode = ({
   showProgress,
   isSeason,
@@ -57,7 +56,6 @@ const deleteWatchItems = async ({
     isSeason,
     isEpisode,
   });
-  console.log({ shouldUpdateNextEpisode });
   const firstEpisode = shouldUpdateShowProgress
     ? isSeason
       ? await tx.episodeWatch.findFirst({
@@ -111,6 +109,7 @@ const deleteWatchItems = async ({
           nextEpisodeNumber: firstEpisode.episodeNumber,
           nextEpisodeTitle: firstEpisode.title,
           nextEpisodeStillPath: firstEpisode.stillPath,
+          nextProgressCheckAt: null,
           caughtUp: false,
         },
       })
