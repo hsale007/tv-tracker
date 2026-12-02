@@ -173,7 +173,6 @@ const processAddingEpisodesToHistory = async ({
   episodeNumber,
   tx,
 }) => {
-  console.log({ targetEpisodes });
   if (!targetEpisodes || targetEpisodes.length === 0)
     throw new AppError("No episodes to add", 404, "ADD_EPISODES_ERROR");
 

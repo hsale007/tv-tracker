@@ -56,9 +56,9 @@ export default function EpisodeCard({
       }),
       isWatchedUntilHere:
         nextEpisodeId == null ||
-        nextEpisodeSeasonNumber > seasonNumber ||
-        (nextEpisodeSeasonNumber === seasonNumber &&
-          nextEpisodeNumber > episodeNumber),
+        nextEpisodeSeasonNumber > episodeItem.seasonNumber ||
+        (nextEpisodeSeasonNumber === episodeItem.seasonNumber &&
+          nextEpisodeNumber > episodeItem.episodeNumber),
     },
     displayTitle: episodeItem.title,
     historyActions: episodeActions,

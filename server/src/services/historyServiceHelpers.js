@@ -26,7 +26,7 @@ const errorStatus = (error) => {
 };
 
 const getOrCreateHistoryItem = async (userId, mediaId, tx) => {
-  const historyItem = await prisma.historyItem.upsert({
+  const historyItem = await tx.historyItem.upsert({
     where: {
       userId_mediaId: {
         userId,

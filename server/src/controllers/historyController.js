@@ -74,13 +74,6 @@ async function getHistoryItem(req, res) {
       "INVALID_TIMEZONE",
     );
 
-  console.log({
-    historyItemId,
-    timeZone,
-    userDate: getDateInTimeZone(isValidTimeZoneResults.data?.timeZone),
-    dateObj: new Date(getDateInTimeZone(isValidTimeZoneResults.data?.timeZone)),
-  });
-
   if (!historyItemId)
     throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
   const body = await historyGetService.getHistoryItem({
@@ -259,7 +252,7 @@ async function deleteEpisodeFromHistory(req, res) {
     parseInt(seasonNumber),
     parseInt(episodeNumber),
   );
-
+  s;
   return res.status(200).json(body);
 }
 

@@ -29,6 +29,7 @@ const shouldUpdateNextEpisode = ({
         nextEpisodeNumber >= episodeNumber))
   )
     return true;
+
   return false;
 };
 
@@ -74,8 +75,6 @@ const deleteWatchItems = async ({
       ...(episodeNumber !== undefined && { episodeNumber }),
     },
   });
-
-  console.log({ deletedEpisodesCount });
 
   if (deletedEpisodesCount === 0)
     throw new AppError(
@@ -241,7 +240,11 @@ async function deleteMovieWatchItem(userId, watchItemId) {
 
   return {
     message: "Successfully deleted watch item",
-    data: { watchItem, historyItemDeleted: results.watchCount === 1 },
+    data: {
+      watchItem,
+      historyItemDeleted: results.watchCount === 1,
+      historyItemId: historyItemId,
+    },
   };
 }
 
@@ -251,73 +254,69 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
   });
   if (!episodeWatch)
     throw new AppError("Watch item not found", 404, "WATCH_ITEM_NOT_FOUND");
+
   const historyItemId = episodeWatch.historyItemId;
-  const historyItem = await prisma.historyItem.findUnique({
-    where: {
-      id: historyItemId,
-    },
-    include: {
-      showProgress: true,
-    },
-  });
-  if (!historyItem)
-    throw new AppError("History item not found", 404, "HISTORY_ITEM_NOT_FOUND");
-  if (historyItem.userId !== userId)
-    throw new AppError(
-      "You do not have permission to modify this item",
-      403,
-      "FORBIDDEN",
-    );
+
+  await validateHistoryItemOwnership(userId, historyItemId);
 
   const results = await prisma.$transaction(async (tx) => {
-    const episodeWatchCount = await tx.episodeWatch.count({
-      where: { historyItemId },
+    const findFirstDifferentEpisode = await tx.episodeWatch.findFirst({
+      where: {
+        historyItemId,
+        NOT: {
+          episodeId: episodeWatch.episodeId,
+        },
+      },
     });
-    if (episodeWatchCount === 1) {
-      await tx.historyItem.delete({ where: { id: historyItemId } });
-      return;
-    }
 
     const sameEpisodeWatchCount = await tx.episodeWatch.count({
       where: { episodeId: episodeWatch.episodeId },
     });
-    const showProgress = historyItem.showProgress;
-    let updatedShowProgress = null;
-    if (sameEpisodeWatchCount === 1) {
-      const needsNewNextUp =
-        showProgress.caughtUp ||
-        showProgress.nextEpisodeSeasonNumber > episodeWatch.seasonNumber ||
-        (showProgress.nextEpisodeSeasonNumber === episodeWatch.seasonNumber &&
-          showProgress.nextEpisodeNumber > episodeWatch.episodeNumber);
-      if (needsNewNextUp) {
-        const nextEpisode = {
-          nextEpisodeId: episodeWatch.episodeId,
-          nextEpisodeTitle: episodeWatch.title,
-          nextEpisodeSeasonNumber: episodeWatch.seasonNumber,
-          nextEpisodeNumber: episodeWatch.episodeNumber,
-          nextEpisodeStillPath: episodeWatch.stillPath,
-          caughtUp: false,
-        };
-        updatedShowProgress = await tx.showProgress.update({
-          where: { id: showProgress.id },
-          data: {
-            ...nextEpisode,
-          },
-        });
-      }
+
+    if (sameEpisodeWatchCount === 1 && !findFirstDifferentEpisode) {
+      await tx.historyItem.delete({ where: { id: historyItemId } });
+      return { historyItemDeleted: true, historyItemId };
     }
+
+    const showProgress = await tx.showProgress.findUnique({
+      where: { historyItemId },
+    });
+
+    const updatedShowProgress =
+      sameEpisodeWatchCount === 1 &&
+      shouldUpdateNextEpisode({
+        showProgress,
+        isEpisode: true,
+        seasonNumber: episodeWatch.seasonNumber,
+        episodeNumber: episodeWatch.episodeNumber,
+      })
+        ? await tx.showProgress.update({
+            where: { historyItemId },
+            data: {
+              nextEpisodeId: episodeWatch.episodeId,
+              nextEpisodeSeasonNumber: episodeWatch.seasonNumber,
+              nextEpisodeNumber: episodeWatch.episodeNumber,
+              nextEpisodeTitle: episodeWatch.title,
+              nextEpisodeStillPath: episodeWatch.stillPath,
+              nextProgressCheckAt: null,
+              caughtUp: false,
+            },
+          })
+        : showProgress;
+
     await tx.episodeWatch.delete({ where: { id: watchItemId } });
-    return { episodeWatchCount, updatedShowProgress, sameEpisodeWatchCount };
+
+    return {
+      deletedEpisodesCount: 1,
+      showProgress: updatedShowProgress,
+      episodeBecameUnwatched: sameEpisodeWatchCount === 1,
+      historyItemId,
+    };
   });
 
   return {
     message: "Successfully deleted watch item",
-    data: {
-      episodeWatch,
-      historyItemDeleted: results.episodeWatchCount === 1,
-      episodeBecameUnwatched: results.sameEpisodeWatchCount === 1,
-      updatedShowProgress: results.updatedShowProgress,
-    },
+    data: results,
   };
 }
 

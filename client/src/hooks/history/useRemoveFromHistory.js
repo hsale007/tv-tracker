@@ -177,81 +177,45 @@ function useRemoveEpisodeWatchEvent() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: removeEpisodeWatchEvent,
-    onSuccess: (data) => {
-      if (!data) return;
+    onSuccess: (response, variables) => {
+      console.log(response);
+      if (!response) return;
       const {
-        episodeWatch: deletedItem,
+        historyItemId,
         historyItemDeleted,
         episodeBecameUnwatched,
-        updatedShowProgress,
-      } = data.data;
-      if (!deletedItem) return;
+        showProgress,
+      } = response.data;
+
       if (historyItemDeleted) {
-        removeHistoryItemFromCache(deletedItem.historyItemId);
+        removeHistoryItemFromCache({ queryClient, historyItemId });
         return;
       }
 
-      queryClient.setQueryData(
-        ["history-item", deletedItem.historyItemId],
-        (prevData) => {
-          if (!prevData) return prevData;
-          const historyItem = prevData.data.historyItem;
-          return {
-            ...prevData,
-            data: {
-              historyItem: {
-                ...historyItem,
-                ...(updatedShowProgress && {
-                  showProgress: updatedShowProgress,
-                }),
-                ...(historyItem.watchItems && {
-                  watchItems: historyItem.watchItems.filter(
-                    (item) => item.id !== deletedItem.id,
-                  ),
-                }),
-              },
-            },
-          };
-        },
-      );
-
-      if (episodeBecameUnwatched) {
-        queryClient.setQueryData(
-          ["watched-episodes", deletedItem.historyItemId],
-          (prevData) => {
-            if (!prevData) return;
-            const prevWatchedEpisodes = prevData.data?.watchedEpisodes;
-            if (!prevWatchedEpisodes) return;
-            return {
-              ...prevData,
-              data: {
-                watchedEpisodes: prevWatchedEpisodes.filter(
-                  (watchEpisodeId) => watchEpisodeId !== deletedItem.episodeId,
+      queryClient.setQueryData(["history-item", historyItemId], (prevData) => {
+        if (!prevData) return prevData;
+        const historyItem = prevData.data?.historyItem;
+        return {
+          ...prevData,
+          data: {
+            historyItem: {
+              ...historyItem,
+              ...(showProgress && {
+                showProgress,
+              }),
+              ...(historyItem.watchItems && {
+                watchItems: historyItem.watchItems.filter(
+                  (item) => item.id !== variables.watchItemId,
                 ),
-              },
-            };
-          },
-        );
-      }
-
-      queryClient.setQueryData(
-        ["episode-watches", deletedItem.episodeId],
-        (prevEpisodeWatches) => {
-          if (!prevEpisodeWatches) return prevEpisodeWatches;
-          const watchEvents = prevEpisodeWatches?.data?.watchItems;
-          if (!watchEvents) return prevEpisodeWatches;
-          return {
-            ...prevEpisodeWatches,
-            data: {
-              watchItems: watchEvents.filter(
-                (watch) => watch.id !== deletedItem.id,
-              ),
+              }),
             },
-          };
-        },
-      );
+          },
+        };
+      });
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      console.error(error);
+    },
   });
   return { mutate, isPending, error, isError };
 }
