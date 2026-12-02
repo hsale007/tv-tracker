@@ -1,8 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { FaEllipsis } from "react-icons/fa6";
 import Dropdown from "./Dropdown";
-import ConfirmDialogModal from "./ConfirmDialogModal";
 import Tooltip from "./Tooltip";
+import HistoryConfirmDialog from "../history/HistoryConfirmDialog";
 
 export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
@@ -89,7 +89,7 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
           })}
       </Dropdown>
       {pendingConfirmation && (
-        <ConfirmDialogModal
+        <HistoryConfirmDialog
           title={pendingConfirmation.title}
           message={pendingConfirmation.message}
           closeModal={() => setPendingConfirmation(null)}

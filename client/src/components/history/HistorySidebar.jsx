@@ -2,11 +2,11 @@ import { useState } from "react";
 import Sidebar from "../shared/Sidebar";
 import { MdOutlineDelete } from "react-icons/md";
 import { getFinalDateForHistorySidebar } from "../../utils/converters";
-import ConfirmDialogModal from "../shared/ConfirmDialogModal";
 import ShowStats from "./ShowStats";
 import MovieStats from "./MovieStats";
 import EpisodeStats from "./EpisodeStats";
 import SeasonStats from "./SeasonStats";
+import HistoryConfirmDialog from "./HistoryConfirmDialog";
 
 export default function HistorySidebar({
   historySidebarTarget,
@@ -117,7 +117,7 @@ export default function HistorySidebar({
         </>
       </Sidebar>
       {pendingConfirmation && (
-        <ConfirmDialogModal
+        <HistoryConfirmDialog
           closeModal={() => setPendingConfirmation(null)}
           title={pendingConfirmation.title}
           message={pendingConfirmation.message}

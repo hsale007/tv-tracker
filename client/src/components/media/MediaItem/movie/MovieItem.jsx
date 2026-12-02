@@ -8,6 +8,7 @@ import HistorySidebar from "../../../history/HistorySidebar";
 import { useState } from "react";
 import MediaItemLayout from "../MediaItemLayout";
 import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
+import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 
 export default function MovieItem({ mediaData, mediaLists }) {
   const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
@@ -15,8 +16,12 @@ export default function MovieItem({ mediaData, mediaLists }) {
   const historyItemId = mediaLists?.["history"]?.id;
 
   const mediaHistory = useGetHistoryItem(historyItemId);
+
+  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
+
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
+  console.log({ mediaHistory });
 
   return (
     <MediaItemLayout

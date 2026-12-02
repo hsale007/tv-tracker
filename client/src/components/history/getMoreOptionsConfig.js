@@ -16,8 +16,7 @@ import {
   getRewatchEpisodeConfirm,
   getRewatchMovieConfirm,
   getRewatchSeasonConfirm,
-  getRewatchShowConfirm,
-} from "./getConfirmDialogConfig.jsx";
+} from "./getHistoryConfirmDialogConfig.jsx";
 
 function getShowMoreOptions({
   isWatched,

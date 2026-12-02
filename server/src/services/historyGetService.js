@@ -309,14 +309,16 @@ async function getHistoryItem({ userId, historyItemId, timeZone }) {
       "FORBIDDEN",
     );
 
-  const showProgress = historyItem.showProgress;
+  if (historyItem.media?.type === "show") {
+    const showProgress = historyItem.showProgress;
 
-  historyItem.showProgress = await updateShowProgressIfNeeded({
-    showProgress,
-    historyItemId,
-    tmdbId: historyItem.media.tmdbId,
-    timeZone,
-  });
+    historyItem.showProgress = await updateShowProgressIfNeeded({
+      showProgress,
+      historyItemId,
+      tmdbId: historyItem.media.tmdbId,
+      timeZone,
+    });
+  }
 
   // if (historyItem.media?.status == null) {
   //   console.log("need to update media status");

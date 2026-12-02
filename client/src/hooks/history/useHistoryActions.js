@@ -2,7 +2,7 @@ import { useNavigate } from "react-router";
 import {
   getRemoveEpisodeWatchConfirm,
   getRemoveMovieWatchConfirm,
-} from "../../components/history/getConfirmDialogConfig.jsx";
+} from "../../components/history/getHistoryConfirmDialogConfig.jsx";
 import {
   useRemoveEpisodeFromHistory,
   useRemoveEpisodeWatchEvent,
@@ -289,7 +289,7 @@ function useMovieHistoryActions({
       requiresConfirmation: true,
       displayTitle: title,
       confirmation: getRemoveMovieWatchConfirm({
-        title,
+        displayTitle: title,
         onConfirm: handleRemoveWatch,
       }),
     });

@@ -223,8 +223,9 @@ function getRemoveMovieWatchConfirm({ displayTitle, onConfirm }) {
     title: "Remove movie watch event?",
     message: (
       <>
-        "Are you sure you want to remove this watch event? This action can't be
-        undone."
+        Are you sure you want to remove this watch of{" "}
+        <span className="italic font-medium">{displayTitle}</span>? This action
+        can't be undone.
       </>
     ),
     action: "remove",

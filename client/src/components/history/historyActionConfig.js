@@ -9,7 +9,7 @@ import {
   getRemoveMovieWatchConfirm,
   getRemoveSeasonConfirm,
   getRemoveShowConfirm,
-} from "./getConfirmDialogConfig.jsx";
+} from "./getHistoryConfirmDialogConfig.jsx";
 import {
   getEpisodeMoreOptions,
   getMovieMoreOptions,

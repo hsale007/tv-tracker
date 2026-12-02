@@ -2,10 +2,10 @@ import { FaBookmark, FaHeart } from "react-icons/fa";
 import TrailerButton from "./TrailerButton";
 import { FaCheck } from "react-icons/fa6";
 import MediaActionButton from "../../../shared/MediaActionButton";
-import ConfirmDialogModal from "../../../../shared/ConfirmDialogModal";
 import { useState } from "react";
 import MoreOptionsDropdown from "../../../../shared/MoreOptionsDropdown";
 import getHistoryActionConfig from "../../../../history/historyActionConfig";
+import HistoryConfirmDialog from "../../../../history/HistoryConfirmDialog";
 
 export default function MediaItemActions({
   displayTitle,
@@ -32,7 +32,7 @@ export default function MediaItemActions({
   return (
     <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
       {waitingForConfirmaiton && (
-        <ConfirmDialogModal
+        <HistoryConfirmDialog
           closeModal={() => setWaitingForConfirmation(false)}
           title={confirmation.title}
           message={confirmation.message}

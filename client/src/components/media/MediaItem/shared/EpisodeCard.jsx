@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import MediaPoster from "../../shared/MediaPoster";
 import { convertDate, timeConverter } from "../../../../utils/converters";
-import ConfirmDialogModal from "../../../shared/ConfirmDialogModal";
 import MediaActionButton from "../../shared/MediaActionButton";
 import { FaCheck } from "react-icons/fa";
 import { useIsEpisodePending } from "../../../../hooks/history/useAddToHistory";
@@ -12,6 +11,7 @@ import { useEpisodeHistoryActions } from "../../../../hooks/history/useHistoryAc
 import Tooltip from "../../../shared/Tooltip";
 import getHistoryActionConfig from "../../../history/historyActionConfig";
 import { getHistoryState } from "../../../history/historyHelpers";
+import HistoryConfirmDialog from "../../../history/HistoryConfirmDialog";
 
 export default function EpisodeCard({
   mediaData,
@@ -130,7 +130,7 @@ export default function EpisodeCard({
           </MediaActionButton>
         </div>
         {waitingForConfirmation && (
-          <ConfirmDialogModal
+          <HistoryConfirmDialog
             title={confirmation.title}
             message={confirmation.message}
             action={confirmation.action}
