@@ -15,13 +15,13 @@ export default function ConfirmDialogModal({
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
 
-  // console.log({
-  //   closeModal,
-  //   title,
-  //   message,
-  //   onConfirm,
-  //   action,
-  // });
+  console.log({
+    closeModal,
+    title,
+    message,
+    onConfirm,
+    action,
+  });
 
   function handleConfirm({ dateOption }) {
     const confirmData = {};

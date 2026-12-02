@@ -141,7 +141,7 @@ function getSeasonMoreOptions({
         ]
       : []),
     {
-      actionType: "show-history",
+      actionType: "season-history",
       icon: { type: FaHistory, size: 16 },
       handleClick: onGetHistory,
       variant: "default",

@@ -252,7 +252,6 @@ async function deleteEpisodeFromHistory(req, res) {
     parseInt(seasonNumber),
     parseInt(episodeNumber),
   );
-  s;
   return res.status(200).json(body);
 }
 

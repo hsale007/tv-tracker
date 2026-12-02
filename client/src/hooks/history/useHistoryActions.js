@@ -42,6 +42,9 @@ function useEpisodeHistoryActions({
   const { mutate: addEpisodesThrough, isPending: isAddingThrough } =
     useAddEpisodeThroughToHistory();
 
+  const { mutate: removeWatch, isPending: isRemovingWatch } =
+    useRemoveEpisodeWatchEvent();
+
   function handleAdd(confirmData) {
     addEpisode({
       tmdbId,
@@ -69,11 +72,20 @@ function useEpisodeHistoryActions({
     });
   }
 
+  function handleRemoveWatch({ watchItemId, confirmData }) {
+    removeWatch({ watchItemId, ...confirmData });
+  }
+
   function handleGetHistory() {
     setHistorySidebarTarget({
       historyItemId,
       episodeId,
       tmdbId,
+      requiresConfirmation: true,
+      confirmation: getRemoveEpisodeWatchConfirm({
+        displayTitle: episodeTitle,
+        onConfirm: handleRemoveWatch,
+      }),
       type: "episode",
       seasonNumber,
       episodeNumber,

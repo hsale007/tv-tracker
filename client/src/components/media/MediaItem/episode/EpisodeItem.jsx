@@ -121,6 +121,7 @@ export default function EpisodeItem({
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           watchedEpisodesSet={uniqueWatchedEpisodesSet}
           setHistorySidebarTarget={setHistorySidebarTarget}
+          showProgress={showProgress}
         />
       }
     />
