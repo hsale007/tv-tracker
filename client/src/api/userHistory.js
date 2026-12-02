@@ -11,7 +11,10 @@ async function getRecentlyWatched() {
   return getFromApi(url);
 }
 
-async function getNextUp() {}
+async function getUpNextEpisodes() {
+  const url = "/api/history/next-up";
+  return getFromApi(url);
+}
 
 async function addMediaToHistory({ type, tmdbId, dateInfo }) {
   await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -268,7 +271,7 @@ async function getEpisodeWatches(episodeId) {
 
 export {
   getRecentlyWatched,
-  getNextUp,
+  getUpNextEpisodes,
   getHistory,
   addMediaToHistory,
   getEpisodeWatches,

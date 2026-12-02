@@ -4,11 +4,15 @@ import { useUserLists } from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import ListsSection from "../components/lists/ListRows/ListsSection";
 import HistoryListRow from "../components/history/HistoryListRow";
-import { useGetRecentlyWatched } from "../hooks/history/useGetHistory";
+import {
+  useGetRecentlyWatched,
+  useGetUpNextEpisodes,
+} from "../hooks/history/useGetHistory";
 
 export default function UserListsPage() {
   const userLists = useUserLists();
   const recentlyWatched = useGetRecentlyWatched();
+  const nextUp = useGetUpNextEpisodes();
   const userAuth = useAuth();
   const [localStorageKey, setLocalStorageKey] = useState("");
   useEffect(() => {
@@ -18,32 +22,36 @@ export default function UserListsPage() {
       );
   }, [userLists.isLoading]);
 
-  if (userLists.isLoading || recentlyWatched.isLoading)
+  if (userLists.isLoading || recentlyWatched.isLoading || nextUp.isLoading)
     return <LoadingSpinnerPage />;
+
+  console.log({ userLists });
+
   return (
     <>
-      {localStorageKey && !userLists.isLoading && (
-        <ListsSection
-          localStorageKey={localStorageKey}
-          lists={userLists.data?.data}
-          getLink={(list) => `/lists/me/${list.slug}`}
-        />
-      )}
-      {/* {localStorageKey && !recentlyWatched.isLoading && !userLists.isLoading && (
-        <ListsSection
-          localStorageKey={localStorageKey}
-          lists={recentlyWatched.data?.data}
-          getLink={() => "/"}
-        />
-      )} */}
       {localStorageKey &&
         !recentlyWatched.isLoading &&
         !userLists.isLoading && (
           <HistoryListRow
-            history={recentlyWatched.data?.data}
-            getLink={(list) => `/lists/me/${list.slug}`}
+            historyItems={nextUp.data?.data?.nextUpItems ?? []}
+            historyKey={"recently-watched"}
             localStorageKey={localStorageKey}
-            userLists={userLists.data?.data}
+          />
+        )}
+      {localStorageKey && !userLists.isLoading && (
+        <ListsSection
+          localStorageKey={localStorageKey}
+          lists={userLists.data?.data?.userLists}
+          getLink={(list) => `/lists/me/${list.slug}`}
+        />
+      )}
+      {localStorageKey &&
+        !recentlyWatched.isLoading &&
+        !userLists.isLoading && (
+          <HistoryListRow
+            historyItems={recentlyWatched.data?.data?.recentlyWatched ?? []}
+            historyKey={"recently-watched"}
+            localStorageKey={localStorageKey}
           />
         )}
     </>

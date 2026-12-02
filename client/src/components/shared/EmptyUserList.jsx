@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { FaSearch } from "react-icons/fa";
 import { MdAutoAwesome } from "react-icons/md";
+import EmptyListRow from "./EmptyListRow";
 
 export default function EmptyUserList({ type, isCollapsed }) {
   const messages = {

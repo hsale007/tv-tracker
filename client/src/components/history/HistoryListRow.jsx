@@ -6,15 +6,13 @@ import ListRowHeader from "../shared/ListRowHeader.jsx";
 import HistoryCard from "./HistoryCard.jsx";
 
 export default function HistoryListRow({
-  history,
+  historyItems,
+  historyKey,
   localStorageKey,
-  userLists,
-  getLink,
 }) {
-  const items = history?.recentlyWatchedItems;
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
-    "history",
+    historyKey,
   );
   if (isCollapsed === null) return null;
 
@@ -24,11 +22,11 @@ export default function HistoryListRow({
         <ListRowHeader
           title={"Recently Watched"}
           link={"/"}
-          hasItems={items.length !== 0}
+          hasItems={historyItems.length !== 0}
           isCollapsed={isCollapsed}
           toggleCollapsed={toggleCollapsed}
         />
-        {!items || items.length === 0 ? (
+        {!historyItems || historyItems.length === 0 ? (
           <EmptyUserList type={"history"} isCollapsed={isCollapsed} />
         ) : (
           <HorizontalScrollableContainer
@@ -37,7 +35,7 @@ export default function HistoryListRow({
             data={history}
             type={"episode"}
           >
-            {items.map((item) => {
+            {historyItems.map((item) => {
               return <HistoryCard item={item} />;
             })}
           </HorizontalScrollableContainer>
