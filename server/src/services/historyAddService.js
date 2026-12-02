@@ -173,6 +173,7 @@ const processAddingEpisodesToHistory = async ({
   episodeNumber,
   tx,
 }) => {
+  console.log({ targetEpisodes });
   if (!targetEpisodes || targetEpisodes.length === 0)
     throw new AppError("No episodes to add", 404, "ADD_EPISODES_ERROR");
 
@@ -423,50 +424,32 @@ async function addEpisodesThroughToHistory(
 ) {
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
+  const episodesList = showData.seasons?.flatMap((season) => season.episodes);
 
   getUserSelectedEpisode({ seasonNumber, episodeNumber, showData });
 
-  const results = await prisma.$transaction(async (tx) => {
-    const historyItem = await getOrCreateHistoryItem(userId, mediaItem.id, tx);
-    const seasons = showData.seasons.filter(
-      (season) => season.seasonNumber <= seasonNumber,
-    );
-
-    const episodesList = seasons.flatMap((season) =>
-      season?.episodes.filter(
-        (episode) =>
-          season.seasonNumber < seasonNumber ||
-          episode.episodeNumber <= episodeNumber,
-      ),
-    );
-
-    const { watchItems, episodesAddedCount, airedEpisodes } =
-      await addEpisodesToHistory({
-        episodesList,
-        historyItemId: historyItem.id,
-        dateInfo,
-        tx,
-      });
-
-    const showProgress = await updateNextUp(
-      historyItem.id,
-      airedEpisodes,
-      showData.seasons.flatMap((season) => season.episodes),
-      tx,
-    );
-    const removeFromWatchlistInfo = await removeFromWatchlist({
+  const results = await prisma.$transaction(async (tx) =>
+    processAddingEpisodesToHistory({
+      episodesList,
+      targetEpisodes: getAiredEpisodesList({
+        episodesList: episodesList.filter(
+          (episode) =>
+            episode.seasonNumber < seasonNumber ||
+            (episode.seasonNumber === seasonNumber &&
+              episode.episodeNumber <= episodeNumber),
+        ),
+        timeZone: dateInfo.timeZone,
+      }),
+      dateInfo,
       userId,
+      seasonNumber,
+      episodeNumber,
+      showStatus: mediaItem.status,
       mediaId: mediaItem.id,
+      additionType: "episodes-through",
       tx,
-    });
-    return {
-      historyItem,
-      showProgress,
-      watchItems,
-      episodesAddedCount,
-      ...removeFromWatchlistInfo,
-    };
-  });
+    }),
+  );
 
   return {
     message: "Successfully added media item to history",

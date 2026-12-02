@@ -148,8 +148,24 @@ function getAddEpisodesThroughConfirm({ displayTitle, onConfirm }) {
     title: "Mark all episodes until here as watched?",
     message: (
       <>
-        Are you sure you want to mark all episodes until{" "}
+        Are you sure you want to mark all{" "}
+        <span className="font-bold">unwatched</span> episodes until{" "}
         <span className="italic font-medium">{displayTitle}</span> as watched?
+      </>
+    ),
+    action: "add",
+    onConfirm,
+  };
+}
+
+function getAddEpisodesThroughRewatchConfirm({ displayTitle, onConfirm }) {
+  return {
+    title: "Mark all episodes until here as rewatched?",
+    message: (
+      <>
+        Are you sure you want to mark all episodes until{" "}
+        <span className="italic font-medium">{displayTitle}</span> as watched
+        again?
       </>
     ),
     action: "add",
@@ -232,4 +248,5 @@ export {
   getRemoveMovieConfirm,
   getRewatchMovieConfirm,
   getRemoveMovieWatchConfirm,
+  getAddEpisodesThroughRewatchConfirm,
 };

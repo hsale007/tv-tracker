@@ -23,6 +23,8 @@ export default function EpisodeCard({
   setHistorySidebarTarget,
   historyItemId,
   nextEpisodeId,
+  nextEpisodeNumber,
+  nextEpisodeSeasonNumber,
 }) {
   const [isTruncatedAndHovered, setIsTruncatedAndHovered] = useState(false);
   const cardTitleRef = useRef(null);
@@ -47,10 +49,17 @@ export default function EpisodeCard({
 
   const { confirmation, options } = getHistoryActionConfig({
     actionType: "episode",
-    historyState: getHistoryState({
-      isWatched,
-      releaseDate: episodeItem.airDate,
-    }),
+    historyState: {
+      ...getHistoryState({
+        isWatched,
+        releaseDate: episodeItem.airDate,
+      }),
+      isWatchedUntilHere:
+        nextEpisodeId == null ||
+        nextEpisodeSeasonNumber > seasonNumber ||
+        (nextEpisodeSeasonNumber === seasonNumber &&
+          nextEpisodeNumber > episodeNumber),
+    },
     displayTitle: episodeItem.title,
     historyActions: episodeActions,
   });

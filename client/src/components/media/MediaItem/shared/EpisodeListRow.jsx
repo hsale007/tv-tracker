@@ -112,6 +112,8 @@ export default function EpisodeListRow({
                   isWatched={watchedEpisodesSet?.has(e.tmdbId)}
                   setHistorySidebarTarget={setHistorySidebarTarget}
                   nextEpisodeId={nextEpisodeId}
+                  nextEpisodeNumber={nextEpisodeNumber}
+                  nextEpisodeSeasonNumber={nextEpisodeSeasonNumber}
                 />
               </div>
             ))}

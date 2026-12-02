@@ -12,10 +12,7 @@ import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
 import { format } from "date-fns";
-import {
-  getEpisodeRuntimeMap,
-  getUniqueWatchedEpisodesSet,
-} from "../../../history/historyHelpers";
+import { getUniqueWatchedEpisodesSet } from "../../../history/historyHelpers";
 
 export default function EpisodeItem({
   mediaData,
@@ -46,6 +43,9 @@ export default function EpisodeItem({
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
+  const showProgress = historyItem?.showProgress;
+  const { nextEpisodeNumber, nextEpisodeSeasonNumber, caughtUp } =
+    showProgress || {};
   const watchItems = historyItem?.watchItems ?? [];
   const episodeWatches = watchItems.filter(
     (watchItem) =>
@@ -55,6 +55,11 @@ export default function EpisodeItem({
   const historyState = {
     isWatched: episodeWatches.length > 0,
     isReleased: format(new Date(), `yyyy-MM-dd`) >= episodeData.airDate,
+    isWatchedUntilHere:
+      caughtUp === true ||
+      nextEpisodeSeasonNumber > seasonNumber ||
+      (nextEpisodeSeasonNumber === seasonNumber &&
+        nextEpisodeNumber > episodeNumber),
   };
 
   const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);

@@ -31,8 +31,9 @@ export default function getHistoryActionConfig({
     isAdding,
     isRemoving,
   } = historyActions;
-
-  const { isWatched, isCompleted, isCaughtUp, isReleased } = historyState;
+  console.log(historyState);
+  const { isWatched, isCompleted, isCaughtUp, isReleased, isWatchedUntilHere } =
+    historyState;
   let confirmation, options, historyTooltipAction;
   switch (actionType) {
     case "movie":
@@ -119,6 +120,7 @@ export default function getHistoryActionConfig({
       options = getEpisodeMoreOptions({
         isWatched,
         isCompleted,
+        isWatchedUntilHere,
         displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,
