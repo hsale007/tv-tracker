@@ -12,7 +12,7 @@ export default function DiscoverPage() {
 
   if (userAuth.isLoading || discoverLists.isLoading || !localStorageKey)
     return <LoadingSpinnerPage />;
-
+  console.log({ userAuth });
   return (
     <>
       <ListsSection

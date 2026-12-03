@@ -8,6 +8,7 @@ async function getUser() {
     throw error;
   }
   let data = await response.json();
+  console.log(data);
   if (!response.ok || !data) {
     // // //
     const error = new Error(

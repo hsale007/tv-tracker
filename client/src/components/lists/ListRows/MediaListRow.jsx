@@ -7,6 +7,9 @@ import ListRowHeader from "../../shared/ListRowHeader.jsx";
 import { useUserLists } from "../../../hooks/useUserLists.js";
 import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage.jsx";
 import { mediaLists } from "../../../utils/isInList.js";
+import useUserLibrary, {
+  useGetMediaLists,
+} from "../../../hooks/useUserLibrary.js";
 
 export default function ListRow({
   list,
@@ -20,12 +23,15 @@ export default function ListRow({
     list.slug,
   );
 
-  const userLists = useUserLists();
-  if (userLists.isLoading) return <LoadingSpinnerPage />;
+  const mediaLists = useGetMediaLists();
 
+  console.log({ mediaLists });
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
+  fdewdsf;
+  if (true) return null;
+
   return (
     <section className="flex flex-col gap-2 group/row w-full px-15">
       <div className="flex gap-3 items-center justify-between">
@@ -66,11 +72,7 @@ export default function ListRow({
             <MediaCard
               key={`${list.title}-${item.media.tmdbId}`}
               item={item}
-              mediaLists={mediaLists(
-                userLists,
-                item.media.tmdbId,
-                item.media.type,
-              )}
+              mediaLists={new Set()}
             />
           ))}
         </HorizontalScrollableContianer>
