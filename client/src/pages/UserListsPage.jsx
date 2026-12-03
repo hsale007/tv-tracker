@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import useAuth from "../hooks/useAuth";
+import useUserAuth from "../hooks/useUserAuth";
 import { useUserLists } from "../hooks/useUserLists";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import ListsSection from "../components/lists/ListRows/ListsSection";
@@ -13,7 +13,7 @@ export default function UserListsPage() {
   const userLists = useUserLists();
   const recentlyWatched = useGetRecentlyWatched();
   const nextUp = useGetUpNextEpisodes();
-  const userAuth = useAuth();
+  const userAuth = useUserAuth();
   const [localStorageKey, setLocalStorageKey] = useState("");
   useEffect(() => {
     if (!userLists.isLoading && localStorageKey === "")

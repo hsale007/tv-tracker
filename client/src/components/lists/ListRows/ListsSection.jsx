@@ -55,6 +55,8 @@ export default function ListsSection({ localStorageKey, lists, getLink }) {
     );
   }
 
+  console.log(lists);
+
   return (
     <div className="flex flex-col mx-auto mt-8 gap-5 max-w-list-rows w-full">
       {listOrder &&

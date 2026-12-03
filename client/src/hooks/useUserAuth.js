@@ -4,10 +4,10 @@ import { UserContext } from "../contexts/UserContext";
 import { getUser } from "../api/user";
 import { UserSettingsContext } from "../contexts/UserSettings";
 
-export default function useAuth() {
+export default function useUserAuth() {
   const { setUser } = useContext(UserContext);
   const { userSettings, setUserSettings } = useContext(UserSettingsContext);
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, isPending, error } = useQuery({
     queryKey: ["auth", "whoami"],
     queryFn: getUser,
     staleTime: 1000 * 60 * 60,
@@ -22,5 +22,5 @@ export default function useAuth() {
     }
   }, [data]);
 
-  return { isLoading, isError, data, error };
+  return { isLoading, isPending, isError, data, error };
 }

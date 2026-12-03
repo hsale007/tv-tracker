@@ -27,6 +27,7 @@ export default function ShowInfo({
   });
 
   const listActions = useListItemToggleHandler({
+    mediaLists,
     type: "show",
     tmdbId: mediaData.tmdbId,
   });

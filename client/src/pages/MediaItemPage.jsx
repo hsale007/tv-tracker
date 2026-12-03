@@ -3,11 +3,11 @@ import { useMediaItem } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import MediaItemComponent from "../components/media/MediaItem/MediaItemComponent";
 import { generateSlug } from "../utils/generateSlug";
-import useAuth from "../hooks/useAuth";
+import useUserAuth from "../hooks/useUserAuth";
 
 export default function MediaItemPage() {
   const { type, tmdbIdSlug, seasonNumber, episodeNumber } = useParams();
-  const userAuth = useAuth();
+  const userAuth = useUserAuth();
   const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
 
   if (!parts || parts.length === 0 || isNaN(parts[0]))

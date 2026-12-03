@@ -23,14 +23,12 @@ export default function ListRow({
     list.slug,
   );
 
-  const mediaLists = useGetMediaLists();
+  // const mediaLists = useGetMediaLists();
 
-  console.log({ mediaLists });
+  // console.log({ mediaLists });
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
-  fdewdsf;
-  if (true) return null;
 
   return (
     <section className="flex flex-col gap-2 group/row w-full px-15">

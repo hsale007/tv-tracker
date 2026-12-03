@@ -8,7 +8,7 @@ import { errorToast } from "../helpers/toast.jsx";
 import { sortByPopularity } from "../utils/filterLists.js";
 import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
-import useAuth from "../hooks/useAuth.js";
+import useUserAuth from "../hooks/useUserAuth.js";
 import LoadingSpinnerPage from "./LoadingSpinnerPage.jsx";
 import SearchBarBlock from "../components/search/SearchBarBlock.jsx";
 import SearchFilter from "../components/search/SearchFilter.jsx";
@@ -19,7 +19,7 @@ export default function SearchPage() {
 
   const type = searchParams.get("type");
   const query = searchParams.get("query");
-  const userAuth = useAuth();
+  const userAuth = useUserAuth();
   const debouncedQuery = useDebounce(query || "", 300);
   const trendingSearches = useDiscoverList(
     type,

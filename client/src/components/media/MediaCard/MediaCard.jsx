@@ -19,9 +19,11 @@ export default function MediaCard({
   const mediaItem = item.media;
   const tmdbId = mediaItem.tmdbId;
 
-  const { handleToggle, isPending } = useListItemToggleHandler(
-    mediaLists !== null,
-  );
+  const { handleListItemToggle, isPending } = useListItemToggleHandler({
+    mediaLists,
+    type: item.type,
+    tmdbId,
+  });
 
   useEffect(() => {
     if (!showTooltip) return;
@@ -56,12 +58,10 @@ export default function MediaCard({
         {(type === "card" || mediaItem.type === "movie") && (
           <MediaCardActions
             handleToggle={(listSlug) =>
-              handleToggle(
-                mediaItem.type,
-                mediaItem.tmdbId,
-                mediaLists?.has(listSlug),
-                listSlug,
-              )
+              handleListItemToggle({
+                inList: mediaLists?.has(listSlug),
+                slug: listSlug,
+              })
             }
             mediaLists={mediaLists}
             mutatePending={isPending}

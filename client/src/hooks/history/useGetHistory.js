@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "../useAuth";
+import useUserAuth from "../useUserAuth";
 import {
   getHistory,
   getRecentlyWatched,
@@ -11,7 +11,7 @@ import {
 } from "../../api/userHistory";
 
 function useGetRecentlyWatched() {
-  const userAuth = useAuth();
+  const userAuth = useUserAuth();
   const { data, isError, error, isLoading } = useQuery({
     queryKey: ["recently-watched"],
     queryFn: getRecentlyWatched,
@@ -24,7 +24,7 @@ function useGetRecentlyWatched() {
 }
 
 function useGetUpNextEpisodes() {
-  const userAuth = useAuth();
+  const userAuth = useUserAuth();
   const { data, isError, error, isLoading } = useQuery({
     queryKey: ["up-next"],
     queryFn: getUpNextEpisodes,
@@ -36,7 +36,7 @@ function useGetUpNextEpisodes() {
 }
 
 function useGetHistory() {
-  const userAuth = useAuth();
+  const userAuth = useUserAuth();
   const { data, isError, error, isLoading } = useQuery({
     queryKey: ["history"],
     queryFn: getHistory,
