@@ -3,6 +3,8 @@ import { useEffect, useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { getUser } from "../api/user";
 import { UserSettingsContext } from "../contexts/UserSettings";
+import { loginToast } from "../helpers/toast";
+import { useLocation } from "react-router";
 
 export default function useUserAuth() {
   const { setUser } = useContext(UserContext);
@@ -23,4 +25,17 @@ export default function useUserAuth() {
   }, [data]);
 
   return { isLoading, isPending, isError, data, error };
+}
+
+export function useRequireAuth() {
+  const { data: user } = useUserAuth();
+  const location = useLocation();
+
+  return () => {
+    if (user === null) {
+      loginToast(location);
+      return true;
+    }
+    return false;
+  };
 }

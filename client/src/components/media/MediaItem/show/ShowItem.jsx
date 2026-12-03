@@ -46,7 +46,7 @@ export default function ShowItem({
   const uniqueWatchedEpisodesCount = uniqueWatchedEpisodesSet.size;
 
   const historyState = getHistoryState({
-    isWatched: mediaLists["history"].isInHistory,
+    isWatched: mediaLists?.["history"].isInHistory,
     airedEpisodesCount: airedEpisodes.length,
     watchedEpisodesCount: uniqueWatchedEpisodesCount,
     totalEpisodesCount: episodeList.length,

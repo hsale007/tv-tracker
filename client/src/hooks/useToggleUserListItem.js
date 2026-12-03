@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toggleUserList } from "../api/toggleUserList";
 import { loginToast, successToast } from "../helpers/toast";
 import { useLocation } from "react-router";
-import useUserAuth from "./useUserAuth";
+import useUserAuth, { useRequireAuth } from "./useUserAuth";
 
 function useListItemToggle() {
   const queryClient = useQueryClient();
@@ -46,20 +46,17 @@ function useListItemToggle() {
 }
 
 export default function useListItemToggleHandler({ type, tmdbId, mediaLists }) {
+  const requireAuth = useRequireAuth();
   const { isPending, mutate, isError, error } = useListItemToggle();
-  const location = useLocation();
 
   const handleListItemToggle = ({ inList, slug }) => {
-    if (mediaLists !== null) {
-      loginToast(location);
-      return null;
-    }
-    mutate({
-      type,
-      tmdbId,
-      inList,
-      slug,
-    });
+    if (!requireAuth())
+      mutate({
+        type,
+        tmdbId,
+        inList,
+        slug,
+      });
   };
 
   return { handleListItemToggle, isPending, isError, error };

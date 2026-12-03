@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 
-function getUniqueWatchedEpisodesSet(watchItems) {
+function getUniqueWatchedEpisodesSet(watchItems = []) {
   return new Set(watchItems?.map((watch) => watch.episodeId));
 }
 
