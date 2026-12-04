@@ -9,10 +9,10 @@ export default function DiscoverPage() {
   const localStorageKey = userAuth.isLoading
     ? ""
     : `discoverRowPrefs_${userAuth.data?.data?.user?.id || "guest"}`;
-  console.log({ localStorageKey });
+
   if (userAuth.isLoading || discoverLists.isLoading || !localStorageKey)
     return <LoadingSpinnerPage />;
-  console.log({ discoverLists });
+
   return (
     <>
       <ListsSection

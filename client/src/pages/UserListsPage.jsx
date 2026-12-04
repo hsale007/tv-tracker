@@ -29,31 +29,27 @@ export default function UserListsPage() {
 
   return (
     <>
-      {localStorageKey &&
-        !recentlyWatched.isLoading &&
-        !userLists.isLoading && (
-          <HistoryListRow
-            historyItems={nextUp.data?.data?.nextUpItems ?? []}
-            historyKey={"recently-watched"}
-            localStorageKey={localStorageKey}
-          />
-        )}
+      {localStorageKey && !nextUp.isLoading && (
+        <HistoryListRow
+          historyItems={nextUp.data?.data?.nextUpItems ?? []}
+          historyKey={"next-up"}
+          localStorageKey={localStorageKey}
+        />
+      )}
       {localStorageKey && !userLists.isLoading && (
         <ListsSection
           localStorageKey={localStorageKey}
-          lists={userLists.data?.data?.userLists}
+          lists={userLists.data?.data?.userLists ?? []}
           getLink={(list) => `/lists/me/${list.slug}`}
         />
       )}
-      {localStorageKey &&
-        !recentlyWatched.isLoading &&
-        !userLists.isLoading && (
-          <HistoryListRow
-            historyItems={recentlyWatched.data?.data?.recentlyWatched ?? []}
-            historyKey={"recently-watched"}
-            localStorageKey={localStorageKey}
-          />
-        )}
+      {localStorageKey && !recentlyWatched.isLoading && (
+        <HistoryListRow
+          historyItems={recentlyWatched.data?.data?.recentlyWatchedItems ?? []}
+          historyKey={"recently-watched"}
+          localStorageKey={localStorageKey}
+        />
+      )}
     </>
   );
 }

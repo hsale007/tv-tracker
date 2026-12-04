@@ -3,13 +3,14 @@ import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
 import { useUserLists } from "../../hooks/useUserLists.js";
 import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
-import { mediaLists } from "../../utils/isInList.js";
 
 export default function MultiPageListItems({ listData }) {
   const sentinelRef = useRef(null);
   const userLists = useUserLists();
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
     listData;
+
+  console.log({ listData });
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -39,12 +40,7 @@ export default function MultiPageListItems({ listData }) {
               return (
                 <MediaCard
                   key={`${item.media.tmdbId}-${item.media.type}`}
-                  item={item}
-                  mediaLists={mediaLists(
-                    userLists,
-                    item.media.tmdbId,
-                    item.media.type,
-                  )}
+                  listItem={item}
                 />
               );
             })}

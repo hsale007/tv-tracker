@@ -10,6 +10,7 @@ export default function HistoryListRow({
   historyKey,
   localStorageKey,
 }) {
+  console.log({ historyItems });
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
     historyKey,

@@ -68,6 +68,8 @@ export default function useUserLibrary() {
       ),
     );
 
+  console.log(userLibraryMap);
+
   return {
     userLibraryMap,
     isLoading: userLists.isLoading || userHistory.isLoading,
@@ -77,14 +79,14 @@ export default function useUserLibrary() {
 }
 
 export function useGetMediaLists(tmdbId, type) {
+  console.log(tmdbId, type);
   const userLibrary = useUserLibrary();
-  if (userLibrary.isLoading) return null;
+  console.log(userLibrary.userLibraryMap?.get(mediaLibraryKey(tmdbId, type)));
   const foundLists =
-    userLibrary.userLibraryMap.get(mediaLibraryKey(tmdbId, type)) || {};
-  const mediaLists = {
+    userLibrary.userLibraryMap?.get(mediaLibraryKey(tmdbId, type)) ?? {};
+  return {
     watchlist: foundLists.watchlist ?? false,
     favorites: foundLists.favorites ?? false,
     history: foundLists.history ?? { isInHistory: false },
   };
-  return mediaLists;
 }

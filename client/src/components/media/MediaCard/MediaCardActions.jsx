@@ -6,8 +6,8 @@ export default function MediaCardActions({
   handleToggle,
   mutatePending,
 }) {
-  const isWatchlist = mediaLists?.has("watchlist");
-  const isFavorite = mediaLists?.has("favorites");
+  const isWatchlist = mediaLists?.watchlist;
+  const isFavorite = mediaLists?.favorites;
 
   return (
     <div className="absolute bottom-0 w-full py-2 px-8 gap-8 bg-black/75 hidden justify-center  group-hover/card:flex group-focus-within/card:flex">
@@ -26,7 +26,7 @@ export default function MediaCardActions({
       >
         <FaHeart
           size={16}
-          className={`${isWatchlist ? "fill-primary" : "fill-white"}`}
+          className={`${isFavorite ? "fill-primary" : "fill-white"}`}
         />
       </MediaActionButton>
     </div>

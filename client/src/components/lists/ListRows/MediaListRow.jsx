@@ -23,9 +23,6 @@ export default function ListRow({
     list.slug,
   );
 
-  // const mediaLists = useGetMediaLists();
-
-  // console.log({ mediaLists });
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
@@ -69,8 +66,7 @@ export default function ListRow({
           {list.listItems.slice(0, 24).map((item) => (
             <MediaCard
               key={`${list.title}-${item.media.tmdbId}`}
-              item={item}
-              mediaLists={new Set()}
+              listItem={item}
             />
           ))}
         </HorizontalScrollableContianer>

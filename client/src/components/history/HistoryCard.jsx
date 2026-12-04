@@ -13,7 +13,7 @@ export default function HistoryCard({ item }) {
   };
   return (
     <MediaCard
-      item={finalItem}
+      listItem={finalItem}
       type={"history"}
       posterOverlay={
         <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
