@@ -46,6 +46,7 @@ export default function MediaItemActions({
         mutatePending={isAdding || isRemoving}
         toolTip={historyTooltip}
         onClickFunc={() => {
+          if (historyActions.requireAuth()) return;
           setWaitingForConfirmation(true);
         }}
       >
@@ -92,7 +93,11 @@ export default function MediaItemActions({
 
       {trailer && <TrailerButton trailer={trailer} />}
 
-      <MoreOptionsDropdown iconSize={40} options={options} />
+      <MoreOptionsDropdown
+        iconSize={40}
+        options={options}
+        requireAuth={historyActions.requireAuth}
+      />
     </div>
   );
 }

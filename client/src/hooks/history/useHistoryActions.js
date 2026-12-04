@@ -16,6 +16,7 @@ import {
   useAddMediaToHistory,
   useAddSeasonToHistory,
 } from "./useAddToHistory";
+import { useRequireAuth } from "../useUserAuth.js";
 
 const clearHistorySidebar = (setHistorySidebarTarget) => {
   setHistorySidebarTarget((prev) => {
@@ -36,6 +37,8 @@ function useEpisodeHistoryActions({
   episodeId,
   episodeTitle,
 }) {
+  const requireAuth = useRequireAuth();
+
   const { mutate: addEpisode, isPending: isAdding } = useAddEpisodeToHistory();
   const { mutate: removeEpisode, isPending: isRemoving } =
     useRemoveEpisodeFromHistory();
@@ -46,6 +49,8 @@ function useEpisodeHistoryActions({
     useRemoveEpisodeWatchEvent();
 
   function handleAdd(confirmData) {
+    if (requireAuth()) return;
+
     addEpisode({
       tmdbId,
       seasonNumber,
@@ -55,6 +60,8 @@ function useEpisodeHistoryActions({
   }
 
   function handleRemove(confirmData) {
+    if (requireAuth()) return;
+
     removeEpisode({
       tmdbId,
       seasonNumber,
@@ -64,6 +71,8 @@ function useEpisodeHistoryActions({
   }
 
   function handleAddThrough(confirmData) {
+    if (requireAuth()) return;
+
     addEpisodesThrough({
       tmdbId: tmdbId,
       seasonNumber: seasonNumber,
@@ -73,10 +82,14 @@ function useEpisodeHistoryActions({
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {
+    if (requireAuth()) return;
+
     removeWatch({ watchItemId, ...confirmData });
   }
 
   function handleGetHistory() {
+    if (requireAuth()) return;
+
     setHistorySidebarTarget({
       historyItemId,
       episodeId,
@@ -101,6 +114,7 @@ function useEpisodeHistoryActions({
     handleGetHistory,
     handleAddThrough,
     isAddingThrough,
+    requireAuth,
   };
 }
 
@@ -112,6 +126,8 @@ function useShowHistoryActions({
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
 }) {
+  const requireAuth = useRequireAuth();
+
   const { mutate: addShow, isPending: isAdding } = useAddMediaToHistory();
   const { mutate: removeShow, isPending: isRemoving } =
     useRemoveMediaFromHistory();
@@ -120,6 +136,7 @@ function useShowHistoryActions({
   const navigate = useNavigate();
 
   function handleAdd(confirmData) {
+    if (requireAuth()) return;
     addShow(
       { tmdbId, type: "show", ...confirmData },
       // {
@@ -144,6 +161,7 @@ function useShowHistoryActions({
   }
 
   function handleRemove(confirmData) {
+    if (requireAuth()) return;
     removeShow(
       { tmdbId, type: "show", title, ...confirmData },
       {
@@ -153,6 +171,7 @@ function useShowHistoryActions({
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {
+    if (requireAuth()) return;
     removeEpisodeWatch(
       { watchItemId, ...confirmData },
       {
@@ -165,6 +184,7 @@ function useShowHistoryActions({
   }
 
   function handleGetHistory() {
+    if (requireAuth()) return;
     setHistorySidebarTarget({
       tmdbId,
       type: "show",
@@ -179,6 +199,7 @@ function useShowHistoryActions({
   }
 
   function handleGoToNextUp() {
+    if (requireAuth()) return;
     navigate(`season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`, {
       state: { scrollToTop: true },
     });
@@ -193,6 +214,7 @@ function useShowHistoryActions({
     isAdding,
     isRemoving,
     isRemovingWatch,
+    requireAuth,
   };
 }
 
@@ -203,21 +225,29 @@ function useSeasonHistoryActions({
   historyItemId,
   setHistorySidebarTarget,
 }) {
+  const requireAuth = useRequireAuth();
+
   const { mutate: addSeason, isPending: isAdding } = useAddSeasonToHistory();
   const { mutate: removeSeason, isPending: isRemoving } =
     useRemoveSeasonFromHistory();
   const { mutate: removeEpisodeWatch, isPending: isRemovingWatch } =
     useRemoveEpisodeWatchEvent();
   function handleAdd(confirmData) {
+    if (requireAuth()) return;
+
     console.log("we have to handle adding season");
     addSeason({ tmdbId, type: "show", seasonNumber, ...confirmData });
   }
   function handleRemove(confirmData) {
+    if (requireAuth()) return;
+
     console.log("we have to remove season");
     removeSeason({ tmdbId, type: "show", seasonNumber, ...confirmData });
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {
+    if (requireAuth()) return;
+
     removeEpisodeWatch(
       { watchItemId, ...confirmData },
       {
@@ -230,6 +260,8 @@ function useSeasonHistoryActions({
   }
 
   function handleGetHistory() {
+    if (requireAuth()) return;
+
     setHistorySidebarTarget({
       tmdbId,
       type: "season",
@@ -244,7 +276,14 @@ function useSeasonHistoryActions({
     });
   }
 
-  return { handleAdd, handleRemove, isAdding, isRemoving, handleGetHistory };
+  return {
+    handleAdd,
+    handleRemove,
+    isAdding,
+    isRemoving,
+    handleGetHistory,
+    requireAuth,
+  };
 }
 
 function useMovieHistoryActions({
@@ -253,6 +292,8 @@ function useMovieHistoryActions({
   setHistorySidebarTarget,
   title,
 }) {
+  const requireAuth = useRequireAuth();
+
   const { mutate: addMovie, isPending: isAdding } = useAddMediaToHistory();
   const { mutate: removeMovie, isPending: isRemoving } =
     useRemoveMediaFromHistory();
@@ -260,16 +301,22 @@ function useMovieHistoryActions({
     useRemoveMovieWatchEvent();
 
   function handleAdd(confirmData) {
+    if (requireAuth()) return;
+
     console.log("we have to handle adding movies");
     addMovie({ tmdbId, type: "movie", ...confirmData });
   }
 
   function handleRemove(confirmData) {
+    if (requireAuth()) return;
+
     console.log("we have to handle removing movies");
     removeMovie({ tmdbId, type: "movie", title, ...confirmData });
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {
+    if (requireAuth()) return;
+
     removeMovieWatch(
       { watchItemId, ...confirmData },
       {
@@ -282,6 +329,8 @@ function useMovieHistoryActions({
   }
 
   function handleGetHistory() {
+    if (requireAuth()) return;
+
     setHistorySidebarTarget({
       tmdbId,
       type: "movie",
@@ -302,6 +351,7 @@ function useMovieHistoryActions({
     isAdding,
     isRemoving,
     handleGetHistory,
+    requireAuth,
   };
 }
 

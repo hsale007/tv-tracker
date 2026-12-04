@@ -4,7 +4,11 @@ import Dropdown from "./Dropdown";
 import Tooltip from "./Tooltip";
 import HistoryConfirmDialog from "../history/HistoryConfirmDialog";
 
-export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
+export default function MoreOptionsDropdown({
+  options,
+  iconSize = 28,
+  requireAuth,
+}) {
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [hovered, setHovered] = useState(null);
@@ -61,6 +65,11 @@ export default function MoreOptionsDropdown({ options, iconSize = 28 }) {
                   }
                   onMouseLeave={() => setHovered(null)}
                   onClick={() => {
+                    if (requireAuth()) {
+                      setIsOpen(false);
+                      return;
+                    }
+
                     if (option.requiresConfirmation) {
                       setPendingConfirmation(
                         option.getConfirmConfig({
