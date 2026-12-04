@@ -44,6 +44,7 @@ const showProgessSelect = {
   nextEpisodeStillPath: true,
   caughtUp: true,
   nextProgressCheckAt: true,
+  nextEpisodeRuntime: true,
 };
 
 const mapTmdbEpisodeToEpisodeWatch = (episode, historyItemId) => {

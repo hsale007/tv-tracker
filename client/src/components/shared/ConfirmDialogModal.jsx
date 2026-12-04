@@ -8,7 +8,6 @@ export default function ConfirmDialogModal({
   options,
   children,
 }) {
-  console.log(options);
   return createPortal(
     <div
       onClick={(e) => {

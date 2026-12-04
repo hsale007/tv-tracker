@@ -1,16 +1,17 @@
 import useCollapsibleState from "../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContainer from "../shared/HorizontalScrollableContainer.jsx";
-import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import EmptyUserList from "../shared/EmptyUserList.jsx";
 import ListRowHeader from "../shared/ListRowHeader.jsx";
 import HistoryCard from "./HistoryCard.jsx";
 
 export default function HistoryListRow({
+  historyTitle,
   historyItems,
   historyKey,
   localStorageKey,
 }) {
   console.log({ historyItems });
+
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
     historyKey,
@@ -21,7 +22,7 @@ export default function HistoryListRow({
     <div className="flex flex-col mx-auto mt-8 gap-5 max-w-list-rows w-full ">
       <div className="flex flex-col gap-2 group/row w-full px-15">
         <ListRowHeader
-          title={"Recently Watched"}
+          title={historyTitle}
           link={"/"}
           hasItems={historyItems.length !== 0}
           isCollapsed={isCollapsed}
@@ -37,7 +38,7 @@ export default function HistoryListRow({
             type={"episode"}
           >
             {historyItems.map((item) => {
-              return <HistoryCard item={item} />;
+              return <HistoryCard item={item} type={historyKey} />;
             })}
           </HorizontalScrollableContainer>
         )}

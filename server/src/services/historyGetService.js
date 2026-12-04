@@ -229,14 +229,7 @@ async function getNextUp(userId, cursor) {
         }),
       },
       select: {
-        id: true,
-        createdAt: true,
-        updatedAt: true,
-        nextEpisodeId: true,
-        nextEpisodeTitle: true,
-        nextEpisodeSeasonNumber: true,
-        nextEpisodeNumber: true,
-        nextEpisodeStillPath: true,
+        ...showProgessSelect,
         historyItem: {
           select: {
             media: {

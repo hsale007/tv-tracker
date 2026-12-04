@@ -3,14 +3,15 @@ import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
 import { useUserLists } from "../../hooks/useUserLists.js";
 import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
+import MediaCardInfo from "../media/MediaCard/MediaCardInfo.jsx";
+import { PiFilmReel, PiTelevisionBold } from "react-icons/pi";
+import { generateSlug } from "../../utils/generateSlug.js";
 
 export default function MultiPageListItems({ listData }) {
   const sentinelRef = useRef(null);
   const userLists = useUserLists();
   const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
     listData;
-
-  console.log({ listData });
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -41,6 +42,18 @@ export default function MultiPageListItems({ listData }) {
                 <MediaCard
                   key={`${item.media.tmdbId}-${item.media.type}`}
                   listItem={item}
+                  info={
+                    <MediaCardInfo
+                      title={item.media.title}
+                      to={`/${item.media.type}/${generateSlug(item.media.title, item.media.tmdbId)}`}
+                    >
+                      <div className="flex gap-1 items-center justify-center text-muted text-sm">
+                        {item.media.type === "movie" && <PiFilmReel />}
+                        {item.media.type === "show" && <PiTelevisionBold />}
+                        <p className="font-content">{`${item.media.releaseDate ? new Date(item.media.releaseDate).getFullYear() : ""}`}</p>
+                      </div>
+                    </MediaCardInfo>
+                  }
                 />
               );
             })}

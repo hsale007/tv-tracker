@@ -15,14 +15,6 @@ export default function HistoryConfirmDialog({
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
 
-  console.log({
-    closeModal,
-    title,
-    message,
-    onConfirm,
-    action,
-  });
-
   function handleFinalConfirmOnAdd({ dateOption }) {
     const confirmData = {};
 

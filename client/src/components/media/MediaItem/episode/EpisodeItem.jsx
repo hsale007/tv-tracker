@@ -26,7 +26,6 @@ export default function EpisodeItem({
   const mediaHistory = useGetHistoryItem(historyItemId);
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
-  console.log({ mediaHistory });
 
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const currSeasonItems = mediaData.seasons.find(

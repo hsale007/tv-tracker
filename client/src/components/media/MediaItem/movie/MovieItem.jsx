@@ -21,7 +21,6 @@ export default function MovieItem({ mediaData, mediaLists }) {
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
-  console.log({ mediaHistory });
 
   return (
     <MediaItemLayout

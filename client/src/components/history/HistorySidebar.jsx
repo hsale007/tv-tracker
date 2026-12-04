@@ -23,8 +23,6 @@ export default function HistorySidebar({
   const isSeason = type === "season";
   const isEpisode = type === "episode";
 
-  console.log({ historySidebarTarget, watchItems });
-
   return (
     <>
       <Sidebar

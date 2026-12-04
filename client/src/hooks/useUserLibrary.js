@@ -68,8 +68,6 @@ export default function useUserLibrary() {
       ),
     );
 
-  console.log(userLibraryMap);
-
   return {
     userLibraryMap,
     isLoading: userLists.isLoading || userHistory.isLoading,
@@ -79,9 +77,7 @@ export default function useUserLibrary() {
 }
 
 export function useGetMediaLists(tmdbId, type) {
-  console.log(tmdbId, type);
   const userLibrary = useUserLibrary();
-  console.log(userLibrary.userLibraryMap?.get(mediaLibraryKey(tmdbId, type)));
   const foundLists =
     userLibrary.userLibraryMap?.get(mediaLibraryKey(tmdbId, type)) ?? {};
   return {

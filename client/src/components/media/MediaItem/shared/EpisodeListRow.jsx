@@ -46,7 +46,6 @@ export default function EpisodeListRow({
       ? (episodeNumber ?? 1)
       : nextEpisodeNumber;
 
-  console.log({ episodeNumber, targetEpisodeNumber, startingEpisodeRef });
   return (
     <section className="flex flex-col gap-2 group/row ">
       <div className="flex gap-3 w-full items-center ml-5">

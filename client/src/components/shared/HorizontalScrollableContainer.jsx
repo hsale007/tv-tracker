@@ -14,7 +14,6 @@ function HorizontalScrollableContainer({
   const spacerRef = useRef(null);
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
-  console.log({ scrollTargetKey });
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
 
@@ -22,8 +21,7 @@ function HorizontalScrollableContainer({
     const container = scrollContainer?.current;
     const scrollToElem = scrollToRef?.current;
     if (!scrollToElem || !container) return;
-    console.log("scrolling to new card");
-    console.log({ spacerRef });
+
     if (spacerRef.current) {
       if (
         scrollToElem.offsetLeft + container.clientWidth <=
@@ -35,7 +33,6 @@ function HorizontalScrollableContainer({
       const gap = parseFloat(window.getComputedStyle(container).columnGap) || 0;
       const spacerWidth =
         container.clientWidth - scrollToElem.offsetWidth - gap;
-      console.log({ spacerWidth });
       spacerRef.current.style.width = `${spacerWidth}px`;
     }
     scrollTo(scrollToElem.offsetLeft);

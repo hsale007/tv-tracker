@@ -166,7 +166,6 @@ function useAddSeasonToHistory() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: addSeasonToHistory,
     onSuccess: (response, variables) => {
-      console.log(response);
       const {
         historyItem,
         showProgress,

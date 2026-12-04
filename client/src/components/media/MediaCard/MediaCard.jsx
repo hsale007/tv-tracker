@@ -12,10 +12,8 @@ export default function MediaCard({
   listItem,
   type = "card",
   posterOverlay,
-  children,
+  info,
 }) {
-  console.log({ listItem });
-
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
   const mediaItem = listItem.media;
@@ -44,7 +42,7 @@ export default function MediaCard({
       onMouseEnter={() => setShowTooltip(true)}
       onFocus={() => setShowTooltip(true)}
       onBlur={() => setShowTooltip(false)}
-      className="group/card rounded-2xl cursor-pointer items-center snap-start"
+      className="group/card relative rounded-2xl cursor-pointer items-center snap-start"
     >
       <div className="relative">
         <Link
@@ -57,6 +55,7 @@ export default function MediaCard({
             type={type}
           />
         </Link>
+
         {(type === "card" || mediaItem.type === "movie") && (
           <MediaCardActions
             handleToggle={(listSlug) =>
@@ -71,21 +70,8 @@ export default function MediaCard({
         )}
         {posterOverlay}
       </div>
-      <div className="text-center mt-1">
-        <Link
-          to={`/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`}
-        >
-          <h3 className="truncate text-content font-heading text-sm -mb-0.5">
-            {mediaItem.title}
-          </h3>
-          <div className="flex gap-1 items-center justify-center text-muted text-sm">
-            {mediaItem.type === "movie" && <PiFilmReelFill />}
-            {mediaItem.type === "show" && <PiTelevisionBold />}
-            <p className="font-content">{`${mediaItem.releaseDate ? new Date(mediaItem.releaseDate).getFullYear() : ""}`}</p>
-            {children}
-          </div>
-        </Link>
-      </div>
+      {info}
+
       {showTooltip && (
         <MediaCardTooltip card={card}>
           <span className="text-sm text-center dark text-content font-content">{`${mediaItem.title} ${mediaItem.releaseDate ? `(${new Date(mediaItem.releaseDate).getFullYear()})` : ""}`}</span>

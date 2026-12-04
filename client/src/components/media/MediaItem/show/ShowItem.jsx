@@ -32,7 +32,6 @@ export default function ShowItem({
   const mediaHistory = useGetHistoryItem(historyItemId);
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
-  console.log({ mediaHistory });
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;

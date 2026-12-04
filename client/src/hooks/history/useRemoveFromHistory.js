@@ -9,7 +9,6 @@ import {
 import { errorToast, successToast } from "../../helpers/toast";
 
 const removeHistoryItemFromCache = ({ queryClient, historyItemId }) => {
-  console.log(historyItemId);
   queryClient.removeQueries({
     queryKey: ["history-item", historyItemId],
     exact: true,
@@ -79,7 +78,6 @@ function useRemoveMediaFromHistory() {
     mutationFn: removeMediaFromHistory,
     onSuccess: (response, variables) => {
       const { historyItemId } = response?.data;
-      console.log(variables);
       if (!historyItemId) return;
       if (variables.type === "show")
         successToast(
@@ -89,11 +87,6 @@ function useRemoveMediaFromHistory() {
         successToast(`Removed "${variables.title}" from history`);
 
       removeHistoryItemFromCache({ queryClient, historyItemId });
-
-      const queries = queryClient.getQueryCache().getAll();
-      queries.forEach((query) => {
-        console.log("Key:", query.queryKey, "State:", query.state);
-      });
     },
     onError: (error) => console.error(error),
   });
@@ -178,7 +171,6 @@ function useRemoveEpisodeWatchEvent() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: removeEpisodeWatchEvent,
     onSuccess: (response, variables) => {
-      console.log(response);
       if (!response) return;
       const {
         historyItemId,

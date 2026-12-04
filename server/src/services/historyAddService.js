@@ -143,6 +143,8 @@ const markShowAsCaughtUp = async ({ historyItemId, tx }) => {
     nextEpisodeNumber: null,
     nextEpisodeTitle: null,
     nextEpisodeStillPath: null,
+    nextProgressCheckAt: null,
+    nextEpisodeRuntime: null,
     caughtUp: true,
   };
 

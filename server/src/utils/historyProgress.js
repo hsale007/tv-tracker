@@ -27,6 +27,7 @@ function getUpdatedShowProgressInfo({ nextEpisode, timeZone }) {
       nextEpisodeNumber: null,
       nextEpisodeTitle: null,
       nextEpisodeStillPath: null,
+      nextEpisodeRuntime: null,
       caughtUp: true,
       nextProgressCheckAt: nextEpisode
         ? new Date(convertAirDateByTimeZone(nextEpisode.airDate, timeZone))
@@ -39,6 +40,7 @@ function getUpdatedShowProgressInfo({ nextEpisode, timeZone }) {
     nextEpisodeNumber: nextEpisode.episodeNumber,
     nextEpisodeTitle: nextEpisode.title,
     nextEpisodeStillPath: nextEpisode.stillPath,
+    nextEpisodeRuntime: nextEpisode.runtime,
     caughtUp: false,
     nextProgressCheckAt: null,
   };
