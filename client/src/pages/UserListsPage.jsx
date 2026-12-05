@@ -46,7 +46,9 @@ export default function UserListsPage() {
       )}
       {localStorageKey && !recentlyWatched.isLoading && (
         <HistoryListRow
-          historyItems={recentlyWatched.data?.data?.recentlyWatchedItems ?? []}
+          historyItems={
+            recentlyWatched.data?.pages[0].data.recentlyWatchedItems ?? []
+          }
           historyKey={"recently-watched"}
           historyTitle={"Recently Watched"}
           localStorageKey={localStorageKey}

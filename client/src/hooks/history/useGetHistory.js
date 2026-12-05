@@ -12,9 +12,12 @@ import {
 
 function useGetRecentlyWatched() {
   const userAuth = useUserAuth();
-  const { data, isError, error, isLoading } = useQuery({
+  const { data, isError, error, isLoading } = useInfiniteQuery({
     queryKey: ["recently-watched"],
-    queryFn: getRecentlyWatched,
+    queryFn: ({ pageParam }) => getRecentlyWatched(pageParam),
+    initialPageParam: "",
+    getNextPageParam: (lastPage) =>
+      lastPage.data.hasMore ? lastPage.data.nextCursor : undefined,
     staleTime: 1000 * 60 * 5,
     enabled: userAuth.data?.data?.user !== null,
     retry: (failureCount, error) => !error.status && failureCount < 3,
@@ -29,7 +32,7 @@ function useGetUpNextEpisodes() {
     queryKey: ["next-up"],
     queryFn: ({ pageParam }) => getUpNextEpisodes(pageParam),
     initialPageParam: "",
-    getNextPageParam: (lastPage, _) =>
+    getNextPageParam: (lastPage) =>
       lastPage.data.hasMore ? lastPage.data.nextCursor : undefined,
     staleTime: 1000 * 60 * 5,
     enabled: userAuth.data.data?.user !== null,

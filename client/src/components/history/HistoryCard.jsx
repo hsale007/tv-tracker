@@ -9,7 +9,8 @@ export default function HistoryCard({ item, type }) {
   const finalItem = {
     media: {
       type: item.media.type,
-      posterPath: item.stillPath || item.media.backdropPath,
+      posterPath:
+        item.nextEpisodeStillPath ?? item.stillPath ?? item.media.backdropPath,
       tmdbId: item.media.tmdbId,
       title: item.media.title,
       releaseDate: item.media.releaseDate,

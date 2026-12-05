@@ -8,6 +8,8 @@ import {
   episodesWatchedAtMapping,
   getAiredEpisodesList,
   showProgessSelect,
+  watchItemSelect,
+  episodeWatchItemSelect,
 } from "./historyHelpers.js";
 import {
   errorStatus,
@@ -91,7 +93,7 @@ const addEpisodesToHistory = async ({
 
   const addedEpisodes = await tx.episodeWatch.createManyAndReturn({
     data: watchItems,
-    omit: { createdAt: true, historyItemId: true, stillPath: true },
+    select: episodeWatchItemSelect,
   });
 
   return {

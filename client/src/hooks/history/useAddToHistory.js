@@ -35,6 +35,33 @@ const updateNextUpCache = ({ queryClient, showProgress, mediaItem }) => {
   });
 };
 
+const updateRecentlyWatchedCache = ({
+  queryClient,
+  newWatchItems,
+  mediaItem,
+}) => {
+  console.log({ newWatchItems });
+  queryClient.setQueryData(["recently-watched"], (oldData) => {
+    if (!oldData?.pages?.length) return;
+    console.log(oldData);
+    const pages = [...oldData.pages];
+    pages[0] = {
+      ...pages[0],
+      data: {
+        recentlyWatchedItems: [
+          ...newWatchItems.map((item) => ({ ...item, media: mediaItem })),
+          ...pages[0].data.recentlyWatchedItems,
+        ],
+      },
+    };
+
+    return {
+      ...oldData,
+      pages,
+    };
+  });
+};
+
 const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
   if (!oldWatchItems) return newWatchItems;
   if (!newWatchItems) return oldWatchItems;
@@ -145,6 +172,12 @@ const syncAddToHistoryCache = ({
       queryClient,
       watchlistItemId,
     });
+
+  updateRecentlyWatchedCache({
+    queryClient,
+    newWatchItems,
+    mediaItem: historyItem.media,
+  });
 
   updateNextUpCache({
     queryClient,
