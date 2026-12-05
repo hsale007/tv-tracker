@@ -12,6 +12,29 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+const updateNextUpCache = ({ queryClient, showProgress, mediaItem }) => {
+  queryClient.setQueryData(["next-up"], (oldData) => {
+    if (!oldData?.pages?.length) return oldData;
+    const pages = oldData.pages.map((page) => ({
+      ...page,
+      data: {
+        ...page.data,
+        nextUpItems: page.data?.nextUpItems.filter(
+          (item) => item.id !== showProgress.id,
+        ),
+      },
+    }));
+
+    if (showProgress.nextEpisodeId)
+      pages[0].data.nextUpItems.unshift({ ...showProgress, media: mediaItem });
+
+    return {
+      ...oldData,
+      pages,
+    };
+  });
+};
+
 const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
   if (!oldWatchItems) return newWatchItems;
   if (!newWatchItems) return oldWatchItems;
@@ -122,6 +145,12 @@ const syncAddToHistoryCache = ({
       queryClient,
       watchlistItemId,
     });
+
+  updateNextUpCache({
+    queryClient,
+    showProgress,
+    mediaItem: historyItem.media,
+  });
 };
 
 function useAddMediaToHistory() {

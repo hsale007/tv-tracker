@@ -37,6 +37,7 @@ const watchItemSelect = {
 };
 
 const showProgessSelect = {
+  id: true,
   nextEpisodeId: true,
   nextEpisodeTitle: true,
   nextEpisodeSeasonNumber: true,

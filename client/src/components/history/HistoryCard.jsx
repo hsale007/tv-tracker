@@ -6,8 +6,6 @@ import MediaCardInfo from "../media/MediaCard/MediaCardInfo";
 import EpisodeHistoryAction from "./EpisodeHistoryAction";
 
 export default function HistoryCard({ item, type }) {
-  console.log({ item });
-
   const finalItem = {
     media: {
       type: item.media.type,
@@ -32,8 +30,6 @@ export default function HistoryCard({ item, type }) {
     type === "next-up" || finalItem.media.type === "show"
       ? `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}/season/${seasonNumber}/episode/${episodeNumber}`
       : `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}`;
-
-  console.log(toLink);
 
   return (
     <MediaCard

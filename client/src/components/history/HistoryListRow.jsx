@@ -36,7 +36,9 @@ export default function HistoryListRow({
             type={"episode"}
           >
             {historyItems.map((item) => {
-              return <HistoryCard item={item} type={historyKey} />;
+              return (
+                <HistoryCard key={item.id} item={item} type={historyKey} />
+              );
             })}
           </HorizontalScrollableContainer>
         )}

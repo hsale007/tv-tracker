@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import useUserAuth from "../useUserAuth";
 import {
   getHistory,
@@ -25,9 +25,12 @@ function useGetRecentlyWatched() {
 
 function useGetUpNextEpisodes() {
   const userAuth = useUserAuth();
-  const { data, isError, error, isLoading } = useQuery({
-    queryKey: ["up-next"],
-    queryFn: getUpNextEpisodes,
+  const { data, isError, error, isLoading } = useInfiniteQuery({
+    queryKey: ["next-up"],
+    queryFn: ({ pageParam }) => getUpNextEpisodes(pageParam),
+    initialPageParam: "",
+    getNextPageParam: (lastPage, _) =>
+      lastPage.data.hasMore ? lastPage.data.nextCursor : undefined,
     staleTime: 1000 * 60 * 5,
     enabled: userAuth.data.data?.user !== null,
     retry: (failureCount, error) => !error.status && failureCount < 3,

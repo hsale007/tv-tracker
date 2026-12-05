@@ -25,11 +25,13 @@ export default function UserListsPage() {
   if (userLists.isLoading || recentlyWatched.isLoading || nextUp.isLoading)
     return <LoadingSpinnerPage />;
 
+  console.log({ recentlyWatched, nextUp });
+
   return (
     <>
       {localStorageKey && !nextUp.isLoading && (
         <HistoryListRow
-          historyItems={nextUp.data?.data?.nextUpItems ?? []}
+          historyItems={nextUp.data?.pages[0]?.data.nextUpItems ?? []}
           historyKey={"next-up"}
           historyTitle={"Next Up"}
           localStorageKey={localStorageKey}
