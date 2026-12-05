@@ -10,6 +10,7 @@ import { useGetMediaLists } from "../../../hooks/useUserLibrary.js";
 
 export default function MediaCard({
   listItem,
+  to,
   type = "card",
   posterOverlay,
   info,
@@ -46,7 +47,9 @@ export default function MediaCard({
     >
       <div className="relative">
         <Link
-          to={`/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`}
+          to={
+            to ?? `/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`
+          }
         >
           <MediaPoster
             id={tmdbId}
@@ -74,7 +77,7 @@ export default function MediaCard({
 
       {showTooltip && (
         <MediaCardTooltip card={card}>
-          <span className="text-sm text-center dark text-content font-content">{`${mediaItem.title} ${mediaItem.releaseDate ? `(${new Date(mediaItem.releaseDate).getFullYear()})` : ""}`}</span>
+          <p className="text-sm text-center dark text-content font-content">{`${mediaItem.title} ${mediaItem.releaseDate ? `(${new Date(mediaItem.releaseDate).getFullYear()})` : ""}`}</p>
         </MediaCardTooltip>
       )}
     </div>

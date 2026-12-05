@@ -6,6 +6,7 @@ import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
 import MediaCardInfo from "../media/MediaCard/MediaCardInfo.jsx";
 import { PiFilmReel, PiTelevisionBold } from "react-icons/pi";
 import { generateSlug } from "../../utils/generateSlug.js";
+import MediaCardPosterInfo from "../media/MediaCard/MediaCardPosterInfo.jsx";
 
 export default function MultiPageListItems({ listData }) {
   const sentinelRef = useRef(null);
@@ -43,16 +44,12 @@ export default function MultiPageListItems({ listData }) {
                   key={`${item.media.tmdbId}-${item.media.type}`}
                   listItem={item}
                   info={
-                    <MediaCardInfo
+                    <MediaCardPosterInfo
                       title={item.media.title}
-                      to={`/${item.media.type}/${generateSlug(item.media.title, item.media.tmdbId)}`}
-                    >
-                      <div className="flex gap-1 items-center justify-center text-muted text-sm">
-                        {item.media.type === "movie" && <PiFilmReel />}
-                        {item.media.type === "show" && <PiTelevisionBold />}
-                        <p className="font-content">{`${item.media.releaseDate ? new Date(item.media.releaseDate).getFullYear() : ""}`}</p>
-                      </div>
-                    </MediaCardInfo>
+                      tmdbId={item.media.tmdbId}
+                      type={item.media.type}
+                      releaseDate={item.media.releaseDate}
+                    />
                   }
                 />
               );

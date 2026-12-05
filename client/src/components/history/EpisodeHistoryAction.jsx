@@ -18,7 +18,6 @@ export default function EpisodeHistoryAction({
   nextEpisodeNumber,
   isWatched,
 }) {
-  console.log(episodeItem);
   const {
     tmdbId: episodeId,
     seasonNumber,
@@ -26,6 +25,7 @@ export default function EpisodeHistoryAction({
     title: episodeTitle,
     airDate,
   } = episodeItem;
+
   const episodeActions = useEpisodeHistoryActions({
     tmdbId,
     seasonNumber,
@@ -34,7 +34,6 @@ export default function EpisodeHistoryAction({
     setHistorySidebarTarget,
     historyItemId,
     episodeTitle,
-    isWatched,
   });
 
   const [waitingForConfirmation, setWaitingForConfirmation] = useState(false);
@@ -61,7 +60,10 @@ export default function EpisodeHistoryAction({
   return (
     <>
       <div className="absolute top-1 right-2">
-        <MoreOptionsDropdown options={options} />
+        <MoreOptionsDropdown
+          options={options}
+          requireAuth={episodeActions.requireAuth}
+        />
       </div>
       <div className="max-w-max shrink-0">
         <MediaActionButton

@@ -4,12 +4,7 @@ import useCollapsibleState from "../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContianer from "../../shared/HorizontalScrollableContainer.jsx";
 import EmptyUserList from "../../shared/EmptyUserList.jsx";
 import ListRowHeader from "../../shared/ListRowHeader.jsx";
-import { useUserLists } from "../../../hooks/useUserLists.js";
-import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage.jsx";
-import { mediaLists } from "../../../utils/isInList.js";
-import useUserLibrary, {
-  useGetMediaLists,
-} from "../../../hooks/useUserLibrary.js";
+import MediaCardPosterInfo from "../../media/MediaCard/MediaCardPosterInfo.jsx";
 
 export default function ListRow({
   list,
@@ -65,8 +60,16 @@ export default function ListRow({
         >
           {list.listItems.slice(0, 24).map((item) => (
             <MediaCard
-              key={`${list.title}-${item.media.tmdbId}`}
+              key={`${item.media.tmdbId}-${item.media.type}`}
               listItem={item}
+              info={
+                <MediaCardPosterInfo
+                  title={item.media.title}
+                  tmdbId={item.media.tmdbId}
+                  type={item.media.type}
+                  releaseDate={item.media.releaseDate}
+                />
+              }
             />
           ))}
         </HorizontalScrollableContianer>
