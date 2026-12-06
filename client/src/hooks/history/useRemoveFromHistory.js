@@ -7,6 +7,7 @@ import {
   removeSeasonFromHistory,
 } from "../../api/userHistory";
 import { errorToast, successToast } from "../../helpers/toast";
+import { updateNextUpCache } from "./historyCacheHelpers";
 
 const removeHistoryItemFromCache = ({ queryClient, historyItemId }) => {
   queryClient.removeQueries({
@@ -26,18 +27,51 @@ const removeHistoryItemFromCache = ({ queryClient, historyItemId }) => {
   });
 };
 
+const removeRecentlyWatchedItemsFromCache = ({ queryClient, shouldRemove }) => {
+  const updatedData = queryClient.setQueryData(
+    ["recently-watched"],
+    (oldData) => {
+      if (!oldData?.pages.length) return oldData;
+      const pages = [...oldData.pages].map((page) => ({
+        ...page,
+        data: {
+          ...page.data,
+          recentlyWatchedItems: page.data.recentlyWatchedItems.filter(
+            (item) => !shouldRemove(item),
+          ),
+        },
+      }));
+      return {
+        ...oldData,
+        pages,
+      };
+    },
+  );
+
+  const firstPage = updatedData?.pages[0];
+  const lastPage = updatedData?.pages.at(-1);
+
+  if (
+    firstPage &&
+    firstPage.data.recentlyWatchedItems.length === 0 &&
+    (updatedData.pages.some(
+      (page) => page.data.recentlyWatchedItems.length > 0,
+    ) ||
+      lastPage.data.nextCursor != null)
+  )
+    queryClient.invalidateQueries({
+      queryKey: ["recently-watched"],
+      exact: true,
+    });
+};
+
 // removes full watches (not plays)
 const removeWatchedEpisodesFromHistory = ({
   queryClient,
   historyItemId,
   showProgress,
-  seasonNumber,
-  episodeNumber,
+  shouldRemove,
 }) => {
-  const isSeason = seasonNumber != null && episodeNumber == null;
-  const isEpisode = seasonNumber != null && episodeNumber != null;
-  if (!isSeason && !isEpisode) return;
-
   queryClient.setQueryData(["history-item", historyItemId], (prevResponse) => {
     if (!prevResponse?.data) {
       queryClient.invalidateQueries({
@@ -55,21 +89,44 @@ const removeWatchedEpisodesFromHistory = ({
         historyItem: {
           ...historyItem,
           ...(showProgress && { showProgress }),
-          watchItems: isSeason
-            ? oldWatchItems.filter(
-                (watchItem) => watchItem.seasonNumber !== seasonNumber,
-              )
-            : oldWatchItems.filter(
-                (watchItem) =>
-                  !(
-                    watchItem.seasonNumber === seasonNumber &&
-                    watchItem.episodeNumber === episodeNumber
-                  ),
-              ),
+          watchItems: oldWatchItems.filter(
+            (watchItem) => !shouldRemove(watchItem),
+          ),
         },
       },
     };
   });
+};
+
+const syncRemoveFromHistoryCache = ({
+  queryClient,
+  historyItemId,
+  shouldRemove,
+  historyItemDeleted,
+  type,
+  showProgress,
+  mediaItem,
+  needToUpdateNextUp,
+}) => {
+  if (historyItemDeleted)
+    removeHistoryItemFromCache({ queryClient, historyItemId });
+
+  if (type !== "movie" || needToUpdateNextUp) {
+    updateNextUpCache({ queryClient, mediaItem, showProgress, historyItemId });
+  }
+
+  removeRecentlyWatchedItemsFromCache({
+    queryClient,
+    shouldRemove,
+  });
+
+  if (type === "season" || type === "episode")
+    removeWatchedEpisodesFromHistory({
+      queryClient,
+      historyItemId,
+      showProgress,
+      shouldRemove,
+    });
 };
 
 function useRemoveMediaFromHistory() {
@@ -86,7 +143,13 @@ function useRemoveMediaFromHistory() {
       else if (variables.type === "movie")
         successToast(`Removed "${variables.title}" from history`);
 
-      removeHistoryItemFromCache({ queryClient, historyItemId });
+      syncRemoveFromHistoryCache({
+        queryClient,
+        historyItemId,
+        shouldRemove: (item) => item.historyItemId === historyItemId,
+        historyItemDeleted: true,
+        type: variables.type,
+      });
     },
     onError: (error) => console.error(error),
   });
@@ -102,6 +165,7 @@ function useRemoveSeasonFromHistory() {
         historyItemId,
         historyItemDeleted,
         showProgress,
+        mediaItem,
         deletedEpisodesCount,
       } = response?.data;
       if (!historyItemId) return;
@@ -110,23 +174,26 @@ function useRemoveSeasonFromHistory() {
         `Removed all watched episodes from Season ${variables.seasonNumber}`,
       );
 
-      if (historyItemDeleted) {
-        removeHistoryItemFromCache({ queryClient, historyItemId });
-        return;
-      }
-      removeWatchedEpisodesFromHistory({
+      syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
-        showProgress,
+        historyItemDeleted,
+        shouldRemove: (item) =>
+          item.historyItemId === historyItemId &&
+          item.seasonNumber === variables.seasonNumber,
+        type: "season",
         seasonNumber: variables.seasonNumber,
+        showProgress,
+        mediaItem,
       });
     },
     onError: (error) => {
+      console.error(error);
       if (error.code && error.message) {
         errorToast(error.message);
         return;
       }
-      errorToast("Could not add to history");
+      errorToast("Could not remove season from history");
     },
   });
   return { mutate, isPending, isError, error };
@@ -141,24 +208,23 @@ function useRemoveEpisodeFromHistory() {
         historyItemId,
         historyItemDeleted,
         showProgress,
+        mediaItem,
         deletedEpisodesCount,
       } = response?.data;
 
       if (!historyItemId) return;
 
-      if (historyItemDeleted) {
-        removeHistoryItemFromCache({
-          queryClient,
-          historyItemId,
-        });
-        return;
-      }
-      removeWatchedEpisodesFromHistory({
+      syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
+        historyItemDeleted,
+        shouldRemove: (item) =>
+          item.historyItemId === historyItemId &&
+          item.seasonNumber === variables.seasonNumber &&
+          item.episodeNumber === variables.episodeNumber,
+        type: "episode",
         showProgress,
-        seasonNumber: variables.seasonNumber,
-        episodeNumber: variables.episodeNumber,
+        mediaItem,
       });
     },
     onError: (error) => console.error(error),
@@ -177,6 +243,7 @@ function useRemoveEpisodeWatchEvent() {
         historyItemDeleted,
         episodeBecameUnwatched,
         showProgress,
+        mediaItem,
       } = response.data;
 
       if (historyItemDeleted) {
@@ -184,25 +251,15 @@ function useRemoveEpisodeWatchEvent() {
         return;
       }
 
-      queryClient.setQueryData(["history-item", historyItemId], (prevData) => {
-        if (!prevData) return prevData;
-        const historyItem = prevData.data?.historyItem;
-        return {
-          ...prevData,
-          data: {
-            historyItem: {
-              ...historyItem,
-              ...(showProgress && {
-                showProgress,
-              }),
-              ...(historyItem.watchItems && {
-                watchItems: historyItem.watchItems.filter(
-                  (item) => item.id !== variables.watchItemId,
-                ),
-              }),
-            },
-          },
-        };
+      syncRemoveFromHistoryCache({
+        queryClient,
+        historyItemId,
+        historyItemDeleted,
+        shouldRemove: (item) => item.id === variables.watchItemId,
+        type: "episode",
+        showProgress,
+        mediaItem,
+        needToUpdateNextUp: episodeBecameUnwatched,
       });
     },
     onError: (error) => {

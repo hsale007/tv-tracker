@@ -56,7 +56,6 @@ const getHistoryItemByMedia = async ({ userId, tmdbId, type }) => {
     },
     select: {
       id: true,
-      media: { select: mediaItemSelect },
       showProgress: { select: showProgessSelect },
     },
   });

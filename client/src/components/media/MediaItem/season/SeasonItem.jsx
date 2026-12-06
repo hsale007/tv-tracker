@@ -17,6 +17,7 @@ import ShowProgressBar from "../../../history/ShowProgressBar";
 import SeasonInfo from "./SeasonInfo";
 import SeasonDetails from "./SeasonDetails";
 import MediaItemLayout from "../MediaItemLayout";
+import { format } from "date-fns";
 
 export default function SeasonItem({
   seasonNumber,
@@ -51,17 +52,18 @@ export default function SeasonItem({
   const airedEpisodes = getAiredEpisodes(seasonEpisodeList);
   const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
 
-  const historyState = getHistoryState({
+  const historyState = {
     isWatched: seasonWatchedItems.length > 0,
-    airedEpisodesCount: airedEpisodes.length,
-    watchedEpisodesCount: uniqueWatchedEpisodesCount,
-    totalEpisodesCount: seasonEpisodeList.length,
-    mediaStatus:
-      airedEpisodes.length === seasonEpisodeList.length
-        ? "completed"
-        : "returning",
-    releaseDate: seasonData.airDate || mediaData.releaseDate,
-  });
+    isCompleted:
+      uniqueWatchedEpisodesCount === airedEpisodes.length &&
+      airedEpisodes.length === seasonEpisodeList.length,
+    isCaughtUp:
+      uniqueWatchedEpisodesCount === airedEpisodes.length &&
+      airedEpisodes.length < seasonEpisodeList.length,
+    isReleased:
+      format(new Date(), `yyyy-MM-dd`) >=
+      (seasonData.airDate ?? mediaData.releaseDate),
+  };
 
   return (
     <MediaItemLayout

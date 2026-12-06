@@ -85,12 +85,14 @@ export default function getHistoryActionConfig({
       historyTooltipAction = "Mark remaining episodes of";
       break;
     case "season":
+      console.log({ isWatched, isCompleted, isCaughtUp });
       if (!isWatched || (isWatched && !isCompleted))
         confirmation = getAddSeasonConfirm({
           displayTitle,
           onConfirm: handleAdd,
         });
       else {
+        console.log("need to remove");
         confirmation = getRemoveSeasonConfirm({
           displayTitle,
           onConfirm: handleRemove,

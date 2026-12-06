@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import { getMediaItem } from "./mediaItemService.js";
 import { AppError } from "../utils/AppError.js";
 import { calculateNextEpisode } from "../utils/historyProgress.js";
-import { mediaItemSelect } from "./historyHelpers.js";
+import { mediaItemSelect, showProgessSelect } from "./historyHelpers.js";
 import {
   validateHistoryItemOwnership,
   errorStatus,
@@ -153,7 +153,7 @@ async function deleteMediaFromHistory(userId, tmdbId, type) {
 }
 
 async function deleteSeasonFromHistory(userId, tmdbId, seasonNumber) {
-  const { historyItem } = await getHistoryItemByMedia({
+  const { historyItem, mediaItem } = await getHistoryItemByMedia({
     userId,
     tmdbId,
     type: "show",
@@ -170,7 +170,7 @@ async function deleteSeasonFromHistory(userId, tmdbId, seasonNumber) {
 
   return {
     message: "Successfully removed season from history",
-    data: results,
+    data: { ...results, mediaItem },
   };
 }
 
@@ -180,7 +180,7 @@ async function deleteEpisodeFromHistory(
   seasonNumber,
   episodeNumber,
 ) {
-  const { historyItem } = await getHistoryItemByMedia({
+  const { historyItem, mediaItem } = await getHistoryItemByMedia({
     userId,
     tmdbId,
     type: "show",
@@ -198,7 +198,7 @@ async function deleteEpisodeFromHistory(
 
   return {
     message: "Successfully removed episode from history",
-    data: results,
+    data: { ...results, mediaItem },
   };
 }
 
@@ -282,27 +282,37 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
       where: { historyItemId },
     });
 
-    const updatedShowProgress =
+    const needToUpdateShowProgress =
       sameEpisodeWatchCount === 1 &&
       shouldUpdateNextEpisode({
         showProgress,
         isEpisode: true,
         seasonNumber: episodeWatch.seasonNumber,
         episodeNumber: episodeWatch.episodeNumber,
-      })
-        ? await tx.showProgress.update({
-            where: { historyItemId },
-            data: {
-              nextEpisodeId: episodeWatch.episodeId,
-              nextEpisodeSeasonNumber: episodeWatch.seasonNumber,
-              nextEpisodeNumber: episodeWatch.episodeNumber,
-              nextEpisodeTitle: episodeWatch.title,
-              nextEpisodeStillPath: episodeWatch.stillPath,
-              nextProgressCheckAt: null,
-              caughtUp: false,
+      });
+
+    const updatedShowProgress = needToUpdateShowProgress
+      ? await tx.showProgress.update({
+          where: { historyItemId },
+          data: {
+            nextEpisodeId: episodeWatch.episodeId,
+            nextEpisodeSeasonNumber: episodeWatch.seasonNumber,
+            nextEpisodeNumber: episodeWatch.episodeNumber,
+            nextEpisodeTitle: episodeWatch.title,
+            nextEpisodeStillPath: episodeWatch.stillPath,
+            nextProgressCheckAt: null,
+            caughtUp: false,
+          },
+          select: {
+            ...showProgessSelect,
+            historyItem: {
+              select: {
+                media: { select: mediaItemSelect },
+              },
             },
-          })
-        : showProgress;
+          },
+        })
+      : showProgress;
 
     await tx.episodeWatch.delete({ where: { id: watchItemId } });
 
@@ -310,6 +320,9 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
       deletedEpisodesCount: 1,
       showProgress: updatedShowProgress,
       episodeBecameUnwatched: sameEpisodeWatchCount === 1,
+      ...(needToUpdateShowProgress && {
+        mediaItem: updatedShowProgress.historyItem.media,
+      }),
       historyItemId,
     };
   });

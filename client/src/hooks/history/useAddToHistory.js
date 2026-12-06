@@ -11,37 +11,13 @@ import {
   useMutationState,
   useQueryClient,
 } from "@tanstack/react-query";
-
-const updateNextUpCache = ({ queryClient, showProgress, mediaItem }) => {
-  queryClient.setQueryData(["next-up"], (oldData) => {
-    if (!oldData?.pages?.length) return oldData;
-    const pages = oldData.pages.map((page) => ({
-      ...page,
-      data: {
-        ...page.data,
-        nextUpItems: page.data?.nextUpItems.filter(
-          (item) => item.id !== showProgress.id,
-        ),
-      },
-    }));
-
-    if (showProgress.nextEpisodeId)
-      pages[0].data.nextUpItems.unshift({ ...showProgress, media: mediaItem });
-
-    return {
-      ...oldData,
-      pages,
-    };
-  });
-};
+import { updateNextUpCache } from "./historyCacheHelpers";
 
 const updateRecentlyWatchedCache = ({
   queryClient,
   newWatchItems,
   mediaItem,
 }) => {
-  console.log({ newWatchItems });
-  const before = queryClient.getQueryData(["recently-watched"]);
   queryClient.setQueryData(["recently-watched"], (oldData) => {
     if (!oldData?.pages?.length) return;
     console.log(oldData);
@@ -74,8 +50,8 @@ const updateRecentlyWatchedCache = ({
               ],
             },
           };
+          lastCopiedPage = currPage;
         }
-
         pages[currPage].data.recentlyWatchedItems.splice(j, 0, {
           ...newItem,
           media: mediaItem,
@@ -85,13 +61,29 @@ const updateRecentlyWatchedCache = ({
       } else j++;
     }
 
+    const lastPage = pages.length - 1;
+
+    if (i < newWatchItems.length && pages[lastPage].data.nextCursor == null) {
+      pages[lastPage] = {
+        ...pages[lastPage],
+        data: {
+          ...pages[lastPage].data,
+          recentlyWatchedItems: [
+            ...pages[lastPage].data.recentlyWatchedItems,
+            ...newWatchItems.slice(i).map((item) => ({
+              ...item,
+              media: mediaItem,
+            })),
+          ],
+        },
+      };
+    }
+
     return {
       ...oldData,
       pages,
     };
   });
-  const after = queryClient.getQueryData(["recently-watched"]);
-  console.log(before === after);
 };
 
 const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {
@@ -215,6 +207,7 @@ const syncAddToHistoryCache = ({
     queryClient,
     showProgress,
     mediaItem: historyItem.media,
+    historyItemId: historyItem.id,
   });
 };
 
@@ -244,6 +237,7 @@ function useAddMediaToHistory() {
       });
     },
     onError: (error) => {
+      console.error(error);
       if (error.code && error.message) {
         errorToast(error.message);
         return;

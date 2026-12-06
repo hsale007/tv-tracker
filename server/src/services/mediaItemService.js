@@ -3,6 +3,7 @@ import { getMediaItem as getMediaItemFromTMDB } from "./tmdbService.js";
 import { generateSlug } from "../utils/generateSlug.js";
 import { normalizeShowStatus, normalizeType } from "../utils/normalizeMedia.js";
 import { AppError } from "../utils/AppError.js";
+import { mediaItemSelect } from "./historyHelpers.js";
 
 async function getOrCreateMediaItem(tmdbId, type) {
   const foundMediaItem = await prisma.mediaItems.findUnique({
@@ -55,6 +56,7 @@ async function getMediaItem(tmdbId, type) {
         type,
       },
     },
+    select: { ...mediaItemSelect, id: true },
   });
   return mediaItem;
 }

@@ -386,38 +386,37 @@ async function addEpisodeToHistory(
   const mediaItem = await getOrCreateMediaItem(tmdbId, "show");
   const showData = await getMediaItemFromTmdb(tmdbId, "show");
   const episodesList = showData.seasons?.flatMap((season) => season.episodes);
-  const episodeInfo = getUserSelectedEpisode({
-    seasonNumber,
-    episodeNumber,
-    showData,
-  });
 
-  const results = await prisma.$transaction(async (tx) =>
-    processAddingEpisodesToHistory({
-      episodesList,
-      targetEpisodes: getAiredEpisodesList({
-        episodesList: episodesList.filter(
-          (episode) =>
-            episode.seasonNumber === seasonNumber &&
-            episode.episodeNumber === episodeNumber,
-        ),
-        timeZone: dateInfo.timeZone,
+  try {
+    const results = await prisma.$transaction(async (tx) =>
+      processAddingEpisodesToHistory({
+        episodesList,
+        targetEpisodes: getAiredEpisodesList({
+          episodesList: episodesList.filter(
+            (episode) =>
+              episode.seasonNumber === seasonNumber &&
+              episode.episodeNumber === episodeNumber,
+          ),
+          timeZone: dateInfo.timeZone,
+        }),
+        dateInfo,
+        userId,
+        mediaId: mediaItem.id,
+        showStatus: mediaItem.status,
+        additionType: "episode",
+        seasonNumber,
+        episodeNumber,
+        tx,
       }),
-      dateInfo,
-      userId,
-      mediaId: mediaItem.id,
-      showStatus: mediaItem.status,
-      additionType: "episode",
-      seasonNumber,
-      episodeNumber,
-      tx,
-    }),
-  );
+    );
 
-  return {
-    message: "Successfully added episode to history",
-    data: results,
-  };
+    return {
+      message: "Successfully added episode to history",
+      data: results,
+    };
+  } catch (error) {
+    errorStatus(error);
+  }
 }
 
 async function addEpisodesThroughToHistory(

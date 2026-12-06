@@ -23,6 +23,7 @@ const mediaItemSelect = {
 
 const episodeWatchItemSelect = {
   id: true,
+  historyItemId: true,
   episodeId: true,
   seasonNumber: true,
   episodeNumber: true,
@@ -33,11 +34,13 @@ const episodeWatchItemSelect = {
 
 const watchItemSelect = {
   id: true,
+  historyItemId: true,
   watchedAt: true,
 };
 
 const showProgessSelect = {
   id: true,
+  historyItemId: true,
   nextEpisodeId: true,
   nextEpisodeTitle: true,
   nextEpisodeSeasonNumber: true,
