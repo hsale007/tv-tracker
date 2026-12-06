@@ -41,25 +41,57 @@ const updateRecentlyWatchedCache = ({
   mediaItem,
 }) => {
   console.log({ newWatchItems });
+  const before = queryClient.getQueryData(["recently-watched"]);
   queryClient.setQueryData(["recently-watched"], (oldData) => {
     if (!oldData?.pages?.length) return;
     console.log(oldData);
     const pages = [...oldData.pages];
-    pages[0] = {
-      ...pages[0],
-      data: {
-        recentlyWatchedItems: [
-          ...newWatchItems.map((item) => ({ ...item, media: mediaItem })),
-          ...pages[0].data.recentlyWatchedItems,
-        ],
-      },
-    };
+
+    const totalPages = pages.length;
+    let currPage = 0;
+    let lastCopiedPage = -1;
+    let i = 0,
+      j = 0;
+
+    while (currPage < totalPages && i < newWatchItems.length) {
+      const newItem = newWatchItems[i];
+      const currItem = pages[currPage].data.recentlyWatchedItems[j];
+
+      if (j === pages[currPage].data.recentlyWatchedItems.length) {
+        j = 0;
+        currPage++;
+      } else if (
+        new Date(newItem.watchedAt).getTime() >=
+        new Date(currItem.watchedAt).getTime()
+      ) {
+        if (lastCopiedPage !== currPage) {
+          pages[currPage] = {
+            ...pages[currPage],
+            data: {
+              ...pages[currPage].data,
+              recentlyWatchedItems: [
+                ...pages[currPage].data.recentlyWatchedItems,
+              ],
+            },
+          };
+        }
+
+        pages[currPage].data.recentlyWatchedItems.splice(j, 0, {
+          ...newItem,
+          media: mediaItem,
+        });
+        j++;
+        i++;
+      } else j++;
+    }
 
     return {
       ...oldData,
       pages,
     };
   });
+  const after = queryClient.getQueryData(["recently-watched"]);
+  console.log(before === after);
 };
 
 const addWatchItemsToHistory = (oldWatchItems, newWatchItems) => {

@@ -20,16 +20,14 @@ function HorizontalScrollableContainer({
   useLayoutEffect(() => {
     const container = scrollContainer?.current;
     const scrollToElem = scrollToRef?.current;
+    console.log({ scrollToRef });
     if (!scrollToElem || !container) return;
 
-    if (spacerRef.current) {
-      if (
-        scrollToElem.offsetLeft + container.clientWidth <=
-        container.scrollWidth
-      ) {
-        console.log("no spacer needed byeeeee");
-        return;
-      }
+    if (
+      spacerRef.current &&
+      scrollToElem.offsetLeft + container.clientWidth > container.scrollWidth
+    ) {
+      console.log("creating spacer...");
       const gap = parseFloat(window.getComputedStyle(container).columnGap) || 0;
       const spacerWidth =
         container.clientWidth - scrollToElem.offsetWidth - gap;

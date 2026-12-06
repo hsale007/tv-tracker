@@ -178,7 +178,6 @@ const getAllShowEpisodes = async (id, type, seasons) => {
 };
 
 async function getMediaItem(id, type) {
-  console.log(id, type);
   const finalType = normalizeTMDBType(type);
   let response;
   try {

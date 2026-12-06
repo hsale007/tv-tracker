@@ -32,7 +32,7 @@ export default function UserListsPage() {
       {localStorageKey && !nextUp.isLoading && (
         <HistoryListRow
           historyItems={nextUp.data?.pages[0]?.data.nextUpItems ?? []}
-          historyKey={"next-up"}
+          historyKey={"nextUp"}
           historyTitle={"Next Up"}
           localStorageKey={localStorageKey}
         />
@@ -49,7 +49,7 @@ export default function UserListsPage() {
           historyItems={
             recentlyWatched.data?.pages[0].data.recentlyWatchedItems ?? []
           }
-          historyKey={"recently-watched"}
+          historyKey={"recentlyWatched"}
           historyTitle={"Recently Watched"}
           localStorageKey={localStorageKey}
         />

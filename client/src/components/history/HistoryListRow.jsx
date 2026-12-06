@@ -3,6 +3,7 @@ import HorizontalScrollableContainer from "../shared/HorizontalScrollableContain
 import EmptyUserList from "../shared/EmptyUserList.jsx";
 import ListRowHeader from "../shared/ListRowHeader.jsx";
 import HistoryCard from "./HistoryCard.jsx";
+import { useRef } from "react";
 
 export default function HistoryListRow({
   historyTitle,
@@ -14,6 +15,9 @@ export default function HistoryListRow({
     localStorageKey,
     historyKey,
   );
+
+  const scrollToRef = useRef(null);
+
   if (isCollapsed === null) return null;
 
   return (
@@ -27,17 +31,20 @@ export default function HistoryListRow({
           toggleCollapsed={toggleCollapsed}
         />
         {!historyItems || historyItems.length === 0 ? (
-          <EmptyUserList type={"history"} isCollapsed={isCollapsed} />
+          <EmptyUserList type={historyKey} isCollapsed={isCollapsed} />
         ) : (
           <HorizontalScrollableContainer
-            key="recently-watched"
             isCollapsed={isCollapsed}
             data={history}
             type={"episode"}
+            scrollToRef={scrollToRef}
+            scrollTargetKey={historyItems[0].id}
           >
-            {historyItems.map((item) => {
+            {historyItems.map((item, index) => {
               return (
-                <HistoryCard key={item.id} item={item} type={historyKey} />
+                <div key={item.id} ref={index === 0 ? scrollToRef : null}>
+                  <HistoryCard item={item} type={historyKey} />
+                </div>
               );
             })}
           </HorizontalScrollableContainer>

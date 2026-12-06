@@ -79,6 +79,8 @@ const addEpisodesToHistory = async ({
     mapTmdbEpisodeToEpisodeWatch(e, historyItemId),
   );
 
+  console.log(dateInfo);
+
   const unWatchedEpisodes = await findAllUnwatchedEpisodes(
     mappedTargetEpisodes,
     historyItemId,

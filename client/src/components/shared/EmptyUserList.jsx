@@ -19,9 +19,16 @@ export default function EmptyUserList({ type, isCollapsed }) {
       l: "/search",
       i: <FaSearch size={18} />,
     },
-    history: {
+    recentlyWatched: {
       h: "No watch history yet",
       p: "Start watching shows or movies to see them here",
+      b: "Browse Content",
+      l: "/discover",
+      i: <MdAutoAwesome size={22} />,
+    },
+    nextUp: {
+      h: "You're all caught up",
+      p: "Try finding something new to watch",
       b: "Browse Content",
       l: "/discover",
       i: <MdAutoAwesome size={22} />,

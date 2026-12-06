@@ -96,7 +96,7 @@ const updateNextUp = async ({
     }));
 
   const nextEpisode = calculateNextEpisode({ episodesList, watchedEpisodes });
-  console.log(nextEpisode);
+
   const showProgressInfo = getUpdatedShowProgressInfo({
     nextEpisode,
     timeZone,
@@ -116,12 +116,6 @@ const updateShowProgressIfNeeded = async ({
   tmdbId,
   timeZone,
 }) => {
-  console.log("checking if we need to update show progress: ", {
-    showProgress,
-    timeZone,
-    userDate: new Date(),
-    needToCheck: showProgress.nextProgressCheckAt <= new Date(),
-  });
   if (
     !timeZone ||
     !showProgress?.nextProgressCheckAt ||

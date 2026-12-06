@@ -18,17 +18,17 @@ export default function HistoryCard({ item, type }) {
   };
 
   const needPosterOverlay =
-    (type === "next-up" && item.nextEpisodeRuntime) ||
-    type === "recently-watched";
+    (type === "nextUp" && item.nextEpisodeRuntime) ||
+    type === "recentlyWatched";
 
   const seasonNumber =
-    type === "next-up" ? item.nextEpisodeSeasonNumber : item.seasonNumber;
+    type === "nextUp" ? item.nextEpisodeSeasonNumber : item.seasonNumber;
 
   const episodeNumber =
-    type === "next-up" ? item.nextEpisodeNumber : item.episodeNumber;
+    type === "nextUp" ? item.nextEpisodeNumber : item.episodeNumber;
 
   const toLink =
-    type === "next-up" || finalItem.media.type === "show"
+    type === "nextUp" || finalItem.media.type === "show"
       ? `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}/season/${seasonNumber}/episode/${episodeNumber}`
       : `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}`;
 
@@ -40,7 +40,7 @@ export default function HistoryCard({ item, type }) {
       posterOverlay={
         needPosterOverlay && (
           <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
-            {type === "recently-watched"
+            {type === "recentlyWatched"
               ? getFinalDateForHistory(item.watchedAt)
               : timeConverter(item.nextEpisodeRuntime)}
           </p>
@@ -51,13 +51,14 @@ export default function HistoryCard({ item, type }) {
           title={finalItem.media.title}
           to={toLink}
           actions={
-            type === "next-up" && (
+            type === "nextUp" && (
               <EpisodeHistoryAction
-                tmdbId={finalItem.tmdbId}
+                tmdbId={finalItem.media.tmdbId}
                 episodeItem={{
-                  epiosdeNumber: item.nextEpisodeNumber,
+                  episodeNumber: item.nextEpisodeNumber,
                   seasonNumber: item.nextEpisodeSeasonNumber,
                   episodeTitle: item.nextEpisodeTitle,
+                  episodeId: item.nextEpisodeId,
                 }}
                 isWatched={false}
               />
@@ -65,7 +66,7 @@ export default function HistoryCard({ item, type }) {
           }
         >
           <div className="flex items-center gap-2 justify-center text-muted text-sm">
-            {type === "next-up" || finalItem.media.type === "show" ? (
+            {type === "nextUp" || finalItem.media.type === "show" ? (
               <>
                 <p className="flex gap-0.5 items-center text-muted">
                   <span>S{seasonNumber}</span>
@@ -73,7 +74,7 @@ export default function HistoryCard({ item, type }) {
                   <span>E{episodeNumber}</span>
                 </p>
                 <span>
-                  {type === "next-up" ? item.nextEpisodeTitle : item.title}
+                  {type === "nextUp" ? item.nextEpisodeTitle : item.title}
                 </span>
               </>
             ) : (

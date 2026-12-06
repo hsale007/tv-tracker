@@ -83,7 +83,7 @@ export default function HistoryConfirmDialog({
           actionText: "On Release",
           variant: "default",
           handleClick: () => {
-            handleFinalConfirmOnAdd({ dateOption: "now" });
+            handleFinalConfirmOnAdd({ dateOption: "release" });
             closeModal();
           },
         },
