@@ -8,12 +8,7 @@ import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActi
 import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
 import { isMediaReleased } from "../../../../utils/mediaUtils";
 
-export default function MovieInfo({
-  mediaData,
-  mediaLists,
-  historyItemId,
-  setHistorySidebarTarget,
-}) {
+export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
   const {
     title,
     releaseDate,
@@ -31,7 +26,6 @@ export default function MovieInfo({
     tmdbId,
     title: mediaData.title,
     historyItemId,
-    setHistorySidebarTarget,
   });
 
   const historyState = {

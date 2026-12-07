@@ -23,6 +23,7 @@ function getShowMoreOptions({
   isWatched,
   isCompleted,
   isCaughtUp,
+  isReleased,
   onAdd,
   onRemove,
   onGetHistory,
@@ -36,6 +37,10 @@ function getShowMoreOptions({
             actionType: "add-show",
             icon: { type: FaCheck, size: 16 },
             actionText: "Mark Show as watched",
+            ...(!isReleased && {
+              tooltip: `${displayTitle} has not released yet`,
+              isDisabled: true,
+            }),
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -95,6 +100,7 @@ function getShowMoreOptions({
 function getSeasonMoreOptions({
   isWatched,
   isCompleted,
+  isReleased,
   onAdd,
   onRemove,
   onGetHistory,
@@ -107,6 +113,10 @@ function getSeasonMoreOptions({
             actionType: "add-season",
             icon: { type: FaCheck, size: 16 },
             actionText: `Mark ${displayTitle} as watched`,
+            ...(!isReleased && {
+              tooltip: `${displayTitle} has not released yet`,
+              isDisabled: true,
+            }),
             handleClick: onAdd,
             variant: "default",
             requiresConfirmation: true,
@@ -154,6 +164,7 @@ function getSeasonMoreOptions({
 
 function getEpisodeMoreOptions({
   isWatched,
+  isReleased,
   isWatchedUntilHere,
   includeWatchedUntilHere,
   onAdd,
@@ -168,6 +179,10 @@ function getEpisodeMoreOptions({
           {
             actionType: "add-episode",
             icon: { type: FaCheck, size: 16 },
+            ...(!isReleased && {
+              tooltip: `${displayTitle} has not released yet`,
+              isDisabled: true,
+            }),
             actionText: "Add Episode",
             handleClick: onAdd,
             variant: "default",
@@ -248,33 +263,35 @@ function getMovieMoreOptions({
   displayTitle,
 }) {
   return [
-    ...(isReleased
-      ? !isWatched
-        ? [
-            {
-              actionType: "add-movie",
-              icon: { type: FaCheck, size: 16 },
-              actionText: "Add Movie",
-              handleClick: onAdd,
-              variant: "default",
-              requiresConfirmation: true,
-              getConfirmConfig: ({ onConfirm }) =>
-                getAddMovieConfirm({ onConfirm, displayTitle }),
-            },
-          ]
-        : [
-            {
-              actionType: "rewatch-movie",
-              icon: { type: FaCheck, size: 16 },
-              actionText: "Rewatch Movie",
-              handleClick: onAdd,
-              variant: "default",
-              requiresConfirmation: true,
-              getConfirmConfig: ({ onConfirm }) =>
-                getRewatchMovieConfirm({ onConfirm, displayTitle }),
-            },
-          ]
-      : []),
+    ...(!isWatched
+      ? [
+          {
+            actionType: "add-movie",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Add Movie",
+            handleClick: onAdd,
+            ...(!isReleased && {
+              tooltip: `${displayTitle} has not released yet`,
+              isDisabled: true,
+            }),
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getAddMovieConfirm({ onConfirm, displayTitle }),
+          },
+        ]
+      : [
+          {
+            actionType: "rewatch-movie",
+            icon: { type: FaCheck, size: 16 },
+            actionText: "Rewatch Movie",
+            handleClick: onAdd,
+            variant: "default",
+            requiresConfirmation: true,
+            getConfirmConfig: ({ onConfirm }) =>
+              getRewatchMovieConfirm({ onConfirm, displayTitle }),
+          },
+        ]),
     ...(isWatched
       ? [
           {

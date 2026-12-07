@@ -9,6 +9,7 @@ export function getAllCahches() {
       data: query.state.data,
       status: query.state.status,
       dataUpdatedAt: query.state.dataUpdatedAt,
+      disabled: query.isDisabled(),
     });
   });
 }

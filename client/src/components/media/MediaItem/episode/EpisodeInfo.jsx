@@ -14,7 +14,6 @@ export default function EpisodeInfo({
   slug,
   hideOverview,
   historyItemId,
-  setHistorySidebarTarget,
   historyState,
 }) {
   const historyActions = useEpisodeHistoryActions({
@@ -22,7 +21,6 @@ export default function EpisodeInfo({
     seasonNumber: episodeData.seasonNumber,
     episodeNumber: episodeData.episodeNumber,
     historyItemId,
-    setHistorySidebarTarget,
     episodeId: episodeData.tmdbId,
     episodeTitle: episodeData.title,
   });

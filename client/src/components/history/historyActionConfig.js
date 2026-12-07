@@ -86,6 +86,7 @@ export default function getHistoryActionConfig({
         isWatched,
         isCompleted,
         isCaughtUp,
+        isReleased,
         displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,

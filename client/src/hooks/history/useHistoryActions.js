@@ -17,6 +17,7 @@ import {
   useAddSeasonToHistory,
 } from "./useAddToHistory";
 import { useRequireAuth } from "../useUserAuth.js";
+import { useHistorySidebar } from "../../contexts/HistorySidebarContext.jsx";
 
 const clearHistorySidebar = (setHistorySidebarTarget) => {
   setHistorySidebarTarget((prev) => {
@@ -32,12 +33,12 @@ function useEpisodeHistoryActions({
   tmdbId,
   seasonNumber,
   episodeNumber,
-  setHistorySidebarTarget,
   historyItemId,
   episodeId,
   episodeTitle,
 }) {
   const requireAuth = useRequireAuth();
+  const { setHistorySidebarTarget } = useHistorySidebar();
 
   const { mutate: addEpisode, isPending: isAdding } = useAddEpisodeToHistory();
   const { mutate: removeEpisode, isPending: isRemoving } =
@@ -122,12 +123,12 @@ function useEpisodeHistoryActions({
 function useShowHistoryActions({
   tmdbId,
   historyItemId,
-  setHistorySidebarTarget,
   title,
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
 }) {
   const requireAuth = useRequireAuth();
+  const { setHistorySidebarTarget } = useHistorySidebar();
 
   const { mutate: addShow, isPending: isAdding } = useAddMediaToHistory();
   const { mutate: removeShow, isPending: isRemoving } =
@@ -224,9 +225,9 @@ function useSeasonHistoryActions({
   title,
   seasonNumber,
   historyItemId,
-  setHistorySidebarTarget,
 }) {
   const requireAuth = useRequireAuth();
+  const { setHistorySidebarTarget } = useHistorySidebar();
 
   const { mutate: addSeason, isPending: isAdding } = useAddSeasonToHistory();
   const { mutate: removeSeason, isPending: isRemoving } =
@@ -287,13 +288,9 @@ function useSeasonHistoryActions({
   };
 }
 
-function useMovieHistoryActions({
-  tmdbId,
-  historyItemId,
-  setHistorySidebarTarget,
-  title,
-}) {
+function useMovieHistoryActions({ tmdbId, historyItemId, title }) {
   const requireAuth = useRequireAuth();
+  const { setHistorySidebarTarget } = useHistorySidebar();
 
   const { mutate: addMovie, isPending: isAdding } = useAddMediaToHistory();
   const { mutate: removeMovie, isPending: isRemoving } =

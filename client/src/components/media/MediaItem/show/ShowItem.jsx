@@ -4,8 +4,6 @@ import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import MediaPoster from "../../shared/MediaPoster";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
-import { useState } from "react";
-import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
 import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import {
@@ -23,7 +21,6 @@ export default function ShowItem({
   slug,
   userSettings,
 }) {
-  const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const { toggleBlur, isUnblurred } = useIsUnblurred();
   const historyItemId = mediaLists["history"].id;
 
@@ -53,23 +50,8 @@ export default function ShowItem({
     releaseDate: mediaData.releaseDate,
   });
 
-  const sidebarWatchItems =
-    historySidebarTarget?.type === "episode"
-      ? watchItems.filter(
-          (watchItem) => watchItem.episodeId === historySidebarTarget.episodeId,
-        )
-      : watchItems;
-
   return (
     <MediaItemLayout
-      historySidebar={
-        <HistorySidebar
-          historySidebarTarget={historySidebarTarget}
-          setHistorySidebarTarget={setHistorySidebarTarget}
-          episodeRuntimeMap={episodeRuntimeMap}
-          watchItems={sidebarWatchItems}
-        />
-      }
       poster={
         <MediaPoster
           posterUrl={mediaData.posterPath}
@@ -93,7 +75,6 @@ export default function ShowItem({
         <ShowInfo
           mediaData={mediaData}
           mediaLists={mediaLists}
-          setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
           historyState={historyState}
           showProgress={showProgress}
@@ -109,7 +90,6 @@ export default function ShowItem({
           hideSpoilers={hideSpoilers}
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           historyItemId={historyItemId}
-          setHistorySidebarTarget={setHistorySidebarTarget}
           showProgress={showProgress}
           watchedEpisodesSet={uniqueWatchedEpisodesSet}
         />

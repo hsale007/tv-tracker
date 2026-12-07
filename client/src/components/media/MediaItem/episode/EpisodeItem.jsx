@@ -9,9 +9,6 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import MediaItemLayout from "../MediaItemLayout";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
-import { useState } from "react";
-import HistorySidebar from "../../../history/HistorySidebar";
-import { format } from "date-fns";
 import { getUniqueWatchedEpisodesSet } from "../../../history/historyHelpers";
 import { isMediaReleased } from "../../../../utils/mediaUtils";
 
@@ -23,7 +20,6 @@ export default function EpisodeItem({
   historyItemId,
 }) {
   const { isUnblurred, toggleBlur } = useIsUnblurred();
-  const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const mediaHistory = useGetHistoryItem(historyItemId);
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
@@ -70,14 +66,6 @@ export default function EpisodeItem({
 
   return (
     <MediaItemLayout
-      historySidebar={
-        <HistorySidebar
-          historySidebarTarget={historySidebarTarget}
-          setHistorySidebarTarget={setHistorySidebarTarget}
-          watchItems={episodeWatches}
-          episodeRuntime={episodeData.runtime}
-        />
-      }
       poster={
         <div className="my-auto">
           <MediaPoster
@@ -97,7 +85,6 @@ export default function EpisodeItem({
           mediaData={mediaData}
           hideOverview={hideOverview && !isWatched}
           historyItemId={historyItemId}
-          setHistorySidebarTarget={setHistorySidebarTarget}
           historyState={historyState}
         />
       }
@@ -120,7 +107,6 @@ export default function EpisodeItem({
           isUnblurred={(episodeId) => isUnblurred(episodeId)}
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           watchedEpisodesSet={uniqueWatchedEpisodesSet}
-          setHistorySidebarTarget={setHistorySidebarTarget}
           showProgress={showProgress}
         />
       }

@@ -10,7 +10,6 @@ import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
 export default function ShowInfo({
   mediaData,
   mediaLists,
-  setHistorySidebarTarget,
   historyItemId,
   historyState,
   showProgress,
@@ -20,7 +19,6 @@ export default function ShowInfo({
   const historyActions = useShowHistoryActions({
     tmdbId: mediaData.tmdbId,
     title: mediaData.title,
-    setHistorySidebarTarget,
     historyItemId,
     nextEpisodeNumber,
     nextEpisodeSeasonNumber,

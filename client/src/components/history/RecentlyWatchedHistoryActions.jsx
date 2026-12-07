@@ -1,11 +1,11 @@
 import EpisodeHistoryAction from "./EpisodeHistoryAction";
 import RecentlyWatchedMovieActions from "./RecentlyWatchedMovieActions";
 
-export default function RecentlyWatchedHistoryActions({ item }) {
+export default function RecentlyWatchedHistoryActions({ item, historyItemId }) {
   const type = item.media.type;
 
   return type === "movie" ? (
-    <RecentlyWatchedMovieActions item={item} />
+    <RecentlyWatchedMovieActions item={item} historyItemId={historyItemId} />
   ) : (
     <EpisodeHistoryAction
       includeWatchedUntilHere={false}
@@ -23,6 +23,7 @@ export default function RecentlyWatchedHistoryActions({ item }) {
         isReleased: true,
         isSingleWatch: true,
       }}
+      historyItemId={historyItemId}
     />
   );
 }

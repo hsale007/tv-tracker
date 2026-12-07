@@ -6,12 +6,13 @@ import HistoryConfirmDialog from "./HistoryConfirmDialog";
 import { FaCheck } from "react-icons/fa6";
 import MediaActionButton from "../media/shared/MediaActionButton";
 
-export default function RecentlyWatchedMovieActions({ item }) {
+export default function RecentlyWatchedMovieActions({ item, historyItemId }) {
   const [waitingForConfirmation, setWaitingForConfirmation] = useState(false);
 
   const historyActions = useMovieHistoryActions({
     tmdbId: item.media.tmdbId,
     title: item.media.title,
+    historyItemId,
   });
 
   const { confirmation, options } = getHistoryActionConfig({

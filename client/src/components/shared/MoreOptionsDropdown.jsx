@@ -11,14 +11,15 @@ export default function MoreOptionsDropdown({
 }) {
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [hovered, setHovered] = useState(null);
-  const optionRef = useRef(null);
+  const [hoveredElem, setHoveredElem] = useState(null);
   const optionsId = useId();
   const headerRef = useRef(null);
   const variantClasses = {
     default: "hover:text-branding",
     danger: "hover:text-[#ef3340]",
   };
+
+  console.log({ options });
 
   return (
     <>
@@ -38,6 +39,7 @@ export default function MoreOptionsDropdown({
         />
       </button>
       <Dropdown
+        dropdownId={optionsId}
         headerRef={headerRef}
         align={"end"}
         isOpen={isOpen}
@@ -47,23 +49,23 @@ export default function MoreOptionsDropdown({
           options.map((option) => {
             const Icon = option?.icon?.type;
             return (
-              <div key={option.actionType}>
+              <div
+                key={option.actionType}
+                onMouseOver={(e) =>
+                  setHoveredElem(
+                    option.tooltip
+                      ? {
+                          elem: e.currentTarget,
+                          tooltip: option.tooltip,
+                        }
+                      : null,
+                  )
+                }
+                onMouseLeave={() => setHoveredElem(null)}
+              >
                 <button
-                  ref={
-                    hovered?.actionType === option.actionType ? optionRef : null
-                  }
-                  className="flex flex-start cursor-pointer whitespace-nowrap"
-                  onMouseOver={() =>
-                    setHovered(
-                      option.tooltip
-                        ? {
-                            actionType: option.actionType,
-                            tooltip: option.tooltip,
-                          }
-                        : null,
-                    )
-                  }
-                  onMouseLeave={() => setHovered(null)}
+                  disabled={option.isDisabled ?? false}
+                  className={`flex flex-start whitespace-nowrap ${option.isDisabled ? "cursor-not-allowed" : "cursor-pointer"} `}
                   onClick={() => {
                     if (requireAuth()) {
                       setIsOpen(false);
@@ -92,6 +94,12 @@ export default function MoreOptionsDropdown({
                     )}
                     <span>{option.actionText}</span>
                   </p>
+                  {hoveredElem && (
+                    <Tooltip
+                      elem={hoveredElem.elem}
+                      label={hoveredElem.tooltip}
+                    />
+                  )}
                 </button>
               </div>
             );
@@ -109,7 +117,6 @@ export default function MoreOptionsDropdown({
           }}
         />
       )}
-      {hovered && <Tooltip label={hovered.tooltip} elem={optionRef.current} />}
     </>
   );
 }

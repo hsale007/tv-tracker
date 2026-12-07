@@ -3,7 +3,6 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
-  getHistoryState,
   getSeasonWatches,
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
@@ -17,7 +16,6 @@ import ShowProgressBar from "../../../history/ShowProgressBar";
 import SeasonInfo from "./SeasonInfo";
 import SeasonDetails from "./SeasonDetails";
 import MediaItemLayout from "../MediaItemLayout";
-import { format } from "date-fns";
 import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function SeasonItem({
@@ -27,7 +25,6 @@ export default function SeasonItem({
   slug,
   userSettings,
 }) {
-  const [historySidebarTarget, setHistorySidebarTarget] = useState(null);
   const { toggleBlur, isUnblurred } = useIsUnblurred();
   const mediaHistory = useGetHistoryItem(historyItemId);
   const seasonData = mediaData.seasons?.find(
@@ -66,14 +63,6 @@ export default function SeasonItem({
 
   return (
     <MediaItemLayout
-      historySidebar={
-        <HistorySidebar
-          historySidebarTarget={historySidebarTarget}
-          setHistorySidebarTarget={setHistorySidebarTarget}
-          episodeRuntimeMap={seasonEpisodeRuntimeMap}
-          watchItems={seasonWatchedItems}
-        />
-      }
       poster={
         <MediaPoster
           posterUrl={seasonData.posterPath ?? mediaData.posterPath}
@@ -97,7 +86,6 @@ export default function SeasonItem({
         <SeasonInfo
           mediaData={mediaData}
           seasonData={seasonData}
-          setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
           showProgress
           historyState={historyState}
@@ -115,7 +103,6 @@ export default function SeasonItem({
           hideSpoilers={hideSpoilers}
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
           historyItemId={historyItemId}
-          setHistorySidebarTarget={setHistorySidebarTarget}
           watchedEpisodesSet={getUniqueWatchedEpisodesSet(watchItems)}
           showProgress={showProgress}
         />

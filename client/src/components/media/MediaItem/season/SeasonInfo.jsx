@@ -10,7 +10,6 @@ import { useSeasonHistoryActions } from "../../../../hooks/history/useHistoryAct
 export default function SeasonInfo({
   mediaData,
   seasonData,
-  setHistorySidebarTarget,
   historyItemId,
   historyState,
   slug,
@@ -35,7 +34,6 @@ export default function SeasonInfo({
     seasonNumber: seasonData.seasonNumber,
     historyItemId,
     title: mediaData.title,
-    setHistorySidebarTarget,
   });
 
   const totalRuntime = getTotalLength([seasonData]);

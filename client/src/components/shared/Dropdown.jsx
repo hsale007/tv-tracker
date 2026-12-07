@@ -8,10 +8,10 @@ export default function Dropdown({
   otherClassNames,
   align,
   children,
+  dropdownId,
 }) {
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef(null);
-
   useEffect(() => {
     if (!isOpen) return;
     updatePosition();
@@ -65,6 +65,7 @@ export default function Dropdown({
 
   return createPortal(
     <div
+      id={dropdownId}
       ref={dropdownRef}
       style={dropdownPosition}
       className={`z-99 absolute flex flex-col gap-4 bg-[#21181d] px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar 

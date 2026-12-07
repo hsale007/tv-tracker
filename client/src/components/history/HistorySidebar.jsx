@@ -8,15 +8,12 @@ import EpisodeStats from "./EpisodeStats";
 import SeasonStats from "./SeasonStats";
 import HistoryConfirmDialog from "./HistoryConfirmDialog";
 import { useGetHistoryItem } from "../../hooks/history/useGetHistory";
+import { useMediaItem } from "../../hooks/useDiscover";
+import { getAiredEpisodes, getEpisodeRuntimeMap } from "./historyHelpers";
+import { useHistorySidebar } from "../../contexts/HistorySidebarContext";
 
-export default function HistorySidebar({
-  historySidebarTarget,
-  setHistorySidebarTarget,
-  watchItems,
-  episodeRuntimeMap,
-  episodeRuntime,
-  movieRuntime,
-}) {
+export default function HistorySidebar() {
+  const { historySidebarTarget, setHistorySidebarTarget } = useHistorySidebar();
   console.log({ historySidebarTarget });
   const type = historySidebarTarget?.type;
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
@@ -26,6 +23,46 @@ export default function HistorySidebar({
   const isEpisode = type === "episode";
 
   const mediaHistory = useGetHistoryItem(historySidebarTarget?.historyItemId);
+
+  const { data: mediaData } = useMediaItem(
+    isMovie ? "movie" : "show",
+    historySidebarTarget?.tmdbId,
+  );
+
+  const historyItem = mediaHistory.data?.data?.historyItem;
+  const watchItems = historyItem?.watchItems;
+  const episodeList = isShow
+    ? mediaData?.data.seasons?.flatMap((season) => season.episodes)
+    : isSeason
+      ? mediaData?.data.seasons.find(
+          (season) =>
+            season.seasonNumber === historySidebarTarget?.seasonNumber,
+        )?.episodes
+      : isEpisode
+        ? mediaData?.data.seasons
+            .find(
+              (season) =>
+                season.seasonNumber === historySidebarTarget?.seasonNumber,
+            )
+            ?.episodes.filter(
+              (episode) =>
+                episode.episodeNumber === historySidebarTarget?.episodeNumber,
+            )
+        : [];
+
+  const airedEpisodes = getAiredEpisodes(episodeList ?? []);
+  const episodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes ?? []);
+  const sidebarWatchItems =
+    historySidebarTarget?.type === "episode"
+      ? watchItems?.filter(
+          (watchItem) => watchItem.episodeId === historySidebarTarget.episodeId,
+        )
+      : historySidebarTarget?.type === "season"
+        ? watchItems?.filter(
+            (watchItem) =>
+              watchItem.seasonNumber === historySidebarTarget.seasonNumber,
+          )
+        : watchItems;
 
   return (
     <>
@@ -37,39 +74,39 @@ export default function HistorySidebar({
         ariaLabel={`${historySidebarTarget?.displayTitle ? `${historySidebarTarget?.displayTitle} Watch History` : `Watch History`}`}
         stickyContent={
           historySidebarTarget !== null &&
-          watchItems &&
-          watchItems.length !== 0 &&
+          sidebarWatchItems &&
+          sidebarWatchItems.length !== 0 &&
           ((isShow && (
             <ShowStats
-              watchItems={watchItems}
+              watchItems={sidebarWatchItems}
               episodeRuntimeMap={episodeRuntimeMap}
             />
           )) ||
             (isMovie && (
-              <MovieStats movieRuntime={movieRuntime} watchItems={watchItems} />
+              <MovieStats
+                movieRuntime={mediaData.data.runtime}
+                watchItems={sidebarWatchItems}
+              />
             )) ||
             (isEpisode && (
               <EpisodeStats
-                episodeRuntime={
-                  episodeRuntime ??
-                  episodeRuntimeMap.get(
-                    `${historySidebarTarget.seasonNumber}-${historySidebarTarget.episodeNumber}`,
-                  )
-                }
-                watchItems={watchItems}
+                episodeRuntime={episodeRuntimeMap.get(
+                  `${historySidebarTarget.seasonNumber}-${historySidebarTarget.episodeNumber}`,
+                )}
+                watchItems={sidebarWatchItems}
               />
             )) ||
             (isSeason && (
               <SeasonStats
-                watchItems={watchItems}
+                watchItems={sidebarWatchItems}
                 episodeRuntimeMap={episodeRuntimeMap}
               />
             )))
         }
       >
         <>
-          {watchItems && watchItems.length !== 0 ? (
-            watchItems.map((watch) => (
+          {sidebarWatchItems && sidebarWatchItems.length !== 0 ? (
+            sidebarWatchItems.map((watch) => (
               <div
                 key={watch.id}
                 className="flex items-center justify-between border-b-[0.5px] border-muted/80"

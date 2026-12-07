@@ -20,5 +20,5 @@ export function useHistorySidebar() {
   if (context === null) {
     throw new Error("not in HistoryProvider, cant use context");
   }
-  return null;
+  return context;
 }
