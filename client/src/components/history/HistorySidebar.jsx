@@ -14,7 +14,6 @@ import { useHistorySidebar } from "../../contexts/HistorySidebarContext";
 
 export default function HistorySidebar() {
   const { historySidebarTarget, setHistorySidebarTarget } = useHistorySidebar();
-  console.log({ historySidebarTarget });
   const type = historySidebarTarget?.type;
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
@@ -84,7 +83,7 @@ export default function HistorySidebar() {
           )) ||
             (isMovie && (
               <MovieStats
-                movieRuntime={mediaData.data.runtime}
+                movieRuntime={mediaData?.data.runtime}
                 watchItems={sidebarWatchItems}
               />
             )) ||

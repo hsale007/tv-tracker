@@ -19,8 +19,6 @@ export default function MoreOptionsDropdown({
     danger: "hover:text-[#ef3340]",
   };
 
-  console.log({ options });
-
   return (
     <>
       <button

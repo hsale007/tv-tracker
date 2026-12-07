@@ -18,6 +18,7 @@ import {
 } from "./useAddToHistory";
 import { useRequireAuth } from "../useUserAuth.js";
 import { useHistorySidebar } from "../../contexts/HistorySidebarContext.jsx";
+import { generateSlug } from "../../utils/generateSlug.js";
 
 const clearHistorySidebar = (setHistorySidebarTarget) => {
   setHistorySidebarTarget((prev) => {
@@ -127,6 +128,7 @@ function useShowHistoryActions({
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
 }) {
+  console.log({ nextEpisodeNumber, nextEpisodeSeasonNumber });
   const requireAuth = useRequireAuth();
   const { setHistorySidebarTarget } = useHistorySidebar();
 
@@ -202,9 +204,12 @@ function useShowHistoryActions({
 
   function handleGoToNextUp() {
     if (requireAuth()) return;
-    navigate(`season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`, {
-      state: { scrollToTop: true },
-    });
+    navigate(
+      `/show/${generateSlug(title, tmdbId)}/season/${nextEpisodeSeasonNumber}/episode/${nextEpisodeNumber}`,
+      {
+        state: { scrollToTop: true },
+      },
+    );
   }
 
   return {

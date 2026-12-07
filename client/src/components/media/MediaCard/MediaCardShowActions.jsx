@@ -1,3 +1,4 @@
+import { useGetHistoryItem } from "../../../hooks/history/useGetHistory";
 import { useShowHistoryActions } from "../../../hooks/history/useHistoryActions";
 import { useGetMediaLists } from "../../../hooks/useUserLibrary";
 import { isMediaReleased } from "../../../utils/mediaUtils";
@@ -6,15 +7,17 @@ import MoreOptionsDropdown from "../../shared/MoreOptionsDropdown";
 
 export default function MediaCardShowActions({ title, tmdbId, releaseDate }) {
   const mediaLists = useGetMediaLists(tmdbId, "show");
-
   const historyItemId = mediaLists?.history.id;
-
-  console.log({ mediaLists });
-
+  const mediaHistory = useGetHistoryItem(historyItemId);
+  console.log({ mediaHistory });
+  const showProgress = mediaHistory.data?.data.historyItem?.showProgress;
+  const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
   const historyActions = useShowHistoryActions({
     tmdbId,
     title,
     historyItemId,
+    nextEpisodeNumber,
+    nextEpisodeSeasonNumber,
   });
 
   const { options } = getHistoryActionConfig({
