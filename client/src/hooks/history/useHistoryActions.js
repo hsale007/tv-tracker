@@ -128,7 +128,6 @@ function useShowHistoryActions({
   nextEpisodeSeasonNumber,
   nextEpisodeNumber,
 }) {
-  console.log({ nextEpisodeNumber, nextEpisodeSeasonNumber });
   const requireAuth = useRequireAuth();
   const { setHistorySidebarTarget } = useHistorySidebar();
 
@@ -241,14 +240,10 @@ function useSeasonHistoryActions({
     useRemoveEpisodeWatchEvent();
   function handleAdd(confirmData) {
     if (requireAuth()) return;
-
-    console.log("we have to handle adding season");
     addSeason({ tmdbId, type: "show", seasonNumber, ...confirmData });
   }
   function handleRemove(confirmData) {
     if (requireAuth()) return;
-
-    console.log("we have to remove season");
     removeSeason({ tmdbId, type: "show", seasonNumber, ...confirmData });
   }
 

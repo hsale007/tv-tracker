@@ -9,9 +9,9 @@ export default function MediaCardShowActions({ title, tmdbId, releaseDate }) {
   const mediaLists = useGetMediaLists(tmdbId, "show");
   const historyItemId = mediaLists?.history.id;
   const mediaHistory = useGetHistoryItem(historyItemId);
-  console.log({ mediaHistory });
   const showProgress = mediaHistory.data?.data.historyItem?.showProgress;
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
+
   const historyActions = useShowHistoryActions({
     tmdbId,
     title,

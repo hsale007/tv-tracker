@@ -80,7 +80,6 @@ function useSearch(type, query) {
 }
 
 function useMediaItem(type, id) {
-  console.log(type, id);
   const { data, isLoading, error, isError } = useQuery({
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),

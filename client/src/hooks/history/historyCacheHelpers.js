@@ -5,7 +5,6 @@ const updateNextUpCache = ({
   historyItemId,
 }) => {
   queryClient.setQueryData(["next-up"], (oldData) => {
-    console.log({ showProgress, historyItemId });
     if (!oldData?.pages?.length) return oldData;
     const pages = oldData.pages.map((page) => ({
       ...page,

@@ -66,7 +66,7 @@ const removeRecentlyWatchedItemsFromCache = ({ queryClient, shouldRemove }) => {
 };
 
 // removes full watches (not plays)
-const removeWatchedEpisodesFromHistory = ({
+const removeWatchesFromHistory = ({
   queryClient,
   historyItemId,
   showProgress,
@@ -108,8 +108,8 @@ const syncRemoveFromHistoryCache = ({
   mediaItem,
   needToUpdateNextUp,
 }) => {
-  if (type === "season" || type === "episode")
-    removeWatchedEpisodesFromHistory({
+  if (!historyItemDeleted)
+    removeWatchesFromHistory({
       queryClient,
       historyItemId,
       showProgress,
