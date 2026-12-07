@@ -7,6 +7,7 @@ import MovieStats from "./MovieStats";
 import EpisodeStats from "./EpisodeStats";
 import SeasonStats from "./SeasonStats";
 import HistoryConfirmDialog from "./HistoryConfirmDialog";
+import { useGetHistoryItem } from "../../hooks/history/useGetHistory";
 
 export default function HistorySidebar({
   historySidebarTarget,
@@ -16,12 +17,15 @@ export default function HistorySidebar({
   episodeRuntime,
   movieRuntime,
 }) {
+  console.log({ historySidebarTarget });
   const type = historySidebarTarget?.type;
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const isShow = type === "show";
   const isMovie = type === "movie";
   const isSeason = type === "season";
   const isEpisode = type === "episode";
+
+  const mediaHistory = useGetHistoryItem(historySidebarTarget?.historyItemId);
 
   return (
     <>
