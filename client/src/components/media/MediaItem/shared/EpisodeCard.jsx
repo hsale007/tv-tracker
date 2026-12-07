@@ -5,6 +5,7 @@ import { useState, useRef } from "react";
 import { generateSlug } from "../../../../utils/generateSlug";
 import Tooltip from "../../../shared/Tooltip";
 import EpisodeHistoryAction from "../../../history/EpisodeHistoryAction";
+import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function EpisodeCard({
   mediaData,
@@ -80,6 +81,15 @@ export default function EpisodeCard({
           episodeItem={episodeItem}
           setHistorySidebarTarget={setHistorySidebarTarget}
           historyItemId={historyItemId}
+          historyState={{
+            isWatched,
+            isWatchedUntilHere:
+              nextEpisodeId == null ||
+              nextEpisodeSeasonNumber > episodeItem.seasonNumber ||
+              (nextEpisodeSeasonNumber === episodeItem.seasonNumber &&
+                nextEpisodeNumber > episodeItem.episodeNumber),
+            isReleased: isMediaReleased(episodeItem.airDate),
+          }}
           isWatched={isWatched}
           nextEpisodeId={nextEpisodeId}
           nextEpisodeNumber={nextEpisodeNumber}

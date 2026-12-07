@@ -155,6 +155,7 @@ function getSeasonMoreOptions({
 function getEpisodeMoreOptions({
   isWatched,
   isWatchedUntilHere,
+  includeWatchedUntilHere,
   onAdd,
   onRemove,
   onAddThrough,
@@ -197,31 +198,36 @@ function getEpisodeMoreOptions({
               getRemoveEpisodeConfirm({ onConfirm, displayTitle }),
           },
         ]),
-    ...(!isWatchedUntilHere
-      ? [
-          {
-            actionType: "episodes-through",
-            icon: { type: FaCheck, size: 16 },
-            actionText: "Watched until here",
-            handleClick: onAddThrough,
-            variant: "default",
-            requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) =>
-              getAddEpisodesThroughConfirm({ onConfirm, displayTitle }),
-          },
-        ]
-      : [
-          {
-            actionType: "rewatch-episodes-through",
-            icon: { type: FaCheck, size: 16 },
-            actionText: "Rewatch until here",
-            handleClick: onAddThrough,
-            variant: "default",
-            requiresConfirmation: true,
-            getConfirmConfig: ({ onConfirm }) =>
-              getAddEpisodesThroughRewatchConfirm({ onConfirm, displayTitle }),
-          },
-        ]),
+    ...(!includeWatchedUntilHere
+      ? []
+      : !isWatchedUntilHere
+        ? [
+            {
+              actionType: "episodes-through",
+              icon: { type: FaCheck, size: 16 },
+              actionText: "Watched until here",
+              handleClick: onAddThrough,
+              variant: "default",
+              requiresConfirmation: true,
+              getConfirmConfig: ({ onConfirm }) =>
+                getAddEpisodesThroughConfirm({ onConfirm, displayTitle }),
+            },
+          ]
+        : [
+            {
+              actionType: "rewatch-episodes-through",
+              icon: { type: FaCheck, size: 16 },
+              actionText: "Rewatch until here",
+              handleClick: onAddThrough,
+              variant: "default",
+              requiresConfirmation: true,
+              getConfirmConfig: ({ onConfirm }) =>
+                getAddEpisodesThroughRewatchConfirm({
+                  onConfirm,
+                  displayTitle,
+                }),
+            },
+          ]),
     {
       actionType: "episode-history",
       icon: { type: FaHistory, size: 16 },

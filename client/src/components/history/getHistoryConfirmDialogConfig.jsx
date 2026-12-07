@@ -131,7 +131,7 @@ function getRemoveEpisodeConfirm({ displayTitle, onConfirm }) {
 
 function getRemoveEpisodeWatchConfirm({ displayTitle, onConfirm }) {
   return {
-    title: "Remove episode watch event?",
+    title: "Remove this watch?",
     message: (
       <>
         "Are you sure you want to remove this watch event? This action can't be
@@ -220,7 +220,7 @@ function getRemoveMovieConfirm({ displayTitle, onConfirm }) {
 
 function getRemoveMovieWatchConfirm({ displayTitle, onConfirm }) {
   return {
-    title: "Remove movie watch event?",
+    title: "Remove this watch?",
     message: (
       <>
         Are you sure you want to remove this watch of{" "}

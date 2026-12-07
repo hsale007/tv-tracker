@@ -115,6 +115,7 @@ function useEpisodeHistoryActions({
     handleAddThrough,
     isAddingThrough,
     requireAuth,
+    handleRemoveWatch,
   };
 }
 

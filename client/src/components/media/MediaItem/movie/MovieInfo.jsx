@@ -5,8 +5,8 @@ import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
 import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActions";
-import { format } from "date-fns";
 import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
+import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function MovieInfo({
   mediaData,
@@ -37,7 +37,7 @@ export default function MovieInfo({
   const historyState = {
     isWatched: mediaLists["history"].isInHistory,
     isCompleted: mediaLists["history"].isInHistory,
-    isReleased: format(new Date(), `yyyy-MM-dd`) >= releaseDate,
+    isReleased: isMediaReleased(releaseDate),
   };
 
   const listActions = useListItemToggleHandler({

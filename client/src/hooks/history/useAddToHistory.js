@@ -20,7 +20,6 @@ const updateRecentlyWatchedCache = ({
 }) => {
   queryClient.setQueryData(["recently-watched"], (oldData) => {
     if (!oldData?.pages?.length) return;
-    console.log(oldData);
     const pages = [...oldData.pages];
 
     const totalPages = pages.length;

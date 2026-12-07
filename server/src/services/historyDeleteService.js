@@ -241,7 +241,7 @@ async function deleteMovieWatchItem(userId, watchItemId) {
   return {
     message: "Successfully deleted watch item",
     data: {
-      watchItem,
+      deletedWatchItemId: watchItem.id,
       historyItemDeleted: results.watchCount === 1,
       historyItemId: historyItemId,
     },

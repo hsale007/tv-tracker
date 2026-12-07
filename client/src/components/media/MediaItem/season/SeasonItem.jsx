@@ -18,6 +18,7 @@ import SeasonInfo from "./SeasonInfo";
 import SeasonDetails from "./SeasonDetails";
 import MediaItemLayout from "../MediaItemLayout";
 import { format } from "date-fns";
+import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function SeasonItem({
   seasonNumber,
@@ -60,9 +61,7 @@ export default function SeasonItem({
     isCaughtUp:
       uniqueWatchedEpisodesCount === airedEpisodes.length &&
       airedEpisodes.length < seasonEpisodeList.length,
-    isReleased:
-      format(new Date(), `yyyy-MM-dd`) >=
-      (seasonData.airDate ?? mediaData.releaseDate),
+    isReleased: isMediaReleased(seasonData.airDate ?? mediaData.releaseDate),
   };
 
   return (

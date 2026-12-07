@@ -4,6 +4,7 @@ import { generateSlug } from "../../utils/generateSlug";
 import MediaCard from "../media/MediaCard/MediaCard";
 import MediaCardInfo from "../media/MediaCard/MediaCardInfo";
 import EpisodeHistoryAction from "./EpisodeHistoryAction";
+import RecentlyWatchedHistoryActions from "./RecentlyWatchedHistoryActions";
 
 export default function HistoryCard({ item, type }) {
   const finalItem = {
@@ -17,7 +18,7 @@ export default function HistoryCard({ item, type }) {
     },
   };
 
-  const needPosterOverlay =
+  const needPosterDetailOverlay =
     (type === "nextUp" && item.nextEpisodeRuntime) ||
     type === "recentlyWatched";
 
@@ -32,13 +33,35 @@ export default function HistoryCard({ item, type }) {
       ? `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}/season/${seasonNumber}/episode/${episodeNumber}`
       : `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}`;
 
+  const actions =
+    type === "nextUp" ? (
+      <EpisodeHistoryAction
+        tmdbId={finalItem.media.tmdbId}
+        episodeItem={{
+          episodeNumber: item.nextEpisodeNumber,
+          seasonNumber: item.nextEpisodeSeasonNumber,
+          episodeTitle: item.nextEpisodeTitle,
+          episodeId: item.nextEpisodeId,
+        }}
+        includeWatchedUntilHere={false}
+        isWatched={type === "nextUp" ? false : true}
+        historyState={{
+          isWatched: type === "nextUp" ? false : true,
+          isReleased: true,
+          isWatchedUntilHere: false,
+        }}
+      />
+    ) : (
+      <RecentlyWatchedHistoryActions item={item} />
+    );
+
   return (
     <MediaCard
       to={toLink}
       listItem={finalItem}
       type={"history"}
       posterOverlay={
-        needPosterOverlay && (
+        needPosterDetailOverlay && (
           <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
             {type === "recentlyWatched"
               ? getFinalDateForHistory(item.watchedAt)
@@ -50,20 +73,7 @@ export default function HistoryCard({ item, type }) {
         <MediaCardInfo
           title={finalItem.media.title}
           to={toLink}
-          actions={
-            type === "nextUp" && (
-              <EpisodeHistoryAction
-                tmdbId={finalItem.media.tmdbId}
-                episodeItem={{
-                  episodeNumber: item.nextEpisodeNumber,
-                  seasonNumber: item.nextEpisodeSeasonNumber,
-                  episodeTitle: item.nextEpisodeTitle,
-                  episodeId: item.nextEpisodeId,
-                }}
-                isWatched={false}
-              />
-            )
-          }
+          actions={actions}
         >
           <div className="flex items-center gap-2 justify-center text-muted text-sm">
             {type === "nextUp" || finalItem.media.type === "show" ? (

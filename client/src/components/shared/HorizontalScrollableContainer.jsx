@@ -20,7 +20,6 @@ function HorizontalScrollableContainer({
   useLayoutEffect(() => {
     const container = scrollContainer?.current;
     const scrollToElem = scrollToRef?.current;
-    console.log({ scrollToRef });
     if (!scrollToElem || !container) return;
 
     if (

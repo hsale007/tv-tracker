@@ -22,6 +22,7 @@ export default function getHistoryActionConfig({
   historyState,
   displayTitle,
   historyActions,
+  includeWatchedUntilHere = true,
 }) {
   const {
     handleAdd,
@@ -32,8 +33,14 @@ export default function getHistoryActionConfig({
     isRemoving,
   } = historyActions;
 
-  const { isWatched, isCompleted, isCaughtUp, isReleased, isWatchedUntilHere } =
-    historyState;
+  const {
+    isWatched,
+    isCompleted,
+    isCaughtUp,
+    isReleased,
+    isWatchedUntilHere,
+    isSingleWatch = false,
+  } = historyState;
 
   let confirmation, options, historyTooltipAction;
   switch (actionType) {
@@ -42,6 +49,11 @@ export default function getHistoryActionConfig({
         confirmation = getAddMovieConfirm({
           displayTitle,
           onConfirm: handleAdd,
+        });
+      else if (isSingleWatch)
+        confirmation = getRemoveMovieWatchConfirm({
+          displayTitle,
+          onConfirm: handleRemoveWatch,
         });
       else
         confirmation = getRemoveMovieConfirm({
@@ -85,14 +97,12 @@ export default function getHistoryActionConfig({
       historyTooltipAction = "Mark remaining episodes of";
       break;
     case "season":
-      console.log({ isWatched, isCompleted, isCaughtUp });
       if (!isWatched || (isWatched && !isCompleted))
         confirmation = getAddSeasonConfirm({
           displayTitle,
           onConfirm: handleAdd,
         });
       else {
-        console.log("need to remove");
         confirmation = getRemoveSeasonConfirm({
           displayTitle,
           onConfirm: handleRemove,
@@ -114,6 +124,11 @@ export default function getHistoryActionConfig({
           displayTitle,
           onConfirm: handleAdd,
         });
+      } else if (isSingleWatch) {
+        confirmation = getRemoveEpisodeWatchConfirm({
+          displayTitle,
+          onConfirm: handleRemoveWatch,
+        });
       } else {
         confirmation = getRemoveEpisodeConfirm({
           displayTitle,
@@ -124,6 +139,7 @@ export default function getHistoryActionConfig({
         isWatched,
         isCompleted,
         isWatchedUntilHere,
+        includeWatchedUntilHere,
         displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,

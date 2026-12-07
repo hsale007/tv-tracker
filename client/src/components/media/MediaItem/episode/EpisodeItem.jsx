@@ -13,6 +13,7 @@ import { useState } from "react";
 import HistorySidebar from "../../../history/HistorySidebar";
 import { format } from "date-fns";
 import { getUniqueWatchedEpisodesSet } from "../../../history/historyHelpers";
+import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function EpisodeItem({
   mediaData,
@@ -53,7 +54,7 @@ export default function EpisodeItem({
   );
   const historyState = {
     isWatched: episodeWatches.length > 0,
-    isReleased: format(new Date(), `yyyy-MM-dd`) >= episodeData.airDate,
+    isReleased: isMediaReleased(episodeData.airDate),
     isWatchedUntilHere:
       caughtUp === true ||
       nextEpisodeSeasonNumber > seasonNumber ||

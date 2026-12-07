@@ -13,10 +13,8 @@ export default function EpisodeHistoryAction({
   episodeItem,
   setHistorySidebarTarget,
   historyItemId,
-  nextEpisodeId,
-  nextEpisodeSeasonNumber,
-  nextEpisodeNumber,
-  isWatched,
+  historyState,
+  includeWatchedUntilHere,
 }) {
   const {
     tmdbId: episodeId,
@@ -24,6 +22,7 @@ export default function EpisodeHistoryAction({
     episodeNumber,
     title: episodeTitle,
     airDate,
+    watchId,
   } = episodeItem;
 
   const episodeActions = useEpisodeHistoryActions({
@@ -42,19 +41,10 @@ export default function EpisodeHistoryAction({
 
   const { confirmation, options } = getHistoryActionConfig({
     actionType: "episode",
-    historyState: {
-      ...getHistoryState({
-        isWatched,
-        releaseDate: airDate,
-      }),
-      isWatchedUntilHere:
-        nextEpisodeId == null ||
-        nextEpisodeSeasonNumber > seasonNumber ||
-        (nextEpisodeSeasonNumber === seasonNumber &&
-          nextEpisodeNumber > episodeNumber),
-    },
+    historyState,
     displayTitle: episodeTitle,
     historyActions: episodeActions,
+    includeWatchedUntilHere,
   });
 
   return (
@@ -67,12 +57,13 @@ export default function EpisodeHistoryAction({
       </div>
       <div className="max-w-max shrink-0">
         <MediaActionButton
+          disabled={!historyState.isReleased}
           mutatePending={isPending}
           onClickFunc={() => setWaitingForConfirmation(true)}
         >
           <FaCheck
             size={20}
-            className={`${isWatched ? "fill-branding" : "fill-white"}`}
+            className={`${historyState.isWatched ? "fill-branding" : "fill-white"}`}
           />
         </MediaActionButton>
       </div>
@@ -82,7 +73,11 @@ export default function EpisodeHistoryAction({
           message={confirmation.message}
           action={confirmation.action}
           closeModal={() => setWaitingForConfirmation(false)}
-          onConfirm={confirmation.onConfirm}
+          onConfirm={
+            historyState.isSingleWatch
+              ? () => confirmation.onConfirm({ watchItemId: watchId })
+              : confirmation.onConfirm
+          }
         />
       )}
     </>

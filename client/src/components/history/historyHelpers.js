@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { isMediaReleased } from "../../utils/mediaUtils";
 
 function getUniqueWatchedEpisodesSet(watchItems = []) {
   return new Set(watchItems?.map((watch) => watch.episodeId));
@@ -51,7 +52,7 @@ function getHistoryState({
     isCompleted,
     isCaughtUp,
     isWatched,
-    isReleased: format(new Date(), `yyyy-MM-dd`) >= releaseDate,
+    isReleased: isMediaReleased(releaseDate),
   };
 }
 
