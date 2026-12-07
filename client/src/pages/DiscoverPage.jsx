@@ -1,11 +1,11 @@
 import { useDiscoverLists } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import useAuth from "../hooks/useAuth";
+import useUserAuth from "../hooks/useUserAuth";
 import ListsSection from "../components/lists/ListRows/ListsSection";
 
 export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();
-  const userAuth = useAuth();
+  const userAuth = useUserAuth();
   const localStorageKey = userAuth.isLoading
     ? ""
     : `discoverRowPrefs_${userAuth.data?.data?.user?.id || "guest"}`;

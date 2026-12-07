@@ -13,9 +13,9 @@
 
   /* media rows */
   --media-width: 200px;
-  --cast-width: 150px;
-  --episode-width: 375px;
-  --history-width: 350px;
+  --cast-width: 300px;
+  --episode-width: 275px;
+  --history-width: 375px;
 
   --animate-rotate: rotate 5s linear forwards infinite;
 
@@ -50,6 +50,16 @@
   --max-width-list-rows: 1800px;
 }
 
+body {
+  font-family: var(--font-content);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
 .dark {
   --background-image-vibrant-depth: radial-gradient(
     circle at center,
@@ -65,13 +75,21 @@
   --color-content: #f1f5f9;
   --color-primary: #f74c6e;
   --color-secondary: #e6cfd2;
-  --color-muted: #827879;
+  --color-muted: #8f8386;
   --color-error: #e04353;
   --color-placeholder: #f1f5f9;
   --color-surface: #2c2224;
 }
 
 @layer utilities {
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    display: none;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+  }
   .hide-scrollbar {
     scrollbar-width: none;
     &::-webkit-scrollbar {

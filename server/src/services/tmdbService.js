@@ -179,7 +179,6 @@ const getAllShowEpisodes = async (id, type, seasons) => {
 
 async function getMediaItem(id, type) {
   const finalType = normalizeTMDBType(type);
-  console.log(id, finalType);
   let response;
   try {
     // TMDB stores age ratings in content_ratings for shows and release_dates for movies
@@ -197,7 +196,6 @@ async function getMediaItem(id, type) {
   }
 
   const data = await response.json();
-  // // //
   return {
     ...(finalType === "movie"
       ? normalizeTMDBMovieDetails([data], normalizeType(finalType))

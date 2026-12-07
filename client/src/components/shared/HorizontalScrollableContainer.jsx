@@ -1,5 +1,5 @@
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import useScrollContainer from "../../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
@@ -7,28 +7,73 @@ function HorizontalScrollableContainer({
   type = "media",
   data,
   id = null,
+  scrollToRef,
+  scrollTargetKey,
   children,
 }) {
+  const spacerRef = useRef(null);
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
-
-  const { handleScroll, scrollLeft, scrollRight, scrollStatus } =
+  const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
+
+  useLayoutEffect(() => {
+    const container = scrollContainer?.current;
+    const scrollToElem = scrollToRef?.current;
+    if (!scrollToElem || !container) return;
+
+    if (
+      spacerRef.current &&
+      scrollToElem.offsetLeft + container.clientWidth > container.scrollWidth
+    ) {
+      console.log("creating spacer...");
+      const gap = parseFloat(window.getComputedStyle(container).columnGap) || 0;
+      const spacerWidth =
+        container.clientWidth - scrollToElem.offsetWidth - gap;
+      spacerRef.current.style.width = `${spacerWidth}px`;
+    }
+    scrollTo(scrollToElem.offsetLeft);
+  }, [data, scrollTargetKey]);
+
+  useEffect(() => {
+    const spacer = spacerRef.current;
+    const scroller = scrollContainer.current;
+    if (!spacer || !scroller || !spacer.style.width) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (spacer.style.width === "0px") return;
+
+        if (!entry.isIntersecting) {
+          console.log("i dont feel so good... i dont want to go");
+          spacer.style.width = "0px";
+        }
+      },
+      {
+        root: scroller,
+        threshold: 0,
+        rootMargin: "0px",
+      },
+    );
+
+    observer.observe(spacer);
+    return () => observer.disconnect();
+  }, []);
 
   const SIZE_CONFIG = {
     media: {
-      col: `auto-cols-(--media-width)`,
+      width: "220px",
     },
     cast: {
-      col: "auto-cols-(--cast-width)",
+      width: "150px",
     },
     episode: {
-      col: "auto-cols-(--episode-width)",
+      width: "400px",
     },
     history: {
-      col: "auto-cols-(--history-width)",
+      width: "300px",
     },
   };
+
   const isScrollable = scrollStatus.left || scrollStatus.right;
   function handleScrollClick(scrollFunc) {
     if (isScrollingRef.current !== null) return;
@@ -37,6 +82,7 @@ function HorizontalScrollableContainer({
       isScrollingRef.current = null;
     }, 300);
   }
+
   return (
     <div
       className={`flex w-full relative items-center gap-2 ease-in-out transition-[max-height, opacity] duration-500 mt-2 px-2
@@ -44,10 +90,20 @@ function HorizontalScrollableContainer({
     >
       <div
         ref={scrollContainer}
-        onScroll={handleScroll}
-        className={`grid grid-flow-col ${SIZE_CONFIG[type].col} overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
+        onScroll={() => {
+          handleScroll();
+        }}
+        style={{
+          "--item-width": SIZE_CONFIG[type].width,
+        }}
+        className={`flex [&>*:not(.scroll-spacer)]:basis-(--item-width) [&>*:not(.scroll-spacer)]:shrink-0 [&>*:not(.scroll-spacer)]:grow-0 [&>*:not(.scroll-spacer)]:min-w-0 overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
       >
         {children}
+        <div
+          ref={spacerRef}
+          aria-hidden="true"
+          className="scroll-spacer w-0 shrink-0"
+        ></div>
       </div>
       {isScrollable && (
         <>

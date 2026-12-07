@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toggleUserList } from "../api/toggleUserList";
-import { loginToast, successToast } from "../helpers/toast";
-import { useLocation } from "react-router";
+import { successToast } from "../helpers/toast";
+import { useRequireAuth } from "./useUserAuth";
 
 function useListItemToggle() {
   const queryClient = useQueryClient();
@@ -28,8 +28,10 @@ function useListItemToggle() {
         }
       };
       queryClient.setQueryData(["user", "lists"], (prevLists) => {
-        if (!selectedItem || !method) return prevLists;
-        const newLists = prevLists.data.map((list) => {
+        if (!selectedItem || !method || !prevLists) return prevLists;
+        const { userLists } = prevLists.data.userLists;
+        if (!userLists) return prevLists;
+        const newLists = userLists.map((list) => {
           if (list.id === selectedItem.listId) return updateList(list);
           else return list;
         });
@@ -42,23 +44,19 @@ function useListItemToggle() {
   return { mutate, isPending, error, isError };
 }
 
-export default function useListItemToggleHandler(loggedIn) {
+export default function useListItemToggleHandler({ type, tmdbId, mediaLists }) {
+  const requireAuth = useRequireAuth();
   const { isPending, mutate, isError, error } = useListItemToggle();
-  const location = useLocation();
 
-  const handleToggle = (type, tmdbId, inList, slug) => {
-    // //
-    if (!loggedIn) {
-      loginToast(location);
-      return null;
-    }
-    mutate({
-      type,
-      tmdbId,
-      inList,
-      slug,
-    });
+  const handleListItemToggle = ({ inList, slug }) => {
+    if (!requireAuth())
+      mutate({
+        type,
+        tmdbId,
+        inList,
+        slug,
+      });
   };
 
-  return { handleToggle, isPending };
+  return { handleListItemToggle, isPending, isError, error };
 }

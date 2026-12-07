@@ -1,50 +1,103 @@
 import { FaBookmark, FaHeart } from "react-icons/fa";
 import TrailerButton from "./TrailerButton";
+import { FaCheck } from "react-icons/fa6";
+import MediaActionButton from "../../../shared/MediaActionButton";
+import { useState } from "react";
+import MoreOptionsDropdown from "../../../../shared/MoreOptionsDropdown";
+import getHistoryActionConfig from "../../../../history/historyActionConfig";
+import HistoryConfirmDialog from "../../../../history/HistoryConfirmDialog";
 
 export default function MediaItemActions({
-  mediaLists,
-  handleToggle,
+  displayTitle,
+  actionType,
   trailer,
-  mutatePending,
-  title,
+  historyActions,
+  historyState,
+  listActions,
+  listState,
 }) {
-  const isWatchlist = mediaLists?.has("watchlist");
-  const isFavorite = mediaLists?.has("favorites");
-  return (
-    <div className="bg-black/50 w-3xs justify-around flex py-2 rounded-3xl mt-2">
-      <button
-        disabled={mutatePending}
-        className={`hover:bg-white/20 p-3 rounded-xl ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggle("watchlist")}
-        title={
-          isWatchlist
-            ? `Remove "${title}" from Watchlist`
-            : `Add "${title}" to Watchlist`
-        }
-      >
-        <FaBookmark
-          size={28}
-          className={`${isWatchlist ? "fill-primary" : "fill-white"}`}
-        />
-      </button>
+  const isMedia = actionType === "show" || actionType === "movie";
 
-      <button
-        disabled={mutatePending}
-        className={`hover:bg-white/20 p-3 rounded-xl ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => handleToggle("favorites")}
-        title={
-          isFavorite
-            ? `Remove "${title}" from Favorites`
-            : `Add "${title}" to Favorites`
-        }
-      >
-        <FaHeart
-          size={30}
-          className={`${isFavorite ? "fill-primary" : "fill-white"}`}
+  const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
+  const { isReleased, isWatched, isCompleted } = historyState;
+  const { isInFavorites, isInWatchlist } = listState || {};
+  const { confirmation, options, isAdding, isRemoving, historyTooltip } =
+    getHistoryActionConfig({
+      actionType,
+      displayTitle,
+      historyActions,
+      historyState,
+    });
+
+  return (
+    <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
+      {waitingForConfirmaiton && (
+        <HistoryConfirmDialog
+          closeModal={() => setWaitingForConfirmation(false)}
+          title={confirmation.title}
+          message={confirmation.message}
+          action={confirmation.action}
+          onConfirm={confirmation.onConfirm}
         />
-      </button>
+      )}
+
+      <MediaActionButton
+        disabled={!isReleased}
+        mutatePending={isAdding || isRemoving}
+        toolTip={historyTooltip}
+        onClickFunc={() => {
+          if (historyActions.requireAuth()) return;
+          setWaitingForConfirmation(true);
+        }}
+      >
+        <FaCheck
+          size={36}
+          className={`${isWatched ? "fill-branding" : "fill-white"}`}
+        />
+      </MediaActionButton>
+
+      {isMedia && (
+        <MediaActionButton
+          mutatePending={listActions.listItemToggleIsPending}
+          toolTip={`${isInWatchlist ? `Remove ${displayTitle} from watchlist` : `Add ${displayTitle} to watchlist`}`}
+          onClickFunc={() =>
+            listActions.handleListItemToggle({
+              inList: isInWatchlist,
+              slug: "watchlist",
+            })
+          }
+        >
+          <FaBookmark
+            size={28}
+            className={`${isInWatchlist ? "fill-branding" : "fill-white"}`}
+          />
+        </MediaActionButton>
+      )}
+      {isMedia && (
+        <MediaActionButton
+          mutatePending={listActions.listItemToggleIsPending}
+          toolTip={`${isInFavorites ? `Remove ${displayTitle} from favorites` : `Add ${displayTitle} to favorites`}`}
+          onClickFunc={() =>
+            listActions.handleListItemToggle({
+              inList: isInFavorites,
+              slug: "favorites",
+            })
+          }
+        >
+          <FaHeart
+            size={30}
+            className={`${isInFavorites ? "fill-branding" : "fill-white"}`}
+          />
+        </MediaActionButton>
+      )}
 
       {trailer && <TrailerButton trailer={trailer} />}
+
+      <MoreOptionsDropdown
+        iconSize={40}
+        options={options}
+        requireAuth={historyActions.requireAuth}
+      />
     </div>
   );
 }

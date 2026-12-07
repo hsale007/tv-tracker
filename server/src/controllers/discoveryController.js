@@ -28,7 +28,6 @@ async function getLists(req, res) {
 }
 
 async function getList(req, res) {
-  console.log("in route getList");
   const { type, list, time } = req.params;
   const key =
     list +
@@ -39,7 +38,6 @@ async function getList(req, res) {
         ? "shows"
         : type) +
     (time ? `_${time}` : "");
-  console.log(key);
   const page =
     req.query.page && !isNaN(req.query.page) ? parseInt(req.query.page) : 1;
   try {
@@ -59,16 +57,13 @@ async function getList(req, res) {
 
 async function getMediaItem(req, res) {
   const { id, type } = req.params;
-  console.log({ id, type });
   if (!type || !id || isNaN(id)) {
     return res.status(400).json({ message: "Invalid Data Sent" });
   }
 
-  console.log("in here");
-
   try {
-    const mediaItemDetails = await getMediaItemFromTMDB(id, type);
-    const mediaItemCast = await getMediaItemCastFromTMDB(id, type);
+    const mediaItemDetails = await getMediaItemFromTMDB(parseInt(id), type);
+    const mediaItemCast = await getMediaItemCastFromTMDB(parseInt(id), type);
     if (!mediaItemDetails)
       return res
         .status(400)
@@ -89,7 +84,6 @@ async function getMediaItem(req, res) {
 }
 
 async function getCollectionList(req, res) {
-  console.log("in getCollection");
   const { id } = req.params;
   if (!id || isNaN(id))
     return res.status(400).json({ message: "Invalid Data Sent" });

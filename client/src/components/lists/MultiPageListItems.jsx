@@ -3,7 +3,10 @@ import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
 import { useUserLists } from "../../hooks/useUserLists.js";
 import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
-import { mediaLists } from "../../utils/isInList.js";
+import MediaCardInfo from "../media/MediaCard/MediaCardInfo.jsx";
+import { PiFilmReel, PiTelevisionBold } from "react-icons/pi";
+import { generateSlug } from "../../utils/generateSlug.js";
+import MediaCardPosterInfo from "../media/MediaCard/MediaCardPosterInfo.jsx";
 
 export default function MultiPageListItems({ listData }) {
   const sentinelRef = useRef(null);
@@ -30,19 +33,24 @@ export default function MultiPageListItems({ listData }) {
   }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage, userLists]);
 
   if (userLists.isLoading) return <LoadingSpinnerPage />;
-  // // //
   return (
     <>
       {listItems.length !== 0 && (
         <>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] px-10 gap-8 max-w-full">
             {listItems.map((item) => {
-              // // // //
               return (
                 <MediaCard
-                  key={`${item.tmdbId}-${item.type}`}
-                  item={item}
-                  mediaLists={mediaLists(userLists, item.tmdbId, item.type)}
+                  key={`${item.media.tmdbId}-${item.media.type}`}
+                  listItem={item}
+                  info={
+                    <MediaCardPosterInfo
+                      title={item.media.title}
+                      tmdbId={item.media.tmdbId}
+                      type={item.media.type}
+                      releaseDate={item.media.releaseDate}
+                    />
+                  }
                 />
               );
             })}

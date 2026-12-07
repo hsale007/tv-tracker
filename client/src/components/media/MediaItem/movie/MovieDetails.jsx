@@ -4,8 +4,8 @@ import {
   getLanguageName,
   timeConverter,
 } from "../../../../utils/converters";
-import DetailContentTruncate from "../shared/MediaDetails.jsx/DetailContentTruncate";
-import MediaDetailsWrapper from "../shared/MediaDetails.jsx/MediaDetailsWrapper";
+import DetailContentTruncate from "../shared/MediaDetails/DetailContentTruncate";
+import MediaDetailsWrapper from "../shared/MediaDetails/MediaDetailsWrapper";
 
 export default function MovieDetails({ mediaData }) {
   const cast = mediaData.cast;

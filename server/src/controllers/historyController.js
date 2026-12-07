@@ -1,227 +1,342 @@
+import { AppError } from "../utils/AppError.js";
+import * as historyAddService from "../services/historyAddService.js";
+import * as historyGetService from "../services/historyGetService.js";
+import * as historyDeleteService from "../services/historyDeleteService.js";
+
+import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
-import {
-  getEpisodeInfo,
-  getMediaItem as getMediaItemFromTmdb,
-} from "../services/tmdbService.js";
-import getMediaItem from "../utils/getMediaItem.js";
-import normalizeHistoryItems from "../utils/normalizeHistory.js";
+import { getFinalDateInfo } from "../services/historyHelpers.js";
+import { getDateInTimeZone } from "../utils/dateHelper.js";
+import { userTimeZoneSchema } from "../schemas/historySchema.js";
 
-async function getHistory(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
-  const { id } = req.user;
-
-  try {
-    const userHistory = await prisma.user.findUnique({
-      where: {
-        id,
-      },
-      select: {
-        history: {
-          include: {
-            media: true,
-            watchItems: true,
-            episodeHistory: true,
-          },
-        },
-      },
-    });
-    if (!userHistory) return res.status(401).json({ message: "Unauthorized" });
-    return res.status(200).json({
-      message: "Successfully retrived history",
-      data: {
-        historyItems: normalizeHistoryItems(userHistory.history),
-      },
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
-}
-
-async function addToHistory(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
-  const { id: userId } = req.user;
-  const { type, tmdbId } = req.params;
-  const { episodeNumber, seasonNumber } = req.body || {};
-  if (
-    !type ||
-    !tmdbId ||
-    (type === "episode" && (!episodeNumber || !seasonNumber))
-  )
-    return res.status(400).json({ message: "Incomplete data" });
-
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) return res.status(401).json({ message: "Unauthorized" });
-
-  if (type === "movie")
-    return handleMovie(res, userId, "movie", parseInt(tmdbId));
-
-  let showData;
-  if (type === "show" || type === "episode")
-    showData = await getMediaItemFromTmdb(parseInt(tmdbId), "show");
-
-  if (type === "show")
-    return handleShow(res, userId, "show", parseInt(tmdbId), showData);
-
-  if (type === "episode")
-    return handleEpisode(
-      res,
-      userId,
-      "episode",
-      tmdbId,
-      seasonNumber,
-      episodeNumber,
-      showData,
-    );
-}
-
-const handleAddToHistory = async (userId, mediaId, tx) => {
-  const userHistory = await tx.userHistory.upsert({
-    where: {
-      userId_mediaId: {
-        userId,
-        mediaId,
-      },
-    },
-    update: {},
-    create: { userId, mediaId },
-    include: { media: true },
-  });
-
-  return userHistory;
-};
-
-const handleMovie = async (res, userId, type, tmdbId) => {
-  try {
-    const mediaItem = await getMediaItem(tmdbId, type);
-    if (!mediaItem) return res.status(400).json({ message: "Incomplete data" });
-
-    const results = await prisma.$transaction(async (tx) => {
-      const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
-      const watchItems = await tx.watchItem.create({
-        data: {
-          userHistoryId: userHistory.id,
-          watchedAt: new Date(),
-        },
-      });
-
-      return {
-        userHistory,
-        watchItems,
-      };
-    });
-
-    console.log(results);
-
-    res.status(201).json({
-      message: "Successfully added media item to history",
-      data: results,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
-};
-
-const handleShow = async (res, userId, type, tmdbId, showData) => {
-  try {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
-
-    const mediaItem = await getMediaItem(tmdbId, type);
-    if (!mediaItem || !showData)
-      return res.status(400).json({ message: "Incomplete data" });
-
-    const tx = await prisma.$transaction(async (tx) => {
-      const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
-      const episodeInfo = showData.seasons.map((season) =>
-        season.episodes
-          .map((episode) => {
-            const { id, seasonNumber, episodeNumber, title } = episode;
-            if (!id || !seasonNumber || !episodeNumber)
-              throw new Error("Incomplete Data, Action Aborted");
-            return {
-              userHistoryId: userHistory.id,
-              episodeId: episode.id,
-              seasonNumber: episode.seasonNumber,
-              episodeNumber: episode.episodeNumber,
-              title,
-            };
-          })
-          .map((episode) => episode),
-      );
-      let watchItems = await tx.episodeWatch.createMany({
-        data: episodeInfo.flat(),
-      });
-
-      return {
-        userHistory,
-        watchItems,
-      };
-    });
-
-    res.status(201).json({
-      message: "Successfully added media item to history",
-      data: tx,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
-};
-
-const handleEpisode = async (
-  res,
-  userId,
+const errorStatus = ({
+  mediaType,
   type,
   tmdbId,
   seasonNumber,
   episodeNumber,
-  showData,
-) => {
-  // // //
-  try {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
-
-    const mediaItem = await getMediaItem(tmdbId, "show");
-    const episodeInfo = await getEpisodeInfo(
-      tmdbId,
-      episodeNumber,
-      seasonNumber,
-    );
-    // // //
-
-    if (!mediaItem || !showData || !episodeInfo)
-      return res.status(400).json({ message: "Incomplete data" });
-
-    const tx = await prisma.$transaction(async (tx) => {
-      const userHistory = await handleAddToHistory(userId, mediaItem.id, tx);
-      const watchItems = await tx.episodeWatch.create({
-        data: {
-          userHistoryId: userHistory.id,
-          episodeId: episodeInfo.id,
-          seasonNumber: episodeInfo.seasonNumber,
-          episodeNumber: episodeInfo.episodeNumber,
-          title: episodeInfo.title,
-          stillPath: episodeInfo.stillPath,
-        },
-      });
-
-      return {
-        userHistory,
-        watchItems,
-      };
-    });
-
-    res.status(201).json({
-      message: "Successfully added media item to history",
-      data: tx,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal Server Error" });
+}) => {
+  let message = "";
+  switch (mediaType) {
+    case "media":
+      if (!type || isNaN(tmdbId))
+        message = "Please provide valid type and tmdb ID";
+      if (type !== "show" && type !== "movie")
+        message = "Type must either be show or movie";
+      break;
+    case "season":
+      if (isNaN(tmdbId) || isNaN(seasonNumber))
+        message = "Please provide valid tmdb ID and season number";
+      break;
+    case "episode":
+      if (isNaN(tmdbId) || isNaN(seasonNumber) || isNaN(episodeNumber))
+        message = "Please provide valid tmdb ID, season and episode number";
+      break;
   }
+  if (message) throw new AppError(message, 400, "BAD_PARAMS");
 };
 
-export { getHistory, addToHistory };
+// HISTORY LISTS
+
+async function getHistory(req, res) {
+  const { id: userId } = req.user;
+  const body = await historyGetService.getHistory(userId);
+  return res.status(200).json(body);
+}
+
+async function getRecentlyWatched(req, res) {
+  const { id: userId } = req.user;
+  const { cursor } = req.query;
+  const results = validCursorSchema.safeParse(cursor);
+  const body = await historyGetService.getRecentlyWatched(userId, results.data);
+  return res.status(200).json(body);
+}
+
+async function getNextUp(req, res) {
+  const { id: userId } = req.user;
+  const { cursor } = req.query;
+  const results = validCursorSchema.safeParse(cursor);
+  const body = await historyGetService.getNextUp(userId, results.data);
+  return res.status(200).json(body);
+}
+
+async function getHistoryItem(req, res) {
+  const { id: userId } = req.user;
+  const { historyItemId } = req.params;
+  const { timeZone } = req.query;
+
+  const isValidTimeZoneResults = userTimeZoneSchema.safeParse({ timeZone });
+
+  if (!isValidTimeZoneResults.success)
+    throw new AppError(
+      "Please enter a valid timezone",
+      404,
+      "INVALID_TIMEZONE",
+    );
+
+  if (!historyItemId)
+    throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
+  const body = await historyGetService.getHistoryItem({
+    userId,
+    historyItemId,
+    timeZone: isValidTimeZoneResults.data?.timeZone,
+  });
+  return res.status(200).json(body);
+}
+
+async function getAllWatchedEpisodes(req, res) {
+  const { id: userId } = req.user;
+  const { historyItemId } = req.params;
+  const body = await historyGetService.getAllWatchedEpisodes(
+    userId,
+    historyItemId,
+  );
+  return res.status(200).json(body);
+}
+
+async function getEpisodeWatches(req, res) {
+  const { id: userId } = req.user;
+  const { episodeId } = req.params;
+  const body = await historyGetService.getEpisodeWatches(
+    userId,
+    parseInt(episodeId),
+  );
+  return res.status(200).json(body);
+}
+
+async function getSeasonEpisodeWatches(req, res) {
+  const { id: userId } = req.user;
+  const { seasonNumber } = req.params;
+  const body = await historyGetService.getSeasonEpisodeWatches(
+    userId,
+    parseInt(seasonNumber),
+  );
+  return res.status(200).json(body);
+}
+
+// History Status
+
+async function getMediaHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { type, tmdbId } = req.params;
+  errorStatus({ mediaType: "media", type, tmdbId });
+  const body = await historyGetService.getMediaStatus(
+    userId,
+    type,
+    parseInt(tmdbId),
+  );
+  return res.status(200).json(body);
+}
+
+async function getSeasonHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo } = req.params;
+  errorStatus({ mediaType: "season", tmdbId, seasonNo });
+  const body = await historyGetService.getSeasonStatus(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+  );
+  return res.status(200).json(body);
+}
+
+async function getEpisodeHistoryStatus(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNo, episodeNo } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNo, episodeNo });
+  const body = await historyGetService.getEpisodeStatus(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNo),
+    parseInt(episodeNo),
+  );
+
+  return res.status(200).json(body);
+}
+
+// Add to History
+
+async function addMediaToHistory(req, res) {
+  const { id: userId } = req.user;
+  const { type, tmdbId } = req.params;
+  errorStatus({ mediaType: "media", type, tmdbId });
+
+  const dateInfo = getFinalDateInfo(req.body);
+  let body;
+  if (type === "movie")
+    body = await historyAddService.addMovieToHistory(
+      userId,
+      parseInt(tmdbId),
+      dateInfo,
+    );
+
+  if (type === "show")
+    body = await historyAddService.addShowToHistory(
+      userId,
+      parseInt(tmdbId),
+      dateInfo,
+    );
+
+  return res.status(201).json(body);
+}
+
+async function addEpisodeToHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNumber, episodeNumber } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
+  const dateInfo = getFinalDateInfo(req.body);
+
+  const body = await historyAddService.addEpisodeToHistory(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNumber),
+    parseInt(episodeNumber),
+    dateInfo,
+  );
+
+  return res.status(201).json(body);
+}
+
+async function addSeasonToHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNumber } = req.params;
+  errorStatus({ mediaType: "season", tmdbId, seasonNumber });
+  const dateInfo = getFinalDateInfo(req.body);
+  const body = await historyAddService.addSeasonToHistory(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNumber),
+    dateInfo,
+  );
+  return res.status(201).json(body);
+}
+
+async function addEpisodesThroughToHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNumber, episodeNumber } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
+  const watchedAt = getFinalDateInfo(req.body);
+
+  const body = await historyAddService.addEpisodesThroughToHistory(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNumber),
+    parseInt(episodeNumber),
+    watchedAt,
+  );
+
+  return res.status(201).json(body);
+}
+
+// Delete From History
+
+async function deleteMediaFromHistory(req, res) {
+  const { id: userId } = req.user;
+  const { type, tmdbId } = req.params;
+  errorStatus({ mediaType: "media", type, tmdbId });
+  const body = await historyDeleteService.deleteMediaFromHistory(
+    userId,
+    parseInt(tmdbId),
+    type,
+  );
+  return res.status(200).json(body);
+}
+
+async function deleteEpisodeFromHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNumber, episodeNumber } = req.params;
+  errorStatus({ mediaType: "episode", tmdbId, seasonNumber, episodeNumber });
+  const body = await historyDeleteService.deleteEpisodeFromHistory(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNumber),
+    parseInt(episodeNumber),
+  );
+  return res.status(200).json(body);
+}
+
+async function deleteSeasonFromHistory(req, res) {
+  const { id: userId } = req.user;
+  const { tmdbId, seasonNumber } = req.params;
+  errorStatus({ mediaType: "season", tmdbId, seasonNumber });
+  const body = await historyDeleteService.deleteSeasonFromHistory(
+    userId,
+    parseInt(tmdbId),
+    parseInt(seasonNumber),
+  );
+
+  return res.status(200).json(body);
+}
+
+async function deleteHistoryItem(req, res) {
+  const { id: userId } = req.user;
+  const { historyItemId } = req.params;
+  if (!historyItemId)
+    throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
+  const body = await historyDeleteService.deleteHistoryItem(
+    userId,
+    historyItemId,
+  );
+  return res.status(200).json(body);
+}
+
+async function deleteMovieWatchItem(req, res) {
+  const { id: userId } = req.user;
+  const { watchItemId } = req.params;
+  if (isNaN(watchItemId))
+    throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
+  const body = await historyDeleteService.deleteMovieWatchItem(
+    userId,
+    parseInt(watchItemId),
+  );
+  return res.status(200).json(body);
+}
+
+async function deleteEpisodeWatchItem(req, res) {
+  const { id: userId } = req.user;
+  const { watchItemId } = req.params;
+  if (isNaN(watchItemId))
+    throw new AppError("Please provide valid item ID", 404, "BAD_PARAMS");
+  const body = await historyDeleteService.deleteEpisodeWatchItem(
+    userId,
+    parseInt(watchItemId),
+  );
+  return res.status(200).json(body);
+}
+
+async function deleteAllHistory(req, res) {
+  const { id: userId } = req.user;
+
+  const { count: deletedHistoryCount } = await prisma.historyItem.deleteMany({
+    where: { userId },
+  });
+
+  return res.status(200).json({
+    message: "Your entire history was deleted",
+    data: { deletedHistoryCount },
+  });
+}
+
+export {
+  getHistory,
+  getRecentlyWatched,
+  getNextUp,
+  getHistoryItem,
+  getMediaHistoryStatus,
+  getSeasonHistoryStatus,
+  getEpisodeHistoryStatus,
+  getAllWatchedEpisodes,
+  getEpisodeWatches,
+  getSeasonEpisodeWatches,
+  addMediaToHistory,
+  addSeasonToHistory,
+  addEpisodeToHistory,
+  addEpisodesThroughToHistory,
+  deleteMediaFromHistory,
+  deleteSeasonFromHistory,
+  deleteEpisodeFromHistory,
+  deleteHistoryItem,
+  deleteMovieWatchItem,
+  deleteEpisodeWatchItem,
+  deleteAllHistory,
+};

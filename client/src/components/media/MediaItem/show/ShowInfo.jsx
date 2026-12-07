@@ -1,26 +1,46 @@
 import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
 import { getTotalLength } from "../../../../utils/showInfo";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
-import MediaBreadcrumbs from "../shared/MediaHeader/MediaBreadcrumbs";
 import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
-import useListItemToggleHandler from "../../../../hooks/useToggleWatchlist";
+import { useShowHistoryActions } from "../../../../hooks/history/useHistoryActions";
+import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
 
-export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
-  const { handleToggle, isPending } = useListItemToggleHandler(
-    mediaLists !== null,
-  );
+export default function ShowInfo({
+  mediaData,
+  mediaLists,
+  historyItemId,
+  historyState,
+  showProgress,
+}) {
+  const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress ?? {};
 
-  const totalRuntime = getTotalLength(
-    seasonData ? [seasonData] : mediaData.seasons,
-  );
+  const historyActions = useShowHistoryActions({
+    tmdbId: mediaData.tmdbId,
+    title: mediaData.title,
+    historyItemId,
+    nextEpisodeNumber,
+    nextEpisodeSeasonNumber,
+  });
 
-  const runTimeLabel = seasonData
-    ? `Total time to watch S${seasonData.seasonNumber.toString().padStart(2, "0")} from start to finish`
-    : "Total time to watch the entire series from start to finish";
+  const listActions = useListItemToggleHandler({
+    mediaLists,
+    type: "show",
+    tmdbId: mediaData.tmdbId,
+  });
 
-  const releaseDate = seasonData?.airDate || mediaData.releaseDate;
+  const listState = {
+    isInWatchlist: mediaLists.watchlist,
+    isInFavorites: mediaLists.favorites,
+  };
+
+  const totalRuntime = getTotalLength(mediaData.seasons);
+
+  const runTimeLabel =
+    "Total time to watch the entire series from start to finish";
+
+  const releaseDate = mediaData.releaseDate;
   const creator = mediaData.createdBy.map((creator) => creator.name).join(", ");
 
   return (
@@ -31,30 +51,17 @@ export default function ShowInfo({ mediaData, mediaLists, seasonData, slug }) {
         runtime={{ runtime: totalRuntime, label: runTimeLabel }}
         genres={mediaData.genres}
         ageRating={mediaData.ageRating}
-      >
-        {seasonData && (
-          <MediaBreadcrumbs
-            slug={slug}
-            title={mediaData.title}
-            seasonNumber={seasonData.seasonNumber}
-          />
-        )}
-      </MediaHeaderBlock>
+      ></MediaHeaderBlock>
       <MediaAttribution creator={creator} />
-      <MediaOverview overview={seasonData?.overview || mediaData.overview} />
+      <MediaOverview overview={mediaData.overview} />
       <MediaItemActions
-        title={mediaData.title}
-        mediaLists={mediaLists}
+        displayTitle={mediaData.title}
         trailer={mediaData.trailer}
-        mutatePending={isPending}
-        handleToggle={(listSlug) =>
-          handleToggle(
-            mediaData.type,
-            mediaData.tmdbId,
-            mediaLists?.has(listSlug),
-            listSlug,
-          )
-        }
+        actionType={"show"}
+        historyActions={historyActions}
+        historyState={historyState}
+        listActions={listActions}
+        listState={listState}
       />
     </MediaInfo>
   );

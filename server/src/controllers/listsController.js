@@ -1,13 +1,11 @@
 import { normalizeUserLists } from "../utils/normalizeMedia.js";
 import { prisma } from "../lib/prisma.js";
-import { cursorSchema } from "../schemas/cursorSchema.js";
+import { listCursorSchema } from "../schemas/cursorSchema.js";
 import * as z from "zod";
 import { encodeCursor, decodeCursor } from "../utils/cursorHelper.js";
 
 async function getLists(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
-  // // //
   try {
     const lists = await prisma.lists.findMany({
       where: { userId: id },
@@ -19,14 +17,15 @@ async function getLists(req, res) {
         },
       },
     });
-    // // //
     if (!lists) return res.status(404).json({ message: "Lists not found" });
     return res.status(200).json({
       message: "Successfully retrived lists",
-      data: lists.map((list) => ({
-        ...list,
-        listItems: normalizeUserLists(list["listItems"]),
-      })),
+      data: {
+        userLists: lists.map((list) => ({
+          ...list,
+          listItems: normalizeUserLists(list["listItems"]),
+        })),
+      },
     });
   } catch (error) {
     console.error(error);
@@ -35,7 +34,6 @@ async function getLists(req, res) {
 }
 
 async function getList(req, res) {
-  if (!req.user) return res.status(401).json({ message: "Unauthorized" });
   const { id } = req.user;
   const { slug } = req.params;
   if (!slug)
@@ -43,9 +41,7 @@ async function getList(req, res) {
   const limit = 24;
   const cursorToken = req.query.cursor;
   const userCursor = cursorToken ? decodeCursor(cursorToken) : null;
-  // // //
-  const results = cursorSchema.safeParse(userCursor);
-  // // //
+  const results = listCursorSchema.safeParse(userCursor);
 
   if (!results.success && userCursor) {
     return res.status(400).json({
@@ -57,7 +53,6 @@ async function getList(req, res) {
     results.success && results.data.id && results.data.createdAt
       ? results.data
       : null;
-  // // //
 
   try {
     const list = await prisma.lists.findUnique({
@@ -99,7 +94,6 @@ async function getList(req, res) {
     const listItems = normalizeUserLists(list["listItems"].slice(0, limit));
     const lastItem = listItems.at(-1);
     const hasMore = list["listItems"].length > limit;
-    // // //
     delete list._count;
     return res.status(200).json({
       message: "Successfully retrived list",

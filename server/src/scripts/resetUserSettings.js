@@ -3,8 +3,6 @@ import { defaultUserSettings } from "../constants/defaultSettings.js";
 
 async function main() {
   const users = await prisma.user.findMany();
-  // // //
-
   for (const user of users)
     await prisma.userSettings.upsert({
       where: {
@@ -18,8 +16,6 @@ async function main() {
         ...defaultUserSettings,
       },
     });
-
-  // // //
 }
 
 main()

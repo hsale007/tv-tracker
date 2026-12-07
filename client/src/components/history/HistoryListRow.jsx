@@ -1,48 +1,52 @@
 import useCollapsibleState from "../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContainer from "../shared/HorizontalScrollableContainer.jsx";
-import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import EmptyUserList from "../shared/EmptyUserList.jsx";
 import ListRowHeader from "../shared/ListRowHeader.jsx";
+import HistoryCard from "./HistoryCard.jsx";
+import { useRef } from "react";
 
 export default function HistoryListRow({
-  history,
+  historyTitle,
+  historyItems,
+  historyKey,
   localStorageKey,
-  userLists,
-  getLink,
 }) {
-  const items = history?.historyItems;
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
-    "history",
+    historyKey,
   );
+
+  const scrollToRef = useRef(null);
+
   if (isCollapsed === null) return null;
 
   return (
-    <div className=" flex flex-col px-10 mx-auto mt-8 gap-5 ">
+    <div className="flex flex-col mx-auto mt-8 gap-5 max-w-list-rows w-full ">
       <div className="flex flex-col gap-2 group/row w-full px-15">
         <ListRowHeader
-          title={"Recently Watched"}
+          title={historyTitle}
           link={"/"}
-          hasItems={history.historyItems.length !== 0}
+          hasItems={historyItems.length !== 0}
           isCollapsed={isCollapsed}
           toggleCollapsed={toggleCollapsed}
         />
-        {!items || items.length === 0 ? (
-          <EmptyUserList type={"history"} isCollapsed={isCollapsed} />
+        {!historyItems || historyItems.length === 0 ? (
+          <EmptyUserList type={historyKey} isCollapsed={isCollapsed} />
         ) : (
           <HorizontalScrollableContainer
             isCollapsed={isCollapsed}
-            id={"history"}
             data={history}
-            type={"history"}
+            type={"episode"}
+            scrollToRef={scrollToRef}
+            scrollTargetKey={historyItems[0].id}
           >
-            {history.historyItems.map((item) => (
-              <MediaCard
-                key={`history-${item.id}`}
-                item={item}
-                userLists={userLists}
-              />
-            ))}
+            {historyItems.map((item, index) => {
+              return (
+                <div key={item.id} ref={index === 0 ? scrollToRef : null}>
+                  <HistoryCard item={item} type={historyKey} />
+                </div>
+              );
+            })}
           </HorizontalScrollableContainer>
         )}
       </div>

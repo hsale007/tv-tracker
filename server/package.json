@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "backfill:settings": "node src/scripts/backfillUserSettings.js",
-    "reset:settings": "node src/scripts/resetUserSettings.js"
+    "reset:settings": "node src/scripts/resetUserSettings.js",
+    "media:settings": "node src/scripts/backfillMediaStatus.js",
+    "history:showProgress": "node src/scripts/backfillShowProgress.js"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +22,7 @@
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "luxon": "^3.7.2",
     "morgan": "^1.10.1",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",

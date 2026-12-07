@@ -2,6 +2,8 @@ import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Toaster } from "react-hot-toast";
 import Navbar from "./components/navbar/Navbar.jsx";
 import { useEffect } from "react";
+import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
+import HistorySidebar from "./components/history/HistorySidebar.jsx";
 
 function App() {
   const location = useLocation();
@@ -16,11 +18,15 @@ function App() {
   return (
     <>
       <div className="relative flex flex-col min-h-screen bg-background app">
-        <Toaster position="bottom-right" reverseOrder={false} />
         <Navbar />
-        <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">
-          <Outlet />
-        </main>
+        <Toaster position="bottom-right" reverseOrder={false} />
+
+        <HistorySidebarProvider>
+          <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">
+            <Outlet />
+          </main>
+          <HistorySidebar />
+        </HistorySidebarProvider>
       </div>
     </>
   );

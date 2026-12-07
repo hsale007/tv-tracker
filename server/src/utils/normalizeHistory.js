@@ -1,31 +1,11 @@
-export default function normalizeHistoryItems(historyItems) {
-  return historyItems.map(
-    ({
-      id,
-      media,
-      mediaId,
-      nextEpisodeId,
-      nextEpisodeNumber,
-      nextEpisodeSeasonNumber,
-      nextEpisodeTitle,
-      watchItems,
-      episodeHistory,
-    }) => {
-      if (!media) throw new Error("Something went wrong with history");
-      return {
-        id,
-        mediaId,
-        ...media,
-        ...(media.type === "movie"
-          ? { watchItems }
-          : {
-              episodeHistory,
-              nextEpisodeId,
-              nextEpisodeNumber,
-              nextEpisodeSeasonNumber,
-              nextEpisodeTitle,
-            }),
-      };
-    },
-  );
+export default function normalizeHistoryItemCards(watchedItems) {
+  if (!watchedItems) return [];
+
+  return watchedItems.map((item) => {
+    const media = item?.historyItem?.media ?? null;
+    delete item.historyItem;
+    return { ...item, media };
+  });
 }
+
+export { normalizeHistoryItemCards };

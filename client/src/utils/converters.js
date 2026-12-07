@@ -1,3 +1,13 @@
+import {
+  differenceInCalendarDays,
+  differenceInCalendarWeeks,
+  format,
+  parseISO,
+  isToday,
+  isValid,
+  isYesterday,
+} from "date-fns";
+
 const months = [
   "January",
   "February",
@@ -43,4 +53,49 @@ function getLanguageName(code) {
   return display.of(code);
 }
 
-export { convertDate, timeConverter, formatNumber, getLanguageName };
+function getFinalDateForHistory(dateString) {
+  const dateToCheck = new Date(dateString);
+  if (isNaN(dateToCheck.getTime())) return "N/A";
+
+  const today = new Date();
+  const daysAgo = differenceInCalendarDays(today, dateToCheck);
+
+  if (daysAgo === 0) {
+    return "Today";
+  } else if (daysAgo === 1) {
+    return "Yesterday";
+  } else if (daysAgo < 7) {
+    return format(dateToCheck, "EEEE");
+  }
+
+  const weeksAgo = differenceInCalendarWeeks(today, dateToCheck);
+
+  if (weeksAgo === 1) {
+    return "1 week ago";
+  } else if (weeksAgo < 4) return `${weeksAgo} weeks ago`;
+
+  return format(dateToCheck, "MMM d y");
+}
+
+function getFinalDateForHistorySidebar(dateString) {
+  const date = parseISO(dateString);
+  if (!isValid(date)) return "N/A";
+
+  if (isToday(date)) return `Today at ${format(date, "h:mm a")}`;
+  if (isYesterday(date)) return `Yesterday at ${format(date, "h:mm a")}`;
+
+  const daysAgo = differenceInCalendarDays(new Date(), date);
+
+  if (daysAgo < 7) return `${format(date, "EEEE 'at' h:mm a")}`;
+
+  return format(date, "MMM d, yyyy 'at' h:mm a");
+}
+
+export {
+  convertDate,
+  timeConverter,
+  formatNumber,
+  getLanguageName,
+  getFinalDateForHistory,
+  getFinalDateForHistorySidebar,
+};

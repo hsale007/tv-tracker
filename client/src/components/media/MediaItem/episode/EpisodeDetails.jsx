@@ -3,9 +3,9 @@ import {
   getLanguageName,
   timeConverter,
 } from "../../../../utils/converters";
-import DetailContentTruncate from "../shared/MediaDetails.jsx/DetailContentTruncate";
-import DetailsContentBasic from "../shared/MediaDetails.jsx/DetailsContentBasic";
-import DetailsRow from "../shared/MediaDetails.jsx/DetailsRowHeader";
+import DetailContentTruncate from "../shared/MediaDetails/DetailContentTruncate";
+import DetailsContentBasic from "../shared/MediaDetails/DetailsContentBasic";
+import DetailsRow from "../shared/MediaDetails/DetailsRowHeader";
 import { mergeAndDedupe } from "../../../../utils/mergeAndDedupe";
 
 export default function EpisodeDetails({ mediaData, episodeData }) {

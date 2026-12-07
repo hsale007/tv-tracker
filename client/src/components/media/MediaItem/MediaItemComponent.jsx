@@ -1,47 +1,59 @@
-import { useUserLists } from "../../../hooks/useUserLists";
-import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";
 import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
 import { useContext } from "react";
 import { UserSettingsContext } from "../../../contexts/UserSettings";
-import { mediaLists } from "../../../utils/isInList";
+import { useGetMediaLists } from "../../../hooks/useUserLibrary";
+import SeasonItem from "./season/SeasonItem";
+import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 
-export default function MediaItemComponent({ mediaData, season, episode }) {
-  const userLists = useUserLists();
+export default function MediaItemComponent({
+  mediaData,
+  seasonNumber,
+  episodeNumber,
+}) {
   const { userSettings } = useContext(UserSettingsContext);
-  if (userLists.isLoading) return <LoadingSpinnerPage />;
-  console.log(mediaData);
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
-  const inLists = mediaLists(userLists, mediaData.tmdbId, type);
-  //
-
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
     throw new Response("Not Found", { status: 404 });
+  const mediaLists = useGetMediaLists(mediaData.tmdbId, mediaData.type);
+
+  if (!mediaLists) return <LoadingSpinnerPage />;
+
+  const historyItemId = mediaLists?.["history"]?.id;
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
       {type === "movie" && (
-        <MovieItem mediaData={mediaData} mediaLists={inLists} />
+        <MovieItem mediaData={mediaData} mediaLists={mediaLists} />
       )}
-      {type === "show" && season && episode && (
-        <EpisodeItem
+      {type === "show" && seasonNumber && !episodeNumber && (
+        <SeasonItem
+          seasonNumber={parseInt(seasonNumber)}
           mediaData={mediaData}
-          season={season}
-          episode={episode}
+          slug={slug}
           userSettings={userSettings}
+          historyItemId={historyItemId}
         />
       )}
-      {type === "show" && !episode && (
+      {type === "show" && seasonNumber && episodeNumber && (
+        <EpisodeItem
+          mediaData={mediaData}
+          seasonNumber={seasonNumber}
+          episodeNumber={episodeNumber}
+          userSettings={userSettings}
+          historyItemId={historyItemId}
+        />
+      )}
+      {type === "show" && !episodeNumber && !seasonNumber && (
         <ShowItem
           mediaData={mediaData}
           slug={slug}
           userSettings={userSettings}
-          season={season}
-          mediaLists={inLists}
+          mediaLists={mediaLists}
         />
       )}
     </div>

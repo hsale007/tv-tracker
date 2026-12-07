@@ -1,41 +1,73 @@
-import { createPortal } from "react-dom";
-import { useRef, useEffect } from "react";
+import { useRef, useState } from "react";
+import Dropdown from "../../../shared/Dropdown";
+import { TiArrowSortedDown } from "react-icons/ti";
+import { GoDotFill } from "react-icons/go";
 
 export default function SeasonDropdown({
-  children,
-  headerElem,
-  setIsSeasonPickerOpen,
+  seasons,
+  selectedSeason,
+  setSelectedSeason,
+  isCollapsed,
+  toggleCollapsed,
 }) {
-  const dropDownRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const headerRef = useRef(null);
 
-  useEffect(() => {
-    function closeDropdown(e) {
-      if (!dropDownRef.current || headerElem.contains(e.target)) return;
-      if (!dropDownRef.current.contains(e.target)) setIsSeasonPickerOpen(false);
-    }
+  function toggleDropdown() {
+    setIsOpen((prev) => !prev);
+  }
 
-    document.addEventListener("mousedown", closeDropdown);
+  function closeDropdown() {
+    setIsOpen(false);
+  }
 
-    return () => {
-      document.removeEventListener("mousedown", closeDropdown);
-    };
-  }, [headerElem, setIsSeasonPickerOpen]);
+  return (
+    <>
+      <div ref={headerRef}>
+        <button
+          className="text-content flex gap-1.5 items-center hover:opacity-70 cursor-pointer"
+          onClick={() => {
+            if (isCollapsed) toggleCollapsed();
+            toggleDropdown();
+          }}
+          aria-expanded={isOpen}
+        >
+          <h2 className="text-2xl text-primary font-heading font-bold">
+            Season {selectedSeason}
+          </h2>
 
-  if (!headerElem) return null;
-  const rect = headerElem.getBoundingClientRect();
-
-  return createPortal(
-    <div
-      ref={dropDownRef}
-      style={{
-        top: rect.bottom + window.scrollY,
-        left: rect.left + window.scrollX - 20,
-        width: rect.width + 35,
-      }}
-      className="absolute flex flex-col gap-4 max-h-[200px] overflow-y-auto custom-scrollbar bg-black px-5 py-3 rounded-2xl text-offset font-content"
-    >
-      {children}
-    </div>,
-    document.body,
+          <TiArrowSortedDown
+            size={24}
+            className={`${!isOpen ? "rotate-0" : "rotate-180"} transition-transform duration-250`}
+          />
+        </button>
+      </div>
+      <Dropdown
+        headerRef={headerRef}
+        otherClassNames={"max-h-[200px] overflow-y-auto"}
+        isOpen={isOpen}
+        onClose={closeDropdown}
+      >
+        {seasons.map((seasonNumber) => (
+          <div
+            key={seasonNumber}
+            className="w-max flex items-center gap-5 px-2"
+          >
+            <button
+              className=" text-lg  cursor-pointer hover:text-branding"
+              onClick={() => {
+                setSelectedSeason(seasonNumber);
+                closeDropdown();
+              }}
+            >
+              <span>Season {seasonNumber}</span>
+            </button>
+            {seasonNumber === selectedSeason && (
+              <GoDotFill className="text-branding" />
+            )}
+          </div>
+        ))}
+      </Dropdown>
+    </>
   );
 }

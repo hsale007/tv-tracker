@@ -84,6 +84,7 @@ function useMediaItem(type, id) {
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),
     staleTime: 1000 * 60 * 60 * 60 * 24,
+    enabled: type != null && id != null,
     retry: (failureCount) => failureCount < 3,
   });
 

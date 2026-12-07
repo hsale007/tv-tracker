@@ -5,16 +5,26 @@ import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
-import useListItemToggleHandler from "../../../hooks/useToggleWatchlist.js";
+import useListItemToggleHandler from "../../../hooks/useToggleUserListItem.js";
+import { useGetMediaLists } from "../../../hooks/useUserLibrary.js";
 
-export default function MediaCard({ item, mediaLists }) {
+export default function MediaCard({
+  listItem,
+  to,
+  type = "card",
+  posterOverlay,
+  info,
+}) {
   const [showTooltip, setShowTooltip] = useState(false);
   const card = useRef(null);
-  const tmdbId = item.tmdbId;
-
-  const { handleToggle, isPending } = useListItemToggleHandler(
-    mediaLists !== null,
-  );
+  const mediaItem = listItem.media;
+  const tmdbId = mediaItem.tmdbId;
+  const mediaLists = useGetMediaLists(mediaItem.tmdbId, mediaItem.type);
+  const { handleListItemToggle, isPending } = useListItemToggleHandler({
+    mediaLists,
+    type: mediaItem.type,
+    tmdbId,
+  });
 
   useEffect(() => {
     if (!showTooltip) return;
@@ -33,46 +43,41 @@ export default function MediaCard({ item, mediaLists }) {
       onMouseEnter={() => setShowTooltip(true)}
       onFocus={() => setShowTooltip(true)}
       onBlur={() => setShowTooltip(false)}
-      className="group/card rounded-2xl cursor-pointer items-center snap-start"
+      className="group/card relative rounded-2xl cursor-pointer items-center snap-start"
     >
       <div className="relative">
-        <Link to={`/${item.type}/${generateSlug(item.title, tmdbId)}`}>
+        <Link
+          to={
+            to ?? `/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`
+          }
+        >
           <MediaPoster
             id={tmdbId}
-            posterUrl={item.posterPath}
-            title={item.title}
-            type={"card"}
+            posterUrl={mediaItem.posterPath}
+            title={mediaItem.title}
+            type={type}
           />
         </Link>
 
-        <MediaCardActions
-          handleToggle={(listSlug) =>
-            handleToggle(
-              item.type,
-              item.tmdbId,
-              mediaLists?.has(listSlug),
-              listSlug,
-            )
-          }
-          mediaLists={mediaLists}
-          mutatePending={isPending}
-        />
+        {(type === "card" || mediaItem.type === "movie") && (
+          <MediaCardActions
+            handleToggle={(listSlug) =>
+              handleListItemToggle({
+                inList: mediaLists?.[listSlug],
+                slug: listSlug,
+              })
+            }
+            mediaLists={mediaLists}
+            mutatePending={isPending}
+          />
+        )}
+        {posterOverlay}
       </div>
-      <div className="text-center mt-1">
-        <Link to={`/${item.type}/${generateSlug(item.title, tmdbId)}`}>
-          <h3 className="truncate text-content font-heading text-sm">
-            {item.title}
-          </h3>
-          <div className="flex gap-1 items-center justify-center text-muted text-sm">
-            {item.type === "movie" && <PiFilmReelFill />}
-            {item.type === "show" && <PiTelevisionBold />}
-            <p className="font-content">{`${item.releaseDate ? new Date(item.releaseDate).getFullYear() : ""}`}</p>
-          </div>
-        </Link>
-      </div>
+      {info}
+
       {showTooltip && (
         <MediaCardTooltip card={card}>
-          <span className="text-sm text-center dark text-content font-content">{`${item.title} ${item.releaseDate ? `(${new Date(item.releaseDate).getFullYear()})` : ""}`}</span>
+          <p className="text-sm text-center dark text-content font-content">{`${mediaItem.title} ${mediaItem.releaseDate ? `(${new Date(mediaItem.releaseDate).getFullYear()})` : ""}`}</p>
         </MediaCardTooltip>
       )}
     </div>

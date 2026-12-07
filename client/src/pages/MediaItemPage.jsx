@@ -3,12 +3,11 @@ import { useMediaItem } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import MediaItemComponent from "../components/media/MediaItem/MediaItemComponent";
 import { generateSlug } from "../utils/generateSlug";
-import useAuth from "../hooks/useAuth";
+import useUserAuth from "../hooks/useUserAuth";
 
 export default function MediaItemPage() {
-  const { type, tmdbIdSlug, season, episode } = useParams();
-  const userAuth = useAuth();
-  console.log(type, tmdbIdSlug, season, episode);
+  const { type, tmdbIdSlug, seasonNumber, episodeNumber } = useParams();
+  const userAuth = useUserAuth();
   const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
 
   if (!parts || parts.length === 0 || isNaN(parts[0]))
@@ -20,19 +19,20 @@ export default function MediaItemPage() {
 
   if (!mediaItem.isLoading && (mediaItem.isError || !mediaItem.data?.data))
     throw new Response("Not Found", { status: 404 });
-
   // generate proper slug if mistyped title but id + type exist
   const slug = generateSlug(mediaItem.data?.data.title, tmdbId);
   if (!slug) throw new Response("Not Found", { status: 404 });
   const isBadSlug = parts.length !== 2 || tmdbIdSlug !== slug;
-  if (isBadSlug || (type === "movie" && (season || episode)))
+  if (isBadSlug || (type === "movie" && (seasonNumber || episodeNumber)))
     return <Navigate to={`/${type}/${slug}`} replace />;
 
   return (
     <MediaItemComponent
       mediaData={mediaItem.data.data}
-      season={season}
-      episode={episode}
+      seasonNumber={!isNaN(seasonNumber) ? parseInt(seasonNumber) : undefined}
+      episodeNumber={
+        !isNaN(episodeNumber) ? parseInt(episodeNumber) : undefined
+      }
     />
   );
 }

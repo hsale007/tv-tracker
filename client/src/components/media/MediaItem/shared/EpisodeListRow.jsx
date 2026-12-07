@@ -2,136 +2,123 @@ import { useState } from "react";
 import { FaChevronCircleDown, FaChevronCircleRight } from "react-icons/fa";
 import useCollapsibleState from "../../../../hooks/useCollapsibleState";
 import { useRef } from "react";
-import { TiArrowSortedDown } from "react-icons/ti";
 import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer";
-import { convertDate, timeConverter } from "../../../../utils/converters";
-import { GoDotFill } from "react-icons/go";
 import SeasonDropdown from "./SeasonDropdown";
 import { Link } from "react-router";
-import { generateSlug } from "../../../../utils/generateSlug";
-import MediaPoster from "../../shared/MediaPoster";
+import EpisodeCard from "./EpisodeCard";
+import EmptyListRow from "../../../shared/EmptyListRow";
 
 export default function EpisodeListRow({
   mediaData,
-  season,
+  seasonNumber,
+  episodeNumber,
   slug,
   isUnblurred,
   setIsUnblurred,
   hideSpoilers,
+  historyItemId,
+  setHistorySidebarTarget,
+  showProgress,
+  watchedEpisodesSet,
 }) {
-  const headerRef = useRef(null);
-  const [currSeason, setCurrSeason] = useState(season || 1);
+  const { nextEpisodeSeasonNumber, nextEpisodeNumber, nextEpisodeId } =
+    showProgress || {};
 
-  const [isSeasonPickerOpen, setIsSeasonPickerOpen] = useState(false);
+  const startingEpisodeRef = useRef(null);
+  const hasUserSelectedSeason = useRef(null);
+
+  const [selectedSeason, setSelectedSeason] = useState(
+    seasonNumber || nextEpisodeSeasonNumber || 1,
+  );
+
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "episodes",
   );
-  const seasonData = mediaData.seasons.find(
-    (s) => s.seasonNumber === currSeason,
-  );
+
   if (isCollapsed === null) return null;
-  // //
+
+  const seasonData = mediaData.seasons.find(
+    (s) => s.seasonNumber === selectedSeason,
+  );
+  const targetEpisodeNumber =
+    hasUserSelectedSeason.current || seasonNumber != null
+      ? (episodeNumber ?? 1)
+      : nextEpisodeNumber;
 
   return (
-    <section className="flex flex-col gap-2 group/row ml-3">
-      <div className="flex gap-3 w-full items-center">
+    <section className="flex flex-col gap-2 group/row ">
+      <div className="flex gap-3 w-full items-center ml-5">
         <button
           onClick={toggleCollapsed}
           className={`text-content font-heading text-2xl transition-all ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
         >
           <FaChevronCircleDown size={20} />
         </button>
-        <div ref={headerRef}>
-          <button
-            className="text-content flex gap-1.5 items-center hover:opacity-70 cursor-pointer"
-            onClick={() => {
-              if (isCollapsed) toggleCollapsed();
-              setIsSeasonPickerOpen((prev) => !prev);
-            }}
-          >
-            <h2 className="text-2xl text-primary font-heading font-bold">
-              Season {currSeason}
-            </h2>
-
-            <TiArrowSortedDown
-              size={24}
-              className={`${!isSeasonPickerOpen ? "rotate-0" : "rotate-180"} transition-transform duration-250`}
-            />
-          </button>
-          {isSeasonPickerOpen && (
-            <SeasonDropdown
-              headerElem={headerRef.current}
-              setIsSeasonPickerOpen={setIsSeasonPickerOpen}
-            >
-              {mediaData.seasons.map(({ seasonNumber }) => (
-                <button
-                  key={seasonNumber}
-                  className="flex items-center text-lg justify-between cursor-pointer hover:text-primary"
-                  onClick={() => {
-                    setCurrSeason(seasonNumber);
-                    setIsSeasonPickerOpen(false);
-                  }}
-                >
-                  <span>Season {seasonNumber}</span>
-                  {seasonNumber === currSeason && (
-                    <GoDotFill className="text-primary" />
-                  )}
-                </button>
-              ))}
-            </SeasonDropdown>
-          )}
-        </div>
+        <SeasonDropdown
+          seasons={mediaData.seasons.map(({ seasonNumber }) => seasonNumber)}
+          selectedSeason={selectedSeason}
+          setSelectedSeason={(seasonNumber) => {
+            setSelectedSeason(seasonNumber);
+            hasUserSelectedSeason.current = true;
+          }}
+          isCollapsed={isCollapsed}
+          toggleCollapsed={toggleCollapsed}
+        />
         <Link
-          className={`${currSeason === season ? "pointer-events-none" : "cursor-pointer"}`}
+          className={`${selectedSeason === seasonNumber ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
-          to={`/${mediaData.type}/${slug}/season/${currSeason}`}
+          to={`/${mediaData.type}/${slug}/season/${selectedSeason}`}
         >
           <FaChevronCircleRight
             size={20}
-            className={`${currSeason === season ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
+            className={`${selectedSeason === seasonNumber ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
           />
         </Link>
       </div>
-      <HorizontalScrollableContainer
-        key={currSeason}
-        isCollapsed={isCollapsed}
-        data={seasonData}
-        type={"episode"}
-      >
-        {seasonData.episodes.map((e) => (
-          <div key={e.tmdbId}>
-            <Link
-              state={{ scrollToTop: true }}
-              to={`/${mediaData.type}/${generateSlug(mediaData.title, mediaData.tmdbId)}/season/${e.seasonNumber}/episode/${e.episodeNumber}`}
-            >
-              <div className="flex flex-col gap-2">
-                <div className="relative overflow-hidden">
-                  <MediaPoster
-                    posterUrl={e.stillPath}
-                    id={e.tmdbId}
-                    type="episodeCard"
-                    isUnblurred={isUnblurred(e.tmdbId)}
-                    setIsUnblurred={setIsUnblurred}
-                    hideSpoilers={hideSpoilers}
-                  />
-                  <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
-                    {timeConverter(e.runtime)}
-                  </p>
-                </div>
-                <div className="flex flex-col text-[.93rem]">
-                  <p className="text-content font-heading font-bold font-offset truncate text-lg">
-                    {e.episodeNumber}. {e.title}
-                  </p>
-                  <p className="text-muted font-content font-offset truncate text-md -mt-1">
-                    {convertDate(e.airDate)}
-                  </p>
-                </div>
-              </div>
-            </Link>
+      {seasonData.episodes.length === 0 ? (
+        <EmptyListRow isCollapsed={isCollapsed}>
+          <div className="flex flex-col justify-center items-center h-full">
+            <p className="text-content">You're a bit too early</p>
           </div>
-        ))}
-      </HorizontalScrollableContainer>
+        </EmptyListRow>
+      ) : (
+        <>
+          <HorizontalScrollableContainer
+            isCollapsed={isCollapsed}
+            data={seasonData}
+            type={"episode"}
+            scrollToRef={startingEpisodeRef}
+            scrollTargetKey={`${selectedSeason}-${episodeNumber}`}
+          >
+            {seasonData.episodes.map((e) => (
+              <div
+                className="min-w-0"
+                key={e.tmdbId}
+                ref={
+                  e.episodeNumber === targetEpisodeNumber
+                    ? startingEpisodeRef
+                    : null
+                }
+              >
+                <EpisodeCard
+                  mediaData={mediaData}
+                  episodeItem={e}
+                  historyItemId={historyItemId}
+                  isUnblurred={isUnblurred}
+                  setIsUnblurred={setIsUnblurred}
+                  hideSpoilers={hideSpoilers}
+                  isWatched={watchedEpisodesSet?.has(e.tmdbId)}
+                  setHistorySidebarTarget={setHistorySidebarTarget}
+                  nextEpisodeId={nextEpisodeId}
+                  nextEpisodeNumber={nextEpisodeNumber}
+                  nextEpisodeSeasonNumber={nextEpisodeSeasonNumber}
+                />
+              </div>
+            ))}
+          </HorizontalScrollableContainer>
+        </>
+      )}
     </section>
   );
 }

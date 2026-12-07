@@ -5,13 +5,26 @@ import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
+import MediaItemActions from "../shared/MediaInfo/MediaItemActions";
+import { useEpisodeHistoryActions } from "../../../../hooks/history/useHistoryActions";
 
 export default function EpisodeInfo({
   episodeData,
   mediaData,
   slug,
   hideOverview,
+  historyItemId,
+  historyState,
 }) {
+  const historyActions = useEpisodeHistoryActions({
+    tmdbId: mediaData.tmdbId,
+    seasonNumber: episodeData.seasonNumber,
+    episodeNumber: episodeData.episodeNumber,
+    historyItemId,
+    episodeId: episodeData.tmdbId,
+    episodeTitle: episodeData.title,
+  });
+
   const episodeId = episodeData.tmdbId;
   const director = episodeData.crew
     .filter((crew) => crew.job.toLowerCase() === "director")
@@ -53,12 +66,13 @@ export default function EpisodeInfo({
         isUnredacted={isUnredactedSet.has(episodeId)}
         setIsUnredacted={(state) => toggleUnredacted(state)}
       />
-      {/* <div className="mt-auto">
-          <MediaItemActions
-            listStatus={listStatus}
-            handleToggleList={handleToggleList}
-          />
-        </div> */}
+      <MediaItemActions
+        displayTitle={episodeData.title}
+        actionType={"episode"}
+        trailer={mediaData.trailer}
+        historyState={historyState}
+        historyActions={historyActions}
+      />
     </MediaInfo>
   );
 }

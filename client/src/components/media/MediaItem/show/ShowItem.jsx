@@ -2,59 +2,98 @@ import CastList from "../shared/CastList";
 import ShowInfo from "./ShowInfo";
 import ShowDetails from "./ShowDetails";
 import EpisodeListRow from "../shared/EpisodeListRow";
-import { Navigate } from "react-router";
 import MediaPoster from "../../shared/MediaPoster";
-import MediaContainer from "../shared/MediaContainer";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
+import ShowProgressBar from "../../../history/ShowProgressBar";
+import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
+import {
+  getAiredEpisodes,
+  getEpisodeRuntimeMap,
+  getHistoryState,
+  getUniqueWatchedEpisodesSet,
+} from "../../../history/historyHelpers";
+import MediaItemLayout from "../MediaItemLayout";
+import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 
 export default function ShowItem({
   mediaData,
   mediaLists,
   slug,
   userSettings,
-  season,
 }) {
   const { toggleBlur, isUnblurred } = useIsUnblurred();
+  const historyItemId = mediaLists["history"].id;
 
-  const seasonData = mediaData.seasons?.find(
-    ({ seasonNumber }) => seasonNumber === parseInt(season),
-  );
   const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
 
-  if (season && !seasonData) return <Navigate to={`/show/${slug}`} replace />;
+  const mediaHistory = useGetHistoryItem(historyItemId);
 
-  const posterUrl =
-    seasonData && seasonData.posterPath
-      ? seasonData.posterPath
-      : mediaData.posterPath;
+  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
+
+  const historyItem = mediaHistory.data?.data?.historyItem;
+  const watchItems = historyItem?.watchItems;
+  const showProgress = historyItem?.showProgress;
+  const showStatus = historyItem?.media?.status;
+  const episodeList = mediaData.seasons?.flatMap((season) => season.episodes);
+
+  const airedEpisodes = getAiredEpisodes(episodeList);
+  const episodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
+  const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);
+  const uniqueWatchedEpisodesCount = uniqueWatchedEpisodesSet.size;
+
+  const historyState = getHistoryState({
+    isWatched: mediaLists?.["history"].isInHistory,
+    airedEpisodesCount: airedEpisodes.length,
+    watchedEpisodesCount: uniqueWatchedEpisodesCount,
+    totalEpisodesCount: episodeList.length,
+    showStatus,
+    releaseDate: mediaData.releaseDate,
+  });
 
   return (
-    <>
-      <MediaContainer>
+    <MediaItemLayout
+      poster={
         <MediaPoster
-          posterUrl={posterUrl}
+          posterUrl={mediaData.posterPath}
           title={mediaData.title}
           id={mediaData.id}
           type={"show"}
-        />
+        >
+          {watchItems &&
+            uniqueWatchedEpisodesCount > 0 &&
+            episodeRuntimeMap.size > 0 && (
+              <ShowProgressBar
+                watchEpisodesCount={uniqueWatchedEpisodesCount}
+                airedEpisodesCount={episodeRuntimeMap.size}
+                isCompleted={historyState.isCompleted}
+                isCaughtUp={historyState.isCaughtUp}
+              />
+            )}
+        </MediaPoster>
+      }
+      info={
         <ShowInfo
           mediaData={mediaData}
           mediaLists={mediaLists}
-          seasonData={seasonData}
-          slug={slug}
+          historyItemId={historyItemId}
+          historyState={historyState}
+          showProgress={showProgress}
         />
-        <ShowDetails mediaData={mediaData} seasonData={seasonData} />
-      </MediaContainer>
-
-      <CastList cast={mediaData.cast} slug={slug} />
-      <EpisodeListRow
-        mediaData={mediaData}
-        slug={slug}
-        season={seasonData?.seasonNumber}
-        isUnblurred={(episodeId) => isUnblurred(episodeId)}
-        hideSpoilers={hideSpoilers}
-        setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-      />
-    </>
+      }
+      details={<ShowDetails mediaData={mediaData} />}
+      secondaryContent={<CastList cast={mediaData.cast} slug={slug} />}
+      episodes={
+        <EpisodeListRow
+          mediaData={mediaData}
+          slug={slug}
+          isUnblurred={(episodeId) => isUnblurred(episodeId)}
+          hideSpoilers={hideSpoilers}
+          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          historyItemId={historyItemId}
+          showProgress={showProgress}
+          watchedEpisodesSet={uniqueWatchedEpisodesSet}
+        />
+      }
+    ></MediaItemLayout>
   );
 }

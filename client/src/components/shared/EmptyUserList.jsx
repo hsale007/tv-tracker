@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { FaSearch } from "react-icons/fa";
 import { MdAutoAwesome } from "react-icons/md";
+import EmptyListRow from "./EmptyListRow";
 
 export default function EmptyUserList({ type, isCollapsed }) {
   const messages = {
@@ -18,9 +19,16 @@ export default function EmptyUserList({ type, isCollapsed }) {
       l: "/search",
       i: <FaSearch size={18} />,
     },
-    history: {
+    recentlyWatched: {
       h: "No watch history yet",
       p: "Start watching shows or movies to see them here",
+      b: "Browse Content",
+      l: "/discover",
+      i: <MdAutoAwesome size={22} />,
+    },
+    nextUp: {
+      h: "You're all caught up",
+      p: "Try finding something new to watch",
       b: "Browse Content",
       l: "/discover",
       i: <MdAutoAwesome size={22} />,
@@ -28,20 +36,16 @@ export default function EmptyUserList({ type, isCollapsed }) {
   };
 
   return (
-    <div
-      className={`ease-in-out transition-all duration-300 mt-2 ${isCollapsed ? "opacity-0 max-h-0 overflow-hidden" : "max-h-1000px opacity-100"}`}
-    >
-      <div className="bg-gray-950/30 h-[250px] mt-1 rounded-xl w-full">
-        <div className="flex flex-col gap-4 ml-20 h-full justify-center tracking-wider ">
-          <h3 className="text-content font-heading ">{messages[type].h}</h3>
-          <p className="text-content font-heading ">{messages[type].p}</p>
-          <Link to={messages[type].l}>
-            <button className="bg-primary py-2 px-4 rounded-2xl text-content font-content self-start mt-2.5 cursor-pointer flex gap-3 items-center hover:opacity-60">
-              {messages[type].i} {messages[type].b}
-            </button>
-          </Link>
-        </div>
+    <EmptyListRow isCollapsed={isCollapsed}>
+      <div className="flex flex-col gap-4 ml-20 h-full justify-center tracking-wider ">
+        <h3 className="text-content font-heading ">{messages[type].h}</h3>
+        <p className="text-content font-heading ">{messages[type].p}</p>
+        <Link to={messages[type].l}>
+          <button className="bg-primary py-2 px-4 rounded-2xl text-content font-content self-start mt-2.5 cursor-pointer flex gap-3 items-center hover:opacity-60">
+            {messages[type].i} {messages[type].b}
+          </button>
+        </Link>
       </div>
-    </div>
+    </EmptyListRow>
   );
 }

@@ -9,7 +9,7 @@ async function getUser() {
   }
   let data = await response.json();
   if (!response.ok || !data) {
-    // // //
+    if (response.status === 401) return null;
     const error = new Error(
       data?.message || "Something went wrong. Please try again later",
     );

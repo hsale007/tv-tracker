@@ -1,22 +1,26 @@
-import useAuth from "../hooks/useAuth.js";
-import { useLocation, useNavigate } from "react-router";
+import useUserAuth from "../hooks/useUserAuth.js";
+import { Navigate, useLocation } from "react-router";
 import LoadingSpinnerPage from "../pages/LoadingSpinnerPage.jsx";
-import { useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { errorToast } from "../helpers/toast.jsx";
+import { useEffect } from "react";
 
 export default function ProtectedRoute({ children }) {
-  const userAuth = useAuth();
-  const navigate = useNavigate();
+  const { data: user, isError, isPending } = useUserAuth();
   const location = useLocation();
 
   useEffect(() => {
-    if (!userAuth.isLoading && !userAuth.data?.data?.user) {
-      navigate("/login", { state: { from: location } });
+    if (user === null) {
       toast.dismiss();
       errorToast(`You must be logged in to view this page`);
     }
-  }, [userAuth, location, navigate]);
+  }, [user]);
 
-  return <> {userAuth.isLoading ? <LoadingSpinnerPage /> : children} </>;
+  if (isPending) return <LoadingSpinnerPage />;
+
+  if (user === null) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return children;
 }
