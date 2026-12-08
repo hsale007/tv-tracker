@@ -4,14 +4,14 @@ export default function Toggle({ label, checked, handleOnChange }) {
   const [isChecked, setIsChecked] = useState(checked);
 
   return (
-    <div className="font-content text-content flex gap-4 w-full text-lg justify-between">
+    <div className="text-overlay-content flex gap-4 w-full text-lg justify-between">
       <div className="overflow-hidden text-ellipsis">
         <span>{label}</span>
       </div>
       <label className="relative flex items-center cursor-pointer">
         <input
           type="checkbox"
-          className={`appearance-none w-11 h-6 text-2xl rounded-full transition-all duration-300 bg-size-[auto_500px] ease-in-out cursor-pointer ${isChecked ? "bg-primary" : "bg-white"}`}
+          className={`appearance-none w-11 h-6 text-2xl rounded-full transition-all duration-300 bg-size-[auto_500px] ease-in-out cursor-pointer ${isChecked ? "bg-branding" : "bg-white"}`}
           value={isChecked}
           onChange={(e) => {
             setIsChecked(!isChecked);

@@ -28,19 +28,24 @@
     }
   }
 
-  --color-background: #cfcaca;
-  --color-background-secondary: #343445;
-  --color-background-dropdown: #343445;
-  --color-content: #0f172a;
-  --color-border: #b8b0b1;
-  --color-offset: #f8fafc;
+  --color-background: #d1cbc7;
+  --color-surface: #ede8e4;
+  --color-surface-secondary: #f3efeb;
+  --color-offset: #f7f3ef;
+  --color-primary: #f74c6e;
+  --color-content: #352c2e;
+  --color-muted: #706367;
   --color-branding: #f74c6e;
-  --color-primary: #1c1617;
-  --color-secondary: #33282a;
-  --color-muted: #706667;
-  --color-error: #b81d2f;
-  --color-placeholder: #706667;
-  --color-surface: #f2eeee;
+  --color-border: #b8b0aa;
+  --color-error: #b42335;
+
+  --color-overlay: #21181d;
+  --color-overlay-content: #f1f5f9;
+  --color-overlay-primary: #f74c6e;
+  --color-overlay-secondary: #cbd5e1;
+  --color-overlay-border: #48485c;
+  --color-overlay-hover: #424256;
+  --color-overlay-danger: #ef3340;
 
   --font-heading: "Poppins", sans-serif;
   --font-content: "Inter", sans-serif;
@@ -50,14 +55,16 @@
   --max-width-list-rows: 1800px;
 }
 
-body {
-  font-family: var(--font-content);
-}
+@layer base {
+  body {
+    font-family: var(--font-content);
+  }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-heading);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
 }
 
 .dark {
@@ -67,18 +74,15 @@ h3 {
     #0d0d0d 100%
   );
   --color-background: #1c1617;
-  --color-background-glow: #2c161a;
-  --color-background-secondary: #ffffffed;
+  --color-surface: #322829;
+  --color-surface-secondary: #1a1a1a;
   --color-background-dropdown: #343445;
-  --color-offset: #1a1a1a;
-  --color-border: #2d2426;
+  --color-border: #44373a;
   --color-content: #f1f5f9;
   --color-primary: #f74c6e;
   --color-secondary: #e6cfd2;
   --color-muted: #8f8386;
   --color-error: #e04353;
-  --color-placeholder: #f1f5f9;
-  --color-surface: #2c2224;
 }
 
 @layer utilities {

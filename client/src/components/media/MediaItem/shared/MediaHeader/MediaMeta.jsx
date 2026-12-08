@@ -10,7 +10,7 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
   const elemRef = useRef(null);
   const ageRatingRef = useRef(null);
   return (
-    <p className="text-muted font-content text-[.95rem] -mb-5 mt-0.5 flex gap-1 items-center flex-wrap">
+    <p className="text-muted text-[.95rem] -mb-5 mt-0.5 flex gap-1 items-center flex-wrap">
       {ageRating && (
         <>
           <span

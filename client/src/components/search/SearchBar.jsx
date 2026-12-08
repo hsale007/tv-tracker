@@ -38,13 +38,13 @@ export default function SearchBar({
     <div className="group flex items-center relative w-full">
       <span className="absolute top-[50%] translate-y-[-50%] left-3">
         <BiSearch
-          className="text-white group-focus-within:text-primary transition-colors duration-150"
+          className="text-muted group-focus-within:text-primary transition-colors duration-150"
           size={22}
         />
       </span>
       <label htmlFor="query"></label>
       <input
-        className="rounded-2xl w-full bg-surface py-2 px-10 text-content font-content text-lg border-[#4a393d] border-t-2
+        className="rounded-2xl w-full bg-surface py-2 px-10 text-content text-lg border-2 border-border
         focus:outline-3 transition-colors duration-150 focus:-outline-offset-2 focus:outline-solid focus:outline-primary placeholder:text-placeholder/70"
         type="text"
         name="query"
@@ -55,8 +55,8 @@ export default function SearchBar({
         onChange={(e) => handleQueryChange(e.target.value)}
       />
       {isLoading && (
-        <span className="absolute top-[50%] translate-y-[-50%] right-10">
-          <LoadingSpinner className="text-content" size={24} />
+        <span className="absolute top-[50%] translate-y-[-50%] right-2">
+          <LoadingSpinner color="text-content" size={24} />
         </span>
       )}
 
