@@ -69,8 +69,22 @@ function useLogout() {
 }
 
 function useUpdateUserSettings() {
+  const queryClient = useQueryClient();
   const { mutate, error, isPending } = useMutation({
     mutationFn: updateSettings,
+    onSuccess: (response) => {
+      const { userSettings } = response?.data;
+      if (!userSettings) return;
+      console.log(response);
+      queryClient.setQueryData(["auth", "whoami"], (prev) => {
+        if (!prev) return prev;
+        console.log(prev);
+        return {
+          ...prev,
+          data: { ...prev.data, settings: userSettings },
+        };
+      });
+    },
     onError: (error) => console.error(error),
     retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
   });

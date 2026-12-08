@@ -1,46 +1,45 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import resolveTheme from "../utils/resolveTheme";
-import { UserSettingsContext } from "./UserSettings";
+import { createContext, useContext, useState } from "react";
+import useUserAuth from "../hooks/useUserAuth";
+import { useUpdateUserSettings } from "../hooks/useMutateUser";
 
 export const ThemeContext = createContext();
 
-export function ThemeProvider({ children, initalTheme = "system" }) {
-  const [theme, setTheme] = useState(initalTheme);
-  const { userSettings } = useContext(UserSettingsContext);
-  const resolvedTheme = resolveTheme(theme);
-  useEffect(() => {
-    let theme = "system";
-    let saved = localStorage.getItem("theme");
-    if (saved === "light" || saved === "dark") theme = saved;
-    setTheme(userSettings?.theme || theme);
-  }, [userSettings?.theme]);
+export function ThemeProvider({ children }) {
+  const { data: user } = useUserAuth();
+  const userSettings = useUpdateUserSettings();
 
-  useEffect(() => {
-    document
-      .querySelector("div.app")
-      .classList.toggle("dark", resolvedTheme === "dark");
-  }, [resolvedTheme]);
+  const [guestTheme, setGuestTheme] = useState(
+    () => localStorage.getItem("guest-theme") ?? "dark",
+  );
 
-  useEffect(() => {
-    if (theme !== "system") return;
+  console.log(user);
 
-    const media = window.matchMedia("(prefers-color-scheme:dark)");
+  const theme = (user ? user.data.settings?.theme : guestTheme) ?? "dark";
 
-    const handler = () => {
-      const newTheme = resolveTheme("system");
-      document
-        .querySelector("div.app")
-        .classList.toggle("dark", newTheme === "dark");
-    };
-
-    media.addEventListener("change", handler);
-
-    return () => media.removeEventListener("change", handler);
-  }, [theme]);
+  function handleThemeToggle() {
+    console.log("in here: ", { theme });
+    const newTheme = theme === "dark" ? "light" : "dark";
+    if (user) {
+      localStorage.setItem(`${user.data.user.id}-theme`, newTheme);
+      userSettings.mutate({ theme: newTheme });
+    } else {
+      localStorage.setItem("guest-theme", newTheme);
+      setGuestTheme(newTheme);
+    }
+  }
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>
+    <ThemeContext.Provider value={{ theme, handleThemeToggle }}>
       {children}
     </ThemeContext.Provider>
   );
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+
+  if (context === null) {
+    throw new Error("this is not supposed to be happening");
+  }
+  return context;
 }

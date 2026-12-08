@@ -46,7 +46,7 @@ async function updateSettings(req, res) {
 
     return res.status(200).json({
       message: "Successfully updated user settings",
-      data: updatedUserSettings,
+      data: { userSettings: updatedUserSettings },
     });
   } catch (error) {
     console.error(error);

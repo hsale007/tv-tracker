@@ -5,13 +5,13 @@ import resolveTheme from "../../utils/resolveTheme";
 import { useUpdateUserSettings } from "../../hooks/useMutateUser";
 import { UserSettingsContext } from "../../contexts/UserSettings";
 import { useContext } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useTheme } from "../../contexts/ThemeContext";
 
 export default function DropDownItems({ user, logout, profileDropdown }) {
   const { isProfileOpen, setIsProfileOpen } = profileDropdown;
   const { userSettings, setUserSettings } = useContext(UserSettingsContext);
   const { mutate: updateUserSettings } = useUpdateUserSettings();
-  const queryClient = useQueryClient();
+  const { handleThemeToggle } = useTheme();
   const dropDownItems = [
     {
       type: "toggle",
@@ -28,6 +28,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
       key: "logout",
     },
   ];
+
   const getSettingValue = (key) => {
     switch (key) {
       case "theme":
@@ -43,13 +44,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
   const handleValueUpdate = (key, value) => {
     switch (key) {
       case "theme":
-        let theme = value === true ? "dark" : "light";
-        localStorage.setItem(`theme`, theme);
-        setUserSettings((prev) => ({
-          ...prev,
-          theme,
-        }));
-        updateUserSettings({ theme });
+        handleThemeToggle();
         break;
       case "spoilerSettings":
         let spoilerLevel = value === true ? "full" : "none";

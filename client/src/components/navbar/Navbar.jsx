@@ -8,12 +8,15 @@ import { UserContext } from "../../contexts/UserContext";
 import { useLogout } from "../../hooks/useMutateUser";
 import DropDownItems from "./DropDownItems";
 import { MdOutlineLightMode } from "react-icons/md";
+import { useTheme } from "../../contexts/ThemeContext";
+import { MdDarkMode } from "react-icons/md";
 
 export default function Navbar() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const { user } = useContext(UserContext);
   const { mutate: handeLogout, isPending, error } = useLogout();
   const location = useLocation();
+  const { theme, handleThemeToggle } = useTheme();
 
   useEffect(() => {
     setIsProfileOpen(false);
@@ -69,9 +72,16 @@ export default function Navbar() {
           </div>
         </div>
       </header>
-      <div className="z-22 fixed bottom-5 left-5">
-        <MdOutlineLightMode size={28} />
-      </div>
+      <button
+        className={`z-22 fixed bottom-5 left-5 cursor-pointer p-1.5 ${theme === "dark" ? "bg-black/60" : "bg-white/60"} rounded-full`}
+        onClick={handleThemeToggle}
+      >
+        {theme === "dark" ? (
+          <MdOutlineLightMode size={22} color="white" />
+        ) : (
+          <MdDarkMode size={22} color="black" />
+        )}
+      </button>
     </>
   );
 }
