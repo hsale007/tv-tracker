@@ -54,7 +54,7 @@ export default function AuthFormFields({
       type: "text",
       name: "username",
       id: "username",
-      label: "username",
+      label: "Username",
       placeholder: "Enter your username",
       icon: MdOutlinePersonOutline,
       onChange: (newValue) =>
@@ -71,7 +71,7 @@ export default function AuthFormFields({
     <div className="flex flex-col gap-1">
       <label
         htmlFor={name}
-        className="text-lg font-content text-overlay-content"
+        className="text-sm sm:text-base font-content text-overlay-content"
       >
         {authFields[name].label}
       </label>
@@ -83,7 +83,7 @@ export default function AuthFormFields({
           />
         </span>
         <input
-          className="bg-surface w-full rounded-lg pb-2 pt-2 pl-11 text-offset placeholder:text-muted border-border border-2 
+          className="bg-auth-input w-full text-base rounded-lg pb-2 pt-2 pl-11 text-auth-content placeholder:text-auth-muted border-auth-border border-2 
                 focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
           type={authFields[name].type}
           name={name}

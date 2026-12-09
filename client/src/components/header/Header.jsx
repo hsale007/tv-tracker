@@ -8,8 +8,8 @@ export default function Header() {
   const { theme, handleThemeToggle } = useTheme();
   return (
     <header
-      className="sticky flex justify-around p-2 z-50 top-0 bg-background border-b
-     border-border shadow-[0_4px_20px_rgba(0,0,0,0.4)] text-content shadow-sm/15 px-10"
+      className="sticky flex justify-around p-2 z-50 top-0 bg-background 
+      text-content px-10 shadow-2xl shadow-b/50"
     >
       <Logo />
       <Navbar />

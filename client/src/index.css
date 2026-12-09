@@ -28,7 +28,7 @@
     }
   }
 
-  --color-background: #d1cbc7;
+  --color-background: #ded9db;
   --color-surface: #ede8e4;
   --color-surface-secondary: #f3efeb;
   --color-secondary: #282726;
@@ -47,12 +47,30 @@
   --color-overlay-hover: #424256;
   --color-overlay-danger: #ef3340;
 
+  --gradient-auth-background: linear-gradient(
+    to top right,
+    #68303e 18%,
+    #3d202a 72%,
+    #151012 100%
+  );
+  --color-auth-surface: #21191b;
+  --color-auth-input: #302629;
+  --color-auth-border: #49383d;
+  --color-auth-content: #f1f5f9;
+  --color-auth-muted: #b0a0a4;
+  --color-auth-error: #40191e;
+  --color-auth-error-surface: #edd3d6;
+
   --font-heading: "Poppins", sans-serif;
   --font-content: "Inter", sans-serif;
   --font-branding: "Monoton", sans-serif;
 
   --max-width-list-page: 1700px;
   --max-width-list-rows: 1800px;
+}
+
+@utility bg-auth-gradient {
+  background-image: var(--gradient-auth-background);
 }
 
 @layer base {
@@ -68,12 +86,7 @@
 }
 
 .dark {
-  --background-image-vibrant-depth: radial-gradient(
-    circle at center,
-    #2c161a 0%,
-    #0d0d0d 100%
-  );
-  --color-background: #1c1617;
+  --color-background: #2b2025;
   --color-surface: #322829;
   --color-surface-secondary: #1a1a1a;
   --color-background-dropdown: #343445;

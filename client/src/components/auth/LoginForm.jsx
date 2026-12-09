@@ -33,9 +33,9 @@ export default function LoginForm() {
             isPending={isPending}
           />
           <div className="flex justify-center items-center">
-            <span className="grow border-t-2 border-offset/30 "></span>
-            <span className="text-offset font-heading px-7">Or</span>
-            <span className="grow border-t-2 border-offset/30 "></span>
+            <span className="grow border-t-1 border-muted"></span>
+            <span className="text-content font-heading px-7">Or</span>
+            <span className="grow border-t-1 border-muted"></span>
           </div>
           <GoogleSignInButton />
           <AuthRedirectLink
@@ -61,15 +61,15 @@ export default function LoginForm() {
       />
 
       <div className="relative flex items-center flex-row-reverse justify-end gap-2 font-content text-offset mt-2 ml-0.5">
-        <label htmlFor="remember" className="cursor-pointer">
+        <label htmlFor="remember" className="cursor-pointer text-auth-muted">
           Remember me
         </label>
-        <div className="relative max-w-fit max-h-fit">
+        <div className="relative max-w-fit max-h-fit text-auth-content">
           <input
             type="checkbox"
             id="remember"
             name="remember"
-            className="w-5 h-5 block rounded-sm cursor-pointer appearance-none bg-background-secondary border peer/remember"
+            className="w-5 h-5 block rounded-sm cursor-pointer appearance-none border-2 border-auth-border peer/remember"
             checked={formData.remember}
             onChange={(e) =>
               setFormData((prev) => ({

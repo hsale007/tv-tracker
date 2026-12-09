@@ -1,3 +1,3 @@
 export default function AuthFormFooter({ children }) {
-  return <>{children}</>;
+  return <div className="flex flex-col gap-4">{children}</div>;
 }

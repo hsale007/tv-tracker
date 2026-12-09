@@ -26,7 +26,7 @@ export default function DiscoverPage() {
     <>
       <ListsSection
         localStorageKey={localStorageKey}
-        lists={discoverLists.data.data}
+        lists={discoverLists.data.data.lists}
         getLink={(list) => `/discover/${list.slug}`}
       />
     </>

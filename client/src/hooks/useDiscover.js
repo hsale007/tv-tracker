@@ -9,7 +9,7 @@ import {
 
 function useDiscoverLists() {
   return useQuery({
-    queryKey: ["discover lists"],
+    queryKey: ["discover-lists"],
     queryFn: discoverLists,
     staleTime: 1000 * 60 * 60 * 60,
   });

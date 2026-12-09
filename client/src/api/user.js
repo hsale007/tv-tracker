@@ -21,6 +21,7 @@ async function getUser() {
 }
 
 async function loginUser(formData) {
+  await new Promise((resolve) => setTimeout(resolve, 3000));
   let response;
   try {
     response = await fetch("/api/auth/login", {

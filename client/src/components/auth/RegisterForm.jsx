@@ -60,7 +60,7 @@ export default function RegisterForm() {
       />
       <AuthFormFields
         name={"passwordConfirmation"}
-        value={formData.password}
+        value={formData.passwordConfirmation}
         setFormData={setFormData}
         required
       />

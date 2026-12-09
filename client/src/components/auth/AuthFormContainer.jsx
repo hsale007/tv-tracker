@@ -39,13 +39,14 @@ export default function AuthFormContainer({
   console.log({ params, error: params.get("error") });
 
   return (
-    <div className="flex flex-col justify-center items-center gap-5 flex-1 mb-10">
+    <>
       <AuthBackground />
-      <h2 className="text-4xl text-primary font-heading font-bold px-10">
-        {title}
-      </h2>
-      <div className="bg-overlay rounded-2xl p-10 w-full max-w-[600px]">
-        <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
+
+      <div className="rounded-2xl px-5 py-8 sm:p-10 w-full bg-auth-surface shadow-2xl shadow-black/40 flex flex-col gap-4">
+        <h2 className="text-2xl sm:text-3xl text-auth-content font-heading font-bold ">
+          {title}
+        </h2>
+        <form className="flex flex-col gap-4 " onSubmit={handleFormSubmit}>
           {(formError || serverError) && (
             <FormErrors error={formError || serverError} />
           )}
@@ -53,6 +54,6 @@ export default function AuthFormContainer({
           {footer}
         </form>
       </div>
-    </div>
+    </>
   );
 }

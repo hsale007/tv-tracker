@@ -12,7 +12,7 @@ async function getLists(req, res) {
     if (!lists) throw new Error();
     return res
       .status(200)
-      .json({ message: "Successfully retrived list", data: lists });
+      .json({ message: "Successfully retrived list", data: { lists } });
   } catch (error) {
     console.error(error);
     if (error.status === 401)

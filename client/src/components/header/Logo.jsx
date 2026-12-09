@@ -5,11 +5,11 @@ export default function Logo() {
   return (
     <Link to={"/"}>
       <div className="logo-section flex gap-3 items-center h-full">
-        <PiTelevisionBold size={32} className="text-content" />
+        <PiTelevisionBold className="text-content size-6 sm:size-8" />
         <h1 className="text-4xl font-bold text-branding font-branding">
           Tracker
         </h1>
-        <PiFilmReel size={32} className="text-content" />
+        <PiFilmReel className="text-content size-6 sm:size-8" />
       </div>
     </Link>
   );
