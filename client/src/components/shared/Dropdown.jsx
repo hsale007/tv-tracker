@@ -9,6 +9,7 @@ export default function Dropdown({
   align,
   children,
   dropdownId,
+  closeOnMouseLeave = false,
 }) {
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef(null);
@@ -65,10 +66,11 @@ export default function Dropdown({
 
   return createPortal(
     <div
+      onMouseLeave={closeOnMouseLeave ? onClose : undefined}
       id={dropdownId}
       ref={dropdownRef}
       style={dropdownPosition}
-      className={`z-99 absolute flex flex-col gap-4 bg-[#21181d] px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar 
+      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar 
               ${otherClassNames} ${isOpen ? "opacity-100 pointer-events-auto left-0" : "opacity-0 pointer-events-none left-99999"} transition-opacity duration-300`}
     >
       {children}

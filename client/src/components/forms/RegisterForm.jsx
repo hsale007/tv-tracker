@@ -32,7 +32,7 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
       <h2 className="text-4xl text-primary font-heading font-bold px-10">
         Create your Tracker Account
       </h2>
-      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px]">
+      <div className="bg-overlay rounded-2xl p-10 w-full max-w-[600px]">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
           {(formError || serverError) && (
             <FormErrors error={formError || serverError} />
@@ -49,7 +49,7 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
                 />
               </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                className="w-full bg-surface rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
                 focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="email"
                 name="email"
@@ -82,7 +82,7 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
                 />
               </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                className="w-full bg-surface rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
                 focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="text"
                 id="username"
@@ -114,7 +114,7 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
                 />
               </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                className="w-full bg-surface  rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
                 focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="password"
                 name="password"
@@ -146,7 +146,7 @@ export default function RegisterForm({ registerUser, serverError, isPending }) {
                 />
               </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                className="w-full bg-surface rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
                 focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="password"
                 name="passwordConfirmation"

@@ -4,14 +4,16 @@ import Logout from "./Logout";
 import resolveTheme from "../../utils/resolveTheme";
 import { useUpdateUserSettings } from "../../hooks/useMutateUser";
 import { UserSettingsContext } from "../../contexts/UserSettings";
-import { useContext } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useContext, useRef } from "react";
+import { useTheme } from "../../contexts/ThemeContext";
+import Dropdown from "../shared/Dropdown";
 
 export default function DropDownItems({ user, logout, profileDropdown }) {
   const { isProfileOpen, setIsProfileOpen } = profileDropdown;
   const { userSettings, setUserSettings } = useContext(UserSettingsContext);
   const { mutate: updateUserSettings } = useUpdateUserSettings();
-  const queryClient = useQueryClient();
+  const headerRef = useRef(null);
+  const { handleThemeToggle } = useTheme();
   const dropDownItems = [
     {
       type: "toggle",
@@ -28,6 +30,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
       key: "logout",
     },
   ];
+
   const getSettingValue = (key) => {
     switch (key) {
       case "theme":
@@ -43,13 +46,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
   const handleValueUpdate = (key, value) => {
     switch (key) {
       case "theme":
-        let theme = value === true ? "dark" : "light";
-        localStorage.setItem(`theme`, theme);
-        setUserSettings((prev) => ({
-          ...prev,
-          theme,
-        }));
-        updateUserSettings({ theme });
+        handleThemeToggle();
         break;
       case "spoilerSettings":
         let spoilerLevel = value === true ? "full" : "none";
@@ -77,16 +74,22 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
 
   return (
     <div
+      ref={headerRef}
       className="relative group/profile"
       onMouseEnter={() => setIsProfileOpen(true)}
-      onMouseLeave={() => setIsProfileOpen(false)}
     >
       <div className="flex flex-col gap-2 justify-center items-center h-full group-hover/profile:text-primary">
         <CgProfile size={20} />
         <span>Profile</span>
       </div>
-      {isProfileOpen && (
-        <div className="absolute w-58 bg-background-dropdown text-primary right-[50%] translate-x-[50%] flex items-center justify-center flex-col gap-3 border rounded-lg p-3">
+      <Dropdown
+        dropdownId={"profile-dropdown"}
+        headerRef={headerRef}
+        isOpen={isProfileOpen}
+        onClose={() => setIsProfileOpen(false)}
+        closeOnMouseLeave={true}
+      >
+        <div className="pr-4">
           {dropDownItems.map((item) => {
             let children;
             if (item.type === "toggle") {
@@ -102,13 +105,13 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
             }
 
             return (
-              <div key={item.key} className="w-full py-1">
+              <div key={item.key} className="w-full py-3">
                 {children}
               </div>
             );
           })}
         </div>
-      )}
+      </Dropdown>
     </div>
   );
 }

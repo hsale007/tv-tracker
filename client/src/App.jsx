@@ -1,12 +1,17 @@
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Toaster } from "react-hot-toast";
 import Navbar from "./components/navbar/Navbar.jsx";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
 import HistorySidebar from "./components/history/HistorySidebar.jsx";
+import { ThemeContext, useTheme } from "./contexts/ThemeContext.jsx";
 
 function App() {
   const location = useLocation();
+
+  const { theme } = useTheme();
+
+  console.log({ theme });
 
   useEffect(() => {
     if (location.state?.scrollToTop) {
@@ -17,7 +22,9 @@ function App() {
 
   return (
     <>
-      <div className="relative flex flex-col min-h-screen bg-background app">
+      <div
+        className={`relative flex flex-col min-h-screen bg-background ${theme} app`}
+      >
         <Navbar />
         <Toaster position="bottom-right" reverseOrder={false} />
 
