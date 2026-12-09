@@ -89,7 +89,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
         onClose={() => setIsProfileOpen(false)}
         closeOnMouseLeave={true}
       >
-        <div className="p-2">
+        <div className="pr-4">
           {dropDownItems.map((item) => {
             let children;
             if (item.type === "toggle") {
@@ -105,7 +105,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
             }
 
             return (
-              <div key={item.key} className="w-full py-1">
+              <div key={item.key} className="w-full py-3">
                 {children}
               </div>
             );

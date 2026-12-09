@@ -46,24 +46,27 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
       <h2 className="text-4xl text-primary font-heading font-bold px-10">
         Sign in to your Tracker account
       </h2>
-      <div className="bg-background-secondary rounded-2xl p-10 w-full max-w-[600px]">
+      <div className="bg-overlay rounded-2xl p-10 w-full max-w-[600px]">
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit}>
           {(formError || serverError) && (
             <FormErrors error={formError || serverError} />
           )}
           <div className="flex flex-col gap-1">
-            <label htmlFor="email" className="text-lg font-content text-offset">
+            <label
+              htmlFor="email"
+              className="text-lg font-content text-overlay-content"
+            >
               Email Address
             </label>
             <div className="relative">
               <span>
                 <MdOutlineMailOutline
-                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-muted"
                   size={30}
                 />
               </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                className="bg-surface w-full rounded-lg pb-2 pt-2 pl-11 text-offset placeholder:text-muted border-border border-2 
                 focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="email"
                 name="email"
@@ -84,19 +87,19 @@ export default function LoginForm({ loginUser, isPending, serverError }) {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="password"
-              className="text-lg font-content text-offset"
+              className="text-lg font-content text-overlay-content"
             >
               Password
             </label>
             <div className="relative">
               <span>
                 <MdLockOutline
-                  className="absolute top-[50%] translate-y-[-50%] left-2 text-offset"
+                  className="absolute top-[50%] translate-y-[-50%] left-2 text-muted"
                   size={30}
                 />
               </span>
               <input
-                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-offset border-border border-2 
+                className="w-full rounded-lg pb-2 pt-2 pl-11 font-content text-offset placeholder:text-muted border-border border-2 
                 focus:outline-3 focus:-outline-offset-2 focus:outline-solid focus:outline-primary transition-[outline] duration-200"
                 type="password"
                 name="password"
