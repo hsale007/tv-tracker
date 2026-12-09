@@ -8,14 +8,11 @@ import {
 } from "../api/discover";
 
 function useDiscoverLists() {
-  const { data, isLoading, error } = useQuery({
+  return useQuery({
     queryKey: ["discover lists"],
     queryFn: discoverLists,
-    staleTime: 1000 * 10,
-    retry: (failureCount) => failureCount < 3,
+    staleTime: 1000 * 60 * 60 * 60,
   });
-
-  return { data, isLoading, error };
 }
 
 function useDiscoverList(type, listName, time = "", enabled = true) {

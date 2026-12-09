@@ -2,18 +2,17 @@ import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";
 import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
-import { useContext } from "react";
-import { UserSettingsContext } from "../../../contexts/UserSettings";
 import { useGetMediaLists } from "../../../hooks/useUserLibrary";
 import SeasonItem from "./season/SeasonItem";
 import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
+import useUserAuth from "../../../hooks/useUserAuth";
 
 export default function MediaItemComponent({
   mediaData,
   seasonNumber,
   episodeNumber,
 }) {
-  const { userSettings } = useContext(UserSettingsContext);
+  const userAuth = useUserAuth();
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
@@ -21,9 +20,10 @@ export default function MediaItemComponent({
     throw new Response("Not Found", { status: 404 });
   const mediaLists = useGetMediaLists(mediaData.tmdbId, mediaData.type);
 
-  if (!mediaLists) return <LoadingSpinnerPage />;
+  if (!mediaLists || userAuth.isPending) return <LoadingSpinnerPage />;
 
   const historyItemId = mediaLists?.["history"]?.id;
+  const userSettings = userAuth.data?.data?.user.userSettings;
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">

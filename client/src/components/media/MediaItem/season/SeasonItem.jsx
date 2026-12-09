@@ -1,4 +1,3 @@
-import { useState } from "react";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import {
   getAiredEpisodes,
@@ -11,7 +10,6 @@ import CastList from "../shared/CastList";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import MediaPoster from "../../shared/MediaPoster";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
-import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
 import SeasonInfo from "./SeasonInfo";
 import SeasonDetails from "./SeasonDetails";

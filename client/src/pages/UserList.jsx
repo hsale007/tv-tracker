@@ -1,4 +1,4 @@
-import { useUserList, useUserLists } from "../hooks/useUserLists";
+import { useUserList } from "../hooks/useUserLists";
 import { useParams } from "react-router";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import MultiPageListItems from "../components/lists/MultiPageListItems";

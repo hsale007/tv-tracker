@@ -31,7 +31,7 @@
   --color-background: #d1cbc7;
   --color-surface: #ede8e4;
   --color-surface-secondary: #f3efeb;
-  --color-offset: #f7f3ef;
+  --color-secondary: #282726;
   --color-primary: #f74c6e;
   --color-content: #352c2e;
   --color-muted: #706367;
@@ -80,7 +80,7 @@
   --color-border: #44373a;
   --color-content: #f1f5f9;
   --color-primary: #f74c6e;
-  --color-secondary: #e6cfd2;
+  --color-secondary: #dddada;
   --color-muted: #8f8386;
   --color-error: #e04353;
 }

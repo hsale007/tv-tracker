@@ -1,10 +1,10 @@
-import { Outlet, ScrollRestoration, useLocation } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { Toaster } from "react-hot-toast";
 import Navbar from "./components/navbar/Navbar.jsx";
-import { useContext, useEffect } from "react";
+import { useEffect } from "react";
 import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
 import HistorySidebar from "./components/history/HistorySidebar.jsx";
-import { ThemeContext, useTheme } from "./contexts/ThemeContext.jsx";
+import { useTheme } from "./contexts/ThemeContext.jsx";
 
 function App() {
   const location = useLocation();

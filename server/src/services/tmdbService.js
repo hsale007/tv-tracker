@@ -9,6 +9,7 @@ import {
 } from "../utils/normalizeMedia.js";
 
 const BASE_URL = process.env.TMDB_API_URL;
+
 const options = {
   method: "GET",
   headers: {
@@ -235,11 +236,14 @@ async function getLists() {
     ),
   );
 
+  console.log({ responses });
+
   const validResponses = Object.keys(discoveryEndpoints)
     .map((key, i) => [key, responses[i]])
     .filter(
       (endPoint) => endPoint[1].status === "fulfilled" && endPoint[1].value.ok,
     );
+
   if (!validResponses.length) {
     const httpError = responses.find((res) => res.status === "fulfilled");
     if (httpError) errorStatus(httpError.value.status);
@@ -247,6 +251,7 @@ async function getLists() {
     error.status = 502;
     throw error;
   }
+
   const data = (
     await Promise.all(
       validResponses.map((endPoint) => endPoint[1].value.json()),

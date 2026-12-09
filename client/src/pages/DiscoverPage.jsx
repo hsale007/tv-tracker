@@ -2,16 +2,25 @@ import { useDiscoverLists } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import useUserAuth from "../hooks/useUserAuth";
 import ListsSection from "../components/lists/ListRows/ListsSection";
+import ErrorPage from "./ErrorPage";
 
 export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();
   const userAuth = useUserAuth();
   const localStorageKey = userAuth.isLoading
     ? ""
-    : `discoverRowPrefs_${userAuth.data?.data?.user?.id || "guest"}`;
+    : `discoverRowPrefs_${userAuth.data?.data?.user.id ?? "guest"}`;
 
-  if (userAuth.isLoading || discoverLists.isLoading || !localStorageKey)
+  if (discoverLists.isPending || userAuth.isPending)
     return <LoadingSpinnerPage />;
+
+  if (discoverLists.isError)
+    return (
+      <ErrorPage
+        message="Unable to load discover lists"
+        onRetry={discoverLists.refetch}
+      />
+    );
 
   return (
     <>

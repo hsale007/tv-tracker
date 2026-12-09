@@ -3,17 +3,17 @@ import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
 import { VscListSelection } from "react-icons/vsc";
 import { MdAutoAwesome } from "react-icons/md";
-import { useContext, useEffect, useState } from "react";
-import { UserContext } from "../../contexts/UserContext";
+import { useEffect, useState } from "react";
 import { useLogout } from "../../hooks/useMutateUser";
 import DropDownItems from "./DropDownItems";
 import { MdOutlineLightMode } from "react-icons/md";
 import { useTheme } from "../../contexts/ThemeContext";
 import { MdDarkMode } from "react-icons/md";
+import useUserAuth from "../../hooks/useUserAuth";
 
 export default function Navbar() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const { user } = useContext(UserContext);
+  const userAuth = useUserAuth();
   const { mutate: handeLogout, isPending, error } = useLogout();
   const location = useLocation();
   const { theme, handleThemeToggle } = useTheme();
@@ -35,7 +35,7 @@ export default function Navbar() {
               <PiFilmReelFill size={32} className="text-content" />
             </div>
           </Link>
-          <div className="flex gap-8 text-xl font-heading text-content items-center">
+          <div className="flex gap-8 text-xl font-heading text-content items-end my-auto">
             <Link to={"/search"}>
               <div className="flex flex-col gap-2 justify-center items-center h-full hover:text-primary">
                 <FaSearch size={20} />
@@ -54,9 +54,9 @@ export default function Navbar() {
                 <span>Lists</span>
               </div>
             </Link>
-            {user ? (
+            {userAuth.data?.data?.user ? (
               <DropDownItems
-                user={user}
+                user={userAuth.data.data.user}
                 logout={handeLogout}
                 profileDropdown={{ isProfileOpen, setIsProfileOpen }}
               />

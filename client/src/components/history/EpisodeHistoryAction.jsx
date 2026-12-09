@@ -6,7 +6,6 @@ import HistoryConfirmDialog from "./HistoryConfirmDialog";
 import { useState } from "react";
 import { useIsEpisodePending } from "../../hooks/history/useAddToHistory";
 import getHistoryActionConfig from "./historyActionConfig";
-import { getHistoryState } from "./historyHelpers";
 
 export default function EpisodeHistoryAction({
   tmdbId,
@@ -21,7 +20,6 @@ export default function EpisodeHistoryAction({
     seasonNumber,
     episodeNumber,
     title: episodeTitle,
-    airDate,
     watchId,
   } = episodeItem;
 

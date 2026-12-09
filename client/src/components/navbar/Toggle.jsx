@@ -13,7 +13,7 @@ export default function Toggle({ label, checked, handleOnChange }) {
           type="checkbox"
           className={`appearance-none w-11 h-6 text-2xl rounded-full transition-all duration-300 bg-size-[auto_500px] ease-in-out cursor-pointer ${isChecked ? "bg-branding" : "bg-white"}`}
           value={isChecked}
-          onChange={(e) => {
+          onChange={() => {
             setIsChecked(!isChecked);
             handleOnChange(!isChecked);
           }}

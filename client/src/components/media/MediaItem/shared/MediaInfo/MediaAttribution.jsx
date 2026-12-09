@@ -13,9 +13,7 @@ export default function MediaAttribution({ director, creator }) {
   return (
     <div className="flex gap-2 flex-wrap">
       <h3 className="text-content text-lg font-bold">{label}</h3>
-      <p className="text-secondary font-heading text-lg font-semibold">
-        {person}
-      </p>
+      <p className="text-secondary text-lg font-semibold">{person}</p>
     </div>
   );
 }

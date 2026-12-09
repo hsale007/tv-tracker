@@ -134,8 +134,8 @@ function getRemoveEpisodeWatchConfirm({ displayTitle, onConfirm }) {
     title: "Remove this watch?",
     message: (
       <>
-        "Are you sure you want to remove this watch event? This action can't be
-        undone."
+        Are you sure you want to remove this watch event for {displayTitle}?
+        This action can't be undone.
       </>
     ),
     action: "remove",

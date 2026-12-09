@@ -3,14 +3,13 @@ import Toggle from "./Toggle";
 import Logout from "./Logout";
 import resolveTheme from "../../utils/resolveTheme";
 import { useUpdateUserSettings } from "../../hooks/useMutateUser";
-import { UserSettingsContext } from "../../contexts/UserSettings";
-import { useContext, useRef } from "react";
+import { useRef } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
 import Dropdown from "../shared/Dropdown";
 
 export default function DropDownItems({ user, logout, profileDropdown }) {
   const { isProfileOpen, setIsProfileOpen } = profileDropdown;
-  const { userSettings, setUserSettings } = useContext(UserSettingsContext);
+  const userSettings = user.userSettings;
   const { mutate: updateUserSettings } = useUpdateUserSettings();
   const headerRef = useRef(null);
   const { handleThemeToggle } = useTheme();

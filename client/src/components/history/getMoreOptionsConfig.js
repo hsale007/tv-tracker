@@ -158,7 +158,6 @@ function getSeasonMoreOptions({
       requiresConfirmation: false,
       actionText: "Watch History",
     },
-    ,
   ];
 }
 

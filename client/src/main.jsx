@@ -10,13 +10,11 @@ import DiscoverListPage from "./pages/DiscoverListPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import MediaItemPage from "./pages/MediaItemPage.jsx";
-import { UserProvider } from "./contexts/UserContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import UserListsPage from "./pages/UserListsPage.jsx";
 import UserList from "./pages/UserList.jsx";
 import ErrorPage from "./pages/ErrorPage.jsx";
 import LoginSuccess from "./components/forms/LoginSuccess.jsx";
-import { UserSettingsProvider } from "./contexts/UserSettings.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 
 const router = createBrowserRouter([
@@ -110,11 +108,7 @@ const queryClient = new QueryClient();
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <UserProvider>
-        <UserSettingsProvider>
-          <RouterProvider router={router} />
-        </UserSettingsProvider>
-      </UserProvider>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   </StrictMode>,
 );

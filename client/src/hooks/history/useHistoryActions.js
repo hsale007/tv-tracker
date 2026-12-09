@@ -118,6 +118,7 @@ function useEpisodeHistoryActions({
     isAddingThrough,
     requireAuth,
     handleRemoveWatch,
+    isRemovingWatch,
   };
 }
 
@@ -285,6 +286,7 @@ function useSeasonHistoryActions({
     isRemoving,
     handleGetHistory,
     requireAuth,
+    isRemovingWatch,
   };
 }
 
@@ -350,6 +352,7 @@ function useMovieHistoryActions({ tmdbId, historyItemId, title }) {
     isRemoving,
     handleGetHistory,
     requireAuth,
+    isRemovingWatch,
   };
 }
 

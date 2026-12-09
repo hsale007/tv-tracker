@@ -136,7 +136,7 @@ function useRemoveMediaFromHistory() {
   const { mutate, isPending, error, isError } = useMutation({
     mutationFn: removeMediaFromHistory,
     onSuccess: (response, variables) => {
-      const { historyItemId } = response?.data;
+      const { historyItemId } = response?.data || {};
       if (!historyItemId) return;
       if (variables.type === "show")
         successToast(
@@ -163,13 +163,8 @@ function useRemoveSeasonFromHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeSeasonFromHistory,
     onSuccess: (response, variables) => {
-      const {
-        historyItemId,
-        historyItemDeleted,
-        showProgress,
-        mediaItem,
-        deletedEpisodesCount,
-      } = response?.data;
+      const { historyItemId, historyItemDeleted, showProgress, mediaItem } =
+        response?.data || {};
       if (!historyItemId) return;
 
       successToast(
@@ -206,13 +201,8 @@ function useRemoveEpisodeFromHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeEpisodeFromHistory,
     onSuccess: (response, variables) => {
-      const {
-        historyItemId,
-        historyItemDeleted,
-        showProgress,
-        mediaItem,
-        deletedEpisodesCount,
-      } = response?.data;
+      const { historyItemId, historyItemDeleted, showProgress, mediaItem } =
+        response?.data || {};
 
       if (!historyItemId) return;
 
@@ -272,7 +262,7 @@ function useRemoveMovieWatchEvent() {
     mutationFn: removeMovieWatchEvent,
     onSuccess: (response, variables) => {
       const { deletedWatchItemId, historyItemDeleted, historyItemId } =
-        response?.data;
+        response?.data || {};
 
       if (!deletedWatchItemId) return;
 

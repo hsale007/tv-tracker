@@ -61,12 +61,12 @@ function getWatchItemsforTarget({ watchItems, target }) {
 
   if (target.type === "show") return [];
 
-  if (type.target === "season")
+  if (target.type === "season")
     return watchItems.filter(
       (watchItem) => watchItem.seasonNumber === target.seasonNumber,
     );
 
-  if (type.target === "episode")
+  if (target.type === "episode")
     return watchItems.filter(
       (watchItem) =>
         watchItem.seasonNumber === target.seasonNumber &&

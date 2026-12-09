@@ -5,21 +5,17 @@ import {
   registerUser,
   updateSettings,
 } from "../api/user";
-import { useContext } from "react";
-import { UserContext } from "../contexts/UserContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
 import { errorToast, successToast } from "../helpers/toast.jsx";
 
 function handleSuccess() {
-  const { setUser } = useContext(UserContext);
   const queryClient = useQueryClient();
   const location = useLocation();
   const navigate = useNavigate();
 
   return (data) => {
     queryClient.setQueryData(["auth", "whoami"], data);
-    setUser(data.data.user);
     navigate(location.state?.from?.pathname || "/", { replace: true });
   };
 }
@@ -47,14 +43,12 @@ function useRegister() {
 }
 
 function useLogout() {
-  const { setUser } = useContext(UserContext);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const { mutate, error, isPending } = useMutation({
     mutationFn: logoutUser,
     onSuccess: () => {
-      setUser(null);
       queryClient.clear();
       navigate("/");
       successToast(`Successfully logged out`);
@@ -73,15 +67,14 @@ function useUpdateUserSettings() {
   const { mutate, error, isPending } = useMutation({
     mutationFn: updateSettings,
     onSuccess: (response) => {
-      const { userSettings } = response?.data;
+      const { userSettings } = response?.data || {};
       if (!userSettings) return;
-      console.log(response);
       queryClient.setQueryData(["auth", "whoami"], (prev) => {
         if (!prev) return prev;
         console.log(prev);
         return {
           ...prev,
-          data: { ...prev.data, settings: userSettings },
+          data: { user: { ...prev.data.user, userSettings } },
         };
       });
     },

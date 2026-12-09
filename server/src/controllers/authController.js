@@ -151,8 +151,8 @@ async function whoami(req, res) {
           id: findUser.id,
           email: findUser.email,
           username: findUser.username,
+          userSettings: settings,
         },
-        settings,
       },
     });
   } catch (error) {

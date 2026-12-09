@@ -186,7 +186,6 @@ const syncAddToHistoryCache = ({
     queryClient,
     historyItem,
     newWatchItems,
-    historyItem,
     showProgress,
     type,
   });
@@ -228,7 +227,6 @@ function useAddMediaToHistory() {
         queryClient,
         historyItem,
         newWatchItems,
-        historyItem,
         showProgress,
         type,
         removedFromWatchlist: response.data?.removedFromWatchlist,
@@ -258,7 +256,6 @@ function useAddSeasonToHistory() {
         showProgress,
         watchItems: newWatchItems,
       } = response?.data || {};
-      const mediaItem = historyItem?.media;
       if (!historyItem || !newWatchItems) return;
       successToast(
         `Marked all aired episodes of Season ${variables.seasonNumber} as watched`,
@@ -267,7 +264,6 @@ function useAddSeasonToHistory() {
         queryClient,
         historyItem,
         newWatchItems,
-        historyItem,
         showProgress,
         type: "season",
         removedFromWatchlist: response.data?.removedFromWatchlist,
@@ -304,14 +300,13 @@ function useAddEpisodeToHistory() {
         queryClient,
         historyItem,
         newWatchItems,
-        historyItem,
         showProgress,
         type: "episode",
         removedFromWatchlist: response.data?.removedFromWatchlist,
         watchlistItemId: response.data?.watchlistItemId,
       });
     },
-    onError: (error, variables) => {
+    onError: (error) => {
       console.error(error);
       if (error.code && error.message) {
         errorToast(error.message);
@@ -328,7 +323,7 @@ function useAddEpisodeThroughToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: addEpisodeThroughToHistory,
-    onSuccess: (response, variables) => {
+    onSuccess: (response) => {
       const {
         historyItem,
         watchItems: newWatchItems,

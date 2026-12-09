@@ -1,5 +1,5 @@
 import { toast } from "react-hot-toast";
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 
 function successToast(message, icon = "✔") {
   toast(message, {

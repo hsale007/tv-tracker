@@ -14,7 +14,8 @@ export function ThemeProvider({ children }) {
 
   console.log(user);
 
-  const theme = (user ? user.data.settings?.theme : guestTheme) ?? "dark";
+  const theme =
+    (user ? user.data.user.userSettings.theme : guestTheme) ?? "dark";
 
   function handleThemeToggle() {
     console.log("in here: ", { theme });

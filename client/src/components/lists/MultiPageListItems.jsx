@@ -3,9 +3,6 @@ import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
 import { useUserLists } from "../../hooks/useUserLists.js";
 import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
-import MediaCardInfo from "../media/MediaCard/MediaCardInfo.jsx";
-import { PiFilmReel, PiTelevisionBold } from "react-icons/pi";
-import { generateSlug } from "../../utils/generateSlug.js";
 import MediaCardPosterInfo from "../media/MediaCard/MediaCardPosterInfo.jsx";
 
 export default function MultiPageListItems({ listData }) {

@@ -44,7 +44,7 @@ function useListItemToggle() {
   return { mutate, isPending, error, isError };
 }
 
-export default function useListItemToggleHandler({ type, tmdbId, mediaLists }) {
+export default function useListItemToggleHandler({ type, tmdbId }) {
   const requireAuth = useRequireAuth();
   const { isPending, mutate, isError, error } = useListItemToggle();
 
