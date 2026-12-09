@@ -12,13 +12,10 @@ export function ThemeProvider({ children }) {
     () => localStorage.getItem("guest-theme") ?? "dark",
   );
 
-  console.log(user);
-
   const theme =
     (user ? user.data.user.userSettings.theme : guestTheme) ?? "dark";
 
   function handleThemeToggle() {
-    console.log("in here: ", { theme });
     const newTheme = theme === "dark" ? "light" : "dark";
     if (user) {
       localStorage.setItem(`${user.data.user.id}-theme`, newTheme);

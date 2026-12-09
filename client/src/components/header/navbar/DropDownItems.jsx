@@ -1,11 +1,10 @@
 import { CgProfile } from "react-icons/cg";
 import Toggle from "./Toggle";
-import Logout from "./Logout";
-import resolveTheme from "../../utils/resolveTheme";
-import { useUpdateUserSettings } from "../../hooks/useMutateUser";
 import { useRef } from "react";
-import { useTheme } from "../../contexts/ThemeContext";
-import Dropdown from "../shared/Dropdown";
+import { useUpdateUserSettings } from "../../../hooks/useMutateUser";
+import { useTheme } from "../../../contexts/ThemeContext";
+import Dropdown from "../../shared/Dropdown";
+import LogoutButton from "./LogoutButton";
 
 export default function DropDownItems({ user, logout, profileDropdown }) {
   const { isProfileOpen, setIsProfileOpen } = profileDropdown;
@@ -33,8 +32,7 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
   const getSettingValue = (key) => {
     switch (key) {
       case "theme":
-        let theme = resolveTheme(userSettings.theme || "system");
-        return theme === "dark";
+        return userSettings.theme === "dark";
       case "spoilerSettings":
         let spoilers = userSettings.spoilerSettings.spoilerLevel;
         if (spoilers === "full" || spoilers === "custom") return true;
@@ -100,7 +98,9 @@ export default function DropDownItems({ user, logout, profileDropdown }) {
                 />
               );
             } else if (item.type === "logout") {
-              children = <Logout username={user.username} logout={logout} />;
+              children = (
+                <LogoutButton username={user.username} logout={logout} />
+              );
             }
 
             return (

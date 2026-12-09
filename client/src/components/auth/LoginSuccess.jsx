@@ -1,5 +1,5 @@
+import { useAuthRedirect } from "../../hooks/useUserAuth";
 import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage";
-import useAuthRedirect from "../../hooks/useAuthRedirect";
 
 export default function LoginSuccess() {
   const userAuth = useAuthRedirect();

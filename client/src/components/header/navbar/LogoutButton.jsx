@@ -1,6 +1,6 @@
 import { LuLogOut } from "react-icons/lu";
 
-export default function Logout({ username, logout }) {
+export default function LogoutButton({ username, logout }) {
   return (
     <div className="text-overlay-content flex gap-4 w-full text-lg justify-between">
       <div className="overflow-hidden text-ellipsis">

@@ -1,12 +1,12 @@
 import { Outlet, useLocation } from "react-router";
-import { Toaster } from "react-hot-toast";
-import Navbar from "./components/navbar/Navbar.jsx";
 import { useEffect } from "react";
 import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
 import HistorySidebar from "./components/history/HistorySidebar.jsx";
 import { useTheme } from "./contexts/ThemeContext.jsx";
+import Navbar from "./components/header/navbar/Navbar.jsx";
+import Header from "./components/header/Header.jsx";
 
-function App() {
+export default function AppLayout() {
   const location = useLocation();
 
   const { theme } = useTheme();
@@ -25,8 +25,7 @@ function App() {
       <div
         className={`relative flex flex-col min-h-screen bg-background ${theme} app`}
       >
-        <Navbar />
-        <Toaster position="bottom-right" reverseOrder={false} />
+        <Header />
 
         <HistorySidebarProvider>
           <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">
@@ -38,5 +37,3 @@ function App() {
     </>
   );
 }
-
-export default App;
