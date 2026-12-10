@@ -69,7 +69,7 @@ export default function LoginForm() {
             type="checkbox"
             id="remember"
             name="remember"
-            className="w-5 h-5 block rounded-sm cursor-pointer appearance-none border-2 border-auth-border peer/remember"
+            className="w-5 h-5 block rounded-sm cursor-pointer appearance-none border-2 border-auth-muted peer/remember"
             checked={formData.remember}
             onChange={(e) =>
               setFormData((prev) => ({

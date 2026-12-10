@@ -40,9 +40,7 @@ export default function AuthFormContainer({
 
   return (
     <>
-      <AuthBackground />
-
-      <div className="rounded-2xl px-5 py-8 sm:p-10 w-full bg-auth-surface shadow-2xl shadow-black/40 flex flex-col gap-4">
+      <div className="rounded-2xl px-5 py-8 sm:p-10 w-full bg-auth-surface/75 backdrop-blur-sm shadow-2xl shadow-black/40 flex flex-col gap-4">
         <h2 className="text-2xl sm:text-3xl text-auth-content font-heading font-bold ">
           {title}
         </h2>

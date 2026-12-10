@@ -3,7 +3,7 @@ export default function GoogleSignInButton() {
     <button
       type="button"
       onClick={() => (window.location.href = "/api/auth/google")}
-      className="bg-background-secondary flex justify-center items-center gap-3 w-full p-4 text-auth-content tracking-wide rounded-lg text-base sm:text-lg font-bold border hover:border-primary hover:shadow-md hover:shadow-primary cursor-pointer"
+      className="flex justify-center items-center gap-3 w-full p-4 text-auth-content tracking-wide rounded-lg text-base sm:text-lg font-bold border border-auth-border hover:border-primary hover:shadow-md hover:shadow-primary/40 cursor-pointer"
     >
       <span>
         <svg className="w-5 h-5" viewBox="0 0 48 48">
@@ -25,7 +25,7 @@ export default function GoogleSignInButton() {
           />
         </svg>
       </span>
-      <span className="grow">Continue with google</span>
+      <span>Continue with google</span>
     </button>
   );
 }
