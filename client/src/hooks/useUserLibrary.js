@@ -44,7 +44,6 @@ export default function useUserLibrary() {
   // previousLists.current = userHistory;
 
   const userLibraryMap = useMemo(() => {
-    console.log("in here");
     const map = new Map();
     if (userLists.data)
       userLists.data.data.userLists.forEach((list) =>
@@ -67,17 +66,17 @@ export default function useUserLibrary() {
     return map;
   }, [userHistory.data, userLists.data]);
 
-  useEffect(() => {
-    console.log("userHistory.data changed");
-  }, [userHistory.data]);
+  // useEffect(() => {
+  //   console.log("userHistory.data changed");
+  // }, [userHistory.data]);
 
-  useEffect(() => {
-    console.log("userLists.data changed");
-  }, [userLists.data]);
+  // useEffect(() => {
+  //   console.log("userLists.data changed");
+  // }, [userLists.data]);
 
-  useEffect(() => {
-    console.log("userLibraryMap changed");
-  }, [userLibraryMap]);
+  // useEffect(() => {
+  //   console.log("userLibraryMap changed");
+  // }, [userLibraryMap]);
 
   return {
     userLibraryMap,

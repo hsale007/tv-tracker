@@ -8,12 +8,14 @@ export function ThemeProvider({ children }) {
   const { data: user } = useUserAuth();
   const userSettings = useUpdateUserSettings();
 
+  console.log({ user });
+
   const [guestTheme, setGuestTheme] = useState(
     () => localStorage.getItem("guest-theme") ?? "dark",
   );
 
   const theme =
-    (user ? user.data.user.userSettings.theme : guestTheme) ?? "dark";
+    (user ? user.data.user?.userSettings.theme : guestTheme) ?? "dark";
 
   function handleThemeToggle() {
     const newTheme = theme === "dark" ? "light" : "dark";

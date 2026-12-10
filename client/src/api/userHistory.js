@@ -1,19 +1,19 @@
-import { getFromApi } from "./apiClient";
+import { requestFromApi } from "./apiClient";
 
 async function getHistory() {
   // await new Promise((resolve) => setTimeout(resolve, 2000));
   const url = "/api/history";
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function getRecentlyWatched() {
   const url = "/api/history/recently-watched";
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function getUpNextEpisodes(token) {
   const url = "/api/history/next-up";
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function addMediaToHistory({ type, tmdbId, dateInfo }) {
@@ -250,23 +250,23 @@ async function removeMovieWatchEvent({ watchItemId }) {
 async function getWatchedEpisodes(historyItemId) {
   // await new Promise((resolve) => setTimeout(resolve, 2000));
   const url = `/api/history/watched-episodes/${historyItemId}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function getWatchedEpisodesForSeason(seasonNumber) {
   const url = `/api/history/episode-watches/season/${seasonNumber}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function getHistoryItem(historyItemId) {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const url = `/api/history/items/${historyItemId}?timeZone=${timeZone}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function getEpisodeWatches(episodeId) {
   const url = `/api/history/episode-watches/${episodeId}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 export {

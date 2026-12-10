@@ -28,6 +28,7 @@ import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 import AuthLayout from "./AuthLayout.jsx";
 import { Toaster } from "react-hot-toast";
 import { errorToast } from "./helpers/toast.jsx";
+import { handleMutationError } from "./utils/errorHandlers.js";
 
 const router = createBrowserRouter([
   {
@@ -133,11 +134,15 @@ const router = createBrowserRouter([
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
+      console.error(error);
       if (query.meta?.errorMessage) {
         errorToast({ message: query.meta.errorMessage, id: query.queryHash });
       }
     },
   }),
+  defaultOptions: {
+    mutations: { onError: handleMutationError },
+  },
 });
 
 createRoot(document.getElementById("root")).render(

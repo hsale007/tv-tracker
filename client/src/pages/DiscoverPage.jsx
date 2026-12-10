@@ -3,7 +3,6 @@ import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import useUserAuth from "../hooks/useUserAuth";
 import ListsSection from "../components/lists/ListRows/ListsSection";
 import ErrorPage from "./ErrorPage";
-import { errorToast } from "../helpers/toast";
 
 export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();
@@ -11,6 +10,8 @@ export default function DiscoverPage() {
   const localStorageKey = userAuth.isPending
     ? ""
     : `discoverRowPrefs_${userAuth.data?.data?.user.id ?? "guest"}`;
+
+  console.log({ userAuth, discoverLists });
 
   if (discoverLists.isPending) return <LoadingSpinnerPage />;
 

@@ -65,8 +65,7 @@ export default function MoreOptionsDropdown({
               >
                 <button
                   disabled={
-                    option.isDisabled ||
-                    (requireAuth() && (userAuth.isPending || userAuth.isError))
+                    option.isDisabled || userAuth.isPending || userAuth.isError
                   }
                   className={`flex flex-start whitespace-nowrap cursor-pointer disabled:cursor-not-allowed `}
                   onClick={() => {

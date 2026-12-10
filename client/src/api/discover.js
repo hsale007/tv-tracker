@@ -1,28 +1,28 @@
-import { getFromApi } from "./apiClient";
+import { requestFromApi } from "./apiClient";
 
 async function discoverLists() {
   const url = "/api/discovery";
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function discoverList(type, listName, time, page = 1) {
   const url = `/api/discovery/${type}/${listName}/${time}?page=${page}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function search(type, query, page = 1) {
   const url = `/api/search?type=${type}&query=${query}&page=${page}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function mediaItem(type, id) {
   const url = `/api/discovery/tmdb/${type}/${id}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 async function collectionList(id) {
   const url = `/api/discovery/tmdb/collection/${id}`;
-  return getFromApi(url);
+  return requestFromApi(url);
 }
 
 export { discoverLists, discoverList, search, mediaItem, collectionList };

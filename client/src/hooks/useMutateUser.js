@@ -9,37 +9,34 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
 import { errorToast, successToast } from "../helpers/toast.jsx";
 
-function handleSuccess() {
+function useAuthSuccess() {
   const queryClient = useQueryClient();
   const location = useLocation();
   const navigate = useNavigate();
 
   return (data) => {
     queryClient.setQueryData(["auth", "whoami"], data);
-    navigate(location.state?.from?.pathname || "/", { replace: true });
+    navigate(location.state?.from?.pathname || "/lists/me/lists", {
+      replace: true,
+    });
   };
 }
 
 function useLogin() {
-  const onAuthSuccess = handleSuccess();
-  const { mutate, error, isPending } = useMutation({
+  const handleSuccess = useAuthSuccess();
+  return useMutation({
     mutationFn: loginUser,
-    onSuccess: onAuthSuccess,
     onError: (error) => console.error(error),
-    retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
+    onSuccess: handleSuccess,
   });
-  return { mutate, error, isPending };
 }
 
 function useRegister() {
-  const onAuthSuccess = handleSuccess();
-  const { mutate, error, isPending } = useMutation({
+  const handleSuccess = useAuthSuccess();
+  return useMutation({
     mutationFn: registerUser,
-    onSuccess: onAuthSuccess,
-    onError: (error) => console.error(error),
-    retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
+    onSuccess: (data) => console.log(data.data),
   });
-  return { mutate, error, isPending };
 }
 
 function useLogout() {

@@ -1,11 +1,17 @@
 import RegisterForm from "../components/auth/RegisterForm";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import { useAuthRedirect } from "../hooks/useUserAuth";
+import PageTitle from "../components/shared/PageTitle";
 
 export default function RegisterPage() {
   const userAuth = useAuthRedirect();
 
   if (userAuth.isLoading) return <LoadingSpinnerPage />;
 
-  return <RegisterForm />;
+  return (
+    <>
+      <PageTitle title={"Create Account"} />
+      <RegisterForm />
+    </>
+  );
 }

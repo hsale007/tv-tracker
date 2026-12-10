@@ -1,23 +1,24 @@
-const getFromApi = async (url) => {
+import { ApiError } from "../utils/ApiError";
+
+export async function requestFromApi(url, options = {}) {
   let response;
   try {
-    response = await fetch(url);
+    response = await fetch(url, options);
   } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
+    throw new ApiError("Unable to reach API", undefined, "NETWORK_ERROR");
   }
 
   const data = await response.json();
 
-  if (!response.ok || !data) {
-    const error = new Error(
+  if (!response.ok || !data)
+    throw new ApiError(
       data?.message || "Something went wrong. Please try again later",
+      response.status,
+      data?.code,
+      data?.errors ?? [],
     );
-    error.status = response.status;
-    throw error;
-  }
-  return data;
-};
 
-export { getFromApi };
+  console.log({ data });
+
+  return data;
+}

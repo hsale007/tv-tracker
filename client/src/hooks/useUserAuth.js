@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUser } from "../api/user";
-import { loginToast } from "../helpers/toast";
+import { loginToast, successToast } from "../helpers/toast";
 import { useLocation, useNavigate } from "react-router";
 
 export default function useUserAuth() {
