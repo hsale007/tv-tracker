@@ -4,15 +4,17 @@ import { loginToast } from "../helpers/toast";
 import { useLocation, useNavigate } from "react-router";
 
 export default function useUserAuth() {
-  const { data, isLoading, isError, isPending, error } = useQuery({
+  return useQuery({
     queryKey: ["auth", "whoami"],
     queryFn: getUser,
     staleTime: 1000 * 60 * 60,
     refetchOnWindowFocus: false,
     retry: (failureCount, error) => error?.status >= 500 && failureCount < 3,
+    meta: {
+      errorMessage:
+        "Unable to verify your session. Some features may be temporarily unavailable.",
+    },
   });
-
-  return { isLoading, isPending, isError, data, error };
 }
 
 export function useRequireAuth() {
@@ -31,7 +33,7 @@ export function useRequireAuth() {
 export function useAuthRedirect() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isLoading, data } = useUserAuth();
+  const { isPending, data } = useUserAuth();
 
   if (data?.data?.user) {
     navigate(location.state?.from?.pathname || "/lists/me/lists", {
@@ -41,5 +43,5 @@ export function useAuthRedirect() {
       successToast(`You are already logged in`, null);
   }
 
-  return { isLoading };
+  return { isPending, data };
 }

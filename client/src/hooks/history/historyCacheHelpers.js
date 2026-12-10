@@ -18,7 +18,6 @@ const updateNextUpCache = ({
 
     if (showProgress?.nextEpisodeId) {
       if (!mediaItem) {
-        console.log("we cannot update next up need to fetch again...");
         queryClient.invalidateQueries({ queryKey: ["next-up"], exact: true });
       }
       pages[0].data.nextUpItems.unshift({ ...showProgress, media: mediaItem });

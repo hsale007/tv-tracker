@@ -8,7 +8,10 @@ import {
 import { validateRequest } from "../middleware/validateRequests.js";
 import "../strategies/google.js";
 import passport from "passport";
+
 const router = express.Router();
+
+router.get("/whoami", authMiddleware, authController.whoami);
 
 router.post(
   "/register",
@@ -17,7 +20,7 @@ router.post(
 );
 router.post("/login", validateRequest(userLoginSchema), authController.login);
 router.post("/logout", authController.logout);
-router.get("/whoami", authMiddleware, authController.whoami);
+
 // router.post("/delete", authMiddleware, authController.deleteUser);
 
 // Google Auth

@@ -55,7 +55,7 @@ function useLogout() {
     },
     onError: (error) => {
       console.error(error);
-      errorToast(`Error while logging out`);
+      errorToast({ message: `Error while logging out` });
     },
     retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
   });
@@ -71,7 +71,6 @@ function useUpdateUserSettings() {
       if (!userSettings) return;
       queryClient.setQueryData(["auth", "whoami"], (prev) => {
         if (!prev) return prev;
-        console.log(prev);
         return {
           ...prev,
           data: { user: { ...prev.data.user, userSettings } },

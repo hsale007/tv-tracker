@@ -1,15 +1,16 @@
 import { getUserList, getUserLists } from "../api/userLists";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import useUserAuth from "./useUserAuth";
 
 function useUserLists() {
-  const { data, isError, error, isLoading } = useQuery({
+  const userAuth = useUserAuth();
+  return useQuery({
     queryKey: ["user", "lists"],
     queryFn: getUserLists,
+    enabled: !!userAuth?.data?.data?.user,
     staleTime: 1000 * 60 * 5,
     retry: (failureCount, error) => error.status !== 401 && failureCount < 3,
   });
-
-  return { data, isError, error, isLoading };
 }
 
 function useUserList(slug) {

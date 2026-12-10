@@ -6,7 +6,11 @@ import {
   redirect,
   RouterProvider,
 } from "react-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import "./index.css";
 import AppLayout from "./AppLayout.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
@@ -23,6 +27,7 @@ import LoginSuccess from "./components/auth/LoginSuccess.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 import AuthLayout from "./AuthLayout.jsx";
 import { Toaster } from "react-hot-toast";
+import { errorToast } from "./helpers/toast.jsx";
 
 const router = createBrowserRouter([
   {
@@ -125,7 +130,15 @@ const router = createBrowserRouter([
   },
 ]);
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      if (query.meta?.errorMessage) {
+        errorToast({ message: query.meta.errorMessage, id: query.queryHash });
+      }
+    },
+  }),
+});
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

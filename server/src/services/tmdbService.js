@@ -236,8 +236,6 @@ async function getLists() {
     ),
   );
 
-  console.log({ responses });
-
   const validResponses = Object.keys(discoveryEndpoints)
     .map((key, i) => [key, responses[i]])
     .filter(

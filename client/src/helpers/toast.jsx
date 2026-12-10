@@ -15,8 +15,9 @@ function successToast(message, icon = "✔") {
   });
 }
 
-function errorToast(message, icon = "🚫") {
+function errorToast({ message, icon = "🚫", id }) {
   toast(message, {
+    id,
     icon,
     style: {
       borderRadius: "10px",

@@ -22,7 +22,7 @@ const userRegistrationSchema = z
       .max(128, "Password cannot exceed 128 characters")
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*\W).*$/,
-        "Password too weak (must contain 1 lowercase letter, 1 uppercase letter, 1 number, 1 special character",
+        "Password too weak (must contain 1 lowercase letter, 1 uppercase letter, 1 number, 1 special character)",
       ),
     passwordConfirmation: z.string(),
   })

@@ -19,7 +19,7 @@ function useGetRecentlyWatched() {
     getNextPageParam: (lastPage) =>
       lastPage.data.hasMore ? lastPage.data.nextCursor : undefined,
     staleTime: 1000 * 60 * 5,
-    enabled: userAuth.data?.data?.user !== null,
+    enabled: userAuth.data?.data?.user != null,
     retry: (failureCount, error) => !error.status && failureCount < 3,
   });
 
@@ -47,7 +47,7 @@ function useGetHistory() {
     queryKey: ["history"],
     queryFn: getHistory,
     staleTime: 1000 * 60 * 5,
-    enabled: userAuth.data?.data?.user !== null,
+    enabled: userAuth.data?.data?.user != null,
     retry: (failureCount, error) => !error.status && failureCount < 3,
   });
   return { data, isError, error, isLoading };

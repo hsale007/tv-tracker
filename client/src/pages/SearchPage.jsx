@@ -32,7 +32,7 @@ export default function SearchPage() {
   useEffect(() => {
     toast.dismiss();
     if (debouncedQuery && debouncedQuery.length < 4)
-      errorToast(`Please enter at least 4 characters`);
+      errorToast({ message: `Please enter at least 4 characters` });
   }, [debouncedQuery]);
 
   const trendingItems =

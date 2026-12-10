@@ -302,15 +302,11 @@ function useMovieHistoryActions({ tmdbId, historyItemId, title }) {
 
   function handleAdd(confirmData) {
     if (requireAuth()) return;
-
-    console.log("we have to handle adding movies");
     addMovie({ tmdbId, type: "movie", ...confirmData });
   }
 
   function handleRemove(confirmData) {
     if (requireAuth()) return;
-
-    console.log("we have to handle removing movies");
     removeMovie({ tmdbId, type: "movie", title, ...confirmData });
   }
 

@@ -26,7 +26,6 @@ function HorizontalScrollableContainer({
       spacerRef.current &&
       scrollToElem.offsetLeft + container.clientWidth > container.scrollWidth
     ) {
-      console.log("creating spacer...");
       const gap = parseFloat(window.getComputedStyle(container).columnGap) || 0;
       const spacerWidth =
         container.clientWidth - scrollToElem.offsetWidth - gap;
@@ -44,7 +43,6 @@ function HorizontalScrollableContainer({
         if (spacer.style.width === "0px") return;
 
         if (!entry.isIntersecting) {
-          console.log("i dont feel so good... i dont want to go");
           spacer.style.width = "0px";
         }
       },

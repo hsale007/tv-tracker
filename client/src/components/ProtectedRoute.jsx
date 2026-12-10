@@ -12,7 +12,7 @@ export default function ProtectedRoute({ children }) {
   useEffect(() => {
     if (user === null) {
       toast.dismiss();
-      errorToast(`You must be logged in to view this page`);
+      errorToast({ message: `You must be logged in to view this page` });
     }
   }, [user]);
 

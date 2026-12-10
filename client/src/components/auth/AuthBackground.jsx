@@ -1,4 +1,5 @@
 import { useDiscoverLists } from "../../hooks/useDiscover";
+import { getRandomMediaItem } from "../../utils/mediaUtils";
 import AuthBackgroundImage from "./AuthBackgroundImage";
 
 export default function AuthBackground() {
@@ -6,13 +7,7 @@ export default function AuthBackground() {
   const lists = discoverLists.data?.data.lists;
 
   if (!lists) return null;
-
-  const randomList = Math.floor(Math.random() * lists.length);
-  const listItems = lists[randomList].listItems.filter(
-    (item) => item.media.backdropPath && item.media.backdropPath !== "",
-  );
-  const randomBackdrop = Math.floor(Math.random() * listItems.length);
-  const randomItem = listItems[randomBackdrop].media;
+  const randomItem = getRandomMediaItem(lists);
 
   return <AuthBackgroundImage mediaItem={randomItem} />;
 }

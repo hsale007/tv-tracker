@@ -3,15 +3,11 @@ import { useEffect } from "react";
 import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
 import HistorySidebar from "./components/history/HistorySidebar.jsx";
 import { useTheme } from "./contexts/ThemeContext.jsx";
-import Navbar from "./components/header/navbar/Navbar.jsx";
 import Header from "./components/header/Header.jsx";
 
 export default function AppLayout() {
   const location = useLocation();
-
   const { theme } = useTheme();
-
-  console.log({ theme });
 
   useEffect(() => {
     if (location.state?.scrollToTop) {

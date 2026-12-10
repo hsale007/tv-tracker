@@ -187,10 +187,10 @@ function useRemoveSeasonFromHistory() {
     onError: (error) => {
       console.error(error);
       if (error.code && error.message) {
-        errorToast(error.message);
+        errorToast({ message: error.message });
         return;
       }
-      errorToast("Could not remove season from history");
+      errorToast({ message: "Could not remove season from history" });
     },
   });
   return { mutate, isPending, isError, error };

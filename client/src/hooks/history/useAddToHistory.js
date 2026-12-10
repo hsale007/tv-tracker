@@ -236,10 +236,10 @@ function useAddMediaToHistory() {
     onError: (error) => {
       console.error(error);
       if (error.code && error.message) {
-        errorToast(error.message);
+        errorToast({ message: error.message });
         return;
       }
-      errorToast("Could not add to history");
+      errorToast({ message: "Could not add to history" });
     },
   });
 
@@ -273,11 +273,11 @@ function useAddSeasonToHistory() {
     onError: (error) => {
       console.error(error);
       if (error.code && error.message) {
-        errorToast(error.message);
+        errorToast({ message: error.message });
         return;
       }
       console.error(error);
-      errorToast("Could not add season to history");
+      errorToast({ message: "Could not add season to history" });
     },
   });
   return { mutate, isPending, error, isError };
@@ -309,11 +309,11 @@ function useAddEpisodeToHistory() {
     onError: (error) => {
       console.error(error);
       if (error.code && error.message) {
-        errorToast(error.message);
+        errorToast({ message: error.message });
         return;
       }
       console.error(error);
-      errorToast("Could not add episode to history");
+      errorToast({ message: "Could not add episode to history" });
     },
   });
   return { mutate, isPending, error, isError };

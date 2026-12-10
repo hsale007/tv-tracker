@@ -31,12 +31,9 @@ export default function AuthFormContainer({
     e.preventDefault();
     setFormError(null);
     const results = validateFormData(schemaValidation, formData);
-    console.log({ results });
     if (results.success) onSubmitAction(results.data);
     else setFormError(results.error);
   }
-
-  console.log({ params, error: params.get("error") });
 
   return (
     <>

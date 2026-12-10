@@ -3,12 +3,14 @@ import { FaEllipsis } from "react-icons/fa6";
 import Dropdown from "./Dropdown";
 import Tooltip from "./Tooltip";
 import HistoryConfirmDialog from "../history/HistoryConfirmDialog";
+import useUserAuth from "../../hooks/useUserAuth";
 
 export default function MoreOptionsDropdown({
   options,
   iconSize = 28,
   requireAuth,
 }) {
+  const userAuth = useUserAuth();
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredElem, setHoveredElem] = useState(null);
@@ -62,8 +64,11 @@ export default function MoreOptionsDropdown({
                 onMouseLeave={() => setHoveredElem(null)}
               >
                 <button
-                  disabled={option.isDisabled ?? false}
-                  className={`flex flex-start whitespace-nowrap ${option.isDisabled ? "cursor-not-allowed" : "cursor-pointer"} `}
+                  disabled={
+                    option.isDisabled ||
+                    (requireAuth() && (userAuth.isPending || userAuth.isError))
+                  }
+                  className={`flex flex-start whitespace-nowrap cursor-pointer disabled:cursor-not-allowed `}
                   onClick={() => {
                     if (requireAuth()) {
                       setIsOpen(false);
