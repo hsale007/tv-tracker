@@ -86,7 +86,11 @@ export async function registerUser({ username, email, password }) {
       userSettings: { select: userSettingsSelect },
     },
   });
-  console.log(user);
+
   const token = generateToken(user.id);
   return { user, token };
+}
+
+export async function findOrCreateOAuthUser({ profile }) {
+  console.log(profile);
 }

@@ -23,7 +23,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import UserListsPage from "./pages/UserListsPage.jsx";
 import UserList from "./pages/UserList.jsx";
 import ErrorPage from "./pages/ErrorPage.jsx";
-import LoginSuccess from "./components/auth/LoginSuccess.jsx";
+import LoginSuccess from "./pages/LoginSuccess.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 import AuthLayout from "./AuthLayout.jsx";
 import { Toaster } from "react-hot-toast";

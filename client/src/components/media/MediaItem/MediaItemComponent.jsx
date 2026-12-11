@@ -23,7 +23,7 @@ export default function MediaItemComponent({
   if (!mediaLists || userAuth.isPending) return <LoadingSpinnerPage />;
 
   const historyItemId = mediaLists?.["history"]?.id;
-  const userSettings = userAuth.data?.data?.user.userSettings;
+  const userSettings = userAuth.data?.data?.user?.userSettings;
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">

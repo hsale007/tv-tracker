@@ -12,13 +12,12 @@ export async function requestFromApi(url, options = {}) {
 
   if (!response.ok || !data)
     throw new ApiError(
-      data?.message || "Something went wrong. Please try again later",
+      (data?.code && data?.message) ||
+        "Something went wrong. Please try again later",
       response.status,
       data?.code,
       data?.errors ?? [],
     );
-
-  console.log({ data });
 
   return data;
 }

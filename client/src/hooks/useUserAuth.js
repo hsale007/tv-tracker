@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getUser } from "../api/user";
 import { loginToast, successToast } from "../helpers/toast";
 import { useLocation, useNavigate } from "react-router";
+import { useEffect } from "react";
 
 export default function useUserAuth() {
   return useQuery({
@@ -18,8 +19,10 @@ export default function useUserAuth() {
 }
 
 export function useRequireAuth() {
-  const { data: user } = useUserAuth();
+  const userAuth = useUserAuth();
   const location = useLocation();
+
+  const user = userAuth.data?.data?.user;
 
   return () => {
     if (user === null) {
@@ -33,15 +36,16 @@ export function useRequireAuth() {
 export function useAuthRedirect() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isPending, data } = useUserAuth();
+  const userAuth = useUserAuth();
 
-  if (data?.data?.user) {
-    navigate(location.state?.from?.pathname || "/lists/me/lists", {
-      replace: true,
-    });
-    if (location.pathname !== "/login/success")
-      successToast(`You are already logged in`, null);
-  }
+  console.log(location);
 
-  return { isPending, data };
+  const user = userAuth.data?.data?.user;
+  const redirectPath = location.state?.from?.pathname || "/lists/me/lists";
+
+  useEffect(() => {
+    if (user) navigate(redirectPath, { replace: true });
+  }, [user, redirectPath, navigate]);
+
+  return userAuth;
 }

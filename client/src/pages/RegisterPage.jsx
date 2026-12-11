@@ -6,7 +6,8 @@ import PageTitle from "../components/shared/PageTitle";
 export default function RegisterPage() {
   const userAuth = useAuthRedirect();
 
-  if (userAuth.isLoading) return <LoadingSpinnerPage />;
+  if (userAuth.isPending || userAuth.data.data.user)
+    return <LoadingSpinnerPage />;
 
   return (
     <>

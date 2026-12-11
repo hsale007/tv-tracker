@@ -30,6 +30,7 @@ router.get(
     scope: ["profile", "email"],
   }),
 );
+
 router.get(
   "/google/redirect",
   (req, res, next) => {

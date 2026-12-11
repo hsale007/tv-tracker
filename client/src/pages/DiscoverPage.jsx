@@ -9,7 +9,7 @@ export default function DiscoverPage() {
   const userAuth = useUserAuth();
   const localStorageKey = userAuth.isPending
     ? ""
-    : `discoverRowPrefs_${userAuth.data?.data?.user.id ?? "guest"}`;
+    : `discoverRowPrefs_${userAuth.data?.data?.user?.id ?? "guest"}`;
 
   console.log({ userAuth, discoverLists });
 

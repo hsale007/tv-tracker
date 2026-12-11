@@ -22,6 +22,7 @@ async function loginUser(formData) {
 }
 
 async function registerUser(formData) {
+  await new Promise((resolve) => setTimeout(resolve, 3000));
   return requestFromApi("/api/auth/register", {
     method: "POST",
     headers: {

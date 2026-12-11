@@ -6,36 +6,24 @@ import {
   updateSettings,
 } from "../api/user";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { errorToast, successToast } from "../helpers/toast.jsx";
 
-function useAuthSuccess() {
-  const queryClient = useQueryClient();
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  return (data) => {
-    queryClient.setQueryData(["auth", "whoami"], data);
-    navigate(location.state?.from?.pathname || "/lists/me/lists", {
-      replace: true,
-    });
-  };
-}
-
 function useLogin() {
-  const handleSuccess = useAuthSuccess();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: loginUser,
-    onError: (error) => console.error(error),
-    onSuccess: handleSuccess,
+    onSuccess: (data) => queryClient.setQueryData(["auth", "whoami"], data),
+    onError: undefined,
   });
 }
 
 function useRegister() {
-  const handleSuccess = useAuthSuccess();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: registerUser,
-    onSuccess: (data) => console.log(data.data),
+    onSuccess: (data) => queryClient.setQueryData(["auth", "whoami"], data),
+    onError: undefined,
   });
 }
 

@@ -18,7 +18,7 @@ async function register(req, res) {
   if (error) return res.status(error.code).json(error);
 
   setAuthCookie(token, res);
-  console.log({ user });
+
   return res.status(201).json({
     message: "User created successfully",
     data: { user },
@@ -58,6 +58,8 @@ async function whoami(req, res) {
       userSettings: { select: userSettingsSelect },
     },
   });
+
+  if (!user) return res.status(401).json({ message: "Unauthorized" });
 
   return res.status(200).json({
     message: "User is logged in",

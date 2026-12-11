@@ -5,22 +5,20 @@ import { useUpdateUserSettings } from "../hooks/useMutateUser";
 export const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const { data: user } = useUserAuth();
+  const userAuth = useUserAuth();
   const userSettings = useUpdateUserSettings();
-
-  console.log({ user });
+  const user = userAuth.data?.data?.user;
 
   const [guestTheme, setGuestTheme] = useState(
     () => localStorage.getItem("guest-theme") ?? "dark",
   );
 
-  const theme =
-    (user ? user.data.user?.userSettings.theme : guestTheme) ?? "dark";
+  const theme = (user ? user.userSettings.theme : guestTheme) ?? "dark";
 
   function handleThemeToggle() {
     const newTheme = theme === "dark" ? "light" : "dark";
     if (user) {
-      localStorage.setItem(`${user.data.user.id}-theme`, newTheme);
+      localStorage.setItem(`${user.id}-theme`, newTheme);
       userSettings.mutate({ theme: newTheme });
     } else {
       localStorage.setItem("guest-theme", newTheme);
