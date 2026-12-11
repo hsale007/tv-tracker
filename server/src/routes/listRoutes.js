@@ -1,7 +1,7 @@
 import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
-import * as listsController from "../controllers/listsController.js";
-import * as listItemController from "../controllers/listItemController.js";
+import * as listsController from "../controllers/lists/listsController.js";
+import * as listItemController from "../controllers/lists/listItemController.js";
 const router = express.Router();
 
 // get lists

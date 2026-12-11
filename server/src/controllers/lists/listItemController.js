@@ -1,64 +1,24 @@
-import { prisma } from "../lib/prisma.js";
-import { getOrCreateMediaItem } from "../services/mediaItemService.js";
-import { normalizeUserLists } from "../utils/normalizeMedia.js";
-
-async function getNextRank(watchlistId) {
-  try {
-    const maxRank = await prisma.listItems.aggregate({
-      _max: { rank: true },
-      where: {
-        listId: watchlistId,
-      },
-    });
-    return maxRank._max.rank + 1;
-  } catch (error) {
-    throw error;
-  }
-}
+import { prisma } from "../../lib/prisma.js";
+import { normalizeUserLists } from "../../utils/normalizeMedia.js";
+import * as listItemService from "../../services/lists/listItemService.js";
 
 async function addListItem(req, res) {
   const { id } = req.user;
   const { slug, type, tmdbId } = req.params;
   if (!slug || !type || !tmdbId)
     return res.status(400).json({ message: "Incomplete data" });
-  try {
-    const list = await prisma.lists.findUnique({
-      where: {
-        slug_userId: {
-          slug,
-          userId: id,
-        },
-      },
-      select: {
-        id: true,
-      },
-    });
-    if (!list)
-      return res.status(400).json({ message: "Unable to get requested list" });
 
-    const mediaItem = await getOrCreateMediaItem(parseInt(tmdbId), type);
-    const rank = await getNextRank(list.id);
-    const listItem = await prisma.listItems.create({
-      data: {
-        listId: list.id,
-        mediaId: mediaItem.id,
-        rank,
-      },
-      include: {
-        media: true,
-        list: { select: { slug: true } },
-      },
-    });
-    return res.status(201).json({
-      message: "Successfully added media item to list",
-      data: normalizeUserLists([listItem]),
-    });
-  } catch (error) {
-    console.error(error);
-    if (error.code === "P2002")
-      return res.status(409).json({ message: `Item already exists in list` });
-    return res.status(500).json({ message: "Internal Sever Error" });
-  }
+  const listItem = await listItemService.addListItem({
+    userId: id,
+    slug,
+    type,
+    tmdbId,
+  });
+
+  return res.status(201).json({
+    message: "Successfully added media item to list",
+    data: listItem,
+  });
 }
 
 // TODO: CHECK IF THIS DOESNT DO WEIRD THINGS

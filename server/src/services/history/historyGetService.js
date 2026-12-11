@@ -1,25 +1,28 @@
-import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
-import { prisma } from "../lib/prisma.js";
-import { getMediaItem } from "./mediaItemService.js";
-import { AppError } from "../utils/AppError.js";
+import { getMediaItem as getMediaItemFromTmdb } from "../tmdbService.js";
+import { prisma } from "../../lib/prisma.js";
+import { getMediaItem } from "../mediaItemService.js";
+import { AppError } from "../../utils/AppError.js";
 import {
   historyItemSelect,
-  mediaItemSelect,
   episodeWatchItemSelect,
   getRecentlyWatchedCursors,
   watchItemSelect,
   showProgessSelect,
 } from "./historyHelpers.js";
-import normalizeHistoryItemCards from "../utils/normalizeHistory.js";
-import { encodeCursor, validateCursor } from "../utils/cursorHelper.js";
+import normalizeHistoryItemCards from "../../utils/normalizeHistory.js";
+import {
+  encodeCursor,
+  decodeAndValidateCursor,
+} from "../../utils/cursorHelper.js";
 import {
   nextUpCursorSchema,
   recentlyWatchedCursorSchema,
-} from "../schemas/cursorSchema.js";
+} from "../../schemas/cursorSchema.js";
 import {
   errorStatus,
   updateShowProgressIfNeeded,
 } from "./historyServiceHelpers.js";
+import { mediaItemSelect } from "../mediaItemSelectors.js";
 
 async function getEpisodeWatches(userId, episodeId) {
   const watchItems = await prisma.episodeWatch.findMany({
@@ -212,7 +215,9 @@ async function getHistory(userId) {
 
 async function getNextUp(userId, cursor) {
   const ITEM_LIMIT = 24;
-  const userCursor = cursor ? validateCursor(cursor, nextUpCursorSchema) : null;
+  const userCursor = cursor
+    ? decodeAndValidateCursor(cursor, nextUpCursorSchema)
+    : null;
   const [nextUpItems, nextUpItemsCount] = await Promise.all([
     prisma.showProgress.findMany({
       where: {
@@ -363,8 +368,9 @@ async function getRecentlyWatched(userId, cursor = null) {
   const ITEM_LIMIT = 24;
 
   const userCursor = cursor
-    ? validateCursor(cursor, recentlyWatchedCursorSchema)
+    ? decodeAndValidateCursor(cursor, recentlyWatchedCursorSchema)
     : null;
+
   const [
     watchItems,
     episodeWatchItems,

@@ -1,24 +1,14 @@
-import { AppError } from "../utils/AppError.js";
-import { encodeCursor } from "../utils/cursorHelper.js";
-import { watchedAtSchema } from "../schemas/historySchema.js";
+import { AppError } from "../../utils/AppError.js";
+import { encodeCursor } from "../../utils/cursorHelper.js";
+import { watchedAtSchema } from "../../schemas/historySchema.js";
 import {
   getDateInTimeZone,
   getReleasedWatchedAt,
-} from "../utils/dateHelper.js";
+} from "../../utils/dateHelper.js";
 
 const historyItemSelect = {
   id: true,
   userId: true,
-};
-
-const mediaItemSelect = {
-  type: true,
-  tmdbId: true,
-  title: true,
-  releaseDate: true,
-  posterPath: true,
-  status: true,
-  backdropPath: true,
 };
 
 const episodeWatchItemSelect = {
@@ -155,7 +145,6 @@ const episodesWatchedAtMapping = (episodeInfo, dateInfo) => {
 
 export {
   historyItemSelect,
-  mediaItemSelect,
   episodeWatchItemSelect,
   watchItemSelect,
   showProgessSelect,

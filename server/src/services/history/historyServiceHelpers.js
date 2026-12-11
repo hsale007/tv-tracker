@@ -1,17 +1,13 @@
-import { prisma } from "../lib/prisma.js";
-import { getMediaItem } from "./mediaItemService.js";
-import { AppError } from "../utils/AppError.js";
-import {
-  historyItemSelect,
-  mediaItemSelect,
-  showProgessSelect,
-} from "./historyHelpers.js";
-import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
+import { prisma } from "../../lib/prisma.js";
+import { getMediaItem } from "../mediaItemService.js";
+import { AppError } from "../../utils/AppError.js";
+import { historyItemSelect, showProgessSelect } from "./historyHelpers.js";
+import { getMediaItem as getMediaItemFromTmdb } from "../tmdbService.js";
 import {
   calculateNextEpisode,
   getUpdatedShowProgressInfo,
-} from "../utils/historyProgress.js";
-import { getDateInTimeZone } from "../utils/dateHelper.js";
+} from "../../utils/historyProgress.js";
+import { mediaItemSelect } from "../mediaItemSelectors.js";
 
 const errorStatus = (error) => {
   switch (error.code) {

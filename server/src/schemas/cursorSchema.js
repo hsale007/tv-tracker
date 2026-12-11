@@ -1,11 +1,11 @@
 import * as z from "zod";
 
 const listCursorSchema = z.object({
-  id: z.coerce.number().int().positive().optional(),
-  createdAt: z.iso.datetime().optional(),
+  id: z.coerce.number().int().positive(),
+  createdAt: z.iso.datetime(),
 });
 
-const validCursorSchema = z.string().optional();
+const validCursorSchema = z.string().min(1).max(1024).optional();
 
 const watchCursorSchema = z.object({
   id: z.coerce.number().int().positive(),
@@ -18,8 +18,8 @@ const nextUpCursorSchema = z.object({
 });
 
 const recentlyWatchedCursorSchema = z.object({
-  movieCursor: watchCursorSchema.nullable(),
-  episodeCursor: watchCursorSchema.nullable(),
+  movieCursor: watchCursorSchema.nullish(),
+  episodeCursor: watchCursorSchema.nullish(),
 });
 
 export {

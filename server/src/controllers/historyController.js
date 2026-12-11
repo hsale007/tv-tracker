@@ -1,11 +1,11 @@
 import { AppError } from "../utils/AppError.js";
-import * as historyAddService from "../services/historyAddService.js";
-import * as historyGetService from "../services/historyGetService.js";
-import * as historyDeleteService from "../services/historyDeleteService.js";
+import * as historyAddService from "../services/history/historyAddService.js";
+import * as historyGetService from "../services/history/historyGetService.js";
+import * as historyDeleteService from "../services/history/historyDeleteService.js";
 
 import { validCursorSchema } from "../schemas/cursorSchema.js";
 import { prisma } from "../lib/prisma.js";
-import { getFinalDateInfo } from "../services/historyHelpers.js";
+import { getFinalDateInfo } from "../services/history/historyHelpers.js";
 import { getDateInTimeZone } from "../utils/dateHelper.js";
 import { userTimeZoneSchema } from "../schemas/historySchema.js";
 

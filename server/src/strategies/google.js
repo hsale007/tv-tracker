@@ -2,10 +2,6 @@ import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { prisma } from "../lib/prisma.js";
 import geneateDisplayName from "../utils/generateDisplayName.js";
-import {
-  userSelect,
-  userSettingsSelect,
-} from "../services/auth/authSelectors.js";
 import { defaultLists } from "../constants/defaultLists.js";
 import { defaultUserSettings } from "../constants/defaultSettings.js";
 

@@ -1,14 +1,11 @@
-import { getMediaItem as getMediaItemFromTmdb } from "./tmdbService.js";
-import { prisma } from "../lib/prisma.js";
-import { getMediaItem } from "./mediaItemService.js";
-import { AppError } from "../utils/AppError.js";
-import { calculateNextEpisode } from "../utils/historyProgress.js";
-import { mediaItemSelect, showProgessSelect } from "./historyHelpers.js";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+import { showProgessSelect } from "./historyHelpers.js";
 import {
   validateHistoryItemOwnership,
-  errorStatus,
   getHistoryItemByMedia,
-} from "../services/historyServiceHelpers.js";
+} from "./historyServiceHelpers.js";
+import { mediaItemSelect } from "../mediaItemSelectors.js";
 
 const shouldUpdateNextEpisode = ({
   showProgress,
