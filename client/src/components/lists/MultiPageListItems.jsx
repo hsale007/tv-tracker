@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
-import { useUserLists } from "../../hooks/useUserLists.js";
+import { useUserLists } from "../../hooks/userLists/useUserLists.js";
 import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
 import MediaCardPosterInfo from "../media/MediaCard/MediaCardPosterInfo.jsx";
 

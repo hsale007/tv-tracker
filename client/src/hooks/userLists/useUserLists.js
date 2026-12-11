@@ -1,6 +1,6 @@
-import { getUserList, getUserLists } from "../api/userLists";
+import { getUserList, getUserLists } from "../../api/userLists";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import useUserAuth from "./useUserAuth";
+import useUserAuth from "../useUserAuth";
 
 function useUserLists() {
   const userAuth = useUserAuth();
@@ -10,6 +10,10 @@ function useUserLists() {
     enabled: !!userAuth?.data?.data?.user,
     staleTime: 1000 * 60 * 5,
     retry: (failureCount, error) => error.status !== 401 && failureCount < 3,
+    meta: {
+      errorMessage:
+        "Unable to load your lists. Some features may be unavailable.",
+    },
   });
 }
 

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toggleUserList } from "../api/toggleUserList";
-import { successToast } from "../helpers/toast";
-import { useRequireAuth } from "./useUserAuth";
+import { toggleUserList } from "../../api/toggleUserList";
+import { successToast } from "../../helpers/toast";
+import { useRequireAuth } from "../useUserAuth";
 
 function useListItemToggle() {
   const queryClient = useQueryClient();

@@ -5,7 +5,7 @@ import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
 import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActions";
-import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
+import useListItemToggleHandler from "../../../../hooks/userLists/useToggleUserListItem";
 import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {

@@ -5,7 +5,7 @@ import MediaCardTooltip from "./MediaCardTooltip";
 import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
-import useListItemToggleHandler from "../../../hooks/useToggleUserListItem.js";
+import useListItemToggleHandler from "../../../hooks/userLists/useToggleUserListItem.js";
 import { useGetMediaLists } from "../../../hooks/useUserLibrary.js";
 
 export default function MediaCard({

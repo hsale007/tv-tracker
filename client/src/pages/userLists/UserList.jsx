@@ -1,7 +1,7 @@
-import { useUserList } from "../hooks/useUserLists";
+import { useUserList } from "../../hooks/userLists/useUserLists";
 import { useParams } from "react-router";
-import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import MultiPageListItems from "../components/lists/MultiPageListItems";
+import LoadingSpinnerPage from "../LoadingSpinnerPage";
+import MultiPageListItems from "../../components/lists/MultiPageListItems";
 
 export default function UserList() {
   const { listName } = useParams();

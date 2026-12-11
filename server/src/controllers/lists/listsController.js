@@ -4,6 +4,9 @@ import {
   decodeAndValidateCursor,
 } from "../../utils/cursorHelper.js";
 import * as listsService from "../../services/lists/listsService.js";
+import { validateRequest } from "../../utils/validateSchema.js";
+import { listSchema } from "../../schemas/lists/listSchema.js";
+import { AppError } from "../../utils/AppError.js";
 
 async function getLists(req, res) {
   const { id } = req.user;
@@ -11,7 +14,7 @@ async function getLists(req, res) {
 
   if (userLists.length === 0)
     return res.status(404).json({ message: "Lists not found" });
-
+  // throw new AppError();
   return res.status(200).json({
     message: "Successfully retrived lists",
     data: { userLists },
@@ -20,9 +23,10 @@ async function getLists(req, res) {
 
 async function getList(req, res) {
   const { id } = req.user;
-  const { slug } = req.params;
-  if (!slug)
-    return res.status(400).json({ message: "List identifier required" });
+  const { listSlug } = validateRequest(listSchema, req.params, {
+    message: "Invalid list slug",
+    code: "INVALID_LIST_SLUG",
+  });
 
   const limit = 24;
   const cursorToken = req.query.cursor;
@@ -31,9 +35,7 @@ async function getList(req, res) {
     : undefined;
 
   const { list, totalItems, totalPages, listItems, lastItem, hasMore } =
-    await listsService.getList(id, slug, limit, userCursor);
-
-  console.log({ lastItem });
+    await listsService.getList(id, listSlug, limit, userCursor);
 
   return res.status(200).json({
     message: "Successfully retrived list",

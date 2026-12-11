@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useGetHistory } from "./history/useGetHistory";
-import { useUserLists } from "./useUserLists";
+import { useUserLists } from "./userLists/useUserLists";
 import { useRef } from "react";
 
 const mediaLibraryKey = (tmdbId, type) => {

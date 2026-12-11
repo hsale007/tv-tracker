@@ -6,25 +6,25 @@ const router = express.Router();
 
 // get lists
 router.get("/", authMiddleware, listsController.getLists);
-router.get("/:slug/items", authMiddleware, listsController.getList);
+router.get("/:listSlug/items", authMiddleware, listsController.getList);
 
 // update lists
 router.post(
-  "/:slug/items/:type/:tmdbId",
+  "/:listSlug/items/:mediaType/:tmdbId",
   authMiddleware,
   listItemController.addListItem,
 );
 
 router.delete(
-  "/:slug/items/:type/:tmdbId",
+  "/items/:listItemId",
   authMiddleware,
-  listItemController.removeFromListMediaId,
+  listItemController.removeListItem,
 );
 
 router.delete(
-  "/:slug/items/:itemId",
+  "/:listSlug/items/:mediaType/:tmdbId",
   authMiddleware,
-  listItemController.removeFromList,
+  listItemController.removeListItemByMedia,
 );
 
 export default router;

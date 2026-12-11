@@ -4,7 +4,7 @@ import { mediaItemSelect } from "../mediaItemSelectors.js";
 import { getOrCreateMediaItem } from "../mediaItemService.js";
 import { listItemSelector } from "./listsSelectors.js";
 
-async function getNextRank(listId) {
+const getNextRank = async (listId) => {
   try {
     const maxRank = await prisma.listItems.aggregate({
       _max: { rank: true },
@@ -16,17 +16,17 @@ async function getNextRank(listId) {
   } catch (error) {
     throw error;
   }
-}
+};
 
-export async function addListItem({ userId, slug, type, tmdbId }) {
+export async function addListItem({ userId, listSlug, mediaType, tmdbId }) {
   const list = await prisma.lists.findUnique({
-    where: { slug_userId: { slug, userId } },
+    where: { slug_userId: { slug: listSlug, userId } },
   });
 
   if (!list)
     throw new AppError("Unable to get requested list", 400, "LIST_NOT_FOUND");
 
-  const mediaItem = await getOrCreateMediaItem(parseInt(tmdbId), type);
+  const mediaItem = await getOrCreateMediaItem(parseInt(tmdbId), mediaType);
   const rank = await getNextRank(list.id);
   console.log({ list });
   try {
@@ -51,4 +51,38 @@ export async function addListItem({ userId, slug, type, tmdbId }) {
       );
     throw error;
   }
+}
+
+export async function removeListItem({ userId, listItemId }) {
+  const deletedItems = await prisma.listItems.deleteMany({
+    where: { id: listItemId, list: { userId } },
+  });
+
+  console.log({ deletedItems });
+
+  if (deletedItems.count === 0)
+    throw new AppError("List item not found", 404, "LIST_ITEM_NOT_FOUND");
+}
+
+export async function removeListItemByMedia({
+  userId,
+  listSlug,
+  mediaType,
+  tmdbId,
+}) {
+  const deletedItems = await prisma.listItems.deleteMany({
+    where: {
+      media: {
+        type: mediaType,
+        tmdbId,
+      },
+      list: {
+        slug: listSlug,
+        userId: userId,
+      },
+    },
+  });
+
+  if (deletedItems.count === 0)
+    throw new AppError("List item not found", 404, "LIST_ITEM_NOT_FOUND");
 }
