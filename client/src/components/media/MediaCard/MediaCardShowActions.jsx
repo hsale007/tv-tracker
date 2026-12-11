@@ -6,7 +6,7 @@ import getHistoryActionConfig from "../../history/historyActionConfig";
 import MoreOptionsDropdown from "../../shared/MoreOptionsDropdown";
 
 export default function MediaCardShowActions({ title, tmdbId, releaseDate }) {
-  const mediaLists = useGetMediaLists(tmdbId, "show");
+  const mediaLists = useGetMediaLists({ tmdbId, mediaType: "show" });
   const historyItemId = mediaLists?.history.id;
   const mediaHistory = useGetHistoryItem(historyItemId);
   const showProgress = mediaHistory.data?.data.historyItem?.showProgress;

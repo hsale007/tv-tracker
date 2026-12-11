@@ -29,8 +29,8 @@ export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
   });
 
   const historyState = {
-    isWatched: mediaLists["history"].isInHistory,
-    isCompleted: mediaLists["history"].isInHistory,
+    isWatched: mediaLists?.history.isInHistory,
+    isCompleted: mediaLists?.history.isInHistory,
     isReleased: isMediaReleased(releaseDate),
   };
 
@@ -40,8 +40,9 @@ export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
   });
 
   const listState = {
-    isInWatchlist: mediaLists["watchlist"],
-    isInFavorites: mediaLists["favorites"],
+    isInWatchlist: mediaLists?.watchlist.isInList,
+    isInFavorites: mediaLists?.favorites.isInList,
+    areListActionsDisabled: mediaLists === null,
   };
 
   const director = cast

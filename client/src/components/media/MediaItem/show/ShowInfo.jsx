@@ -31,8 +31,9 @@ export default function ShowInfo({
   });
 
   const listState = {
-    isInWatchlist: mediaLists.watchlist,
-    isInFavorites: mediaLists.favorites,
+    isInWatchlist: mediaLists?.watchlist.isInList,
+    isInFavorites: mediaLists?.favorites.isInList,
+    areListActionsDisabled: mediaLists === null,
   };
 
   const totalRuntime = getTotalLength(mediaData.seasons);

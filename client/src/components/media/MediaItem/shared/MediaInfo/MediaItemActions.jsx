@@ -20,7 +20,8 @@ export default function MediaItemActions({
 
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
   const { isReleased, isWatched, isCompleted } = historyState;
-  const { isInFavorites, isInWatchlist } = listState || {};
+  const { isInFavorites, isInWatchlist, areListActionsDisabled } =
+    listState || {};
   const { confirmation, options, isAdding, isRemoving, historyTooltip } =
     getHistoryActionConfig({
       actionType,
@@ -58,6 +59,7 @@ export default function MediaItemActions({
 
       {isMedia && (
         <MediaActionButton
+          disabled={areListActionsDisabled}
           mutatePending={listActions.listItemToggleIsPending}
           toolTip={`${isInWatchlist ? `Remove ${displayTitle} from watchlist` : `Add ${displayTitle} to watchlist`}`}
           onClickFunc={() =>
@@ -75,6 +77,7 @@ export default function MediaItemActions({
       )}
       {isMedia && (
         <MediaActionButton
+          disabled={areListActionsDisabled}
           mutatePending={listActions.listItemToggleIsPending}
           toolTip={`${isInFavorites ? `Remove ${displayTitle} from favorites` : `Add ${displayTitle} to favorites`}`}
           onClickFunc={() =>

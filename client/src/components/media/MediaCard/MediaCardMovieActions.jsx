@@ -5,7 +5,7 @@ import getHistoryActionConfig from "../../history/historyActionConfig";
 import MoreOptionsDropdown from "../../shared/MoreOptionsDropdown";
 
 export default function MediaCardMovieActions({ title, tmdbId, releaseDate }) {
-  const mediaLists = useGetMediaLists(tmdbId, "movie");
+  const mediaLists = useGetMediaLists({ tmdbId, mediaType: "movie" });
 
   const historyItemId = mediaLists?.history.id;
 

@@ -4,6 +4,7 @@ import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
 import HistorySidebar from "./components/history/HistorySidebar.jsx";
 import { useTheme } from "./contexts/ThemeContext.jsx";
 import Header from "./components/header/Header.jsx";
+import { UserLibraryProvider } from "./contexts/UserLibraryProvider.jsx";
 
 export default function AppLayout() {
   const location = useLocation();
@@ -22,13 +23,14 @@ export default function AppLayout() {
         className={`relative flex flex-col min-h-screen bg-background ${theme} app`}
       >
         <Header />
-
-        <HistorySidebarProvider>
-          <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">
-            <Outlet />
-          </main>
-          <HistorySidebar />
-        </HistorySidebarProvider>
+        <UserLibraryProvider>
+          <HistorySidebarProvider>
+            <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">
+              <Outlet />
+            </main>
+            <HistorySidebar />
+          </HistorySidebarProvider>
+        </UserLibraryProvider>
       </div>
     </>
   );

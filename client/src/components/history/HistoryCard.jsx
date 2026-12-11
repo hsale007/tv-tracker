@@ -35,8 +35,8 @@ export default function HistoryCard({ item, type }) {
       : `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}`;
 
   const mediaLists = useGetMediaLists(
-    finalItem.media.tmdbId,
     finalItem.media.type,
+    finalItem.media.tmdbId,
   );
 
   const historyItemId = mediaLists?.history.id;

@@ -1,98 +1,78 @@
-import { useEffect, useMemo } from "react";
-import { useGetHistory } from "./history/useGetHistory";
-import { useUserLists } from "./userLists/useUserLists";
-import { useRef } from "react";
+import { useMemo } from "react";
+import { useUserLibrary } from "../contexts/UserLibraryProvider";
 
-const mediaLibraryKey = (tmdbId, type) => {
-  return `${tmdbId}-${type}`;
+const mediaLibraryKey = ({ mediaType, tmdbId }) => {
+  return `${mediaType}-${tmdbId}`;
 };
 
-const addToUserLibrary = (
+const addToUserLibrary = ({
   tmdbId,
-  type,
-  slug,
+  mediaType,
+  listSlug,
   library,
   status = null,
-  historyItemId,
-) => {
-  const key = mediaLibraryKey(tmdbId, type);
+  itemId,
+}) => {
+  const key = mediaLibraryKey({ mediaType, tmdbId });
   if (!library.has(key)) library.set(key, {});
-  if (slug === "history" || status !== null) {
-    library.get(key)[slug] = {
+  if (listSlug === "history") {
+    library.get(key)[listSlug] = {
       isInHistory: true,
       status: status ? "completed" : "partial",
-      id: historyItemId,
+      id: itemId,
     };
-  } else library.get(key)[slug] = true;
+  } else
+    library.get(key)[listSlug] = {
+      isInList: true,
+      id: itemId,
+    };
 };
 
-export default function useUserLibrary() {
-  const userLists = useUserLists();
-  const userHistory = useGetHistory();
-
-  // console.log("creating map for the first time");
-
-  // const previousLists = useRef(userHistory);
-
-  // console.log(
-  //   "same lists?",
-  //   previousLists.current === userHistory,
-  //   previousLists.current,
-  //   userHistory,
-  // );
-
-  // previousLists.current = userHistory;
-
+export default function useUserLibraryMap(userLists, userHistory) {
   const userLibraryMap = useMemo(() => {
     const map = new Map();
-    if (userLists.data)
-      userLists.data.data.userLists.forEach((list) =>
+    console.log("here we are creatign the map");
+    const lists = userLists.data?.data?.userLists;
+    if (lists && lists.length > 0)
+      lists.forEach((list) =>
         list.listItems.forEach((item) =>
-          addToUserLibrary(item.media.tmdbId, item.media.type, list.slug, map),
+          addToUserLibrary({
+            tmdbId: item.media.tmdbId,
+            mediaType: item.media.type,
+            listSlug: list.slug,
+            library: map,
+            itemId: item.id,
+          }),
         ),
       );
 
     if (userHistory.data)
       userHistory.data.data.historyItems.forEach((item) =>
-        addToUserLibrary(
-          item.media.tmdbId,
-          item.media.type,
-          "history",
-          map,
-          item.media.type === "movie" ? true : item.showProgress?.caughtUp,
-          item.id,
-        ),
+        addToUserLibrary({
+          tmdbId: item.media.tmdbId,
+          mediaType: item.media.type,
+          listSlug: "history",
+          library: map,
+          status:
+            item.media.type === "movie" ? true : item.showProgress?.caughtUp,
+          itemId: item.id,
+        }),
       );
     return map;
   }, [userHistory.data, userLists.data]);
 
-  // useEffect(() => {
-  //   console.log("userHistory.data changed");
-  // }, [userHistory.data]);
-
-  // useEffect(() => {
-  //   console.log("userLists.data changed");
-  // }, [userLists.data]);
-
-  // useEffect(() => {
-  //   console.log("userLibraryMap changed");
-  // }, [userLibraryMap]);
-
-  return {
-    userLibraryMap,
-    isLoading: userLists.isLoading || userHistory.isLoading,
-    isError: userLists.isError || userHistory.isError,
-    error: userLists.error ?? userHistory.error,
-  };
+  return userLibraryMap;
 }
 
-export function useGetMediaLists(tmdbId, type) {
-  const userLibrary = useUserLibrary();
+export function useGetMediaLists({ mediaType, tmdbId }) {
+  const { userLibraryMap, hasListsData, hasHistoryData, isGuest } =
+    useUserLibrary();
+  if (!hasListsData) return null;
   const foundLists =
-    userLibrary.userLibraryMap?.get(mediaLibraryKey(tmdbId, type)) ?? {};
+    userLibraryMap?.get(mediaLibraryKey({ mediaType, tmdbId })) ?? {};
   return {
-    watchlist: foundLists.watchlist ?? false,
-    favorites: foundLists.favorites ?? false,
-    history: foundLists.history ?? { isInHistory: false },
+    watchlist: hasListsData ? foundLists.watchlist : null,
+    favorites: hasListsData ? foundLists.favorites : null,
+    history: hasHistoryData ? foundLists.history : null,
   };
 }

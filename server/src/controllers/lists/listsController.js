@@ -14,7 +14,7 @@ async function getLists(req, res) {
 
   if (userLists.length === 0)
     return res.status(404).json({ message: "Lists not found" });
-  // throw new AppError();
+  throw new AppError();
   return res.status(200).json({
     message: "Successfully retrived lists",
     data: { userLists },

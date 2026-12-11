@@ -19,7 +19,7 @@ export default function MediaCard({
   const card = useRef(null);
   const mediaItem = listItem.media;
   const tmdbId = mediaItem.tmdbId;
-  const mediaLists = useGetMediaLists(mediaItem.tmdbId, mediaItem.type);
+  const mediaLists = useGetMediaLists({ mediaType: mediaItem.type, tmdbId });
   const { handleListItemToggle, isPending } = useListItemToggleHandler({
     mediaLists,
     type: mediaItem.type,

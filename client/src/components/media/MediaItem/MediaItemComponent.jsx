@@ -18,12 +18,13 @@ export default function MediaItemComponent({
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
     throw new Response("Not Found", { status: 404 });
-  const mediaLists = useGetMediaLists(mediaData.tmdbId, mediaData.type);
-
-  if (!mediaLists || userAuth.isPending) return <LoadingSpinnerPage />;
+  const mediaLists = useGetMediaLists({
+    tmdbId: mediaData.tmdbId,
+    mediaType: mediaData.type,
+  });
 
   const historyItemId = mediaLists?.["history"]?.id;
-  const userSettings = userAuth.data?.data?.user?.userSettings;
+  const userSettings = userAuth.data?.data?.user?.userSettings ?? {};
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
