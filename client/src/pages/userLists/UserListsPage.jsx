@@ -1,7 +1,7 @@
 import useUserAuth from "../../hooks/useUserAuth";
 import { useUserLists } from "../../hooks/userLists/useUserLists";
 import LoadingSpinnerPage from "../LoadingSpinnerPage";
-import ListsSection from "../../components/lists/ListRows/ListsSection";
+import MediaListsLayout from "../../components/lists/ListRows/MediaListsLayout";
 import HistoryListRow from "../../components/history/HistoryListRow";
 import {
   useGetRecentlyWatched,
@@ -33,7 +33,7 @@ export default function UserListsPage() {
         />
       )}
       {!userLists.isError && !userLists.isPending && (
-        <ListsSection
+        <MediaListsLayout
           localStorageKey={localStorageKey}
           lists={userLists.data?.data?.userLists ?? []}
           getLink={(list) => `/lists/me/${list.slug}`}

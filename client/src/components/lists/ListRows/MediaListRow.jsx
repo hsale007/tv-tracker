@@ -18,6 +18,8 @@ export default function ListRow({
     list.slug,
   );
 
+  const canCustomizeListOrder = Boolean(localStorageKey);
+
   const isUserList = list.type === "watchlist" || list.type === "favorites";
   if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
     return null;
@@ -36,18 +38,18 @@ export default function ListRow({
         {/* Let user reorder lists */}
         <div className="flex gap-2">
           <button
-            disabled={disabled.down}
-            className={`${disabled.down ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"}`}
+            disabled={disabled.down || !canCustomizeListOrder}
+            className="disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer opacity-100"
             onClick={() => updateRowOrder("down", list.slug)}
           >
-            <FaChevronDown size={20} className="text-content" />
+            <FaChevronDown className="text-content size-4 sm:size-5" />
           </button>
           <button
-            disabled={disabled.up}
-            className={`${disabled.up ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"}`}
+            disabled={disabled.up || !canCustomizeListOrder}
+            className="disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer opacity-100"
             onClick={() => updateRowOrder("up", list.slug)}
           >
-            <FaChevronUp size={20} className="text-content" />
+            <FaChevronUp className="text-content size-4 sm:size-5" />
           </button>
         </div>
       </div>

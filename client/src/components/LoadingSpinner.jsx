@@ -7,7 +7,7 @@ export default function LoadingSpinner({ size = 48, color = "text-white" }) {
         // borderColor: `${color}`,
         borderTopColor: "transparent",
       }}
-      className={`border-4 rounded-full animate-spin ${color}`}
+      className={`border-3 rounded-full animate-spin ${color}`}
     ></div>
   );
 }

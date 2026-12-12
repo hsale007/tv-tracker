@@ -1,6 +1,7 @@
 import { requestFromApi } from "./apiClient";
 
 async function discoverLists() {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
   const url = "/api/discovery";
   return requestFromApi(url);
 }

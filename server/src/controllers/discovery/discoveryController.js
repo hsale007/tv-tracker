@@ -37,15 +37,15 @@ async function getList(req, res) {
   const list = await getListFromTMBD(key, page);
   return res
     .status(200)
-    .json({ message: "Successfully retrived list", data: list });
+    .json({ message: "Successfully retrived list", data: { list } });
 }
 
 async function getCollectionList(req, res) {
   const { collectionId } = validateRequest(collectionSchema, req.params);
-  const collectionList = await getCollectionFromTMDB(collectionId);
+  const collectionItems = await getCollectionFromTMDB(collectionId);
   return res.json({
     message: "Successfully retrived media item details",
-    data: collectionList,
+    data: { collectionItems },
   });
 }
 
@@ -59,7 +59,7 @@ async function getMediaItem(req, res) {
 
   return res.json({
     message: "Successfully retrived media item details",
-    data: { ...mediaItemDetails, cast: mediaItemCast },
+    data: { item: { ...mediaItemDetails, cast: mediaItemCast } },
   });
 }
 

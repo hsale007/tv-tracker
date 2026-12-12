@@ -11,7 +11,7 @@ function useDiscoverLists() {
   return useQuery({
     queryKey: ["discover-lists"],
     queryFn: discoverLists,
-    staleTime: 1000 * 60 * 60 * 60,
+    staleTime: 0,
   });
 }
 

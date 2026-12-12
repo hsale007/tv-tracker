@@ -28,7 +28,6 @@ export async function addListItem({ userId, listSlug, mediaType, tmdbId }) {
 
   const mediaItem = await getOrCreateMediaItem(parseInt(tmdbId), mediaType);
   const rank = await getNextRank(list.id);
-  console.log({ list });
   try {
     const listItem = await prisma.listItems.create({
       data: {
@@ -57,8 +56,6 @@ export async function removeListItem({ userId, listItemId }) {
   const deletedItems = await prisma.listItems.deleteMany({
     where: { id: listItemId, list: { userId } },
   });
-
-  console.log({ deletedItems });
 
   if (deletedItems.count === 0)
     throw new AppError("List item not found", 404, "LIST_ITEM_NOT_FOUND");

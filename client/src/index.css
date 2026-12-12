@@ -56,7 +56,7 @@
   --color-auth-surface: #21191b;
   --color-auth-input: #302629;
   --color-auth-border: #49383d;
-  --color-auth-content: #f1f5f9;
+  --color-auth-content: #f2eded;
   --color-auth-muted: #b0a0a4;
   --color-auth-error: #40191e;
   --color-auth-error-surface: #edd3d6;
@@ -86,15 +86,15 @@
 }
 
 .dark {
-  --color-background: #2b2025;
-  --color-surface: #322829;
+  --color-background: #1c1617;
+  --color-surface: #352b2c;
   --color-surface-secondary: #1a1a1a;
   --color-background-dropdown: #343445;
   --color-border: #44373a;
   --color-content: #f1f5f9;
   --color-primary: #f74c6e;
-  --color-secondary: #dddada;
-  --color-muted: #8f8386;
+  --color-secondary: #b9a6a6;
+  --color-muted: #a89b9c;
   --color-error: #e04353;
 }
 

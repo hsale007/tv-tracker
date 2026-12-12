@@ -1,33 +1,40 @@
 import { useDiscoverLists } from "../hooks/useDiscover";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
 import useUserAuth from "../hooks/useUserAuth";
-import ListsSection from "../components/lists/ListRows/ListsSection";
+import MediaListsLayout from "../components/lists/ListRows/MediaListsLayout";
 import ErrorPage from "./ErrorPage";
+import OfflinePage from "./OfflinePage";
+import PageTitle from "../components/shared/PageTitle";
 
 export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();
   const userAuth = useUserAuth();
-  const localStorageKey = userAuth.isPending
-    ? ""
-    : `discoverRowPrefs_${userAuth.data?.data?.user?.id ?? "guest"}`;
+  const localStorageKey =
+    userAuth.isPending || userAuth.isLoadingError
+      ? ""
+      : `discoverRowPrefs_${userAuth.data?.data?.user?.id ?? "guest"}`;
 
-  console.log({ userAuth, discoverLists });
+  const lists = discoverLists.data?.data?.lists;
+  if (discoverLists.isPaused && !lists) return <OfflinePage />;
 
-  if (discoverLists.isPending) return <LoadingSpinnerPage />;
+  if (discoverLists.isPending && !discoverLists.isFetched)
+    return <LoadingSpinnerPage />;
 
-  if (discoverLists.isError)
+  if ((discoverLists.isError || discoverLists.isFetched) && !lists)
     return (
       <ErrorPage
         message="Unable to load discover lists"
         onRetry={discoverLists.refetch}
+        isRetrying={discoverLists.isFetching}
       />
     );
 
   return (
     <>
-      <ListsSection
+      <PageTitle title={"Discovery"} />
+      <MediaListsLayout
         localStorageKey={localStorageKey}
-        lists={discoverLists.data.data.lists}
+        lists={lists}
         getLink={(list) => `/discover/${list.slug}`}
       />
     </>

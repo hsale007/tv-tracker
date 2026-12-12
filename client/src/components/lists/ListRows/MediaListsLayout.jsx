@@ -1,32 +1,38 @@
 import { useState, useEffect } from "react";
 import MediaListRow from "./MediaListRow";
+import { errorToast } from "../../../helpers/toast";
+import { useMemo } from "react";
 
-export default function ListsSection({ localStorageKey, lists, getLink }) {
-  const [listOrder, setListOrder] = useState([]);
-  const map = new Map(lists.map((list) => [list.slug, list]));
-  useEffect(() => {
-    const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
-    if (storage.order) {
-      const updatedLists = [
-        ...new Set([
-          ...storage.order.filter((slug) => map.get(slug)),
-          ...map.keys(),
-        ]),
-      ];
-      setListOrder(updatedLists);
-      localStorage.setItem(
-        localStorageKey,
-        JSON.stringify({ ...storage, order: updatedLists }),
-      );
-    } else {
-      const order = { order: lists.map((list) => list.slug) };
-      localStorage.setItem(
-        localStorageKey,
-        JSON.stringify({ ...storage, order: order.order }),
-      );
-      setListOrder(order.order);
-    }
+export default function MediaListsLayout({ localStorageKey, lists, getLink }) {
+  const [listOrder, setListOrder] = useState(() =>
+    lists.map((list) => list.slug),
+  );
+
+  const map = useMemo(() => {
+    return new Map(lists.map((list) => [list.slug, list]));
   }, [lists]);
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (!localStorageKey) return;
+    try {
+      const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
+      const savedOrder = [
+        ...new Set([...(storage.order ?? []), ...map.keys()]),
+      ];
+
+      localStorage.setItem(
+        localStorageKey,
+        JSON.stringify({ ...storage, order: savedOrder }),
+      );
+      setListOrder(savedOrder);
+    } catch (error) {
+      console.error("Failed to save items to local storage: ", error);
+      errorToast("Failed to save list order locally");
+      setListOrder([...map.keys()]);
+    }
+  }, [localStorageKey, lists, map]);
+  /* eslint-disable react-hooks/set-state-in-effect */
 
   function updateRowOrder(action, updateSlug) {
     const newOrder = [...listOrder];
@@ -39,7 +45,7 @@ export default function ListsSection({ localStorageKey, lists, getLink }) {
       ];
     } else if (action === "down") {
       const findIndex = newOrder.findIndex((slug) => updateSlug === slug);
-      if (findIndex >= lists.length || findIndex === -1) return;
+      if (findIndex >= listOrder.length || findIndex === -1) return;
       [newOrder[findIndex], newOrder[findIndex + 1]] = [
         newOrder[findIndex + 1],
         newOrder[findIndex],

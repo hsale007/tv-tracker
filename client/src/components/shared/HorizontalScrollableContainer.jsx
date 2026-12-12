@@ -14,6 +14,7 @@ function HorizontalScrollableContainer({
   const spacerRef = useRef(null);
   const scrollContainer = useRef(null);
   const isScrollingRef = useRef(null);
+
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
 
@@ -32,7 +33,7 @@ function HorizontalScrollableContainer({
       spacerRef.current.style.width = `${spacerWidth}px`;
     }
     scrollTo(scrollToElem.offsetLeft);
-  }, [data, scrollTargetKey]);
+  }, [data, scrollTargetKey, scrollTo, scrollToRef]);
 
   useEffect(() => {
     const spacer = spacerRef.current;
@@ -59,20 +60,21 @@ function HorizontalScrollableContainer({
 
   const SIZE_CONFIG = {
     media: {
-      width: "220px",
+      width: "clamp(110px, 30vw, 220px)",
     },
     cast: {
-      width: "150px",
+      width: "clamp(90px, 23vw, 150px)",
     },
     episode: {
-      width: "400px",
+      width: "clamp(240px, 75vw, 400px)",
     },
     history: {
-      width: "300px",
+      width: "clamp(150px, 45vw, 300px)",
     },
   };
 
   const isScrollable = scrollStatus.left || scrollStatus.right;
+
   function handleScrollClick(scrollFunc) {
     if (isScrollingRef.current !== null) return;
     scrollFunc();
@@ -83,7 +85,7 @@ function HorizontalScrollableContainer({
 
   return (
     <div
-      className={`flex w-full relative items-center gap-2 ease-in-out transition-[max-height, opacity] duration-500 mt-2 px-2
+      className={`flex items-center relative ease-in-out transition-[max-height, opacity] duration-500 mt-2 px-2
           ${isCollapsed ? "opacity-0 max-h-0 overflow-hidden" : "max-h-[1000px] opacity-100"}`}
     >
       <div
@@ -94,30 +96,31 @@ function HorizontalScrollableContainer({
         style={{
           "--item-width": SIZE_CONFIG[type].width,
         }}
-        className={`flex [&>*:not(.scroll-spacer)]:basis-(--item-width) [&>*:not(.scroll-spacer)]:shrink-0 [&>*:not(.scroll-spacer)]:grow-0 [&>*:not(.scroll-spacer)]:min-w-0 overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-5`}
+        className={`flex overflow-x-auto hide-scrollbar snap-x snap-proximity sm:snap-mandatory gap-2 sm:gap-3 md:gap-4 lg:gap-5
+           [&>*:not(.scroll-spacer)]:flex-[0_0_var(--item-width)] [&>*:not(.scroll-spacer)]:min-w-0 `}
       >
         {children}
         <div
           ref={spacerRef}
           aria-hidden="true"
           className="scroll-spacer w-0 shrink-0"
-        ></div>
+        />
       </div>
       {isScrollable && (
         <>
-          <div className="absolute -left-13 z-10 group/button h-full flex items-center">
+          <div className="absolute -left-13 z-10 group/button flex-1">
             <button
               disabled={!scrollStatus.left}
-              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              className="hidden lg:flex cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollLeft)}
             >
               <FaChevronLeft size={40} className="mb-7 text-content" />
             </button>
           </div>
-          <div className="absolute -right-13 z-10 group/button h-full flex items-center">
+          <div className="absolute -right-13 z-10 group/button flex-1">
             <button
               disabled={!scrollStatus.right}
-              className="cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              className="hidden lg:flex cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollRight)}
             >
               <FaChevronRight size={40} className="mb-7 text-content" />

@@ -24,7 +24,6 @@ function getMediaCards(listItems, mediaType = "media") {
   return filterList(
     listItems.map((item) => {
       const card = normalizeTMDBMediaCard(item, mediaType);
-      console.log(card);
       return card;
     }),
   );

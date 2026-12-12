@@ -45,7 +45,7 @@ export default function MediaCard({
       onMouseEnter={() => setShowTooltip(true)}
       onFocus={() => setShowTooltip(true)}
       onBlur={() => setShowTooltip(false)}
-      className="group/card relative rounded-2xl cursor-pointer items-center snap-start"
+      className="group/card relative rounded-2xl cursor-pointer items-center snap-start "
     >
       <div className="relative">
         <Link

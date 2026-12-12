@@ -32,7 +32,6 @@ export function UserLibraryProvider({ children }) {
 
 export function useUserLibrary() {
   const context = useContext(UserLibraryContext);
-  console.log({ context });
   if (context == null) {
     throw new Error("this is not supposed to be happening");
   }

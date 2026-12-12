@@ -1,10 +1,12 @@
 import { Link } from "react-router";
 import { MdErrorOutline } from "react-icons/md";
-import { TfiReload } from "react-icons/tfi";
+import { IoReload } from "react-icons/io5";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 export default function ErrorPage({
   message = "Error: Nothing Here",
   onRetry = null,
+  isRetrying,
 }) {
   return (
     <div className="my-auto  flex flex-col gap-4 tracking-widest text-content font-content justify-center items-center bg-background">
@@ -25,9 +27,13 @@ export default function ErrorPage({
             onClick={onRetry}
           >
             <span>
-              <TfiReload size={18} />
+              {isRetrying ? (
+                <LoadingSpinner size={16} />
+              ) : (
+                <IoReload size={20} />
+              )}
             </span>{" "}
-            Refetch
+            {isRetrying ? "Retrying..." : "Try again"}
           </button>
         </>
       )}

@@ -5,40 +5,37 @@ import {
 } from "../utils/scrollMemory.js";
 
 export default function useScrollContainer(scrollContainer, id, data) {
-  const [scrollStatus, setScrollStatus] = useState({
-    left: scrollContainer.current?.scrollLeft > 0 || false,
-    right: true,
+  const [scrollStatus, setScrollStatus] = useState(() => {
+    const scrollElem = scrollContainer.current;
+    if (!scrollElem || !id)
+      return {
+        left: scrollContainer.current?.scrollLeft > 10 || false,
+        right: true,
+      };
+    const scrollPosition = getScrollPosition(id);
+    return {
+      left: scrollPosition > 10,
+      right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
+    };
   });
 
   useLayoutEffect(() => {
     const scrollElem = scrollContainer.current;
     if (!scrollElem) return;
-    // reset scroll position to prev scroll position
-    if (id) {
-      const scrollPosition = getScrollPosition(id);
-      scrollRow(scrollPosition);
-      setScrollStatus({
-        left: scrollPosition > 0,
-        right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
-      });
-    }
 
-    const observer = new ResizeObserver((entries) => {
-      entries.forEach((entry) => {
-        const elem = entry.target;
-        const isScrollable = elem.scrollWidth > elem.clientWidth;
-        setScrollStatus((prev) => {
-          if ((prev.left || prev.right) === isScrollable) return prev;
-          // //
-          return { left: false, right: isScrollable };
-        });
+    const observer = new ResizeObserver(([entry]) => {
+      const elem = entry.target;
+      const isScrollable = elem.scrollWidth > elem.clientWidth;
+      setScrollStatus((prev) => {
+        if ((prev.left || prev.right) === isScrollable) return prev;
+        return { left: false, right: isScrollable };
       });
     });
 
     observer.observe(scrollElem);
 
     return () => observer.disconnect();
-  }, [data]);
+  }, [data, scrollContainer]);
 
   function scrollRight() {
     if (!scrollContainer?.current) return;

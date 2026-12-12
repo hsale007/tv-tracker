@@ -15,12 +15,12 @@ export default function MediaItemPage() {
   const tmdbId = parseInt(parts[0]);
   const mediaItem = useMediaItem(type, tmdbId);
 
-  if (mediaItem.isLoading || userAuth.isLoading) return <LoadingSpinnerPage />;
+  if (mediaItem.isPending || userAuth.isPending) return <LoadingSpinnerPage />;
 
   if (!mediaItem.isLoading && (mediaItem.isError || !mediaItem.data?.data))
     throw new Response("Not Found", { status: 404 });
   // generate proper slug if mistyped title but id + type exist
-  const slug = generateSlug(mediaItem.data?.data.title, tmdbId);
+  const slug = generateSlug(mediaItem.data?.data.item.title, tmdbId);
   if (!slug) throw new Response("Not Found", { status: 404 });
   const isBadSlug = parts.length !== 2 || tmdbIdSlug !== slug;
   if (isBadSlug || (type === "movie" && (seasonNumber || episodeNumber)))
@@ -28,7 +28,7 @@ export default function MediaItemPage() {
 
   return (
     <MediaItemComponent
-      mediaData={mediaItem.data.data}
+      mediaData={mediaItem.data.data.item}
       seasonNumber={!isNaN(seasonNumber) ? parseInt(seasonNumber) : undefined}
       episodeNumber={
         !isNaN(episodeNumber) ? parseInt(episodeNumber) : undefined

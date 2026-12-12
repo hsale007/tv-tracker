@@ -11,7 +11,7 @@ async function search(req, res) {
   const results = await searchTMDB(query, page, type);
   return res
     .status(200)
-    .json({ message: "Search was successful.", data: results });
+    .json({ message: "Search was successful.", data: { results } });
 }
 
 export { search };

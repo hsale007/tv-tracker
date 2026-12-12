@@ -2,6 +2,8 @@ import { ApiError } from "../utils/ApiError";
 import { requestFromApi } from "./apiClient";
 
 async function getUser() {
+  await new Promise((resolve) => setTimeout(resolve, 6000));
+
   try {
     return await requestFromApi("/api/auth/whoami");
   } catch (error) {

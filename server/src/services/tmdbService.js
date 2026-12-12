@@ -81,29 +81,6 @@ const topSearchEndpoints = {
   },
 };
 
-const errorStatus = (responseStatus) => {
-  const error = new Error();
-
-  switch (responseStatus) {
-    case 401:
-      error.message = "TMDB API Access Not Allowed";
-      error.status = 401;
-      break;
-    case 404:
-      error.message = "Can't find anything by that query";
-      error.status = 404;
-      break;
-    case 429:
-      error.message = "Too many requests";
-      error.status = 429;
-      break;
-    default:
-      error.message = "Something went wrong";
-      error.status = 500;
-  }
-  throw error;
-};
-
 const fetchTmdb = async (url) => {
   const signal = AbortSignal.timeout(10000);
   let response;
@@ -139,7 +116,7 @@ async function getLists() {
       title: list.title,
       type: list.type,
       slug: list.slug,
-      listItems: getMediaCards(data.results, list.type),
+      listItems: getMediaCards(data.results, normalizeFromTMDBType(list.type)),
     };
   });
 
@@ -148,6 +125,10 @@ async function getLists() {
   const listResults = results
     .filter((result) => result.status === "fulfilled")
     .map((result) => result.value);
+
+  console.log(
+    listResults.map((result) => console.log(result?.listItems?.length)),
+  );
 
   if (!listResults.length) {
     const allTimedOut = results.every(
@@ -195,8 +176,6 @@ async function getCollection(collectionId) {
 
 async function search(query, page = 1, type = "media") {
   const finalType = normalizeToTMDBType(type);
-  console.log(`${BASE_URL}/search/${finalType}?query=${query}&page=${page}`);
-  console.log({ finalType });
   const data = await fetchTmdb(
     `${BASE_URL}/search/${finalType}?query=${query}&page=${page}`,
   );
@@ -217,7 +196,6 @@ async function getEpisodeInfo(showId, episodeNumber, seasonNumber) {
 }
 
 const getAllShowEpisodes = async (id, type, seasons) => {
-  console.log(seasons);
   if (!seasons) throw new AppError("Couldn't get the needed info", 400);
   const promises = seasons.map((season) =>
     fetchTmdb(
@@ -245,7 +223,6 @@ const getAllShowEpisodes = async (id, type, seasons) => {
 
 async function getMediaItem(tmdbId, mediaType) {
   const tmdbType = normalizeToTMDBType(mediaType);
-  console.log(tmdbType);
   const data = await fetchTmdb(
     `${BASE_URL}/${tmdbType}/${tmdbId}?append_to_response=${tmdbType === "tv" ? "content_ratings" : tmdbType === "movie" ? "release_dates" : ""},videos`,
   );
