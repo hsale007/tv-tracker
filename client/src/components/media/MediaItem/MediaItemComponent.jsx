@@ -2,7 +2,7 @@ import MovieItem from "./movie/MovieItem";
 import EpisodeItem from "./episode/EpisodeItem";
 import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
-import { useGetMediaLists } from "../../../hooks/useUserLibrary";
+import { useGetMediaLibrary } from "../../../hooks/useUserLibrary";
 import SeasonItem from "./season/SeasonItem";
 import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 import useUserAuth from "../../../hooks/useUserAuth";
@@ -18,18 +18,18 @@ export default function MediaItemComponent({
   // TODO: PROBABLY NOT NEEDED, REMOVE LATER
   if (type !== "movie" && type !== "show" && type !== "episode")
     throw new Response("Not Found", { status: 404 });
-  const mediaLists = useGetMediaLists({
+  const mediaLibrary = useGetMediaLibrary({
     tmdbId: mediaData.tmdbId,
     mediaType: mediaData.type,
   });
 
-  const historyItemId = mediaLists?.["history"]?.id;
+  const historyItemId = mediaLibrary?.history?.id;
   const userSettings = userAuth.data?.data?.user?.userSettings ?? {};
 
   return (
     <div className="px-10 mt-10 flex flex-col gap-10 pb-20 max-w-list-page w-full">
       {type === "movie" && (
-        <MovieItem mediaData={mediaData} mediaLists={mediaLists} />
+        <MovieItem mediaData={mediaData} mediaLibrary={mediaLibrary} />
       )}
       {type === "show" && seasonNumber && !episodeNumber && (
         <SeasonItem
@@ -54,7 +54,7 @@ export default function MediaItemComponent({
           mediaData={mediaData}
           slug={slug}
           userSettings={userSettings}
-          mediaLists={mediaLists}
+          mediaLibrary={mediaLibrary}
         />
       )}
     </div>

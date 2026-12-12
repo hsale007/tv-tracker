@@ -64,7 +64,7 @@ export default function useUserLibraryMap(userLists, userHistory) {
   return userLibraryMap;
 }
 
-export function useGetMediaLists({ mediaType, tmdbId }) {
+export function useGetMediaLibrary({ mediaType, tmdbId }) {
   const { userLibraryMap, hasListsData, hasHistoryData, isGuest } =
     useUserLibrary();
   if (!hasListsData) return null;

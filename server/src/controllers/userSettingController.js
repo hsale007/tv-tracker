@@ -20,6 +20,7 @@ async function getSettings(req, res) {
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
+
 async function updateSettings(req, res) {
   const { id } = req.user;
   if (!req.body)

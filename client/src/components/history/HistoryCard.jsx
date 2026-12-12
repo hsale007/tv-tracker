@@ -5,7 +5,7 @@ import MediaCard from "../media/MediaCard/MediaCard";
 import MediaCardInfo from "../media/MediaCard/MediaCardInfo";
 import EpisodeHistoryAction from "./EpisodeHistoryAction";
 import RecentlyWatchedHistoryActions from "./RecentlyWatchedHistoryActions";
-import { useGetMediaLists } from "../../hooks/useUserLibrary";
+import { useGetMediaLibrary } from "../../hooks/useUserLibrary";
 
 export default function HistoryCard({ item, type }) {
   const finalItem = {
@@ -34,12 +34,12 @@ export default function HistoryCard({ item, type }) {
       ? `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}/season/${seasonNumber}/episode/${episodeNumber}`
       : `/${finalItem.media.type}/${generateSlug(finalItem.media.title, finalItem.media.tmdbId)}`;
 
-  const mediaLists = useGetMediaLists(
-    finalItem.media.type,
-    finalItem.media.tmdbId,
-  );
+  const mediaLibrary = useGetMediaLibrary({
+    mediaType: finalItem.media.type,
+    tmdbId: finalItem.media.tmdbId,
+  });
 
-  const historyItemId = mediaLists?.history.id;
+  const historyItemId = mediaLibrary?.history?.id;
 
   const actions =
     type === "nextUp" ? (

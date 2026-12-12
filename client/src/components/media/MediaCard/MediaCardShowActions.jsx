@@ -1,13 +1,13 @@
 import { useGetHistoryItem } from "../../../hooks/history/useGetHistory";
 import { useShowHistoryActions } from "../../../hooks/history/useHistoryActions";
-import { useGetMediaLists } from "../../../hooks/useUserLibrary";
+import { useGetMediaLibrary } from "../../../hooks/useUserLibrary";
 import { isMediaReleased } from "../../../utils/mediaUtils";
 import getHistoryActionConfig from "../../history/historyActionConfig";
 import MoreOptionsDropdown from "../../shared/MoreOptionsDropdown";
 
 export default function MediaCardShowActions({ title, tmdbId, releaseDate }) {
-  const mediaLists = useGetMediaLists({ tmdbId, mediaType: "show" });
-  const historyItemId = mediaLists?.history.id;
+  const mediaLibrary = useGetMediaLibrary({ tmdbId, mediaType: "show" });
+  const historyItemId = mediaLibrary?.history?.id;
   const mediaHistory = useGetHistoryItem(historyItemId);
   const showProgress = mediaHistory.data?.data.historyItem?.showProgress;
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
@@ -25,9 +25,9 @@ export default function MediaCardShowActions({ title, tmdbId, releaseDate }) {
     displayTitle: title,
     historyActions,
     historyState: {
-      isWatched: mediaLists?.history.isInHistory,
+      isWatched: mediaLibrary?.history?.isInHistory ?? false,
       isReleased: isMediaReleased(releaseDate),
-      isCaughtUp: mediaLists?.history.status === "completed",
+      isCaughtUp: mediaLibrary?.history?.status === "completed",
     },
   });
 

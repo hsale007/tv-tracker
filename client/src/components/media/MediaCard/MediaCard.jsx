@@ -6,7 +6,7 @@ import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
 import useListItemToggleHandler from "../../../hooks/userLists/useToggleUserListItem.js";
-import { useGetMediaLists } from "../../../hooks/useUserLibrary.js";
+import { useGetMediaLibrary } from "../../../hooks/useUserLibrary.js";
 
 export default function MediaCard({
   listItem,
@@ -19,9 +19,11 @@ export default function MediaCard({
   const card = useRef(null);
   const mediaItem = listItem.media;
   const tmdbId = mediaItem.tmdbId;
-  const mediaLists = useGetMediaLists({ mediaType: mediaItem.type, tmdbId });
+  const mediaLibrary = useGetMediaLibrary({
+    mediaType: mediaItem.type,
+    tmdbId,
+  });
   const { handleListItemToggle, isPending } = useListItemToggleHandler({
-    mediaLists,
     type: mediaItem.type,
     tmdbId,
   });
@@ -63,11 +65,11 @@ export default function MediaCard({
           <MediaCardActions
             handleToggle={(listSlug) =>
               handleListItemToggle({
-                inList: mediaLists?.[listSlug],
+                inList: mediaLibrary?.[listSlug]?.isInList,
                 slug: listSlug,
               })
             }
-            mediaLists={mediaLists}
+            mediaLibrary={mediaLibrary}
             mutatePending={isPending}
           />
         )}

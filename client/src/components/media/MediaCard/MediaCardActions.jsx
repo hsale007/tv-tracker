@@ -2,13 +2,13 @@ import { FaBookmark, FaHeart } from "react-icons/fa";
 import MediaActionButton from "../shared/MediaActionButton";
 
 export default function MediaCardActions({
-  mediaLists,
+  mediaLibrary,
   handleToggle,
   mutatePending,
 }) {
-  const isWatchlist = mediaLists?.watchlist.isInList;
-  const isFavorite = mediaLists?.favorites.isInList;
-  const areListActionsDisabled = mediaLists === null;
+  const isWatchlist = mediaLibrary?.watchlist?.isInList;
+  const isFavorite = mediaLibrary?.favorites?.isInList;
+  const areListActionsDisabled = mediaLibrary === null;
 
   return (
     <div className="absolute bottom-0 w-full py-2 px-8 gap-8 bg-black/75 hidden justify-center  group-hover/card:flex group-focus-within/card:flex">

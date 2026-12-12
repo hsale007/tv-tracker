@@ -12,7 +12,7 @@ function isInList(lists, slug, tmdbId, type) {
   );
 }
 
-function mediaLists(userLists, tmdbId, type) {
+function mediaLibrary(userLists, tmdbId, type) {
   if (!userLists.data?.data.userLists) return null;
   const set = new Set(
     userLists.data.data.userLists
@@ -26,4 +26,4 @@ function mediaLists(userLists, tmdbId, type) {
   return set;
 }
 
-export { isInList, mediaLists };
+export { isInList, mediaLibrary };

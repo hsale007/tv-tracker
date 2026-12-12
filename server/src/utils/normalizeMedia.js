@@ -1,23 +1,15 @@
 /*
- * Converts app media type into type used by TMDB
+ * Converts TMDB media type into type used by app
  */
-function normalizeTMDBType(type) {
-  return type === "show" || type === "shows"
-    ? "tv"
-    : type === "movies" || type === "film"
-      ? "movie"
-      : type;
+function normalizeFromTMDBType(type) {
+  return type === "tv" ? "show" : type === "multi" ? "media" : type;
 }
 
 /*
- * Converts TMDB media type into type used by app
+ * Converts app media type into type used by TMDB
  */
-function normalizeType(type) {
-  return type === "tv" || type === "shows"
-    ? "show"
-    : type === "movies" || type === "film"
-      ? "movie"
-      : type;
+function normalizeToTMDBType(type) {
+  return type === "show" ? "tv" : type === "media" ? "multi" : type;
 }
 
 const filterList = (listItems) => {
@@ -26,26 +18,34 @@ const filterList = (listItems) => {
   );
 };
 
-function normalizeTMDBMediaCard(listItems, mediaType = "multi") {
-  if (!listItems) return [];
+function getMediaCards(listItems, mediaType = "media") {
+  if (!listItems || listItems.length === 0) return [];
 
   return filterList(
-    listItems.map((item) => ({
-      media: {
-        tmdbId: item.id,
-        title: item.title || item.name,
-        // TMDB uses release_date for movies and first_air_date for shows
-        releaseDate: item.release_date || item.first_air_date,
-        posterPath: item.poster_path,
-        backdropPath: item.backdrop_path,
-        popularity: item.popularity || null,
-        type:
-          mediaType === "multi"
-            ? normalizeType(item.media_type)
-            : normalizeType(mediaType),
-      },
-    })),
+    listItems.map((item) => {
+      const card = normalizeTMDBMediaCard(item, mediaType);
+      console.log(card);
+      return card;
+    }),
   );
+}
+
+function normalizeTMDBMediaCard(item, mediaType = "media") {
+  return {
+    media: {
+      tmdbId: item.id,
+      title: item.title || item.name,
+      // TMDB uses release_date for movies and first_air_date for shows
+      releaseDate: item.release_date || item.first_air_date,
+      posterPath: item.poster_path,
+      backdropPath: item.backdrop_path,
+      popularity: item.popularity || null,
+      type:
+        mediaType === "media"
+          ? normalizeFromTMDBType(item.media_type)
+          : mediaType,
+    },
+  };
 }
 
 function normalizeEpisodeInfo(episodeDetails) {
@@ -162,10 +162,10 @@ const getFinalTrailer = (trailer) => {
   return { name, key, site, id, type };
 };
 
-function normalizeTMDBMovieDetails(listItems, mediaType) {
-  if (!listItems || listItems.length === 0) return {};
-  return listItems.map((item) => ({
-    ...normalizeTMDBMediaCard([item], mediaType)[0]["media"],
+function normalizeTMDBMovieDetails(item, mediaType) {
+  if (!item) return {};
+  return {
+    ...normalizeTMDBMediaCard(item, mediaType)["media"],
     overview: item.overview,
     budget: item.budget,
     genres: item.genres,
@@ -194,7 +194,7 @@ function normalizeTMDBMovieDetails(listItems, mediaType) {
         item.origin_country.length > 0 ? item.origin_country[0] : null,
       ),
     ),
-  }));
+  };
 }
 
 //TODO: SIMPLIFY
@@ -263,10 +263,9 @@ const normalizeShowSeasons = (seasons, episodes) => {
     }));
 };
 
-function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
-  if (!listItems) return {};
-  return listItems.map((item) => ({
-    ...normalizeTMDBMediaCard([item], mediaType)[0]["media"],
+function normalizeTMDBShowDetails(item, mediaType, episodes) {
+  return {
+    ...normalizeTMDBMediaCard(item, mediaType)["media"],
     overview: item.overview,
     createdBy: item.created_by.map(({ id, name, profile_path }) => ({
       id,
@@ -300,7 +299,7 @@ function normalizeTMDBShowDetails(listItems, mediaType, episodes) {
         item.origin_country.length > 0 ? item.origin_country[0] : null,
       ),
     ),
-  }));
+  };
 }
 
 function normalizeTMDBMediaCast(listItems) {
@@ -359,12 +358,13 @@ function normalizeShowStatus(status) {
 
 export {
   normalizeTMDBMediaCard,
-  normalizeTMDBType,
-  normalizeType,
+  normalizeFromTMDBType,
+  normalizeToTMDBType,
   normalizeUserLists,
   normalizeTMDBMovieDetails,
   normalizeTMDBMediaCast,
   normalizeTMDBShowDetails,
   normalizeEpisodeInfo,
   normalizeShowStatus,
+  getMediaCards,
 };

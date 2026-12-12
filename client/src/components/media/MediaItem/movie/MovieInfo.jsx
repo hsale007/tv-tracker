@@ -8,7 +8,7 @@ import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActi
 import useListItemToggleHandler from "../../../../hooks/userLists/useToggleUserListItem";
 import { isMediaReleased } from "../../../../utils/mediaUtils";
 
-export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
+export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
   const {
     title,
     releaseDate,
@@ -29,8 +29,8 @@ export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
   });
 
   const historyState = {
-    isWatched: mediaLists?.history.isInHistory,
-    isCompleted: mediaLists?.history.isInHistory,
+    isWatched: mediaLibrary?.history?.isInHistory ?? false,
+    isCompleted: mediaLibrary?.history?.isInHistory ?? false,
     isReleased: isMediaReleased(releaseDate),
   };
 
@@ -40,9 +40,9 @@ export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
   });
 
   const listState = {
-    isInWatchlist: mediaLists?.watchlist.isInList,
-    isInFavorites: mediaLists?.favorites.isInList,
-    areListActionsDisabled: mediaLists === null,
+    isInWatchlist: mediaLibrary?.watchlist?.isInList ?? false,
+    isInFavorites: mediaLibrary?.favorites?.isInList ?? false,
+    areListActionsDisabled: mediaLibrary === null,
   };
 
   const director = cast

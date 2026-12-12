@@ -1,7 +1,10 @@
 import { prisma } from "../lib/prisma.js";
 import { getMediaItem as getMediaItemFromTMDB } from "./tmdbService.js";
 import { generateSlug } from "../utils/generateSlug.js";
-import { normalizeShowStatus, normalizeType } from "../utils/normalizeMedia.js";
+import {
+  normalizeShowStatus,
+  normalizeToTMDBType,
+} from "../utils/normalizeMedia.js";
 import { AppError } from "../utils/AppError.js";
 import { mediaItemSelect } from "./mediaItemSelectors.js";
 
@@ -10,7 +13,7 @@ async function getOrCreateMediaItem(tmdbId, type) {
     where: {
       tmdbId_type: {
         tmdbId: parseInt(tmdbId),
-        type: normalizeType(type),
+        type: normalizeToTMDBType(type),
       },
     },
     select: mediaItemSelect,

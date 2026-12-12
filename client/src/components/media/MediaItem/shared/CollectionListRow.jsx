@@ -3,7 +3,7 @@ import useCollapsibleState from "../../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer.jsx";
 import ListRowHeader from "../../../shared/ListRowHeader.jsx";
 
-export default function CollectionListRow({ list, userLists, slug }) {
+export default function CollectionListRow({ list, mediaLibrary, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "collection",
@@ -25,11 +25,11 @@ export default function CollectionListRow({ list, userLists, slug }) {
         data={list}
         type={"media"}
       >
-        {list.listItems.map((item) => (
+        {list.listItems.map((listItem) => (
           <MediaCard
-            key={`${list.title}-${item.tmdbId}`}
-            item={item}
-            userLists={userLists}
+            key={`${list.title}-${listItem.tmdbId}`}
+            listItem={listItem}
+            mediaLibrary={mediaLibrary}
           />
         ))}
       </HorizontalScrollableContainer>

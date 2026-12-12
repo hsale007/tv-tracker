@@ -9,7 +9,7 @@ import useListItemToggleHandler from "../../../../hooks/userLists/useToggleUserL
 
 export default function ShowInfo({
   mediaData,
-  mediaLists,
+  mediaLibrary,
   historyItemId,
   historyState,
   showProgress,
@@ -25,15 +25,15 @@ export default function ShowInfo({
   });
 
   const listActions = useListItemToggleHandler({
-    mediaLists,
+    mediaLibrary,
     type: "show",
     tmdbId: mediaData.tmdbId,
   });
 
   const listState = {
-    isInWatchlist: mediaLists?.watchlist.isInList,
-    isInFavorites: mediaLists?.favorites.isInList,
-    areListActionsDisabled: mediaLists === null,
+    isInWatchlist: mediaLibrary?.watchlist?.isInList ?? false,
+    isInFavorites: mediaLibrary?.favorites?.isInList ?? false,
+    areListActionsDisabled: mediaLibrary === null,
   };
 
   const totalRuntime = getTotalLength(mediaData.seasons);

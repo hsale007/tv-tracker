@@ -6,9 +6,9 @@ import MediaPoster from "../../shared/MediaPoster";
 import { generateSlug } from "../../../../utils/generateSlug";
 import MediaItemLayout from "../MediaItemLayout";
 
-export default function MovieItem({ mediaData, mediaLists }) {
+export default function MovieItem({ mediaData, mediaLibrary }) {
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
-  const historyItemId = mediaLists?.["history"]?.id;
+  const historyItemId = mediaLibrary?.history?.id;
 
   return (
     <MediaItemLayout
@@ -23,7 +23,7 @@ export default function MovieItem({ mediaData, mediaLists }) {
       info={
         <MovieInfo
           mediaData={mediaData}
-          mediaLists={mediaLists}
+          mediaLibrary={mediaLibrary}
           historyItemId={historyItemId}
         />
       }
@@ -34,7 +34,7 @@ export default function MovieItem({ mediaData, mediaLists }) {
           {mediaData.collection && (
             <CollectionList
               collection={mediaData.collection}
-              mediaLists={mediaLists}
+              mediaLibrary={mediaLibrary}
               slug={slug}
             />
           )}

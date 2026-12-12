@@ -1,13 +1,13 @@
 import { useMovieHistoryActions } from "../../../hooks/history/useHistoryActions";
-import { useGetMediaLists } from "../../../hooks/useUserLibrary";
+import { useGetMediaLibrary } from "../../../hooks/useUserLibrary";
 import { isMediaReleased } from "../../../utils/mediaUtils";
 import getHistoryActionConfig from "../../history/historyActionConfig";
 import MoreOptionsDropdown from "../../shared/MoreOptionsDropdown";
 
 export default function MediaCardMovieActions({ title, tmdbId, releaseDate }) {
-  const mediaLists = useGetMediaLists({ tmdbId, mediaType: "movie" });
+  const mediaLibrary = useGetMediaLibrary({ tmdbId, mediaType: "movie" });
 
-  const historyItemId = mediaLists?.history.id;
+  const historyItemId = mediaLibrary?.history?.id;
 
   const historyActions = useMovieHistoryActions({
     tmdbId,
@@ -20,7 +20,7 @@ export default function MediaCardMovieActions({ title, tmdbId, releaseDate }) {
     displayTitle: title,
     historyActions,
     historyState: {
-      isWatched: mediaLists?.history.isInHistory,
+      isWatched: mediaLibrary?.history?.isInHistory ?? false,
       isReleased: isMediaReleased(releaseDate),
     },
   });

@@ -17,14 +17,14 @@ import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 
 export default function ShowItem({
   mediaData,
-  mediaLists,
+  mediaLibrary,
   slug,
   userSettings,
 }) {
   const { toggleBlur, isUnblurred } = useIsUnblurred();
-  const historyItemId = mediaLists["history"].id;
+  const historyItemId = mediaLibrary?.history?.id;
 
-  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
+  const hideSpoilers = userSettings?.spoilerSettings?.hideEpisodeImage;
 
   const mediaHistory = useGetHistoryItem(historyItemId);
 
@@ -42,7 +42,7 @@ export default function ShowItem({
   const uniqueWatchedEpisodesCount = uniqueWatchedEpisodesSet.size;
 
   const historyState = getHistoryState({
-    isWatched: mediaLists?.["history"].isInHistory,
+    isWatched: mediaLibrary?.history?.isInHistory ?? false,
     airedEpisodesCount: airedEpisodes.length,
     watchedEpisodesCount: uniqueWatchedEpisodesCount,
     totalEpisodesCount: episodeList.length,
@@ -74,7 +74,7 @@ export default function ShowItem({
       info={
         <ShowInfo
           mediaData={mediaData}
-          mediaLists={mediaLists}
+          mediaLibrary={mediaLibrary}
           historyItemId={historyItemId}
           historyState={historyState}
           showProgress={showProgress}
