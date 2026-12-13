@@ -13,12 +13,12 @@ import {
 } from "@tanstack/react-query";
 import "./index.css";
 import AppLayout from "./AppLayout.jsx";
-import SearchPage from "./pages/SearchPage.jsx";
-import DiscoverPage from "./pages/DiscoverPage.jsx";
-import DiscoverListPage from "./pages/DiscoverListPage.jsx";
+import SearchPage from "./pages/discovery/SearchPage.jsx";
+import DiscoverPage from "./pages/discovery/DiscoverPage.jsx";
+import DiscoverListPage from "./pages/discovery/DiscoverListPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
-import MediaItemPage from "./pages/MediaItemPage.jsx";
+import MediaItemPage from "./pages/discovery/MediaItemPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import UserListsPage from "./pages/userLists/UserListsPage.jsx";
 import UserList from "./pages/userLists/UserList.jsx";
@@ -39,6 +39,7 @@ const router = createBrowserRouter([
         <Toaster position="bottom-right" reverseOrder={false} />
       </>
     ),
+    errorElement: <ErrorPage />,
     children: [
       {
         element: (
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
             <AppLayout />
           </ThemeProvider>
         ),
+
         children: [
           {
             path: "/discover",
@@ -127,7 +129,6 @@ const router = createBrowserRouter([
   {
     path: "*",
     element: <ErrorPage />,
-    errorElement: <ErrorPage />,
   },
 ]);
 

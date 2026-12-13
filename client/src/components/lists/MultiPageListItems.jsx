@@ -1,19 +1,36 @@
 import { useEffect, useRef } from "react";
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
-import { useUserLists } from "../../hooks/userLists/useUserLists.js";
-import LoadingSpinnerPage from "../../pages/LoadingSpinnerPage.jsx";
 import MediaCardPosterInfo from "../media/MediaCard/MediaCardPosterInfo.jsx";
+import { onlineManager } from "@tanstack/react-query";
 
 export default function MultiPageListItems({ listData }) {
+  onlineManager.setOnline(true);
   const sentinelRef = useRef(null);
-  const userLists = useUserLists();
-  const { fetchNextPage, hasNextPage, listItems, isFetchingNextPage } =
-    listData;
+  const {
+    fetchNextPage,
+    hasNextPage,
+    listItems,
+    isFetchingNextPage,
+    isFetching,
+    isFetchingNextPageError,
+    isPaused,
+    mediaType,
+  } = listData;
+
+  console.log(isPaused);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel || !hasNextPage) return;
+    if (
+      !sentinel ||
+      !hasNextPage ||
+      isFetchingNextPageError ||
+      isPaused ||
+      isFetchingNextPage ||
+      isFetching
+    )
+      return;
 
     const options = {
       rootMargin: "100px",
@@ -27,14 +44,20 @@ export default function MultiPageListItems({ listData }) {
     observer.observe(sentinel);
 
     return () => observer.disconnect();
-  }, [sentinelRef, isFetchingNextPage, fetchNextPage, hasNextPage, userLists]);
+  }, [isFetchingNextPage, fetchNextPage, hasNextPage]);
 
-  if (userLists.isLoading) return <LoadingSpinnerPage />;
   return (
     <>
       {listItems.length !== 0 && (
         <>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] px-10 gap-8 max-w-full">
+          <div
+            className=" grid
+                grid-cols-[repeat(auto-fill,minmax(130px,1fr))]
+                sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]
+                lg:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]
+                px-3 sm:px-5 lg:px-10
+                gap-3 sm:gap-5 md:gap-7 lg:gap-8"
+          >
             {listItems.map((item) => {
               return (
                 <MediaCard
@@ -52,10 +75,35 @@ export default function MultiPageListItems({ listData }) {
               );
             })}
           </div>
-          <div
-            className={`mb-3 flex justify-center ${isFetchingNextPage ? "visible" : "invisible"}`}
-          >
-            <LoadingSpinner />
+          <div className={`py-3 flex justify-center`}>
+            {isPaused ? (
+              <div className="flex gap-2 items-end text-muted">
+                <p className="leading-none">Waiting for connection</p>
+                <div class="flex items-end gap-1.5 mb-0.5">
+                  <span class="h-1.5 w-1.5 rounded-full bg-muted animate-bounce [animation-delay:-0.2s]"></span>
+                  <span class="h-1.5 w-1.5 rounded-full bg-muted animate-bounce [animation-delay:-0.1s]"></span>
+                  <span class="h-1.5 w-1.5 rounded-full bg-muted animate-bounce"></span>
+                </div>
+              </div>
+            ) : isFetchingNextPage ? (
+              <LoadingSpinner size={28} color="text-content" />
+            ) : isFetchingNextPageError ? (
+              <div className="flex flex-col gap-2 items-center justify-center">
+                <p className="text-content text-sm md:text-base">
+                  Unable to load more {mediaType ? `${mediaType}s` : ""}
+                </p>
+                <p className="text-muted text-sm md:text-base">
+                  Please try again
+                </p>
+                <button
+                  className="bg-button-secondary p-2 rounded-lg text-content text-sm sm:text-md 
+                  cursor-pointer hover:opacity-80"
+                  onClick={fetchNextPage}
+                >
+                  {isFetchingNextPage ? "Trying again..." : "Try again"}
+                </button>
+              </div>
+            ) : null}
           </div>
 
           {hasNextPage && <div ref={sentinelRef}></div>}

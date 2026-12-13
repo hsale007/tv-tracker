@@ -4,22 +4,24 @@ import useScrollContainer from "../../hooks/useScrollContainer";
 
 function HorizontalScrollableContainer({
   isCollapsed,
-  type = "media",
-  data,
   id = null,
+  data,
+  type = "media",
   scrollToRef,
   scrollTargetKey,
   children,
 }) {
-  const spacerRef = useRef(null);
   const scrollContainer = useRef(null);
-  const isScrollingRef = useRef(null);
+  const scrollTimeoutRef = useRef(null);
+  //  used if row starts at inital card that is torwards the end and there is not enough space for it to be left aligned (i.e next up)
+  const spacerRef = useRef(null);
 
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
 
+  // create spacer if needed
   useLayoutEffect(() => {
-    const container = scrollContainer?.current;
+    const container = scrollContainer.current;
     const scrollToElem = scrollToRef?.current;
     if (!scrollToElem || !container) return;
 
@@ -35,6 +37,7 @@ function HorizontalScrollableContainer({
     scrollTo(scrollToElem.offsetLeft);
   }, [data, scrollTargetKey, scrollTo, scrollToRef]);
 
+  // remove spacer once user scrolls away from it
   useEffect(() => {
     const spacer = spacerRef.current;
     const scroller = scrollContainer.current;
@@ -76,58 +79,64 @@ function HorizontalScrollableContainer({
   const isScrollable = scrollStatus.left || scrollStatus.right;
 
   function handleScrollClick(scrollFunc) {
-    if (isScrollingRef.current !== null) return;
+    if (scrollTimeoutRef.current !== null) return;
     scrollFunc();
-    isScrollingRef.current = setTimeout(() => {
-      isScrollingRef.current = null;
+    scrollTimeoutRef.current = setTimeout(() => {
+      scrollTimeoutRef.current = null;
     }, 300);
   }
 
   return (
     <div
-      className={`flex items-center relative ease-in-out transition-[max-height, opacity] duration-500 mt-2 px-2
-          ${isCollapsed ? "opacity-0 max-h-0 overflow-hidden" : "max-h-[1000px] opacity-100"}`}
+      inert={isCollapsed}
+      className={`relative transition-opacity px-3
+         ${isCollapsed ? "opacity-0 duration-300" : "opacity-100 duration-700"}`}
     >
-      <div
-        ref={scrollContainer}
-        onScroll={() => {
-          handleScroll();
-        }}
-        style={{
-          "--item-width": SIZE_CONFIG[type].width,
-        }}
-        className={`flex overflow-x-auto hide-scrollbar snap-x snap-proximity sm:snap-mandatory gap-2 sm:gap-3 md:gap-4 lg:gap-5
-           [&>*:not(.scroll-spacer)]:flex-[0_0_var(--item-width)] [&>*:not(.scroll-spacer)]:min-w-0 `}
-      >
-        {children}
-        <div
-          ref={spacerRef}
-          aria-hidden="true"
-          className="scroll-spacer w-0 shrink-0"
-        />
-      </div>
       {isScrollable && (
         <>
-          <div className="absolute -left-13 z-10 group/button flex-1">
+          <div className="absolute top-1/2 -translate-y-1/2 -left-10 z-10 group/button">
             <button
               disabled={!scrollStatus.left}
-              className="hidden lg:flex cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              className="hidden mb-10 lg:flex cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollLeft)}
             >
-              <FaChevronLeft size={40} className="mb-7 text-content" />
+              <FaChevronLeft size={40} className="text-content" />
             </button>
           </div>
-          <div className="absolute -right-13 z-10 group/button flex-1">
+          <div className="absolute top-1/2 -translate-y-1/2 -right-10 z-10 group/button">
             <button
               disabled={!scrollStatus.right}
-              className="hidden lg:flex cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
+              className="hidden mb-10 lg:flex cursor-pointer opacity-65 enabled:group-hover/row:opacity-100 enabled:group-hover/button:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed"
               onClick={() => handleScrollClick(scrollRight)}
             >
-              <FaChevronRight size={40} className="mb-7 text-content" />
+              <FaChevronRight size={40} className="text-content" />
             </button>
           </div>
         </>
       )}
+      <div
+        className={`grid transition-[grid-template-rows] ease-in-out relative 
+          ${isCollapsed ? "grid-rows-[0fr] duration-500" : "grid-rows-[1fr] duration-500"}`}
+      >
+        <div
+          ref={scrollContainer}
+          onScroll={() => {
+            handleScroll();
+          }}
+          style={{
+            "--item-width": SIZE_CONFIG[type].width,
+          }}
+          className={`flex overflow-x-auto hide-scrollbar snap-x snap-proximity sm:snap-mandatory gap-2 sm:gap-3 md:gap-4 lg:gap-5
+           [&>*:not(.scroll-spacer)]:flex-[0_0_var(--item-width)] [&>*:not(.scroll-spacer)]:min-w-0 `}
+        >
+          {children}
+          <div
+            ref={spacerRef}
+            aria-hidden="true"
+            className="scroll-spacer w-0 shrink-0"
+          />
+        </div>
+      </div>
     </div>
   );
 }

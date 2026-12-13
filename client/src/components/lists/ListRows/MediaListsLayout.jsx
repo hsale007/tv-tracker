@@ -43,7 +43,8 @@ export default function MediaListsLayout({ localStorageKey, lists, getLink }) {
         newOrder[findIndex - 1],
         newOrder[findIndex],
       ];
-    } else if (action === "down") {
+    }
+    if (action === "down") {
       const findIndex = newOrder.findIndex((slug) => updateSlug === slug);
       if (findIndex >= listOrder.length || findIndex === -1) return;
       [newOrder[findIndex], newOrder[findIndex + 1]] = [
@@ -62,7 +63,7 @@ export default function MediaListsLayout({ localStorageKey, lists, getLink }) {
   }
 
   return (
-    <div className="flex flex-col mx-auto mt-8 gap-5 max-w-list-rows w-full">
+    <div className="flex flex-col py-8 gap-5 max-w-list-rows w-full px-3 sm:px-5 lg:px-8">
       {listOrder &&
         listOrder.map(
           (slug, index) =>

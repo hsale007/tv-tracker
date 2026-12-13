@@ -19,7 +19,7 @@ export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
     overview,
     trailer,
     tmdbId,
-    type,
+    type: mediaType,
   } = mediaData;
 
   const historyActions = useMovieHistoryActions({
@@ -35,7 +35,7 @@ export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
   };
 
   const listActions = useListItemToggleHandler({
-    type,
+    mediaType,
     tmdbId,
   });
 

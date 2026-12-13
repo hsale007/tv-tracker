@@ -26,37 +26,37 @@ const discoveryEndpoints = {
     endpoint: "trending/movie/week",
     title: "Trending Movies",
     type: "movie",
-    slug: "movie/trending",
+    slug: "movies/trending",
   },
   trending_shows: {
     endpoint: "trending/tv/week",
     title: "Trending Shows",
     type: "tv",
-    slug: "show/trending",
+    slug: "shows/trending",
   },
   popular_movies: {
     endpoint: "movie/popular",
     title: "Popular Movies",
     type: "movie",
-    slug: "movie/popular",
+    slug: "movies/popular",
   },
   popular_shows: {
     endpoint: "tv/popular",
     title: "Popular Shows",
     type: "tv",
-    slug: "show/popular",
+    slug: "shows/popular",
   },
   top_rated_shows: {
     endpoint: "tv/top_rated",
     title: "Top Rated Shows",
     type: "tv",
-    slug: "show/top_rated",
+    slug: "shows/top_rated",
   },
   now_playing_movies: {
     endpoint: "movie/now_playing",
     title: "Movies Playing Now",
     type: "movie",
-    slug: "movie/now_playing",
+    slug: "movies/now_playing",
   },
 };
 
@@ -155,9 +155,12 @@ async function getList(key, page = 1) {
 
   return {
     title: endpoint.title,
-    type: endpoint.type,
+    type: normalizeFromTMDBType(endpoint.type),
     slug: endpoint.slug,
-    listItems: getMediaCards(data.results, endpoint.type),
+    listItems: getMediaCards(
+      data.results,
+      normalizeFromTMDBType(endpoint.type),
+    ),
     hasMore: data.total_pages > page,
   };
 }

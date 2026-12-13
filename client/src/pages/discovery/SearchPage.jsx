@@ -1,18 +1,18 @@
-import SearchBar from "../components/search/SearchBar";
+import SearchBar from "../../components/search/SearchBar.jsx";
 import { useSearchParams } from "react-router";
-import useDebounce from "../hooks/useDebounce.js";
+import useDebounce from "../../hooks/useDebounce.js";
 import { useEffect } from "react";
 import { toast } from "react-hot-toast";
-import { useDiscoverList, useSearch } from "../hooks/useDiscover.js";
-import { errorToast } from "../helpers/toast.jsx";
-import { sortByPopularity } from "../utils/filterLists.js";
-import MultiPageListItems from "../components/lists/MultiPageListItems.jsx";
-import { removeDuplicates } from "../../src/utils/mergeAndDedupe.js";
-import useUserAuth from "../hooks/useUserAuth.js";
-import LoadingSpinnerPage from "./LoadingSpinnerPage.jsx";
-import SearchBarBlock from "../components/search/SearchBarBlock.jsx";
-import SearchFilter from "../components/search/SearchFilter.jsx";
-import LoadingSpinner from "../components/LoadingSpinner.jsx";
+import { useDiscoverList, useSearch } from "../../hooks/useDiscover.js";
+import { errorToast } from "../../helpers/toast.jsx";
+import { sortByPopularity } from "../../utils/filterLists.js";
+import MultiPageListItems from "../../components/lists/MultiPageListItems.jsx";
+import { removeDuplicates } from "../../utils/mergeAndDedupe.js";
+import useUserAuth from "../../hooks/useUserAuth.js";
+import LoadingSpinnerPage from "../LoadingSpinnerPage.jsx";
+import SearchBarBlock from "../../components/search/SearchBarBlock.jsx";
+import SearchFilter from "../../components/search/SearchFilter.jsx";
+import LoadingSpinner from "../../components/LoadingSpinner.jsx";
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -1,7 +1,7 @@
 import { MdOutlineWifiOff } from "react-icons/md";
 import LoadingSpinner from "../components/LoadingSpinner";
 
-export default function OfflinePage({}) {
+export default function OfflinePage() {
   return (
     <div className="flex flex-col flex-1 items-center justify-center gap-3">
       <div className="rounded-full bg-surface p-3">

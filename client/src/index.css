@@ -38,6 +38,7 @@
   --color-branding: #f74c6e;
   --color-border: #b8b0aa;
   --color-error: #b42335;
+  --color-button-secondary: #bda1a3;
 
   --color-overlay: #21181d;
   --color-overlay-content: #f1f5f9;
@@ -96,6 +97,7 @@
   --color-secondary: #b9a6a6;
   --color-muted: #a89b9c;
   --color-error: #e04353;
+  --color-button-secondary: #654044;
 }
 
 @layer utilities {

@@ -1,7 +1,7 @@
-import MediaCardMovieActions from "./MediaCardMovieActions";
-import MediaCardShowActions from "./MediaCardShowActions";
+import MediaCardMovieActions from "./MediaCardMovieDropdown";
+import MediaCardShowActions from "./MediaCardShowDropdown";
 
-export default function MediaCardPosterActions({
+export default function MediaCardPosterDropdown({
   title,
   tmdbId,
   type,

@@ -1,9 +1,9 @@
 import { Navigate, useParams } from "react-router";
-import { useMediaItem } from "../hooks/useDiscover";
-import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import MediaItemComponent from "../components/media/MediaItem/MediaItemComponent";
-import { generateSlug } from "../utils/generateSlug";
-import useUserAuth from "../hooks/useUserAuth";
+import { useMediaItem } from "../../hooks/useDiscover.js";
+import LoadingSpinnerPage from "../LoadingSpinnerPage";
+import MediaItemComponent from "../../components/media/MediaItem/MediaItemComponent";
+import { generateSlug } from "../../utils/generateSlug.js";
+import useUserAuth from "../../hooks/useUserAuth.js";
 
 export default function MediaItemPage() {
   const { type, tmdbIdSlug, seasonNumber, episodeNumber } = useParams();

@@ -7,6 +7,8 @@ async function discoverLists() {
 }
 
 async function discoverList(type, listName, time, page = 1) {
+  throw new Error();
+  await new Promise((resolve) => setTimeout(resolve, 5000));
   const url = `/api/discovery/${type}/${listName}/${time}?page=${page}`;
   return requestFromApi(url);
 }

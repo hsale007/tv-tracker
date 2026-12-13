@@ -11,7 +11,7 @@ export default function MediaCardActions({
   const areListActionsDisabled = mediaLibrary === null;
 
   return (
-    <div className="absolute bottom-0 w-full py-2 px-8 gap-8 bg-black/75 hidden justify-center  group-hover/card:flex group-focus-within/card:flex">
+    <div className="absolute bottom-0 w-full py-2 px-8 gap-8 bg-black/75 hidden justify-center group-hover/card:flex group-focus-within/card:flex">
       <MediaActionButton
         mutatePending={mutatePending}
         onClickFunc={() => handleToggle("watchlist")}

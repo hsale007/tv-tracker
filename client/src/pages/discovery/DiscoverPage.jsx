@@ -1,10 +1,10 @@
-import { useDiscoverLists } from "../hooks/useDiscover";
-import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import useUserAuth from "../hooks/useUserAuth";
-import MediaListsLayout from "../components/lists/ListRows/MediaListsLayout";
-import ErrorPage from "./ErrorPage";
-import OfflinePage from "./OfflinePage";
-import PageTitle from "../components/shared/PageTitle";
+import { useDiscoverLists } from "../../hooks/useDiscover.js";
+import LoadingSpinnerPage from "../LoadingSpinnerPage";
+import useUserAuth from "../../hooks/useUserAuth";
+import MediaListsLayout from "../../components/lists/ListRows/MediaListsLayout";
+import ErrorPage from "../ErrorPage";
+import OfflinePage from "../OfflinePage";
+import PageTitle from "../../components/shared/PageTitle";
 
 export default function DiscoverPage() {
   const discoverLists = useDiscoverLists();

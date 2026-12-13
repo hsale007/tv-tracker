@@ -9,7 +9,7 @@ import MediaCardPosterInfo from "../../media/MediaCard/MediaCardPosterInfo.jsx";
 export default function ListRow({
   list,
   getLink,
-  updateRowOrder,
+  updateRowOrder = null,
   disabled,
   localStorageKey,
 }) {
@@ -21,11 +21,10 @@ export default function ListRow({
   const canCustomizeListOrder = Boolean(localStorageKey);
 
   const isUserList = list.type === "watchlist" || list.type === "favorites";
-  if (isCollapsed === null || (!isUserList && list.listItems?.length === 0))
-    return null;
+  if (!isUserList && list.listItems?.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-2 group/row w-full px-15">
+    <section className="flex flex-col gap-2 group/row">
       <div className="flex gap-3 items-center justify-between">
         <ListRowHeader
           title={list.title}
@@ -36,22 +35,24 @@ export default function ListRow({
         />
 
         {/* Let user reorder lists */}
-        <div className="flex gap-2">
-          <button
-            disabled={disabled.down || !canCustomizeListOrder}
-            className="disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer opacity-100"
-            onClick={() => updateRowOrder("down", list.slug)}
-          >
-            <FaChevronDown className="text-content size-4 sm:size-5" />
-          </button>
-          <button
-            disabled={disabled.up || !canCustomizeListOrder}
-            className="disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer opacity-100"
-            onClick={() => updateRowOrder("up", list.slug)}
-          >
-            <FaChevronUp className="text-content size-4 sm:size-5" />
-          </button>
-        </div>
+        {updateRowOrder && (
+          <div className="flex gap-2">
+            <button
+              disabled={disabled.down || !canCustomizeListOrder}
+              className="disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer opacity-100"
+              onClick={() => updateRowOrder("down", list.slug)}
+            >
+              <FaChevronDown className="text-content size-4 sm:size-5" />
+            </button>
+            <button
+              disabled={disabled.up || !canCustomizeListOrder}
+              className="disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer opacity-100"
+              onClick={() => updateRowOrder("up", list.slug)}
+            >
+              <FaChevronUp className="text-content size-4 sm:size-5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {list.listItems?.length > 0 ? (
@@ -76,7 +77,7 @@ export default function ListRow({
           ))}
         </HorizontalScrollableContianer>
       ) : (
-        list.listItems.length === 0 && (
+        list.listItems?.length === 0 && (
           <EmptyUserList type={list.type} isCollapsed={isCollapsed} />
         )
       )}

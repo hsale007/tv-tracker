@@ -22,7 +22,7 @@ export default function AppLayout() {
       <div
         className={`relative flex flex-col min-h-screen bg-background ${theme} app`}
       >
-        {/* <Header /> */}
+        <Header />
         <UserLibraryProvider>
           <HistorySidebarProvider>
             <main className="flex flex-col flex-1 px-5 pt-4 pb-6 items-center z-10">

@@ -33,7 +33,6 @@ async function getList(req, res) {
     message: "Invalid page number",
     code: "INVALID_PAGE_NUMBER",
   });
-
   const list = await getListFromTMBD(key, page);
   return res
     .status(200)

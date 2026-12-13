@@ -7,8 +7,7 @@ export default function useCollapsibleState(localStorageKey, id) {
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (!localStorageKey) return;
-    console.log(localStorageKey);
+    if (!localStorageKey || !id) return;
     try {
       const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
       const collapsedState = storage[id]?.isCollapsed;
@@ -19,7 +18,6 @@ export default function useCollapsibleState(localStorageKey, id) {
     } catch (error) {
       console.error("Failed to save items to local storage: ", error);
       errorToast("Failed to get collapsed state");
-      setIsCollapsed(false);
     }
   }, [localStorageKey, id]);
   /* eslint-disable react-hooks/set-state-in-effect */

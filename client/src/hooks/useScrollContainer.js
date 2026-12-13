@@ -7,9 +7,9 @@ import {
 export default function useScrollContainer(scrollContainer, id, data) {
   const [scrollStatus, setScrollStatus] = useState(() => {
     const scrollElem = scrollContainer.current;
-    if (!scrollElem || !id)
+    if (!id || !scrollElem)
       return {
-        left: scrollContainer.current?.scrollLeft > 10 || false,
+        left: (scrollContainer.current?.scrollLeft ?? 0) > 10,
         right: true,
       };
     const scrollPosition = getScrollPosition(id);
@@ -50,6 +50,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
         (cardStart < rightEdge && cardEnd > rightEdge) || cardStart >= rightEdge
       );
     });
+    if (!nextCard) return;
     scrollRow(nextCard.offsetLeft - container.scrollLeft);
     setScrollStatus({
       left: true,

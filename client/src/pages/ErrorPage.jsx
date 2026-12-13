@@ -9,7 +9,7 @@ export default function ErrorPage({
   isRetrying,
 }) {
   return (
-    <div className="my-auto  flex flex-col gap-4 tracking-widest text-content font-content justify-center items-center bg-background">
+    <div className="my-auto flex flex-col gap-4 tracking-widest text-content font-content justify-center items-center bg-background">
       {onRetry && <MdErrorOutline size={32} />}
       <h1 className="text-2xl font-heading font-bold">{message}</h1>
       {!onRetry ? (
@@ -23,7 +23,7 @@ export default function ErrorPage({
         <>
           <p className="text-md">Please try again in a moment.</p>
           <button
-            className="bg-primary p-3 rounded-2xl text-content flex items-center gap-2.5 cursor-pointer font-bold"
+            className="bg-button-secondary p-3 rounded-2xl text-content flex items-center gap-2.5 cursor-pointer font-bold"
             onClick={onRetry}
           >
             <span>
