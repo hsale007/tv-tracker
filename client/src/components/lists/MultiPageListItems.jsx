@@ -2,10 +2,8 @@ import { useEffect, useRef } from "react";
 import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
 import MediaCardPosterInfo from "../media/MediaCard/MediaCardPosterInfo.jsx";
-import { onlineManager } from "@tanstack/react-query";
 
 export default function MultiPageListItems({ listData }) {
-  onlineManager.setOnline(true);
   const sentinelRef = useRef(null);
   const {
     fetchNextPage,
@@ -51,11 +49,10 @@ export default function MultiPageListItems({ listData }) {
       {listItems.length !== 0 && (
         <>
           <div
-            className=" grid
+            className=" grid w-full
                 grid-cols-[repeat(auto-fill,minmax(130px,1fr))]
                 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]
                 lg:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]
-                px-3 sm:px-5 lg:px-10
                 gap-3 sm:gap-5 md:gap-7 lg:gap-8"
           >
             {listItems.map((item) => {
@@ -90,7 +87,10 @@ export default function MultiPageListItems({ listData }) {
             ) : isFetchingNextPageError ? (
               <div className="flex flex-col gap-2 items-center justify-center">
                 <p className="text-content text-sm md:text-base">
-                  Unable to load more {mediaType ? `${mediaType}s` : ""}
+                  Unable to load more{" "}
+                  {mediaType
+                    ? `${mediaType === "media" ? "movies/show" : mediaType}s`
+                    : ""}
                 </p>
                 <p className="text-muted text-sm md:text-base">
                   Please try again

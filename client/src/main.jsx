@@ -65,6 +65,8 @@ const router = createBrowserRouter([
               const type = url.searchParams.get("type");
               const ALLOWED_TYPES = ["media", "movie", "show"];
 
+              console.log({ request, url, type });
+
               if (!type || !ALLOWED_TYPES.includes(type)) {
                 url.searchParams.set("type", "media");
                 return redirect(`${url.pathname}${url.search}`);

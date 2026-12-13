@@ -19,23 +19,23 @@ export default function MediaPoster({
     episodeCard: "aspect-[16/9]",
   };
 
-  const widthMap = {
-    episode: "max-w-[500px]",
-    show: "max-w-[350px]",
-    movie: "max-w-[350px]",
-    history: "max-w-[500px]",
-    placeHolderPortrait: "max-w-[350px]",
-    placeHolderLandscape: "max-w-[500px]",
-    card: "",
-    episodeCard: "w-full",
-  };
+  // const widthMap = {
+  //   episode: "max-w-[500px]",
+  //   show: "max-w-[350px]",
+  //   movie: "max-w-[350px]",
+  //   history: "max-w-[500px]",
+  //   placeHolderPortrait: "max-w-[350px]",
+  //   placeHolderLandscape: "max-w-[500px]",
+  //   card: "w-full",
+  //   episodeCard: "w-full",
+  // };
 
   return (
     <div className="relative my-auto">
       {posterUrl ? (
         <div className="min-w-0">
           <figure
-            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl min-w-0`}
+            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl min-w-0 ${aspectMap[type]}`}
           >
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}

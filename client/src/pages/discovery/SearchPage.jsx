@@ -8,41 +8,32 @@ import { errorToast } from "../../helpers/toast.jsx";
 import { sortByPopularity } from "../../utils/filterLists.js";
 import MultiPageListItems from "../../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../utils/mergeAndDedupe.js";
-import useUserAuth from "../../hooks/useUserAuth.js";
-import LoadingSpinnerPage from "../LoadingSpinnerPage.jsx";
 import SearchBarBlock from "../../components/search/SearchBarBlock.jsx";
 import SearchFilter from "../../components/search/SearchFilter.jsx";
 import LoadingSpinner from "../../components/LoadingSpinner.jsx";
+import PageTitle from "../../components/shared/PageTitle.jsx";
+import TrendingSearches from "../../components/search/TrendingSearches.jsx";
+import { onlineManager } from "@tanstack/react-query";
 
 export default function SearchPage() {
+  onlineManager.setOnline(true);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const type = searchParams.get("type");
   const query = searchParams.get("query");
-  const userAuth = useUserAuth();
-  const debouncedQuery = useDebounce(query || "", 300);
-  const trendingSearches = useDiscoverList(
-    type,
-    "trending",
-    "week",
-    query === "" || query === null,
-  );
+  const debouncedQuery = useDebounce(query ?? "", 300);
   const searchResults = useSearch(type, debouncedQuery);
 
   useEffect(() => {
     toast.dismiss();
-    if (debouncedQuery && debouncedQuery.length < 4)
-      errorToast({ message: `Please enter at least 4 characters` });
+    if (debouncedQuery && debouncedQuery.length < 2)
+      errorToast({ message: `Please enter at least 2 characters` });
   }, [debouncedQuery]);
 
-  const trendingItems =
-    trendingSearches.data?.pages.flatMap((page) => page.data?.listItems) ?? [];
   const searchItems =
     searchResults.data?.pages.flatMap((page) =>
       sortByPopularity(page.data.listItems),
     ) ?? [];
-
-  if (userAuth.isLoading) return <LoadingSpinnerPage />;
 
   const changeFilter = (filter) => {
     switch (filter) {
@@ -71,64 +62,52 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="flex flex-col gap-10 w-full max-w-list-page mt-3 justify-center">
-      <SearchBarBlock>
-        <SearchFilter
-          typeFilter={type}
-          changeFilter={(filter) => changeFilter(filter)}
-        />
-        <SearchBar
-          searchParams={{ type, query }}
-          setSearchParams={setSearchParams}
-          isLoading={searchResults.isLoading}
-          debouncedQuery={debouncedQuery}
-        />
-      </SearchBarBlock>
+    <>
+      <PageTitle title={"Search"} />
+      <div className="flex flex-col gap-10 w-full max-w-list-page mt-3 justify-center flex-1">
+        <SearchBarBlock>
+          <SearchFilter
+            typeFilter={type}
+            changeFilter={(filter) => changeFilter(filter)}
+          />
+          <SearchBar
+            searchParams={{ type, query }}
+            setSearchParams={setSearchParams}
+            isLoading={searchResults.isLoading}
+            debouncedQuery={debouncedQuery}
+          />
+        </SearchBarBlock>
+        <div className="flex-1 flex flex-col items-center justify-center">
+          {(query === "" || query === null) && (
+            <TrendingSearches
+              isEnabled={query === "" || query === null}
+              mediaType={type}
+            />
+          )}
 
-      {(query === "" || query === null) &&
-        (trendingSearches.isLoading ? (
-          <div className="self-center">
-            <span>test</span>
-            <LoadingSpinner />
-          </div>
-        ) : (
-          <>
-            <h2 className="text-3xl text-primary font-heading font-bold ml-10 -mb-5">
-              {trendingSearches.data?.pages[0].data.title}
-            </h2>
+          {query !== "" && !searchResults.isLoading && (
             <MultiPageListItems
               listData={{
-                listItems: removeDuplicates(trendingItems),
-                isLoading: trendingSearches.isLoading,
-                fetchNextPage: trendingSearches.fetchNextPage,
-                hasNextPage: trendingSearches.hasNextPage,
-                isFetchingNextPage: trendingSearches.isFetchingNextPage,
+                listItems: removeDuplicates(searchItems),
+                isLoading: searchResults.isLoading,
+                fetchNextPage: searchResults.fetchNextPage,
+                hasNextPage: searchResults.hasNextPage,
+                isFetchingNextPage: searchResults.isFetchingNextPage,
               }}
             />
-          </>
-        ))}
+          )}
 
-      {query !== "" && !searchResults.isLoading && (
-        <MultiPageListItems
-          listData={{
-            listItems: removeDuplicates(searchItems),
-            isLoading: searchResults.isLoading,
-            fetchNextPage: searchResults.fetchNextPage,
-            hasNextPage: searchResults.hasNextPage,
-            isFetchingNextPage: searchResults.isFetchingNextPage,
-          }}
-        />
-      )}
-
-      {!searchResults.isLoading &&
-        debouncedQuery.length >= 4 &&
-        searchItems.length === 0 && (
-          <div className="flex justify-center">
-            <p className="text-content font-content text-xl">
-              No search results for query "{debouncedQuery}"
-            </p>
-          </div>
-        )}
-    </div>
+          {!searchResults.isLoading &&
+            debouncedQuery.length >= 4 &&
+            searchItems.length === 0 && (
+              <div className="flex justify-center">
+                <p className="text-content font-content text-xl">
+                  No search results for query "{debouncedQuery}"
+                </p>
+              </div>
+            )}
+        </div>
+      </div>
+    </>
   );
 }

@@ -27,7 +27,15 @@ async function getList(req, res) {
     { message: "Invalid list data", code: "INVALID_LIST_DATA" },
   );
 
-  const key = listSlug + "_" + listMediaType + (time ? `_${time}` : "");
+  const key =
+    listSlug +
+    "_" +
+    (listMediaType === "movie"
+      ? "movies"
+      : listMediaType === "show"
+        ? "shows"
+        : listMediaType) +
+    (time ? `_${time}` : "");
 
   const { page } = validateRequest(discoverPaginationSchema, req.query, {
     message: "Invalid page number",

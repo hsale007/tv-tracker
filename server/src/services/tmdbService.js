@@ -69,13 +69,13 @@ const topSearchEndpoints = {
   },
   trending_movies_week: {
     endpoint: "trending/movie/week",
-    title: "Trending Searches",
+    title: "Trending Movie Searches",
     type: "movie",
     slug: "search/trending",
   },
   trending_shows_week: {
     endpoint: "trending/tv/week",
-    title: "Trending Searches",
+    title: "Trending Show Searches",
     type: "tv",
     slug: "search/trending",
   },

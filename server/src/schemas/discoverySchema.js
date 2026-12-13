@@ -2,7 +2,7 @@ import * as z from "zod";
 
 export const discoveryListSchema = z.object({
   listSlug: z.string().min(1),
-  listMediaType: z.enum(["movies", "shows", "media"]),
+  listMediaType: z.enum(["movies", "shows", "media", "show", "movie"]),
   time: z.enum(["week", "day", "month", "year"]).optional(),
 });
 

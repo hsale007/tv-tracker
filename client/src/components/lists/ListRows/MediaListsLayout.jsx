@@ -63,7 +63,7 @@ export default function MediaListsLayout({ localStorageKey, lists, getLink }) {
   }
 
   return (
-    <div className="flex flex-col py-8 gap-5 max-w-list-rows w-full px-3 sm:px-5 lg:px-8">
+    <div className="flex flex-col py-8 gap-4 max-w-list-rows w-full px-3 sm:px-5 lg:px-8">
       {listOrder &&
         listOrder.map(
           (slug, index) =>

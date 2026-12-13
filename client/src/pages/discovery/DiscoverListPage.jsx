@@ -7,6 +7,7 @@ import OfflinePage from "../OfflinePage.jsx";
 import ErrorPage from "../ErrorPage.jsx";
 import EmptyState from "../EmptyState.jsx";
 import PageTitle from "../../components/shared/PageTitle.jsx";
+import MultiPageListItemsContainer from "../../components/lists/MultiPageListItemsContainer.jsx";
 
 export default function DiscoverListPage() {
   const { type, listName } = useParams();
@@ -36,13 +37,12 @@ export default function DiscoverListPage() {
   const title = pages[0].data.list.title;
   console.log(pages);
   return (
-    <>
-      <PageTitle title={title} />
+    <MultiPageListItemsContainer title={title}>
       {isPageEmpty ? (
         <EmptyState />
       ) : (
-        <section className="flex flex-col w-full max-w-list-page mx-auto gap-4 mt-7">
-          <h2 className="text-2xl sm:text-3xl font-heading text-primary font-bold ml-12">
+        <>
+          <h2 className="text-2xl sm:text-3xl font-heading text-primary font-bold">
             {title}
           </h2>
           <MultiPageListItems
@@ -60,8 +60,8 @@ export default function DiscoverListPage() {
               mediaType: pages[0].data.list.type,
             }}
           />
-        </section>
+        </>
       )}
-    </>
+    </MultiPageListItemsContainer>
   );
 }
