@@ -65,8 +65,6 @@ const router = createBrowserRouter([
               const type = url.searchParams.get("type");
               const ALLOWED_TYPES = ["media", "movie", "show"];
 
-              console.log({ request, url, type });
-
               if (!type || !ALLOWED_TYPES.includes(type)) {
                 url.searchParams.set("type", "media");
                 return redirect(`${url.pathname}${url.search}`);
@@ -137,7 +135,6 @@ const router = createBrowserRouter([
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
-      console.error(error);
       if (query.meta?.errorMessage) {
         errorToast({ message: query.meta.errorMessage, id: query.queryHash });
       }

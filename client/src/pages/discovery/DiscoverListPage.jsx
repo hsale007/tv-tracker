@@ -6,7 +6,6 @@ import { removeDuplicates } from "../../utils/mergeAndDedupe.js";
 import OfflinePage from "../OfflinePage.jsx";
 import ErrorPage from "../ErrorPage.jsx";
 import EmptyState from "../EmptyState.jsx";
-import PageTitle from "../../components/shared/PageTitle.jsx";
 import MultiPageListItemsContainer from "../../components/lists/MultiPageListItemsContainer.jsx";
 
 export default function DiscoverListPage() {
@@ -46,19 +45,13 @@ export default function DiscoverListPage() {
             {title}
           </h2>
           <MultiPageListItems
-            listData={{
-              listItems:
-                removeDuplicates(
-                  pages.flatMap((page) => page.data.list.listItems),
-                ) ?? [],
-              fetchNextPage: discoverList.fetchNextPage,
-              hasNextPage: discoverList.hasNextPage,
-              isFetchingNextPage: discoverList.isFetchingNextPage,
-              isFetchingNextPageError: discoverList.isFetchNextPageError,
-              isPaused: discoverList.isPaused,
-              isFetching: discoverList.isFetching,
-              mediaType: pages[0].data.list.type,
-            }}
+            listItems={
+              removeDuplicates(
+                pages.flatMap((page) => page.data.list.listItems),
+              ) ?? []
+            }
+            mediaType={pages[0].data.list.type}
+            query={discoverList}
           />
         </>
       )}

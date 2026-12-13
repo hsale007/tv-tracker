@@ -17,7 +17,7 @@ export default function TrendingSearches({ mediaType, isEnabled }) {
   const pages = trendingSearches.data?.pages;
 
   const layoutFix = (children) => {
-    return <div className="mb-20">{children}</div>;
+    return <div className="mb-30">{children}</div>;
   };
 
   if (trendingSearches.isPaused && !pages) return layoutFix(<OfflinePage />);
@@ -40,16 +40,9 @@ export default function TrendingSearches({ mediaType, isEnabled }) {
     <MultiPageListItemsContainer>
       <h2 className="text-3xl text-primary font-heading font-bold ">{title}</h2>
       <MultiPageListItems
-        listData={{
-          listItems: removeDuplicates(trendingItems),
-          fetchNextPage: trendingSearches.fetchNextPage,
-          hasNextPage: trendingSearches.hasNextPage,
-          isFetchingNextPage: trendingSearches.isFetchingNextPage,
-          isFetchingNextPageError: trendingSearches.isFetchNextPageError,
-          isPaused: trendingSearches.isPaused,
-          isFetching: trendingSearches.isFetching,
-          mediaType: pages[0].data.list.type,
-        }}
+        listItems={removeDuplicates(trendingItems)}
+        mediaType={pages[0].data.list.type}
+        query={trendingSearches}
       />
     </MultiPageListItemsContainer>
   );

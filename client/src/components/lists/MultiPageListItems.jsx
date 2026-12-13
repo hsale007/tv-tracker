@@ -3,30 +3,28 @@ import MediaCard from "../media/MediaCard/MediaCard.jsx";
 import LoadingSpinner from "../LoadingSpinner.jsx";
 import MediaCardPosterInfo from "../media/MediaCard/MediaCardPosterInfo.jsx";
 
-export default function MultiPageListItems({ listData }) {
+export default function MultiPageListItems({ listItems, query, mediaType }) {
   const sentinelRef = useRef(null);
   const {
     fetchNextPage,
     hasNextPage,
-    listItems,
     isFetchingNextPage,
     isFetching,
-    isFetchingNextPageError,
+    isFetchNextPageError,
     isPaused,
-    mediaType,
-  } = listData;
-
-  console.log(isPaused);
+    isRefetching,
+  } = query;
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (
       !sentinel ||
       !hasNextPage ||
-      isFetchingNextPageError ||
+      isFetchNextPageError ||
       isPaused ||
       isFetchingNextPage ||
-      isFetching
+      isFetching ||
+      isRefetching
     )
       return;
 
@@ -84,7 +82,7 @@ export default function MultiPageListItems({ listData }) {
               </div>
             ) : isFetchingNextPage ? (
               <LoadingSpinner size={28} color="text-content" />
-            ) : isFetchingNextPageError ? (
+            ) : isFetchNextPageError ? (
               <div className="flex flex-col gap-2 items-center justify-center">
                 <p className="text-content text-sm md:text-base">
                   Unable to load more{" "}

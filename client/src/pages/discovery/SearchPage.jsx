@@ -1,38 +1,35 @@
 import SearchBar from "../../components/search/SearchBar.jsx";
 import { useSearchParams } from "react-router";
-import useDebounce from "../../hooks/useDebounce.js";
-import { useEffect } from "react";
-import { toast } from "react-hot-toast";
-import { useDiscoverList, useSearch } from "../../hooks/useDiscover.js";
-import { errorToast } from "../../helpers/toast.jsx";
+import { useSearch } from "../../hooks/useDiscover.js";
 import { sortByPopularity } from "../../utils/filterLists.js";
 import MultiPageListItems from "../../components/lists/MultiPageListItems.jsx";
 import { removeDuplicates } from "../../utils/mergeAndDedupe.js";
 import SearchBarBlock from "../../components/search/SearchBarBlock.jsx";
 import SearchFilter from "../../components/search/SearchFilter.jsx";
-import LoadingSpinner from "../../components/LoadingSpinner.jsx";
 import PageTitle from "../../components/shared/PageTitle.jsx";
 import TrendingSearches from "../../components/search/TrendingSearches.jsx";
+import MultiPageListItemsContainer from "../../components/lists/MultiPageListItemsContainer.jsx";
+import OfflinePage from "../OfflinePage.jsx";
+import LoadingSpinnerPage from "../LoadingSpinnerPage.jsx";
+import ErrorPage from "../ErrorPage.jsx";
 import { onlineManager } from "@tanstack/react-query";
 
 export default function SearchPage() {
   onlineManager.setOnline(true);
   const [searchParams, setSearchParams] = useSearchParams();
+  const QUERY_MIN_LENGTH = 2;
 
   const type = searchParams.get("type");
-  const query = searchParams.get("query");
-  const debouncedQuery = useDebounce(query ?? "", 300);
-  const searchResults = useSearch(type, debouncedQuery);
-
-  useEffect(() => {
-    toast.dismiss();
-    if (debouncedQuery && debouncedQuery.length < 2)
-      errorToast({ message: `Please enter at least 2 characters` });
-  }, [debouncedQuery]);
+  const searchQuery = searchParams.get("query") ?? "";
+  const searchResults = useSearch(
+    type,
+    searchQuery,
+    searchQuery.length >= QUERY_MIN_LENGTH,
+  );
 
   const searchItems =
     searchResults.data?.pages.flatMap((page) =>
-      sortByPopularity(page.data.listItems),
+      sortByPopularity(page.data.results.listItems),
     ) ?? [];
 
   const changeFilter = (filter) => {
@@ -61,6 +58,8 @@ export default function SearchPage() {
     }
   };
 
+  console.log(searchResults.data);
+
   return (
     <>
       <PageTitle title={"Search"} />
@@ -71,38 +70,55 @@ export default function SearchPage() {
             changeFilter={(filter) => changeFilter(filter)}
           />
           <SearchBar
-            searchParams={{ type, query }}
+            searchParams={searchParams}
             setSearchParams={setSearchParams}
-            isLoading={searchResults.isLoading}
-            debouncedQuery={debouncedQuery}
+            isPending={
+              searchResults.isPending && searchQuery.length > QUERY_MIN_LENGTH
+            }
+            queryMinLength={QUERY_MIN_LENGTH}
           />
         </SearchBarBlock>
         <div className="flex-1 flex flex-col items-center justify-center">
-          {(query === "" || query === null) && (
+          {!Boolean(searchQuery) && (
             <TrendingSearches
-              isEnabled={query === "" || query === null}
+              isEnabled={!Boolean(searchQuery)}
               mediaType={type}
             />
           )}
 
-          {query !== "" && !searchResults.isLoading && (
-            <MultiPageListItems
-              listData={{
-                listItems: removeDuplicates(searchItems),
-                isLoading: searchResults.isLoading,
-                fetchNextPage: searchResults.fetchNextPage,
-                hasNextPage: searchResults.hasNextPage,
-                isFetchingNextPage: searchResults.isFetchingNextPage,
-              }}
-            />
+          {searchQuery.length >= QUERY_MIN_LENGTH && !searchResults.data && (
+            <div className="mb-30">
+              {searchResults.isPaused ? (
+                <OfflinePage />
+              ) : searchResults.isPending && !searchResults.isFetched ? (
+                <LoadingSpinnerPage />
+              ) : searchResults.isError || searchResults.isFetched ? (
+                <ErrorPage
+                  message="Unable to load search results"
+                  onRetry={searchResults.refetch}
+                  isRetrying={searchResults.isFetching}
+                />
+              ) : null}
+            </div>
           )}
 
-          {!searchResults.isLoading &&
-            debouncedQuery.length >= 4 &&
+          {searchResults.data && (
+            <MultiPageListItemsContainer>
+              <MultiPageListItems
+                listItems={removeDuplicates(searchItems)}
+                query={searchResults}
+                mediaType={type}
+              />
+            </MultiPageListItemsContainer>
+          )}
+
+          {!searchResults.isPending &&
+            searchResults.data &&
+            searchQuery.length >= QUERY_MIN_LENGTH &&
             searchItems.length === 0 && (
-              <div className="flex justify-center">
+              <div className="mb-auto">
                 <p className="text-content font-content text-xl">
-                  No search results for query "{debouncedQuery}"
+                  No search results for query "{searchQuery}"
                 </p>
               </div>
             )}

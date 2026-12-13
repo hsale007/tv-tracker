@@ -28,34 +28,17 @@ function useDiscoverList(type, listName, time = "", enabled = true) {
   });
 }
 
-function useSearch(type, query) {
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    fetchNextPage,
-    isFetchingNextPage,
-    hasNextPage,
-  } = useInfiniteQuery({
+function useSearch(type, query, isEnabled = true) {
+  return useInfiniteQuery({
     queryKey: ["search", type, query],
     queryFn: ({ pageParam }) => search(type, query, pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) =>
-      lastPage.data.hasMore ? allPages.length + 1 : undefined,
+      lastPage.data.results.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
-    enabled: query.length >= 4,
+    enabled: isEnabled,
   });
-  return {
-    data,
-    isLoading,
-    isError,
-    error,
-    fetchNextPage,
-    isFetchingNextPage,
-    hasNextPage,
-  };
 }
 
 function useMediaItem(type, id) {

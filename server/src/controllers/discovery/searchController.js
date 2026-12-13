@@ -7,7 +7,6 @@ async function search(req, res) {
     message: "Invalid search query",
     code: "BAD_SEARCH",
   });
-
   const results = await searchTMDB(query, page, type);
   return res
     .status(200)

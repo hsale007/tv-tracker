@@ -1,14 +1,42 @@
+import { useEffect, useState } from "react";
 import LoadingSpinner from "../LoadingSpinner";
 import { BiSearch } from "react-icons/bi";
 import { MdClose } from "react-icons/md";
+import useDebounce from "../../hooks/useDebounce";
+import { errorToast } from "../../helpers/toast";
 
 export default function SearchBar({
-  isLoading,
+  isPending,
   searchParams,
   setSearchParams,
-  debouncedQuery,
+  queryMinLength,
 }) {
-  const { type: searchType, query: searchQuery } = searchParams;
+  const [searchQuery, setSearchQuery] = useState(
+    searchParams.get("query") ?? "",
+  );
+  const debouncedQuery = useDebounce(searchQuery, 300);
+
+  useEffect(() => {
+    if (debouncedQuery && debouncedQuery.length < queryMinLength)
+      return errorToast({
+        message: `Please enter at least ${queryMinLength} characters`,
+      });
+    const handleQueryChange = (newQuery) => {
+      setSearchParams(
+        (prevParams) => {
+          const nextParams = new URLSearchParams(prevParams);
+          nextParams.set("query", newQuery);
+          return nextParams;
+        },
+        {
+          replace: Boolean(searchQuery) && searchQuery !== debouncedQuery,
+        },
+      );
+    };
+    handleQueryChange(debouncedQuery);
+  }, [debouncedQuery]);
+
+  const searchType = searchParams.get("type");
   const placeHolderLabel =
     searchType === "media"
       ? "Search shows/movies"
@@ -17,22 +45,6 @@ export default function SearchBar({
         : searchType === "movie"
           ? "Search movies"
           : "Search...";
-
-  const handleQueryChange = (newQuery) => {
-    setSearchParams(
-      (prevParams) => {
-        const nextParams = new URLSearchParams(prevParams);
-        nextParams.set("query", newQuery);
-        return nextParams;
-      },
-      {
-        replace:
-          searchQuery !== "" &&
-          searchQuery !== null &&
-          searchQuery !== debouncedQuery,
-      },
-    );
-  };
 
   return (
     <div className="group flex items-center relative w-full">
@@ -49,21 +61,21 @@ export default function SearchBar({
         type="text"
         name="query"
         id="query"
-        value={searchQuery || ""}
+        value={searchQuery}
         placeholder={placeHolderLabel}
         autoFocus
-        onChange={(e) => handleQueryChange(e.target.value)}
+        onChange={(e) => setSearchQuery(e.target.value)}
       />
-      {isLoading && (
+      {isPending && (
         <span className="absolute top-[50%] translate-y-[-50%] right-2">
           <LoadingSpinner color="text-content" size={24} />
         </span>
       )}
 
-      {!isLoading && searchQuery && searchQuery !== "" && (
+      {!isPending && Boolean(searchQuery) && (
         <button
           className="absolute top-[50%] translate-y-[-50%] right-2 cursor-pointer"
-          onClick={() => handleQueryChange("")}
+          onClick={() => setSearchQuery("")}
         >
           <MdClose color="red" size={32} />
         </button>
