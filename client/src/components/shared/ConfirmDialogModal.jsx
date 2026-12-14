@@ -31,7 +31,7 @@ export default function ConfirmDialogModal({
             {title}
           </h2>
           <p
-            className="text-overlay-muted font-content text-[.98rem]"
+            className="text-overlay-secondary font-content text-[.98rem]"
             id="confirm-dialog-message"
           >
             {message}

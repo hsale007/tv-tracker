@@ -40,13 +40,29 @@
   --color-error: #b42335;
   --color-button-secondary: #bda1a3;
 
-  --color-overlay: #352b2c;
-  --color-overlay-content: #f2eded;
-  --color-overlay-primary: #d9acac;
-  --color-overlay-muted: #c9babb;
-  --color-overlay-border: #59474b;
-  --color-overlay-hover: #49383b;
-  --color-overlay-danger: #e58b8b;
+  /* overlay colors */
+  --color-overlay: #1e1619;
+  --color-overlay-content: #f7f3ef;
+  --color-overlay-secondary: #a99b9e;
+  --color-overlay-border: #3e2d32;
+
+  /* overlay buttons */
+
+  /* default button */
+  --color-overlay-btn-default: #242024;
+
+  /* danger button */
+  --color-overlay-btn-danger: #2a0d10;
+  --color-overlay-btn-danger-border: #ef3340;
+  --color-overlay-btn-danger-content: #ff6b75;
+  --color-overlay-btn-danger-hover: #3a1015;
+  --color-overlay-btn-danger-content-hover: #ff9aa1;
+
+  /* primary button */
+  --color-overlay-btn-primary: #30171f;
+  --color-overlay-btn-primary-content: #ff8da5;
+  --color-overlay-btn-primary-hover: #421c26;
+  --color-overlay-btn-primary-content-hover: #ffd5df;
 
   --color-toast: #ebe4e0;
   --color-success: #367e4c;
