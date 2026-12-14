@@ -4,7 +4,6 @@ import ShowItem from "./show/ShowItem";
 import { generateSlug } from "../../../utils/generateSlug";
 import { useGetMediaLibrary } from "../../../hooks/useUserLibrary";
 import SeasonItem from "./season/SeasonItem";
-import LoadingSpinnerPage from "../../../pages/LoadingSpinnerPage";
 import useUserAuth from "../../../hooks/useUserAuth";
 
 export default function MediaItemComponent({
@@ -15,9 +14,6 @@ export default function MediaItemComponent({
   const userAuth = useUserAuth();
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const type = mediaData.type;
-  // TODO: PROBABLY NOT NEEDED, REMOVE LATER
-  if (type !== "movie" && type !== "show" && type !== "episode")
-    throw new Response("Not Found", { status: 404 });
   const mediaLibrary = useGetMediaLibrary({
     tmdbId: mediaData.tmdbId,
     mediaType: mediaData.type,
@@ -49,14 +45,16 @@ export default function MediaItemComponent({
           historyItemId={historyItemId}
         />
       )}
-      {type === "show" && !episodeNumber && !seasonNumber && (
-        <ShowItem
-          mediaData={mediaData}
-          slug={slug}
-          userSettings={userSettings}
-          mediaLibrary={mediaLibrary}
-        />
-      )}
+      {type === "show" &&
+        episodeNumber == undefined &&
+        seasonNumber == undefined && (
+          <ShowItem
+            mediaData={mediaData}
+            slug={slug}
+            userSettings={userSettings}
+            mediaLibrary={mediaLibrary}
+          />
+        )}
     </div>
   );
 }

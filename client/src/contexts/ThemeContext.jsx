@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import useUserAuth from "../hooks/useUserAuth";
 import { useUpdateUserSettings } from "../hooks/useMutateUser";
+import { useLayoutEffect } from "react";
 
 export const ThemeContext = createContext();
 
@@ -14,6 +15,13 @@ export function ThemeProvider({ children }) {
   );
 
   const theme = (user ? user.userSettings.theme : guestTheme) ?? "dark";
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+
+    root.classList.toggle("dark", theme === "dark");
+    root.classList.toggle("light", theme === "light");
+  });
 
   function handleThemeToggle() {
     const newTheme = theme === "dark" ? "light" : "dark";

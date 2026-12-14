@@ -9,7 +9,7 @@ export default function ListRowHeader({
   isCollapsed,
 }) {
   return (
-    <div className="flex gap-3 ml-2">
+    <div className="flex gap-3 lg:ml-2">
       <button
         onClick={toggleCollapsed}
         className={`text-content font-heading text-2xl transition-transform duration-250 ease-in-out cursor-pointer shrink-0 ${isCollapsed ? "rotate-0" : "rotate-180"}`}

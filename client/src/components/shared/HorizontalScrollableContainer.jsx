@@ -35,7 +35,7 @@ function HorizontalScrollableContainer({
       spacerRef.current.style.width = `${spacerWidth}px`;
     }
     scrollTo(scrollToElem.offsetLeft);
-  }, [data, scrollTargetKey, scrollTo, scrollToRef]);
+  }, [data, scrollTargetKey, scrollToRef, scrollTo]);
 
   // remove spacer once user scrolls away from it
   useEffect(() => {
@@ -72,7 +72,7 @@ function HorizontalScrollableContainer({
       width: "clamp(240px, 75vw, 400px)",
     },
     history: {
-      width: "clamp(150px, 45vw, 300px)",
+      width: "clamp(240px, 75vw, 400px)",
     },
   };
 
@@ -89,7 +89,7 @@ function HorizontalScrollableContainer({
   return (
     <div
       inert={isCollapsed}
-      className={`relative transition-opacity px-3
+      className={`relative transition-opacity lg:px-3
          ${isCollapsed ? "opacity-0 duration-300" : "opacity-100 duration-700"}`}
     >
       {isScrollable && (

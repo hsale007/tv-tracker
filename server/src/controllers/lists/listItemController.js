@@ -16,7 +16,7 @@ async function addListItem(req, res) {
     },
   );
 
-  const listItem = await listItemService.addListItem({
+  const item = await listItemService.addListItem({
     userId: id,
     listSlug,
     mediaType,
@@ -25,7 +25,7 @@ async function addListItem(req, res) {
 
   return res.status(201).json({
     message: "Successfully added media item to list",
-    data: listItem,
+    data: { item },
   });
 }
 

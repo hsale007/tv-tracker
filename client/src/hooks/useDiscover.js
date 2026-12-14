@@ -42,26 +42,22 @@ function useSearch(type, query, isEnabled = true) {
 }
 
 function useMediaItem(type, id) {
-  const { data, isLoading, error, isError } = useQuery({
+  return useQuery({
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),
     staleTime: 1000 * 60 * 60 * 60 * 24,
     enabled: type != null && id != null,
     retry: (failureCount) => failureCount < 3,
   });
-
-  return { data, isLoading, error, isError };
 }
 
 function useCollectionList(id) {
-  const { data, isLoading, error } = useQuery({
+  return useQuery({
     queryKey: ["collection", id],
     queryFn: () => collectionList(id),
     staleTime: 1000 * 60 * 60 * 60 * 24,
     retry: (failureCount) => failureCount < 3,
   });
-
-  return { data, isLoading, error };
 }
 
 export {

@@ -1,7 +1,7 @@
 import { useDiscoverLists } from "../../hooks/useDiscover.js";
 import LoadingSpinnerPage from "../LoadingSpinnerPage";
 import useUserAuth from "../../hooks/useUserAuth";
-import MediaListsLayout from "../../components/lists/ListRows/MediaListsLayout";
+import MediaListsContainer from "../../components/lists/ListRows/MediaListsContainer";
 import ErrorPage from "../ErrorPage";
 import OfflinePage from "../OfflinePage";
 import PageTitle from "../../components/shared/PageTitle";
@@ -32,7 +32,7 @@ export default function DiscoverPage() {
   return (
     <>
       <PageTitle title={"Discovery"} />
-      <MediaListsLayout
+      <MediaListsContainer
         localStorageKey={localStorageKey}
         lists={lists}
         getLink={(list) => `/discover/${list.slug}`}

@@ -14,8 +14,7 @@ export default function CollectionList({ collection, mediaLibrary, slug }) {
 
   if (!collectionList.data || collectionList.error) return null;
 
-  const list = collectionList.data?.data;
-  console.log({ list });
+  const list = collectionList.data?.data?.list;
   return (
     <>
       {list && list.listItems.length > 0 ? (

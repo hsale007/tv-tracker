@@ -7,11 +7,13 @@ async function getHistory() {
 }
 
 async function getRecentlyWatched() {
+  // throw new Error();
   const url = "/api/history/recently-watched";
   return requestFromApi(url);
 }
 
 async function getUpNextEpisodes(token) {
+  // throw new Error();
   const url = "/api/history/next-up";
   return requestFromApi(url);
 }

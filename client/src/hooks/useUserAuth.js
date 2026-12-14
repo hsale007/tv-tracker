@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUser } from "../api/user";
-import { loginToast, successToast } from "../helpers/toast";
+import { loginToast } from "../helpers/toast";
 import { useLocation, useNavigate } from "react-router";
 import { useEffect } from "react";
 

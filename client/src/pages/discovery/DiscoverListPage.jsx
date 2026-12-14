@@ -34,7 +34,7 @@ export default function DiscoverListPage() {
 
   const isPageEmpty = (pages[0].data.list.listItems?.length ?? 0) === 0;
   const title = pages[0].data.list.title;
-  console.log(pages);
+
   return (
     <MultiPageListItemsContainer title={title}>
       {isPageEmpty ? (

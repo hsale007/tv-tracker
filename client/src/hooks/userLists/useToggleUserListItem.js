@@ -1,62 +1,138 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toggleUserList } from "../../api/toggleUserList";
-import { successToast } from "../../helpers/toast";
+import { addListItem, removeListItem } from "../../api/toggleUserList";
+import { errorToast, successToast } from "../../helpers/toast";
 import { useRequireAuth } from "../useUserAuth";
+import { FaTrash } from "react-icons/fa";
 
-function useListItemToggle() {
+function useAddListItem() {
   const queryClient = useQueryClient();
   const { mutate, isPending, error, isError } = useMutation({
-    mutationFn: toggleUserList,
-    onSuccess: (data) => {
-      const selectedItem = data?.data?.data[0];
-      const method = data?.method;
-      const updateList = (list) => {
-        if (method === "POST") {
-          successToast(`Added to ${list.title.toLowerCase()}`);
-          return {
-            ...list,
-            listItems: [...list["listItems"], selectedItem],
-          };
-        } else if (method === "DELETE") {
-          successToast(`Removed from ${list.title.toLowerCase()}`, "🗑");
-          return {
-            ...list,
-            listItems: list["listItems"].filter(
-              (item) => item.id !== selectedItem.id,
-            ),
-          };
-        }
-      };
+    mutationFn: addListItem,
+    onSuccess: (response, variables) => {
+      const { listSlug } = variables;
+      const selectedItem = response.data?.item;
+      if (!selectedItem) return errorToast(`Unable to add item to ${listSlug}`);
+
+      let listTitle;
+
       queryClient.setQueryData(["user", "lists"], (prevLists) => {
-        if (!selectedItem || !method || !prevLists) return prevLists;
-        const { userLists } = prevLists.data.userLists;
+        const userLists = prevLists?.data?.userLists;
         if (!userLists) return prevLists;
         const newLists = userLists.map((list) => {
-          if (list.id === selectedItem.listId) return updateList(list);
-          else return list;
+          if (list.id === selectedItem.listId) {
+            listTitle = list.title;
+            return { ...list, listItems: [selectedItem, ...list.listItems] };
+          }
+          return list;
         });
-        return { data: newLists };
+        return {
+          ...prevLists,
+          data: { ...prevLists.data, userLists: newLists },
+        };
       });
-      queryClient.invalidateQueries(["user", "list", selectedItem.listSlug]);
+
+      queryClient.setQueryData(["user", "list", listSlug], (prevList) => {
+        const pages = prevList?.pages;
+        if (!pages) return prevList;
+        const newPages = [...pages];
+        newPages[0].data.list.listItems.unshift(selectedItem);
+        return {
+          ...prevList,
+          pages: newPages,
+        };
+      });
+
+      successToast(`Added to ${listTitle.toLowerCase()}`);
+      // queryClient.invalidateQueries(["user", "list", selectedItem.listSlug]);
     },
+    onError: (error) => console.error(error),
+    meta: { errorMessage: "Error modifying list" },
   });
 
   return { mutate, isPending, error, isError };
 }
 
+function useRemoveListItem() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: removeListItem,
+    onSuccess: (_response, variables) => {
+      const { listItemId, listSlug } = variables;
+
+      let listTitle;
+
+      queryClient.setQueryData(["user", "lists"], (prevLists) => {
+        const userLists = prevLists?.data?.userLists;
+        if (!userLists) return;
+        const newLists = userLists.map((list) => {
+          if (list.slug === listSlug) {
+            listTitle = list.title;
+            return {
+              ...list,
+              listItems: list.listItems.filter(
+                (item) => item.id !== listItemId,
+              ),
+            };
+          }
+          return list;
+        });
+        return {
+          ...prevLists,
+          data: { ...prevLists.data, userLists: newLists },
+        };
+      });
+
+      queryClient.setQueryData(["user", "list", listSlug], (prevList) => {
+        const pages = prevList?.pages;
+        if (!pages) return prevList;
+        const newPages = pages.map((page) => ({
+          ...page,
+          data: {
+            ...page.data,
+            list: {
+              ...page.data.list,
+              listItems: page.data.list.listItems.filter(
+                (item) => item.id !== listItemId,
+              ),
+            },
+          },
+        }));
+        return {
+          ...prevList,
+          pages: newPages,
+        };
+      });
+
+      successToast(`Removed from ${listTitle.toLowerCase()}`, FaTrash);
+    },
+    onError: (error) => console.error(error),
+    meta: { errorMessage: "Error modifying list" },
+  });
+}
+
 export default function useListItemToggleHandler({ mediaType, tmdbId }) {
   const requireAuth = useRequireAuth();
-  const { isPending, mutate, isError, error } = useListItemToggle();
+  const { isPending: isAdding, mutate: addListItem } = useAddListItem();
+  const { isPending: isRemoving, mutate: removeListItem } = useRemoveListItem();
 
-  const handleListItemToggle = ({ inList, slug }) => {
-    if (!requireAuth())
-      mutate({
+  const handleListItemToggle = ({ isInList, listSlug, listItemId }) => {
+    if (requireAuth()) return;
+    if (isInList)
+      removeListItem({
+        listItemId,
+        listSlug,
+      });
+    else
+      addListItem({
         mediaType,
         tmdbId,
-        inList,
-        slug,
+        isInList,
+        listSlug,
       });
   };
 
-  return { handleListItemToggle, isPending, isError, error };
+  return {
+    handleListItemToggle,
+    isPending: isAdding || isRemoving,
+  };
 }

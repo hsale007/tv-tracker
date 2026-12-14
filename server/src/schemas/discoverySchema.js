@@ -17,4 +17,6 @@ export const collectionSchema = z.object({
 export const mediaItemSchema = z.object({
   mediaType: z.enum(["movie", "show"]),
   tmdbId: z.coerce.number().int().positive(),
+  seasonNumber: z.coerce.number().int().positive().optional(),
+  episodeNumber: z.coerce.number().int().positive().optional(),
 });

@@ -2,28 +2,42 @@ import { useUserList } from "../../hooks/userLists/useUserLists";
 import { useParams } from "react-router";
 import LoadingSpinnerPage from "../LoadingSpinnerPage";
 import MultiPageListItems from "../../components/lists/MultiPageListItems";
+import { userListSchema } from "../../schemas/userListSchema";
+import ErrorPage from "../ErrorPage";
+import OfflinePage from "../OfflinePage";
+import MultiPageListItemsContainer from "../../components/lists/MultiPageListItemsContainer";
 
 export default function UserList() {
-  const { listName } = useParams();
+  const results = userListSchema.safeParse(useParams());
+  if (!results.success) return <ErrorPage />;
+  const { listName } = results.data;
+
   const userList = useUserList(listName);
-  if (userList.isLoading) return <LoadingSpinnerPage />;
-  if (userList.data) {
+  const pages = userList.data?.pages;
+
+  if (userList.isPaused && !pages) return <OfflinePage />;
+  if (userList.isPending && !pages) return <LoadingSpinnerPage />;
+  if ((userList.isError || userList.isFetched) && !pages?.length)
     return (
-      <div className="flex flex-col max-w-list-page w-full gap-4 mt-7 ">
-        <h2 className="text-3xl text-primary font-heading font-bold ml-14">
-          {userList.data?.pages[0].data?.title}
+      <ErrorPage
+        message="Unable to load list"
+        onRetry={userList.refetch}
+        isRetrying={userList.isFetching}
+      />
+    );
+  const title = pages[0].data.list.title;
+  return (
+    <MultiPageListItemsContainer title={title}>
+      <>
+        <h2 className="text-2xl sm:text-3xl font-heading text-primary font-bold">
+          {title}
         </h2>
         <MultiPageListItems
-          listData={{
-            listItems:
-              userList.data?.pages.flatMap((page) => page.data.listItems) ?? [],
-            isLoading: userList.isLoading,
-            fetchNextPage: userList.fetchNextPage,
-            hasNextPage: userList.hasNextPage,
-            isFetchingNextPage: userList.isFetchingNextPage,
-          }}
+          listItems={pages.flatMap((page) => page.data.list.listItems) ?? []}
+          query={userList}
+          mediaType={"media"}
         />
-      </div>
-    );
-  }
+      </>
+    </MultiPageListItemsContainer>
+  );
 }

@@ -3,6 +3,7 @@ import {
   getScrollPosition,
   saveScrollPosition,
 } from "../utils/scrollMemory.js";
+import { useCallback } from "react";
 
 export default function useScrollContainer(scrollContainer, id, data) {
   const [scrollStatus, setScrollStatus] = useState(() => {
@@ -91,14 +92,17 @@ export default function useScrollContainer(scrollContainer, id, data) {
     });
   }
 
-  function scrollTo(left) {
-    if (!scrollContainer?.current) return;
-    setScrollStatus((prevStatus) => ({ ...prevStatus, left: true }));
-    scrollContainer.current.scrollTo({
-      behavior: "auto",
-      left,
-    });
-  }
+  const scrollTo = useCallback(
+    (left) => {
+      if (!scrollContainer?.current) return;
+      setScrollStatus((prevStatus) => ({ ...prevStatus, left: left > 10 }));
+      scrollContainer.current.scrollTo({
+        behavior: "auto",
+        left,
+      });
+    },
+    [scrollContainer],
+  );
 
   return {
     handleScroll,

@@ -13,7 +13,6 @@ import {
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
 import MediaItemLayout from "../MediaItemLayout";
-import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 
 export default function ShowItem({
   mediaData,
@@ -23,12 +22,8 @@ export default function ShowItem({
 }) {
   const { toggleBlur, isUnblurred } = useIsUnblurred();
   const historyItemId = mediaLibrary?.history?.id;
-
   const hideSpoilers = userSettings?.spoilerSettings?.hideEpisodeImage;
-
   const mediaHistory = useGetHistoryItem(historyItemId);
-
-  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;

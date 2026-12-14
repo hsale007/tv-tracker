@@ -19,17 +19,6 @@ export default function MediaPoster({
     episodeCard: "aspect-[16/9]",
   };
 
-  // const widthMap = {
-  //   episode: "max-w-[500px]",
-  //   show: "max-w-[350px]",
-  //   movie: "max-w-[350px]",
-  //   history: "max-w-[500px]",
-  //   placeHolderPortrait: "max-w-[350px]",
-  //   placeHolderLandscape: "max-w-[500px]",
-  //   card: "w-full",
-  //   episodeCard: "w-full",
-  // };
-
   return (
     <div className="relative my-auto">
       {posterUrl ? (

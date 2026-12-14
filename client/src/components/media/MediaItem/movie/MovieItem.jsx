@@ -14,7 +14,6 @@ export default function MovieItem({ mediaData, mediaLibrary }) {
     <MediaItemLayout
       poster={
         <MediaPoster
-          key={mediaData.tmdbId}
           posterUrl={mediaData.posterPath}
           type={"movie"}
           title={mediaData.title}

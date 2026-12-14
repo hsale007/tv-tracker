@@ -31,7 +31,7 @@ const addToUserLibrary = ({
 export default function useUserLibraryMap(userLists, userHistory) {
   const userLibraryMap = useMemo(() => {
     const map = new Map();
-    console.log("here we are creatign the map");
+    console.log("we need to update the map");
     const lists = userLists.data?.data?.userLists;
     if (lists && lists.length > 0)
       lists.forEach((list) =>
@@ -67,12 +67,18 @@ export default function useUserLibraryMap(userLists, userHistory) {
 export function useGetMediaLibrary({ mediaType, tmdbId }) {
   const { userLibraryMap, hasListsData, hasHistoryData, isGuest } =
     useUserLibrary();
-  if (!hasListsData) return null;
+  if (isGuest) return null;
   const foundLists =
     userLibraryMap?.get(mediaLibraryKey({ mediaType, tmdbId })) ?? {};
   return {
-    watchlist: hasListsData ? foundLists.watchlist : null,
-    favorites: hasListsData ? foundLists.favorites : null,
-    history: hasHistoryData ? foundLists.history : null,
+    watchlist: hasListsData
+      ? (foundLists.watchlist ?? { isInList: false })
+      : null,
+    favorites: hasListsData
+      ? (foundLists.favorites ?? { isInList: false })
+      : null,
+    history: hasHistoryData
+      ? (foundLists.history ?? { isInList: false })
+      : null,
   };
 }

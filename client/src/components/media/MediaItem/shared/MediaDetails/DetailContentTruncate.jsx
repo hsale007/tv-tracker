@@ -34,7 +34,7 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
         viewMore={viewMore}
         setViewMore={setViewMore}
       />
-      <div className="text-muted flex flex-col font-content text-lg font-semibold">
+      <div className="text-muted flex flex-col font-content text-sm md:text-base font-medium">
         {removeDups(finalDetails)?.map((detail, index) => {
           return (
             <div key={detail} className="flex relative group/tooltip">

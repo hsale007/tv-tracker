@@ -8,7 +8,7 @@ export default function MediaOverview({
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-content border-b-2 border-b-primary text-xl font-bold max-w-max tracking-wider">
+      <h3 className="text-content border-b-2 border-b-primary text-lg md:text-xl font-bold max-w-max tracking-wider">
         Overview
       </h3>
       <div className="flex items-center relative">
@@ -23,7 +23,7 @@ export default function MediaOverview({
           </button>
         )}
         <p
-          className={`text-secondary text-md transition-all duration-300
+          className={`text-secondary text-sm md:text-base transition-all duration-300
             ${hideOverview && !isUnredacted && "bg-black py-3 text-transparent rounded-2xl cursor-pointer h-12 overflow-hidden select-none"}`}
         >
           {overview}

@@ -1,23 +1,14 @@
-async function toggleUserList({ type, tmdbId, inList, slug }) {
-  let method;
-  if (inList) method = "DELETE";
-  else method = "POST";
+import { requestFromApi } from "./apiClient";
 
-  let response;
-
-  try {
-    response = await fetch(`/api/lists/${slug}/items/${type}/${tmdbId}`, {
-      method: method,
-    });
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
-  // // //
-  return { data, method };
+async function addListItem({ mediaType, tmdbId, _isInList, listSlug }) {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  return requestFromApi(`/api/lists/${listSlug}/items/${mediaType}/${tmdbId}`, {
+    method: "POST",
+  });
 }
 
-export { toggleUserList };
+async function removeListItem({ listItemId, _listSlug }) {
+  return requestFromApi(`/api/lists/items/${listItemId}`, { method: "DELETE" });
+}
+
+export { addListItem, removeListItem };

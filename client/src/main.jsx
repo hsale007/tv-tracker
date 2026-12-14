@@ -22,32 +22,27 @@ import MediaItemPage from "./pages/discovery/MediaItemPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import UserListsPage from "./pages/userLists/UserListsPage.jsx";
 import UserList from "./pages/userLists/UserList.jsx";
-import ErrorPage from "./pages/ErrorPage.jsx";
 import LoginSuccess from "./pages/LoginSuccess.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 import AuthLayout from "./AuthLayout.jsx";
 import { Toaster } from "react-hot-toast";
 import { errorToast } from "./helpers/toast.jsx";
 import { handleMutationError } from "./utils/errorHandlers.js";
+import RootErrorPage from "./pages/RootErrorPage.jsx";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: (
-      <>
+      <ThemeProvider>
         <Outlet />
         <Toaster position="bottom-right" reverseOrder={false} />
-      </>
+      </ThemeProvider>
     ),
-    errorElement: <ErrorPage />,
+    errorElement: <RootErrorPage />,
     children: [
       {
-        element: (
-          <ThemeProvider>
-            <AppLayout />
-          </ThemeProvider>
-        ),
-
+        element: <AppLayout />,
         children: [
           {
             path: "/discover",
@@ -128,13 +123,14 @@ const router = createBrowserRouter([
   },
   {
     path: "*",
-    element: <ErrorPage />,
+    element: <RootErrorPage />,
   },
 ]);
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
+      console.error(error);
       if (query.meta?.errorMessage) {
         errorToast({ message: query.meta.errorMessage, id: query.queryHash });
       }

@@ -9,7 +9,7 @@ export default function Tooltip({ label, elem }) {
         top: rect.bottom + 5,
         left: rect.left - 5,
       }}
-      className={`z-100 fixed block whitespace-nowrap text-offset px-2 py-1 font-content text-sm 
+      className={`z-100 fixed block whitespace-nowrap text-overlay-content px-2 py-1 text-sm 
      bg-black/90 rounded-lg transition-all duration-75`}
     >
       {label}

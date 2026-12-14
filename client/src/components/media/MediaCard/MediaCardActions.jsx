@@ -8,14 +8,13 @@ export default function MediaCardActions({
 }) {
   const isWatchlist = mediaLibrary?.watchlist?.isInList;
   const isFavorite = mediaLibrary?.favorites?.isInList;
-  const areListActionsDisabled = mediaLibrary === null;
 
   return (
-    <div className="absolute bottom-0 w-full py-2 px-8 gap-8 bg-black/75 hidden justify-center group-hover/card:flex group-focus-within/card:flex">
+    <div className="absolute md:py-1 bottom-0 w-full px-8 gap-8 bg-black/75 hidden justify-center group-hover/card:flex group-focus-within/card:flex">
       <MediaActionButton
         mutatePending={mutatePending}
         onClickFunc={() => handleToggle("watchlist")}
-        disabled={areListActionsDisabled}
+        disabled={mediaLibrary !== null && mediaLibrary?.watchlist == null}
       >
         <FaBookmark
           size={16}
@@ -25,7 +24,7 @@ export default function MediaCardActions({
       <MediaActionButton
         mutatePending={mutatePending}
         onClickFunc={() => handleToggle("favorites")}
-        disabled={areListActionsDisabled}
+        disabled={mediaLibrary !== null && mediaLibrary.favorites == null}
       >
         <FaHeart
           size={16}

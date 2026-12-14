@@ -3,36 +3,58 @@ import { useMediaItem } from "../../hooks/useDiscover.js";
 import LoadingSpinnerPage from "../LoadingSpinnerPage";
 import MediaItemComponent from "../../components/media/MediaItem/MediaItemComponent";
 import { generateSlug } from "../../utils/generateSlug.js";
-import useUserAuth from "../../hooks/useUserAuth.js";
+import ErrorPage from "../ErrorPage.jsx";
+import { onlineManager } from "@tanstack/react-query";
+import OfflinePage from "../OfflinePage.jsx";
+import { mediaItemSchema } from "../../schemas/mediaItemSchema.js";
+import PageTitle from "../../components/shared/PageTitle.jsx";
 
 export default function MediaItemPage() {
-  const { type, tmdbIdSlug, seasonNumber, episodeNumber } = useParams();
-  const userAuth = useUserAuth();
-  const parts = tmdbIdSlug.split(/-(.+)/).filter(Boolean);
+  onlineManager.setOnline(true);
+  const { tmdbIdSlug: userSlug, type: userType } = useParams();
 
-  if (!parts || parts.length === 0 || isNaN(parts[0]))
-    throw new Response("Not Found", { status: 404 });
-  const tmdbId = parseInt(parts[0]);
+  const results = mediaItemSchema.safeParse(useParams());
+  if (!results.success)
+    return <ErrorPage message="This media item does not seem to exist" />;
+
+  const {
+    type,
+    tmdbIdSlug: tmdbId,
+    seasonNumber,
+    episodeNumber,
+  } = results.data;
   const mediaItem = useMediaItem(type, tmdbId);
+  const mediaData = mediaItem.data?.data?.item;
 
-  if (mediaItem.isPending || userAuth.isPending) return <LoadingSpinnerPage />;
+  if (mediaItem.isPaused && !mediaData) return <OfflinePage />;
+  if (mediaItem.isPending && !mediaItem.isFetched)
+    return <LoadingSpinnerPage />;
+  if (!mediaItem.isPending && (mediaItem.isError || !mediaData))
+    return (
+      <ErrorPage
+        message="Unable to load media item"
+        onRetry={mediaItem.refetch}
+        isRetrying={mediaItem.isFetching}
+      />
+    );
 
-  if (!mediaItem.isLoading && (mediaItem.isError || !mediaItem.data?.data))
-    throw new Response("Not Found", { status: 404 });
   // generate proper slug if mistyped title but id + type exist
-  const slug = generateSlug(mediaItem.data?.data.item.title, tmdbId);
-  if (!slug) throw new Response("Not Found", { status: 404 });
-  const isBadSlug = parts.length !== 2 || tmdbIdSlug !== slug;
-  if (isBadSlug || (type === "movie" && (seasonNumber || episodeNumber)))
+  const slug = generateSlug(mediaData.title, tmdbId);
+  if (
+    slug !== userSlug ||
+    (type === "movie" && (seasonNumber || episodeNumber)) ||
+    type !== userType
+  )
     return <Navigate to={`/${type}/${slug}`} replace />;
 
   return (
-    <MediaItemComponent
-      mediaData={mediaItem.data.data.item}
-      seasonNumber={!isNaN(seasonNumber) ? parseInt(seasonNumber) : undefined}
-      episodeNumber={
-        !isNaN(episodeNumber) ? parseInt(episodeNumber) : undefined
-      }
-    />
+    <>
+      <PageTitle title={mediaData.title} />
+      <MediaItemComponent
+        mediaData={mediaData}
+        seasonNumber={seasonNumber}
+        episodeNumber={episodeNumber}
+      />
+    </>
   );
 }

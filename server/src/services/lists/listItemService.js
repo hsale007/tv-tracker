@@ -26,7 +26,7 @@ export async function addListItem({ userId, listSlug, mediaType, tmdbId }) {
   if (!list)
     throw new AppError("Unable to get requested list", 400, "LIST_NOT_FOUND");
 
-  const mediaItem = await getOrCreateMediaItem(parseInt(tmdbId), mediaType);
+  const mediaItem = await getOrCreateMediaItem(tmdbId, mediaType);
   const rank = await getNextRank(list.id);
   try {
     const listItem = await prisma.listItems.create({

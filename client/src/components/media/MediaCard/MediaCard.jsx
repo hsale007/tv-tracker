@@ -49,15 +49,20 @@ export default function MediaCard({
     >
       <div className="relative">
         <Link to={to ?? `/${mediaType}/${generateSlug(title, tmdbId)}`}>
-          <MediaPoster posterUrl={posterPath} title={title} type={mediaType} />
+          <MediaPoster
+            posterUrl={posterPath}
+            title={title}
+            type={type ?? mediaType}
+          />
         </Link>
 
         {(type === "card" || mediaType === "movie") && (
           <MediaCardActions
             handleToggle={(listSlug) =>
               handleListItemToggle({
-                inList: mediaLibrary?.[listSlug]?.isInList,
-                slug: listSlug,
+                isInList: mediaLibrary?.[listSlug]?.isInList,
+                listItemId: mediaLibrary?.[listSlug]?.id,
+                listSlug,
               })
             }
             mediaLibrary={mediaLibrary}

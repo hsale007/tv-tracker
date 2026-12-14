@@ -95,7 +95,9 @@ const fetchTmdb = async (url) => {
     throw new AppError("Could not reach TMDB", 503, "TMDB_NETWORK_ERROR");
   }
 
-  if (!response.ok) throw new AppError("Could not get data", 502);
+  console.log({ response });
+
+  if (!response.ok) throw new AppError("Could not get data", response.status);
 
   let data;
   try {
@@ -230,7 +232,7 @@ async function getMediaItem(tmdbId, mediaType) {
     `${BASE_URL}/${tmdbType}/${tmdbId}?append_to_response=${tmdbType === "tv" ? "content_ratings" : tmdbType === "movie" ? "release_dates" : ""},videos`,
   );
 
-  if (!data) throw new AppError("Could not retrive media item", 400);
+  if (!data) throw new AppError("Could not get media item", 400);
 
   if (mediaType === "movie") return normalizeTMDBMovieDetails(data, mediaType);
   if (mediaType === "show") {

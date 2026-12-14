@@ -48,6 +48,10 @@
   --color-overlay-hover: #424256;
   --color-overlay-danger: #ef3340;
 
+  --color-toast: #ebe4e0;
+  --color-success: #367e4c;
+  --color-error: #b84040;
+
   --gradient-auth-background: linear-gradient(
     to top right,
     #68303e 18%,
@@ -98,6 +102,10 @@
   --color-muted: #a89b9c;
   --color-error: #e04353;
   --color-button-secondary: #654044;
+
+  --color-toast: #352b2c;
+  --color-success: #86c99b;
+  --color-error: #e58b8b;
 }
 
 @layer utilities {

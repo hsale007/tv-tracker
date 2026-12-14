@@ -10,4 +10,5 @@ export const listItemSelector = {
   mediaId: true,
   rank: true,
   createdAt: true,
+  listId: true,
 };

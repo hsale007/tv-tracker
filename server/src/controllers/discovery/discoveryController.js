@@ -49,10 +49,10 @@ async function getList(req, res) {
 
 async function getCollectionList(req, res) {
   const { collectionId } = validateRequest(collectionSchema, req.params);
-  const collectionItems = await getCollectionFromTMDB(collectionId);
+  const list = await getCollectionFromTMDB(collectionId);
   return res.json({
     message: "Successfully retrived media item details",
-    data: { collectionItems },
+    data: { list },
   });
 }
 

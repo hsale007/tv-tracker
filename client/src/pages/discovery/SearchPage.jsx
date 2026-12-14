@@ -58,8 +58,6 @@ export default function SearchPage() {
     }
   };
 
-  console.log(searchResults.data);
-
   return (
     <>
       <PageTitle title={"Search"} />

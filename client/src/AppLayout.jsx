@@ -2,13 +2,11 @@ import { Outlet, useLocation } from "react-router";
 import { useEffect } from "react";
 import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
 import HistorySidebar from "./components/history/HistorySidebar.jsx";
-import { useTheme } from "./contexts/ThemeContext.jsx";
 import Header from "./components/header/Header.jsx";
 import { UserLibraryProvider } from "./contexts/UserLibraryProvider.jsx";
 
 export default function AppLayout() {
   const location = useLocation();
-  const { theme } = useTheme();
 
   useEffect(() => {
     if (location.state?.scrollToTop) {
@@ -19,9 +17,7 @@ export default function AppLayout() {
 
   return (
     <>
-      <div
-        className={`relative flex flex-col min-h-screen bg-background ${theme} app`}
-      >
+      <div className={`relative flex flex-col min-h-screen bg-background  app`}>
         <Header />
         <UserLibraryProvider>
           <HistorySidebarProvider>
