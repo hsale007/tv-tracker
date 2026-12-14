@@ -40,13 +40,13 @@
   --color-error: #b42335;
   --color-button-secondary: #bda1a3;
 
-  --color-overlay: #21181d;
-  --color-overlay-content: #f1f5f9;
-  --color-overlay-primary: #f74c6e;
-  --color-overlay-secondary: #cbd5e1;
-  --color-overlay-border: #48485c;
-  --color-overlay-hover: #424256;
-  --color-overlay-danger: #ef3340;
+  --color-overlay: #352b2c;
+  --color-overlay-content: #f2eded;
+  --color-overlay-primary: #d9acac;
+  --color-overlay-muted: #c9babb;
+  --color-overlay-border: #59474b;
+  --color-overlay-hover: #49383b;
+  --color-overlay-danger: #e58b8b;
 
   --color-toast: #ebe4e0;
   --color-success: #367e4c;
@@ -65,6 +65,9 @@
   --color-auth-muted: #b0a0a4;
   --color-auth-error: #40191e;
   --color-auth-error-surface: #edd3d6;
+  --color-overlay-button: #654044;
+  --color-overlay-button-hover: #795055;
+  --color-overlay-button-active: #523236;
 
   --font-heading: "Poppins", sans-serif;
   --font-content: "Inter", sans-serif;

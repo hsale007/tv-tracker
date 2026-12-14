@@ -21,17 +21,17 @@ export default function ConfirmDialogModal({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-message"
-        className="flex flex-col gap-8 w-full max-w-lg rounded-2xl bg-[#151014] border-2 border-[#302329] py-7 px-6 "
+        className="flex flex-col gap-8 w-full max-w-lg rounded-2xl bg-overlay border-2 border-overlay-border py-7 px-6 "
       >
         <div className="flex flex-col gap-0.5">
           <h2
             id="confirm-dialog-title"
-            className="font-bold text-offset text-lg tracking-wide font-heading"
+            className="font-bold text-overlay-content text-lg tracking-wide font-heading"
           >
             {title}
           </h2>
           <p
-            className="text-[#8f8386] font-content text-[.98rem]"
+            className="text-overlay-muted font-content text-[.98rem]"
             id="confirm-dialog-message"
           >
             {message}
