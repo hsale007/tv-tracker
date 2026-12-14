@@ -10,15 +10,17 @@ export default function MediaCardActions({
   const isFavorite = mediaLibrary?.favorites?.isInList;
 
   return (
-    <div className="absolute md:py-1 bottom-0 w-full px-8 gap-8 bg-black/75 hidden justify-center group-hover/card:flex group-focus-within/card:flex">
+    <div
+      className="absolute md:py-1 bottom-0 w-full px-8 gap-8 bg-black/85 rounded-b-xl [@media(hover:hover)_and_(pointer:fine)]:opacity-0 
+    flex justify-center group-hover/card:opacity-100 group-focus-within/card:opacity-100"
+    >
       <MediaActionButton
         mutatePending={mutatePending}
         onClickFunc={() => handleToggle("watchlist")}
         disabled={mediaLibrary !== null && mediaLibrary?.watchlist == null}
       >
         <FaBookmark
-          size={16}
-          className={`${isWatchlist ? "fill-primary" : "fill-white"}`}
+          className={` ${isWatchlist ? "fill-primary" : "fill-white"}`}
         />
       </MediaActionButton>
       <MediaActionButton

@@ -20,7 +20,7 @@ export default function MediaPoster({
   };
 
   return (
-    <div className="relative my-auto">
+    <div className="my-auto">
       {posterUrl ? (
         <div className="min-w-0">
           <figure

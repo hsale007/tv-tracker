@@ -9,7 +9,7 @@ export default function CollectionListRow({ list, mediaLibrary, slug }) {
     "collection",
   );
   if (isCollapsed === null) return null;
-
+  console.log({ list });
   return (
     <div className="flex flex-col gap-2 group/row w-full">
       <ListRowHeader
@@ -27,7 +27,7 @@ export default function CollectionListRow({ list, mediaLibrary, slug }) {
       >
         {list.listItems.map((listItem) => (
           <MediaCard
-            key={`${list.title}-${listItem.tmdbId}`}
+            key={`${list.title}-${listItem.media.tmdbId}`}
             listItem={listItem}
             mediaLibrary={mediaLibrary}
           />

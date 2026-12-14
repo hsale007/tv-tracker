@@ -32,7 +32,11 @@ export default function ShowInfo({
   const listState = {
     isInWatchlist: mediaLibrary?.watchlist?.isInList ?? false,
     isInFavorites: mediaLibrary?.favorites?.isInList ?? false,
-    areListActionsDisabled: mediaLibrary === null,
+    watchlistId: mediaLibrary?.watchlist?.id,
+    favoritesId: mediaLibrary?.favorites?.id,
+    areListActionsDisabled:
+      mediaLibrary !== null &&
+      (!mediaLibrary?.watchlist || !mediaLibrary?.favorites),
   };
 
   const totalRuntime = getTotalLength(mediaData.seasons);

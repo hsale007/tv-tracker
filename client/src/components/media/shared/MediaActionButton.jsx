@@ -10,18 +10,17 @@ export default function MediaActionButton({
   disabled = false,
   toolTip,
 }) {
-  const userAuth = useUserAuth();
   const buttonRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
   return (
     <>
       <button
-        disabled={disabled || userAuth.isPending || userAuth.isError}
+        disabled={disabled}
         ref={buttonRef}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         aria-disabled={disabled || mutatePending}
-        className={`hover:bg-surface p-3 rounded-full disabled:cursor-not-allowed ${mutatePending ? "cursor-not-allowed" : "cursor-pointer"} w-full flex-1 flex justify-center items-center`}
+        className={`hover:bg-button-secondary w-full max-w-12 aspect-square justify-self-center flex items-center justify-center cursor-pointer rounded-full disabled:cursor-not-allowed`}
         onClick={() => {
           if (!disabled && !mutatePending) onClickFunc();
         }}

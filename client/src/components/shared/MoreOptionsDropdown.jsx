@@ -25,7 +25,7 @@ export default function MoreOptionsDropdown({
     <>
       <button
         ref={headerRef}
-        className={`cursor-pointer group/button hover:bg-white/80 rounded-full p-2 transition-transform duration-300
+        className={`cursor-pointer group/button hover:bg-button-secondary p-2 transition-transform duration-300 
              ${isOpen ? "rotate-90" : ""}`}
         aria-expanded={isOpen}
         aria-label="More options"

@@ -20,8 +20,13 @@ export default function MediaItemActions({
 
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
   const { isReleased, isWatched, isCompleted } = historyState;
-  const { isInFavorites, isInWatchlist, areListActionsDisabled } =
-    listState || {};
+  const {
+    isInFavorites,
+    isInWatchlist,
+    areListActionsDisabled,
+    watchlistId,
+    favoritesId,
+  } = listState || {};
   const { confirmation, options, isAdding, isRemoving, historyTooltip } =
     getHistoryActionConfig({
       actionType,
@@ -30,8 +35,14 @@ export default function MediaItemActions({
       historyState,
     });
 
+  console.log({ listState });
+
   return (
-    <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
+    <div
+      className="bg-black/50 w-full max-w-sm py-1.5 rounded-full grid grid-flow-col auto-cols-fr items-center mt-auto
+  [&>button]:w-full [&>button]:max-w-14 [&>button]:aspect-square [&>button]:justify-self-center [&>button]:rounded-full 
+  [&>button]:transition-colors [&>button]:flex [&>button]:items-center [&>button]:justify-center"
+    >
       {waitingForConfirmaiton && (
         <HistoryConfirmDialog
           closeModal={() => setWaitingForConfirmation(false)}
@@ -52,8 +63,7 @@ export default function MediaItemActions({
         }}
       >
         <FaCheck
-          size={36}
-          className={`${isWatched ? "fill-branding" : "fill-white"}`}
+          className={`${isWatched ? "fill-branding" : "fill-white"} shrink-0 size-7`}
         />
       </MediaActionButton>
 
@@ -64,14 +74,14 @@ export default function MediaItemActions({
           toolTip={`${isInWatchlist ? `Remove ${displayTitle} from watchlist` : `Add ${displayTitle} to watchlist`}`}
           onClickFunc={() =>
             listActions.handleListItemToggle({
-              inList: isInWatchlist,
-              slug: "watchlist",
+              isInList: isInWatchlist,
+              listSlug: "watchlist",
+              listItemId: watchlistId,
             })
           }
         >
           <FaBookmark
-            size={28}
-            className={`${isInWatchlist ? "fill-branding" : "fill-white"}`}
+            className={`${isInWatchlist ? "fill-branding" : "fill-white"} shrink-0 size-6`}
           />
         </MediaActionButton>
       )}
@@ -82,14 +92,14 @@ export default function MediaItemActions({
           toolTip={`${isInFavorites ? `Remove ${displayTitle} from favorites` : `Add ${displayTitle} to favorites`}`}
           onClickFunc={() =>
             listActions.handleListItemToggle({
-              inList: isInFavorites,
-              slug: "favorites",
+              isInList: isInFavorites,
+              listSlug: "favorites",
+              listItemId: favoritesId,
             })
           }
         >
           <FaHeart
-            size={30}
-            className={`${isInFavorites ? "fill-branding" : "fill-white"}`}
+            className={`${isInFavorites ? "fill-branding" : "fill-white"} shrink-0 size-6`}
           />
         </MediaActionButton>
       )}
@@ -97,7 +107,7 @@ export default function MediaItemActions({
       {trailer && <TrailerButton trailer={trailer} />}
 
       <MoreOptionsDropdown
-        iconSize={40}
+        iconSize={36}
         options={options}
         requireAuth={historyActions.requireAuth}
       />
