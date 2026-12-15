@@ -4,7 +4,7 @@ import ProfileDropdownOptions from "./ProfileDropdownOptions";
 import NavOption from "./NavOption";
 import { CgProfile } from "react-icons/cg";
 
-export default function ProfileNavOption() {
+export default function ProfileNavOption({ dropdownDirection }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const userAuth = useUserAuth();
   const headerRef = useRef(null);
@@ -37,25 +37,32 @@ export default function ProfileNavOption() {
 
   return (
     <div
+      className="flex items-center justify-center"
       ref={headerRef}
-      className="relative flex items-center justify-center"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") handleMouseEnter();
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") handleMouseLeave();
+      }}
     >
-      <button ref={headerRef} className="group/profile">
-        <div className="flex flex-col gap-2 justify-center items-center h-full group-hover/profile:text-primary">
-          <CgProfile className="size-4 lg:size-5 text-content" />
-          <span className="text-[14px] lg:text-base text-content">Profile</span>
+      <button
+        ref={headerRef}
+        className="group/profile cursor-pointer"
+        onClick={() => setIsProfileOpen((prev) => !prev)}
+      >
+        <div className="flex flex-col gap-2 justify-end items-center h-full text-content group-hover/profile:text-primary">
+          <CgProfile className="size-4 lg:size-5" />
+          <span className="text-[14px] lg:text-base">Profile</span>
         </div>
       </button>
-      <div className="absolute top-[120%] left-20">
-        <ProfileDropdownOptions
-          headerRef={headerRef}
-          user={user}
-          isProfileOpen={isProfileOpen}
-          setIsProfileOpen={setIsProfileOpen}
-        />
-      </div>
+      <ProfileDropdownOptions
+        headerRef={headerRef}
+        user={user}
+        isProfileOpen={isProfileOpen}
+        setIsProfileOpen={setIsProfileOpen}
+        dropdownDirection={dropdownDirection}
+      />
     </div>
   );
 }

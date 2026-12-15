@@ -7,10 +7,12 @@ export default function Dropdown({
   onClose,
   otherClassNames,
   align = "start",
+  direction = "down",
   children,
   dropdownId,
   closeOnMouseLeave = false,
 }) {
+  console.log({ direction });
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef(null);
 
@@ -58,7 +60,7 @@ export default function Dropdown({
   function updatePosition() {
     const rect = headerRef?.current?.getBoundingClientRect();
     if (!rect) return;
-    const { width: dropdownWidth } =
+    const { width: dropdownWidth, height: dropdownHeight } =
       dropdownRef.current.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const padding = 20;
@@ -68,7 +70,10 @@ export default function Dropdown({
         ? Math.min(viewportWidth - dropdownWidth - padding, left)
         : Math.max(padding, left - dropdownWidth);
     setDropdownPosition({
-      top: rect.bottom + window.scrollY + 5,
+      top:
+        direction === "down"
+          ? rect.bottom + window.scrollY + 5
+          : rect.top - dropdownHeight - 5,
       left,
     });
   }

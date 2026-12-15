@@ -9,7 +9,9 @@ export default function ProfileDropdownOptions({
   isProfileOpen,
   setIsProfileOpen,
   headerRef,
+  dropdownDirection,
 }) {
+  console.log("direction: ", { dropdownDirection });
   const userSettings = user.userSettings;
   const { mutate: updateUserSettings } = useUpdateUserSettings();
   const { mutate: logout } = useLogout();
@@ -33,12 +35,14 @@ export default function ProfileDropdownOptions({
 
   const getSettingValue = (key) => {
     switch (key) {
-      case "theme":
+      case "theme": {
         return userSettings.theme === "dark";
-      case "spoilerSettings":
+      }
+      case "spoilerSettings": {
         let spoilers = userSettings.spoilerSettings.spoilerLevel;
         if (spoilers === "full" || spoilers === "custom") return true;
         return false;
+      }
     }
   };
 
@@ -48,18 +52,20 @@ export default function ProfileDropdownOptions({
         handleThemeToggle();
         break;
       case "spoilerSettings":
-        let spoilerLevel = value === true ? "full" : "none";
-        const newSpoilerSettings = Object.keys(
-          userSettings.spoilerSettings,
-        ).map((setting) => ({
-          [setting]: value,
-        }));
-        updateUserSettings({
-          spoilerSettings: {
-            ...Object.assign({}, ...newSpoilerSettings),
-            spoilerLevel,
-          },
-        });
+        {
+          let spoilerLevel = value === true ? "full" : "none";
+          const newSpoilerSettings = Object.keys(
+            userSettings.spoilerSettings,
+          ).map((setting) => ({
+            [setting]: value,
+          }));
+          updateUserSettings({
+            spoilerSettings: {
+              ...Object.assign({}, ...newSpoilerSettings),
+              spoilerLevel,
+            },
+          });
+        }
         break;
     }
   };
@@ -71,6 +77,7 @@ export default function ProfileDropdownOptions({
       isOpen={isProfileOpen}
       onClose={() => setIsProfileOpen(false)}
       closeOnMouseLeave={true}
+      direction={dropdownDirection}
     >
       <div className="pr-4">
         {dropDownItems.map((item) => {

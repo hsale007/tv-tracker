@@ -5,7 +5,7 @@ export default function NavOption({ to, children }) {
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `flex flex-col gap-2 justify-center items-center hover:text-primary ${isActive ? "text-branding" : "text-content"}`
+        `flex flex-col gap-2 justify-end items-center hover:text-primary ${isActive ? "text-branding" : "text-content"}`
       }
     >
       {children}

@@ -8,7 +8,7 @@ export default function DesktopNav() {
   return (
     <nav
       aria-label="Desktop Navigation"
-      className="flex gap-8 text-xl font-heading text-content items-end my-auto"
+      className="flex gap-10 text-xl font-heading text-content items-end my-auto"
     >
       <NavOption to={`/search`}>
         <FaSearch className="size-4 lg:size-5" />

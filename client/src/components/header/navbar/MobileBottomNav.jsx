@@ -22,7 +22,7 @@ export default function MobileBottomNav() {
         <VscListSelection className="size-4" />
         <span className="text-sm">Lists</span>
       </NavOption>
-      <ProfileNavOption />
+      <ProfileNavOption dropdownDirection="up" />
     </nav>
   );
 }
