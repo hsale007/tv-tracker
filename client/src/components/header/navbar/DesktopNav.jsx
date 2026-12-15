@@ -8,18 +8,18 @@ export default function DesktopNav() {
   return (
     <nav
       aria-label="Desktop Navigation"
-      className="flex gap-10 text-xl font-heading text-content items-end my-auto"
+      className="flex text-xl font-heading text-content pb-2 w-full max-w-md lg:max-w-lg [&>*]:min-w-0 items-end"
     >
       <NavOption to={`/search`}>
-        <FaSearch className="size-4 lg:size-5" />
+        <FaSearch className="size-4.5 lg:size-5.5" />
         <span className="text-[14px] lg:text-base">Search</span>
       </NavOption>
       <NavOption to={`/discover`}>
-        <MdAutoAwesome className="size-5 lg:size-6" />
+        <MdAutoAwesome className="size-5.5 lg:size-6.5" />
         <span className="text-[14px] lg:text-base">Discover</span>
       </NavOption>
       <NavOption to={`/lists/me/lists`}>
-        <VscListSelection className="size-4 lg:size-5" />
+        <VscListSelection className="size-4.5 lg:size-5.5" />
         <span className="text-[14px] lg:text-base">Lists</span>
       </NavOption>
       <ProfileNavOption />

@@ -18,24 +18,26 @@ export default function ListRowHeader({
           <FaChevronCircleDown className="size-3.5 sm:size-4.5" />
         </button>
       )}
-      <div className="text-xl md:text-2xl lg:text-3xl text-primary font-bold">
-        {listLink ? (
-          <Link
-            to={listLink}
-            state={{ scrollToTop: true }}
-            className={`${!hasItems || !listLink ? "pointer-events-none" : "cursor-pointer"}`}
-          >
-            <div className="flex gap-3 items-center hover:opacity-75">
-              <h2>{title}</h2>
-              <FaChevronCircleRight
-                className={`${!hasItems || !listLink ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} className="size-4 sm:size-5" text-content`}
-              />
-            </div>
-          </Link>
-        ) : (
-          <h2>{title}</h2>
-        )}
-      </div>
+      {listLink ? (
+        <Link
+          to={listLink}
+          state={{ scrollToTop: true }}
+          className={`${!hasItems || !listLink ? "pointer-events-none" : "cursor-pointer"}`}
+        >
+          <div className="flex gap-3 items-center hover:opacity-75">
+            <h2 className="text-lg md:text-2xl lg:text-2xl text-primary font-bold">
+              {title}
+            </h2>
+            <FaChevronCircleRight
+              className={`${!hasItems || !listLink ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} className="size-4 sm:size-5" text-content`}
+            />
+          </div>
+        </Link>
+      ) : (
+        <h2 className="text-lg md:text-xl lg:text-2xl text-primary font-bold">
+          {title}
+        </h2>
+      )}
     </div>
   );
 }

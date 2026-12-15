@@ -14,7 +14,6 @@ function successToast(message, Icon = FaCheckCircle) {
       background: "var(--color-toast)",
       color: "var(--color-content)",
       fontFamily: "var(--font-content)",
-      fontSize: "1.1rem",
       padding: "10px 20px",
       display: "flex",
       gap: "1px",
@@ -33,7 +32,6 @@ function errorToast({ message, icon = "🚫", id }) {
       background: "var(--color-toast)",
       color: "var(--color-error)",
       fontFamily: "var(--font-content)",
-      fontSize: "1.1rem",
       padding: "10px 20px",
     },
   });
@@ -49,7 +47,7 @@ function loginToast(location) {
     >
       <div className="w-full flex p-3 gap-3 items-center">
         <span className="text-error">🚫</span>
-        <p className="text-md font-bold text-error">
+        <p className="font-bold text-error text-sm md:text-base">
           Please{" "}
           <Link
             onClick={() => toast.dismiss(t.id)}

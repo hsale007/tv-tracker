@@ -26,7 +26,7 @@ export default function ConfirmDialogModal({
     }
   }, [isOpen]);
 
-  return (
+  return createPortal(
     <dialog
       ref={dialogRef}
       onCancel={(e) => {
@@ -84,6 +84,7 @@ export default function ConfirmDialogModal({
           />
         ))}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

@@ -26,7 +26,7 @@ export default function MediaCardMovieActions({ title, tmdbId, releaseDate }) {
   });
 
   return (
-    <div className="absolute top-1 right-2">
+    <div className="absolute top-1 right-2 [&>button]:8 md:[&>button]:size-10">
       <MoreOptionsDropdown
         options={options}
         requireAuth={historyActions.requireAuth}

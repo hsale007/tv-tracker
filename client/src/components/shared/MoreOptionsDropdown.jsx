@@ -25,7 +25,7 @@ export default function MoreOptionsDropdown({
     <>
       <button
         ref={headerRef}
-        className={`cursor-pointer group/button hover:bg-button-secondary p-2 duration-300 rounded-full
+        className={`cursor-pointer group/button hover:bg-button-secondary duration-300 rounded-full flex items-center justify-center
              ${isOpen ? "rotate-90" : "rotate-0"}`}
         aria-expanded={isOpen}
         aria-label="More options"
@@ -67,7 +67,7 @@ export default function MoreOptionsDropdown({
                   disabled={
                     option.isDisabled || userAuth.isPending || userAuth.isError
                   }
-                  className={`flex flex-start whitespace-nowrap cursor-pointer disabled:cursor-not-allowed `}
+                  className={`flex flex-start whitespace-nowrap cursor-pointer disabled:cursor-not-allowed text-overlay-content ${variantClasses[option.variant]}`}
                   onClick={() => {
                     if (requireAuth()) {
                       setIsOpen(false);
@@ -86,15 +86,13 @@ export default function MoreOptionsDropdown({
                     }
                   }}
                 >
-                  <p
-                    className={`flex items-center gap-3 tracking-wide ${variantClasses[option.variant]}`}
-                  >
+                  <p className={`flex items-center gap-3 tracking-wide `}>
                     {Icon && (
                       <span className="flex size-3.5 md:size-5 shrink-0 justify-center items-center">
                         <Icon />
                       </span>
                     )}
-                    <span className="text-overlay-content text-sm md:text-base">
+                    <span className=" text-sm md:text-base">
                       {option.actionText}
                     </span>
                   </p>

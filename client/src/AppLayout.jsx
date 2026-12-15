@@ -19,8 +19,8 @@ export default function AppLayout() {
 
   return (
     <>
-      <div className={`relative flex flex-col min-h-screen bg-background  app`}>
-        <div className="hidden md:block sticky top-0 z-40">
+      <div className={`relative flex flex-col min-h-screen bg-background app`}>
+        <div className="hidden md:block sticky top-0 z-40 bg-background">
           <DesktopHeader />
         </div>
         <div className="block md:hidden">

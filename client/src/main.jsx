@@ -36,7 +36,14 @@ const router = createBrowserRouter([
     element: (
       <ThemeProvider>
         <Outlet />
-        <Toaster position="bottom-right" reverseOrder={false} />
+        <Toaster
+          position="bottom-right"
+          reverseOrder={false}
+          toastOptions={{
+            duration: 2500,
+            className: "font-content text-sm md:text-base",
+          }}
+        />
       </ThemeProvider>
     ),
     errorElement: <RootErrorPage />,

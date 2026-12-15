@@ -17,11 +17,16 @@ export default function ProfileNavOption({ dropdownDirection }) {
 
   if (!user)
     return (
-      <NavOption to={"/login"}>
-        <button className="flex justify-center items-center gap-5 mt-2 mb-3 w-full bg-primary font-heading tracking-wide text-content rounded-lg text-xl font-bold py-2 px-3 hover:opacity-70 cursor-pointer">
-          Join Now
-        </button>
-      </NavOption>
+      <div className="flex-1 px-2 flex self-center">
+        <NavOption to={"/login"}>
+          <button
+            className="flex justify-center items-center gap-5 w-full bg-primary text-sm md:text-base whitespace-nowrap
+        font-heading tracking-wide text-content rounded-lg font-bold py-2 px-3 hover:opacity-70 cursor-pointer"
+          >
+            Join Now
+          </button>
+        </NavOption>
+      </div>
     );
 
   function handleMouseLeave() {
@@ -37,7 +42,7 @@ export default function ProfileNavOption({ dropdownDirection }) {
 
   return (
     <div
-      className="flex items-center justify-center"
+      className="flex items-center justify-center flex-1"
       ref={headerRef}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") handleMouseEnter();
