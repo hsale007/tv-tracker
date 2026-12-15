@@ -5,7 +5,7 @@ export default function Toggle({ label, checked, handleOnChange }) {
 
   return (
     <div className="text-overlay-content flex gap-4 w-full text-lg justify-between">
-      <div className="overflow-hidden text-ellipsis">
+      <div className="whitespace-nowrap">
         <span>{label}</span>
       </div>
       <label className="relative flex items-center cursor-pointer">

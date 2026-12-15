@@ -90,11 +90,13 @@ export default function MoreOptionsDropdown({
                     className={`flex items-center gap-3 tracking-wide ${variantClasses[option.variant]}`}
                   >
                     {Icon && (
-                      <span className="flex w-5 shrink-0 justify-center">
-                        <Icon size={option.icon?.size} />
+                      <span className="flex size-3.5 md:size-5 shrink-0 justify-center items-center">
+                        <Icon />
                       </span>
                     )}
-                    <span>{option.actionText}</span>
+                    <span className="text-overlay-content text-sm md:text-base">
+                      {option.actionText}
+                    </span>
                   </p>
                   {hoveredElem && (
                     <Tooltip

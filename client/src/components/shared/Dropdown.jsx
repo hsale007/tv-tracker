@@ -57,17 +57,19 @@ export default function Dropdown({
 
   function updatePosition() {
     const rect = headerRef?.current?.getBoundingClientRect();
-    console.log({ rect });
     if (!rect) return;
-    const positionStyle =
-      align === "end"
-        ? {
-            left: rect.left + window.scrollX - 20,
-          }
-        : { left: rect.right, transform: "translateX(-100%)" };
+    const { width: dropdownWidth } =
+      dropdownRef.current.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const padding = 20;
+    let left = align === "start" ? rect.left : rect.left - dropdownWidth + 20;
+    left =
+      align === "start"
+        ? Math.min(viewportWidth - dropdownWidth - padding, left)
+        : Math.max(padding, left - dropdownWidth);
     setDropdownPosition({
       top: rect.bottom + window.scrollY + 5,
-      ...positionStyle,
+      left,
     });
   }
 
@@ -77,7 +79,7 @@ export default function Dropdown({
       id={dropdownId}
       ref={dropdownRef}
       style={dropdownPosition}
-      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl text-content ocustom-scrollbar 
+      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl text-content custom-scrollbar 
               ${otherClassNames} ${isOpen ? "opacity-100 pointer-events-auto left-0" : "opacity-0 pointer-events-none left-99999"} transition-opacity duration-300`}
     >
       {children}

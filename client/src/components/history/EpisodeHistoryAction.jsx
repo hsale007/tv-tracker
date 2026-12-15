@@ -53,7 +53,7 @@ export default function EpisodeHistoryAction({
           requireAuth={episodeActions.requireAuth}
         />
       </div>
-      <div className="size-6 lg:size-8">
+      <div className="size-8 lg:size-10">
         <MediaActionButton
           disabled={!historyState.isReleased}
           mutatePending={isPending}
