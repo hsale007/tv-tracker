@@ -111,14 +111,16 @@ export default function HistorySidebar() {
                 className="flex items-center justify-between border-b-[0.5px] border-muted/80"
               >
                 <>
-                  <div className="flex flex-col py-4">
+                  <div className="flex flex-col py-4 ">
                     {!isMovie && (
-                      <p className="text-offset">
+                      <p className="text-content text-sm lg:text-base">
                         {`S${watch.seasonNumber}`} &middot;{" "}
                         {`E${watch.episodeNumber}`} - {`${watch.title}`}
                       </p>
                     )}
-                    <p className={`${isMovie ? "text-offset" : "text-muted"}`}>
+                    <p
+                      className={`text-xs lg:text-[14px] ${isMovie ? "text-content" : "text-muted"}`}
+                    >
                       {getFinalDateForHistorySidebar(watch.watchedAt)}
                     </p>
                   </div>
@@ -133,17 +135,14 @@ export default function HistorySidebar() {
                       } else historySidebarTarget?.handleClick();
                     }}
                   >
-                    <MdOutlineDelete
-                      size={28}
-                      className="fill-[#ef3340]/80 "
-                    ></MdOutlineDelete>
+                    <MdOutlineDelete className=" text-btn-danger size-4 lg:size-6 hover:opacity-70 transition"></MdOutlineDelete>
                   </button>
                 </>
               </div>
             ))
           ) : (
             <div className="flex justify-center">
-              <p className="text-offset">
+              <p className="text-overlay-content">
                 You have not watched{" "}
                 <span className="italic font-medium">
                   {historySidebarTarget?.displayTitle}

@@ -38,8 +38,6 @@ export function useAuthRedirect() {
   const navigate = useNavigate();
   const userAuth = useUserAuth();
 
-  console.log(location);
-
   const user = userAuth.data?.data?.user;
   const redirectPath = location.state?.from?.pathname || "/lists/me/lists";
 

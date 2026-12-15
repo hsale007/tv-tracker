@@ -25,8 +25,8 @@ export default function MoreOptionsDropdown({
     <>
       <button
         ref={headerRef}
-        className={`cursor-pointer group/button hover:bg-button-secondary p-2 transition-transform duration-300 
-             ${isOpen ? "rotate-90" : ""}`}
+        className={`cursor-pointer group/button hover:bg-button-secondary p-2 duration-300 rounded-full
+             ${isOpen ? "rotate-90" : "rotate-0"}`}
         aria-expanded={isOpen}
         aria-label="More options"
         aria-controls={optionsId}
@@ -41,7 +41,7 @@ export default function MoreOptionsDropdown({
       <Dropdown
         dropdownId={optionsId}
         headerRef={headerRef}
-        align={"end"}
+        align={"start"}
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
       >
@@ -117,6 +117,7 @@ export default function MoreOptionsDropdown({
             pendingConfirmation.onConfirm(dateInfo);
             setIsOpen(false);
           }}
+          isOpen={isOpen}
         />
       )}
     </>

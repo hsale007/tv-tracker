@@ -35,13 +35,11 @@ export default function MediaItemActions({
       historyState,
     });
 
-  console.log({ listState });
-
   return (
     <div
       className="bg-black/50 w-full max-w-sm py-1.5 rounded-full grid grid-flow-col auto-cols-fr items-center mt-auto
-  [&>button]:w-full [&>button]:max-w-14 [&>button]:aspect-square [&>button]:justify-self-center [&>button]:rounded-full 
-  [&>button]:transition-colors [&>button]:flex [&>button]:items-center [&>button]:justify-center"
+  [&>button]:w-full [&>button]:max-w-12 [&>button]:aspect-square [&>button]:justify-self-center [&>button]:rounded-full 
+  [&>button]:transition [&>button]:flex [&>button]:items-center [&>button]:justify-center"
     >
       {waitingForConfirmaiton && (
         <HistoryConfirmDialog
@@ -50,6 +48,7 @@ export default function MediaItemActions({
           message={confirmation.message}
           action={confirmation.action}
           onConfirm={confirmation.onConfirm}
+          isOpen={waitingForConfirmaiton}
         />
       )}
 
@@ -63,7 +62,7 @@ export default function MediaItemActions({
         }}
       >
         <FaCheck
-          className={`${isWatched ? "fill-branding" : "fill-white"} shrink-0 size-7`}
+          className={`${isWatched ? "fill-branding" : "fill-white"} shrink-0 size-8`}
         />
       </MediaActionButton>
 

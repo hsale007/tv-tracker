@@ -2,6 +2,7 @@ export default function ConfirmDialogModalButton({
   actionText,
   handleClick,
   variant = "default",
+  autoFocus,
 }) {
   const classVariants = {
     default:
@@ -17,7 +18,7 @@ export default function ConfirmDialogModalButton({
   return (
     <>
       <button
-        className={`${classVariants[variant]}  py-3 px-5 rounded-full text-sm cursor-pointer`}
+        className={`${classVariants[variant]} ${autoFocus && "data-initial-focus"} py-2 px-3 md:py-3 md:px-5 rounded-full text-xs md:text-sm cursor-pointer`}
         onClick={handleClick}
       >
         {actionText}

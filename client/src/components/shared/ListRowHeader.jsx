@@ -19,10 +19,11 @@ export default function ListRowHeader({
       {listLink ? (
         <Link
           to={listLink}
+          state={{ scrollToTop: true }}
           className={`${!hasItems || !listLink ? "pointer-events-none" : "cursor-pointer"}`}
         >
           <div className="flex gap-3 items-center hover:opacity-75">
-            <h2 className="text- sm:text-xl lg:text-2xl text-primary font-bold">
+            <h2 className="text-lg sm:text-xl lg:text-2xl text-primary font-bold">
               {title}
             </h2>
             <FaChevronCircleRight

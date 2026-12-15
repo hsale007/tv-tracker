@@ -69,10 +69,10 @@ function HorizontalScrollableContainer({
       width: "clamp(90px, 23vw, 150px)",
     },
     episode: {
-      width: "clamp(240px, 75vw, 400px)",
+      width: "clamp(240px, 31vw, 380px)",
     },
     history: {
-      width: "clamp(240px, 75vw, 400px)",
+      width: "clamp(240px, 31vw, 380px)",
     },
   };
 

@@ -16,7 +16,7 @@ export default function MediaItemLayout({
        xl:grid-cols-[clamp(250px,28vw,330px)_minmax(0,1fr)_minmax(0,1fr)] 
        gap-8 xl:gap-13"
       >
-        <div className="w-[clamp(200px,75vw,350px)] mx-auto md:w-full">
+        <div className="w-[clamp(200px,75vw,350px)] mx-auto md:w-full relative">
           {poster}
         </div>
         <div className="h-full">{info}</div>

@@ -81,6 +81,11 @@ export default function ShowItem({
         <EpisodeListRow
           mediaData={mediaData}
           slug={slug}
+          spoilerControls={{
+            isUnblurred: (episodeId) => isUnblurred(episodeId),
+            hideSpoilers: hideSpoilers,
+            setIsUnblurred: (episodeId) => toggleBlur(episodeId),
+          }}
           isUnblurred={(episodeId) => isUnblurred(episodeId)}
           hideSpoilers={hideSpoilers}
           setIsUnblurred={(episodeId) => toggleBlur(episodeId)}

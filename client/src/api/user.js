@@ -2,8 +2,7 @@ import { ApiError } from "../utils/ApiError";
 import { requestFromApi } from "./apiClient";
 
 async function getUser() {
-  await new Promise((resolve) => setTimeout(resolve, 6000));
-
+  // await new Promise((resolve) => setTimeout(resolve, 6000));
   try {
     return await requestFromApi("/api/auth/whoami");
   } catch (error) {
@@ -13,7 +12,7 @@ async function getUser() {
 }
 
 async function loginUser(formData) {
-  await new Promise((resolve) => setTimeout(resolve, 3000));
+  // await new Promise((resolve) => setTimeout(resolve, 3000));
   return requestFromApi("/api/auth/login", {
     method: "POST",
     headers: {
@@ -24,7 +23,7 @@ async function loginUser(formData) {
 }
 
 async function registerUser(formData) {
-  await new Promise((resolve) => setTimeout(resolve, 3000));
+  // await new Promise((resolve) => setTimeout(resolve, 3000));
   return requestFromApi("/api/auth/register", {
     method: "POST",
     headers: {

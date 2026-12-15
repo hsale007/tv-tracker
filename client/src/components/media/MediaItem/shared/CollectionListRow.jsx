@@ -8,8 +8,7 @@ export default function CollectionListRow({ list, mediaLibrary, slug }) {
     slug,
     "collection",
   );
-  if (isCollapsed === null) return null;
-  console.log({ list });
+
   return (
     <div className="flex flex-col gap-2 group/row w-full">
       <ListRowHeader

@@ -23,7 +23,7 @@ export default function ErrorPage({
         <>
           <p className="text-md">Please try again in a moment.</p>
           <button
-            className="bg-button-secondary p-3 rounded-2xl text-content flex items-center gap-2.5 cursor-pointer font-bold"
+            className="bg-button-secondary hover:opacity-70 p-3 rounded-2xl text-content flex items-center gap-2.5 cursor-pointer font-bold"
             onClick={onRetry}
           >
             <span>

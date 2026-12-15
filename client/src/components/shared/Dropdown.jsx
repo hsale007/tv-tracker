@@ -6,16 +6,23 @@ export default function Dropdown({
   isOpen,
   onClose,
   otherClassNames,
-  align,
+  align = "start",
   children,
   dropdownId,
   closeOnMouseLeave = false,
 }) {
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef(null);
+
   useEffect(() => {
     if (!isOpen) return;
     updatePosition();
+
+    window.addEventListener("resize", updatePosition);
+
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -50,16 +57,16 @@ export default function Dropdown({
 
   function updatePosition() {
     const rect = headerRef?.current?.getBoundingClientRect();
+    console.log({ rect });
     if (!rect) return;
     const positionStyle =
       align === "end"
         ? {
-            left: rect?.right + window.scrollX,
-            transform: "translateX(-100%)",
+            left: rect.left + window.scrollX - 20,
           }
-        : { left: rect?.left + window.scrollX - 20 };
+        : { left: rect.right, transform: "translateX(-100%)" };
     setDropdownPosition({
-      top: rect?.bottom + window.scrollY + 5,
+      top: rect.bottom + window.scrollY + 5,
       ...positionStyle,
     });
   }
@@ -70,7 +77,7 @@ export default function Dropdown({
       id={dropdownId}
       ref={dropdownRef}
       style={dropdownPosition}
-      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar 
+      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl text-content ocustom-scrollbar 
               ${otherClassNames} ${isOpen ? "opacity-100 pointer-events-auto left-0" : "opacity-0 pointer-events-none left-99999"} transition-opacity duration-300`}
     >
       {children}

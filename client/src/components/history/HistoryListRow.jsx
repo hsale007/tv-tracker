@@ -20,8 +20,6 @@ export default function HistoryListRow({
 
   const scrollToRef = useRef(null);
 
-  if (isCollapsed === null) return null;
-
   return (
     <MediaListsLayout>
       <MediaListRowLayout

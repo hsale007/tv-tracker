@@ -6,7 +6,7 @@ export default function ShowProgressBar({
 }) {
   return (
     <>
-      <div className="absolute inset-x-0 bottom-15 bg-black/70 px-2 py-1.5">
+      {/* <div className="absolute inset-x-0 bottom-15 bg-black/70 px-2 py-1.5">
         <p className="mb-1 text-content text-center text-xs">
           {isCompleted && (
             <span className="tracking-wide uppercase">Completed &middot; </span>
@@ -25,7 +25,7 @@ export default function ShowProgressBar({
             }}
           />
         </div>
-      </div>
+      </div> */}
       <div className="absolute inset-x-1 bottom-2">
         <div
           className="bg-[#261a1e]/90 backdrop-blur-sm border border-white/10

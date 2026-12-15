@@ -8,9 +8,10 @@ export default function HistoryConfirmDialog({
   message,
   onConfirm,
   action,
+  isOpen,
 }) {
   const [step, setStep] = useState(
-    title && message ? "confirm" : "date-options",
+    action !== "add" ? "confirm" : "date-options",
   );
   const [customDate, setCustomDate] = useState("");
   const datePicker = useRef(null);
@@ -121,6 +122,7 @@ export default function HistoryConfirmDialog({
       title={title}
       message={message}
       options={createOptions()}
+      isOpen={isOpen}
     >
       {step === "custom-date" && (
         <>

@@ -54,6 +54,8 @@ export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
     ?.map((d) => d.name)
     .join(", ");
 
+  console.log("in here", { historyState });
+
   return (
     <MediaInfo>
       <MediaHeaderBlock

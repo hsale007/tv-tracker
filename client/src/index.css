@@ -39,6 +39,7 @@
   --color-border: #b8b0aa;
   --color-error: #b42335;
   --color-button-secondary: #bda1a3;
+  --color-btn-danger: #ef3340;
 
   /* overlay colors */
   --color-overlay: #1e1619;
@@ -112,7 +113,7 @@
 .dark {
   --color-background: #1c1617;
   --color-surface: #352b2c;
-  --color-surface-secondary: #1a1a1a;
+  --color-surface-secondary: #241c1f;
   --color-background-dropdown: #343445;
   --color-border: #44373a;
   --color-content: #f1f5f9;

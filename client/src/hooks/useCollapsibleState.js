@@ -3,7 +3,7 @@ import { useState } from "react";
 import { errorToast } from "../helpers/toast";
 
 export default function useCollapsibleState(localStorageKey, id) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(undefined);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -34,8 +34,8 @@ export default function useCollapsibleState(localStorageKey, id) {
       );
     }
   };
-  const expand = () => setIsCollapsed(true);
-  const collapse = () => setIsCollapsed(false);
+  const expand = () => setIsCollapsed(false);
+  const collapse = () => setIsCollapsed(true);
 
   return { isCollapsed, toggleCollapsed, expand, collapse };
 }

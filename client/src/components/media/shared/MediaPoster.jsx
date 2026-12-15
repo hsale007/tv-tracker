@@ -34,7 +34,8 @@ export default function MediaPoster({
           </figure>
           {hideSpoilers && (
             <button
-              className="absolute bottom-0 right-0 mr-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1 cursor-pointer hover:opacity-70"
+              className="absolute bottom-1 right-1 bg-background rounded-xl px-2 py-1 
+              text-content text-[10px] lg:text-xs cursor-pointer hover:opacity-70"
               title="Episode Image hidden to avoid spoilers"
               onClick={(e) => {
                 e.preventDefault();
