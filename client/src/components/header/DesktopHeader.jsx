@@ -15,6 +15,7 @@ export default function DesktopHeader() {
         className={`z-22 fixed bottom-5 left-5 cursor-pointer p-1.5 
             ${theme === "dark" ? "bg-black/60" : "bg-white/60"} rounded-full`}
         onClick={handleThemeToggle}
+        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       >
         {theme === "dark" ? (
           <MdOutlineLightMode size={22} color="white" />

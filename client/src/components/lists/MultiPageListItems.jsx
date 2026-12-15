@@ -81,7 +81,7 @@ export default function MultiPageListItems({ listItems, query, mediaType }) {
                 </div>
               </div>
             ) : isFetchingNextPage ? (
-              <LoadingSpinner size={28} color="text-content" />
+              <LoadingSpinner size={`size-8`} color="text-content" />
             ) : isFetchNextPageError ? (
               <div className="flex flex-col gap-2 items-center justify-center">
                 <p className="text-content text-sm md:text-base">

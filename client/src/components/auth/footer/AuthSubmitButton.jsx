@@ -15,7 +15,7 @@ export default function AuthSubmitButton({
       <span>{isPending ? buttonSubmittingText : buttonText}</span>
       {isPending && (
         <span>
-          <LoadingSpinner size={24} />
+          <LoadingSpinner size={`size-6`} />
         </span>
       )}
     </button>

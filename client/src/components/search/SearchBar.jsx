@@ -14,9 +14,10 @@ export default function SearchBar({
   const [searchQuery, setSearchQuery] = useState(
     searchParams.get("query") ?? "",
   );
-  const debouncedQuery = useDebounce(searchQuery, 300);
+  const debouncedQuery = useDebounce(searchQuery.trim(), 300);
 
   useEffect(() => {
+    if (debouncedQuery !== searchQuery) return;
     if (debouncedQuery && debouncedQuery.length < queryMinLength)
       return errorToast({
         message: `Please enter at least ${queryMinLength} characters`,
@@ -34,7 +35,7 @@ export default function SearchBar({
       );
     };
     handleQueryChange(debouncedQuery);
-  }, [debouncedQuery]);
+  }, [debouncedQuery, queryMinLength, searchQuery, setSearchParams]);
 
   const searchType = searchParams.get("type");
   const placeHolderLabel =
@@ -49,14 +50,11 @@ export default function SearchBar({
   return (
     <div className="group flex items-center relative w-full">
       <span className="absolute top-[50%] translate-y-[-50%] left-3">
-        <BiSearch
-          className="text-muted group-focus-within:text-primary transition-colors duration-150"
-          size={22}
-        />
+        <BiSearch className="text-muted group-focus-within:text-primary transition-colors duration-150 size-5 md:size-7" />
       </span>
       <label htmlFor="query"></label>
       <input
-        className="rounded-2xl w-full bg-surface py-2 px-10 text-content text-lg border-2 border-border
+        className="rounded-2xl w-full bg-surface py-2 px-10 text-content border-2 border-border text-[14px] md:text-base
         focus:outline-3 transition-colors duration-150 focus:-outline-offset-2 focus:outline-solid focus:outline-primary placeholder:text-placeholder/70"
         type="text"
         name="query"
@@ -67,17 +65,17 @@ export default function SearchBar({
         onChange={(e) => setSearchQuery(e.target.value)}
       />
       {isPending && (
-        <span className="absolute top-[50%] translate-y-[-50%] right-2">
-          <LoadingSpinner color="text-content" size={24} />
+        <span className="absolute top-[50%] translate-y-[-50%] right-4">
+          <LoadingSpinner color="text-content" size={`size-5 md:size-6`} />
         </span>
       )}
 
       {!isPending && Boolean(searchQuery) && (
         <button
-          className="absolute top-[50%] translate-y-[-50%] right-2 cursor-pointer"
+          className="absolute top-[50%] translate-y-[-50%] right-4 cursor-pointer"
           onClick={() => setSearchQuery("")}
         >
-          <MdClose color="red" size={32} />
+          <MdClose className="size-6 md:size-8 text-btn-danger" />
         </button>
       )}
     </div>

@@ -15,7 +15,7 @@ export default function OfflinePage() {
         </p>
         <p className="text-muted text-md sm:text:lg flex gap-2 items-center">
           <span>
-            <LoadingSpinner size={20} />
+            <LoadingSpinner size={`size-5`} />
           </span>
           Waiting for connection
         </p>

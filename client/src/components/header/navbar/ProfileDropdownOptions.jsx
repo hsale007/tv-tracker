@@ -11,7 +11,6 @@ export default function ProfileDropdownOptions({
   headerRef,
   dropdownDirection,
 }) {
-  console.log("direction: ", { dropdownDirection });
   const userSettings = user.userSettings;
   const { mutate: updateUserSettings } = useUpdateUserSettings();
   const { mutate: logout } = useLogout();

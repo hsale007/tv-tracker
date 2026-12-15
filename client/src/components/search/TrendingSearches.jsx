@@ -5,6 +5,7 @@ import OfflinePage from "../../pages/OfflinePage";
 import { removeDuplicates } from "../../utils/mergeAndDedupe";
 import MultiPageListItems from "../lists/MultiPageListItems";
 import MultiPageListItemsContainer from "../lists/MultiPageListItemsContainer";
+import ListRowHeader from "../shared/ListRowHeader";
 
 export default function TrendingSearches({ mediaType, isEnabled }) {
   const trendingSearches = useDiscoverList(
@@ -38,7 +39,7 @@ export default function TrendingSearches({ mediaType, isEnabled }) {
     [];
   return (
     <MultiPageListItemsContainer>
-      <h2 className="text-3xl text-primary font-heading font-bold ">{title}</h2>
+      <ListRowHeader title={title} />
       <MultiPageListItems
         listItems={removeDuplicates(trendingItems)}
         mediaType={pages[0].data.list.type}

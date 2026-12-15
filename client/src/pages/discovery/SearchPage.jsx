@@ -21,11 +21,8 @@ export default function SearchPage() {
 
   const type = searchParams.get("type");
   const searchQuery = searchParams.get("query") ?? "";
-  const searchResults = useSearch(
-    type,
-    searchQuery,
-    searchQuery.length >= QUERY_MIN_LENGTH,
-  );
+  const isValidSearchQuery = searchQuery.trim().length >= QUERY_MIN_LENGTH;
+  const searchResults = useSearch(type, searchQuery, isValidSearchQuery);
 
   const searchItems =
     searchResults.data?.pages.flatMap((page) =>
@@ -71,25 +68,24 @@ export default function SearchPage() {
             searchParams={searchParams}
             setSearchParams={setSearchParams}
             isPending={
-              searchResults.isPending && searchQuery.length > QUERY_MIN_LENGTH
+              (searchResults.isPending || searchResults.isFetching) &&
+              isValidSearchQuery
             }
             queryMinLength={QUERY_MIN_LENGTH}
           />
         </SearchBarBlock>
         <div className="flex-1 flex flex-col items-center justify-center">
-          {!Boolean(searchQuery) && (
+          {!isValidSearchQuery && (
             <TrendingSearches
               isEnabled={!Boolean(searchQuery)}
               mediaType={type}
             />
           )}
 
-          {searchQuery.length >= QUERY_MIN_LENGTH && !searchResults.data && (
+          {isValidSearchQuery && !searchResults.data && (
             <div className="mb-30">
               {searchResults.isPaused ? (
                 <OfflinePage />
-              ) : searchResults.isPending && !searchResults.isFetched ? (
-                <LoadingSpinnerPage />
               ) : searchResults.isError || searchResults.isFetched ? (
                 <ErrorPage
                   message="Unable to load search results"
@@ -100,7 +96,7 @@ export default function SearchPage() {
             </div>
           )}
 
-          {searchResults.data && (
+          {searchResults.data && isValidSearchQuery && (
             <MultiPageListItemsContainer>
               <MultiPageListItems
                 listItems={removeDuplicates(searchItems)}
@@ -115,7 +111,7 @@ export default function SearchPage() {
             searchQuery.length >= QUERY_MIN_LENGTH &&
             searchItems.length === 0 && (
               <div className="mb-auto">
-                <p className="text-content font-content text-xl">
+                <p className="text-content font-content text-[14px] md:text-base">
                   No search results for query "{searchQuery}"
                 </p>
               </div>

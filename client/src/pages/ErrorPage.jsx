@@ -28,7 +28,7 @@ export default function ErrorPage({
           >
             <span>
               {isRetrying ? (
-                <LoadingSpinner size={16} />
+                <LoadingSpinner size={`size-4`} />
               ) : (
                 <IoReload size={20} />
               )}

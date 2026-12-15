@@ -12,7 +12,7 @@ export default function SearchFilter({ typeFilter, changeFilter }) {
           key={option}
           disabled={typeFilter === option}
           onClick={() => changeFilter(option)}
-          className={`z-10 grow py-2 rounded-2xl enabled:cursor-pointer text-content font-heading font-medium tracking-wider text-md enabled:hover:opacity-70`}
+          className={`z-10 grow py-2 rounded-2xl enabled:cursor-pointer text-content font-heading font-medium tracking-wider text-sm md:text-base enabled:hover:opacity-70`}
         >
           {option === "media"
             ? "Media"

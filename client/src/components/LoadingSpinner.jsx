@@ -1,13 +1,13 @@
-export default function LoadingSpinner({ size = 48, color = "text-white" }) {
+export default function LoadingSpinner({
+  size = "size-12",
+  color = "text-white",
+}) {
   return (
     <div
       style={{
-        height: `${size}px`,
-        width: `${size}px`,
-        // borderColor: `${color}`,
         borderTopColor: "transparent",
       }}
-      className={`border-3 rounded-full animate-spin ${color}`}
+      className={`border-3 rounded-full animate-spin ${color} ${size}`}
     ></div>
   );
 }

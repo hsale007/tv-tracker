@@ -12,7 +12,6 @@ export default function Dropdown({
   dropdownId,
   closeOnMouseLeave = false,
 }) {
-  console.log({ direction });
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef(null);
 

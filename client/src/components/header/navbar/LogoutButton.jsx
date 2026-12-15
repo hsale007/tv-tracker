@@ -4,13 +4,13 @@ export default function LogoutButton({ username, logout }) {
   return (
     <div className="text-overlay-content flex gap-4 w-full text-lg justify-between">
       <div className="overflow-hidden text-ellipsis">
-        <span>{username}</span>
+        <span className="text-sm md:text-base">{username}</span>
       </div>
       <button
         className="hover:text-overlay-danger cursor-pointer"
         onClick={logout}
       >
-        <LuLogOut size={20} />
+        <LuLogOut className="size-4 md:size-6" />
       </button>
     </div>
   );
