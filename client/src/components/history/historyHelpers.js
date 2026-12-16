@@ -33,13 +33,11 @@ function getAiredEpisodes(episodeList) {
   return episodeList.filter((episode) => episode.airDate <= userDate);
 }
 
-function getHistoryState({
-  isWatched,
+function getFinalShowProgress({
   airedEpisodesCount,
   watchedEpisodesCount,
   totalEpisodesCount,
   showStatus,
-  releaseDate,
 }) {
   const isCompleted =
     (showStatus === "completed" || showStatus === "ended") &&
@@ -51,8 +49,6 @@ function getHistoryState({
   return {
     isCompleted,
     isCaughtUp,
-    isWatched,
-    isReleased: isMediaReleased(releaseDate),
   };
 }
 
@@ -82,6 +78,6 @@ export {
   getSeasonWatches,
   getAiredEpisodes,
   getEpisodeWatches,
-  getHistoryState,
   getWatchItemsforTarget,
+  getFinalShowProgress,
 };

@@ -23,22 +23,24 @@ export default function HistorySidebar() {
 
   const mediaHistory = useGetHistoryItem(historySidebarTarget?.historyItemId);
 
-  const { data: mediaData } = useMediaItem(
+  const { data } = useMediaItem(
     isMovie ? "movie" : "show",
     historySidebarTarget?.tmdbId,
   );
 
+  const mediaData = data?.data?.item;
+
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
   const episodeList = isShow
-    ? mediaData?.data.seasons?.flatMap((season) => season.episodes)
+    ? mediaData.seasons?.flatMap((season) => season.episodes)
     : isSeason
-      ? mediaData?.data.seasons.find(
+      ? mediaData.seasons.find(
           (season) =>
             season.seasonNumber === historySidebarTarget?.seasonNumber,
         )?.episodes
       : isEpisode
-        ? mediaData?.data.seasons
+        ? mediaData.seasons
             .find(
               (season) =>
                 season.seasonNumber === historySidebarTarget?.seasonNumber,
@@ -85,7 +87,7 @@ export default function HistorySidebar() {
           )) ||
             (isMovie && (
               <MovieStats
-                movieRuntime={mediaData?.data?.item?.runtime}
+                movieRuntime={mediaData.runtime}
                 watchItems={sidebarWatchItems}
               />
             )) ||

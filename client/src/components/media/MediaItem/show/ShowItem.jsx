@@ -9,10 +9,11 @@ import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
-  getHistoryState,
+  getFinalShowProgress,
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
 import MediaItemLayout from "../MediaItemLayout";
+import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function ShowItem({
   mediaData,
@@ -36,14 +37,17 @@ export default function ShowItem({
   const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);
   const uniqueWatchedEpisodesCount = uniqueWatchedEpisodesSet.size;
 
-  const historyState = getHistoryState({
+  const historyState = {
+    ...getFinalShowProgress({
+      airedEpisodesCount: airedEpisodes.length,
+      watchedEpisodesCount: uniqueWatchedEpisodesCount,
+      totalEpisodesCount: episodeList.length,
+      showStatus,
+    }),
     isWatched: mediaLibrary?.history?.isInHistory ?? false,
-    airedEpisodesCount: airedEpisodes.length,
-    watchedEpisodesCount: uniqueWatchedEpisodesCount,
-    totalEpisodesCount: episodeList.length,
-    showStatus,
-    releaseDate: mediaData.releaseDate,
-  });
+    isReleased: isMediaReleased(mediaData.releaseDate),
+    areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary.history,
+  };
 
   return (
     <MediaItemLayout
@@ -79,7 +83,7 @@ export default function ShowItem({
       secondaryContent={<CastList cast={mediaData.cast} slug={slug} />}
       episodes={
         <>
-          {!mediaHistory.isPending && (
+          {(!mediaHistory.isFetching || mediaHistory.data) && (
             <EpisodeListRow
               mediaData={mediaData}
               slug={slug}
