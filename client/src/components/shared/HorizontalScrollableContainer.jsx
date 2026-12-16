@@ -10,6 +10,7 @@ function HorizontalScrollableContainer({
   scrollToRef,
   scrollTargetKey,
   children,
+  hasScrolledRef,
 }) {
   const scrollContainer = useRef(null);
   const scrollTimeoutRef = useRef(null);
@@ -21,6 +22,7 @@ function HorizontalScrollableContainer({
 
   // create spacer if needed
   useLayoutEffect(() => {
+    if (hasScrolledRef?.current) return;
     const container = scrollContainer.current;
     const scrollToElem = scrollToRef?.current;
     if (!scrollToElem || !container) return;
@@ -35,6 +37,7 @@ function HorizontalScrollableContainer({
       spacerRef.current.style.width = `${spacerWidth}px`;
     }
     scrollTo(scrollToElem.offsetLeft);
+    if (hasScrolledRef) hasScrolledRef.current = true;
   }, [data, scrollTargetKey, scrollToRef, scrollTo]);
 
   // remove spacer once user scrolls away from it

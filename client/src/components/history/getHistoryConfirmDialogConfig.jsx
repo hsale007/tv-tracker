@@ -3,7 +3,8 @@ function getAddShowConfirm({ displayTitle, onConfirm }) {
     title: "Mark show as watched?",
     message: (
       <>
-        Select a watch date to mark all unwatched episodes of{" "}
+        Select a watch date to mark all{" "}
+        <span className="italic font-medium">unwatched</span> episodes of{" "}
         <span className="italic font-medium">{displayTitle}</span> as watched?
       </>
     ),

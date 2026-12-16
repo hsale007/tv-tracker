@@ -90,7 +90,7 @@ const deleteWatchItems = async ({
     await tx.historyItem.delete({ where: { id: historyItemId } });
 
     return {
-      historyItemDeleted: true,
+      isHistoryItemDeleted: true,
       historyItemId: historyItemId,
       showProgress: null,
       deletedEpisodesCount,
@@ -115,7 +115,7 @@ const deleteWatchItems = async ({
   return {
     deletedEpisodesCount,
     showProgress: updatedShowProgress,
-    historyItemDeleted: false,
+    isHistoryItemDeleted: false,
     historyItemId: historyItemId,
   };
 };
@@ -240,7 +240,7 @@ async function deleteMovieWatchItem(userId, watchItemId) {
     message: "Successfully deleted watch item",
     data: {
       deletedWatchItemId: watchItem.id,
-      historyItemDeleted: results.watchCount === 1,
+      isHistoryItemDeleted: results.watchCount === 1,
       historyItemId: historyItemId,
     },
   };
@@ -273,7 +273,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
 
     if (sameEpisodeWatchCount === 1 && !findFirstDifferentEpisode) {
       await tx.historyItem.delete({ where: { id: historyItemId } });
-      return { historyItemDeleted: true, historyItemId };
+      return { isHistoryItemDeleted: true, historyItemId };
     }
 
     const showProgress = await tx.showProgress.findUnique({

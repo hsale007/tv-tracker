@@ -49,6 +49,8 @@ export default function ShowItem({
     areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary.history,
   };
 
+  console.log({ mediaHistory });
+
   return (
     <MediaItemLayout
       poster={

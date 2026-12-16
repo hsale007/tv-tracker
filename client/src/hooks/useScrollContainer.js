@@ -8,6 +8,7 @@ import { useCallback } from "react";
 export default function useScrollContainer(scrollContainer, id, data) {
   const [scrollStatus, setScrollStatus] = useState(() => {
     const scrollElem = scrollContainer.current;
+    console.log({ scrollElem, id });
     if (!id || !scrollElem)
       return {
         left: (scrollContainer.current?.scrollLeft ?? 0) > 10,

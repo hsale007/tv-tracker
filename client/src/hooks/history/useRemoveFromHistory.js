@@ -73,6 +73,7 @@ const removeWatchesFromHistory = ({
   shouldRemove,
 }) => {
   queryClient.setQueryData(["history-item", historyItemId], (prevResponse) => {
+    console.log({ prevResponse });
     if (!prevResponse?.data) {
       queryClient.invalidateQueries({
         queryKey: ["history-item", historyItemId],
@@ -89,9 +90,10 @@ const removeWatchesFromHistory = ({
         historyItem: {
           ...historyItem,
           ...(showProgress && { showProgress }),
-          watchItems: oldWatchItems.filter(
-            (watchItem) => !shouldRemove(watchItem),
-          ),
+          watchItems: oldWatchItems.filter((watchItem) => {
+            console.log({ watchItem, isRemove: shouldRemove(watchItem) });
+            return !shouldRemove(watchItem);
+          }),
         },
       },
     };
@@ -102,13 +104,12 @@ const syncRemoveFromHistoryCache = ({
   queryClient,
   historyItemId,
   shouldRemove,
-  historyItemDeleted,
-  type,
+  isHistoryItemDeleted,
   showProgress,
   mediaItem,
   needToUpdateNextUp,
 }) => {
-  if (!historyItemDeleted)
+  if (!isHistoryItemDeleted)
     removeWatchesFromHistory({
       queryClient,
       historyItemId,
@@ -121,7 +122,7 @@ const syncRemoveFromHistoryCache = ({
     shouldRemove,
   });
 
-  if (historyItemDeleted) {
+  if (isHistoryItemDeleted) {
     removeHistoryItemFromCache({ queryClient, historyItemId });
     return;
   }
@@ -149,7 +150,7 @@ function useRemoveMediaFromHistory() {
         queryClient,
         historyItemId,
         shouldRemove: (item) => item.historyItemId === historyItemId,
-        historyItemDeleted: true,
+        isHistoryItemDeleted: true,
         type: variables.type,
       });
     },
@@ -163,7 +164,7 @@ function useRemoveSeasonFromHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeSeasonFromHistory,
     onSuccess: (response, variables) => {
-      const { historyItemId, historyItemDeleted, showProgress, mediaItem } =
+      const { historyItemId, isHistoryItemDeleted, showProgress, mediaItem } =
         response?.data || {};
       if (!historyItemId) return;
 
@@ -174,7 +175,7 @@ function useRemoveSeasonFromHistory() {
       syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
-        historyItemDeleted,
+        isHistoryItemDeleted,
         shouldRemove: (item) =>
           item.historyItemId === historyItemId &&
           item.seasonNumber === variables.seasonNumber,
@@ -201,15 +202,16 @@ function useRemoveEpisodeFromHistory() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeEpisodeFromHistory,
     onSuccess: (response, variables) => {
-      const { historyItemId, historyItemDeleted, showProgress, mediaItem } =
+      const { historyItemId, isHistoryItemDeleted, showProgress, mediaItem } =
         response?.data || {};
 
       if (!historyItemId) return;
 
+      console.log({ variables });
       syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
-        historyItemDeleted,
+        isHistoryItemDeleted,
         shouldRemove: (item) =>
           item.historyItemId === historyItemId &&
           item.seasonNumber === variables.seasonNumber &&
@@ -217,6 +219,7 @@ function useRemoveEpisodeFromHistory() {
         type: "episode",
         showProgress,
         mediaItem,
+        needToUpdateNextUp: true,
       });
     },
     onError: (error) => console.error(error),
@@ -232,7 +235,7 @@ function useRemoveEpisodeWatchEvent() {
       if (!response) return;
       const {
         historyItemId,
-        historyItemDeleted,
+        isHistoryItemDeleted,
         needToUpdateShowProgress,
         showProgress,
         mediaItem,
@@ -241,7 +244,7 @@ function useRemoveEpisodeWatchEvent() {
       syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
-        historyItemDeleted,
+        isHistoryItemDeleted,
         shouldRemove: (item) => item.id === variables.watchItemId,
         type: "episode",
         showProgress,
@@ -261,7 +264,7 @@ function useRemoveMovieWatchEvent() {
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: removeMovieWatchEvent,
     onSuccess: (response, variables) => {
-      const { deletedWatchItemId, historyItemDeleted, historyItemId } =
+      const { deletedWatchItemId, isHistoryItemDeleted, historyItemId } =
         response?.data || {};
 
       if (!deletedWatchItemId) return;
@@ -269,7 +272,7 @@ function useRemoveMovieWatchEvent() {
       syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
-        historyItemDeleted,
+        isHistoryItemDeleted,
         shouldRemove: (item) => item.id === variables.watchItemId,
         type: "movie",
       });

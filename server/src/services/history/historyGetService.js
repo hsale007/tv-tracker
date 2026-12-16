@@ -190,16 +190,7 @@ async function getHistory(userId) {
     select: {
       id: true,
       createdAt: true,
-      media: {
-        select: {
-          type: true,
-          tmdbId: true,
-          title: true,
-          releaseDate: true,
-          posterPath: true,
-          backdropPath: true,
-        },
-      },
+      media: { select: mediaItemSelect },
       showProgress: {
         select: {
           caughtUp: true,
@@ -287,11 +278,11 @@ async function getHistoryItem({ userId, historyItemId, timeZone }) {
       media: { select: mediaItemSelect },
       showProgress: { select: showProgessSelect },
       watchItems: {
-        select: { id: true, watchedAt: true },
+        select: watchItemSelect,
         orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
       },
       episodeHistory: {
-        omit: { createdAt: true, historyItemId: true, stillPath: true },
+        select: episodeWatchItemSelect,
         orderBy: [{ watchedAt: "desc" }, { id: "desc" }],
       },
     },
@@ -316,15 +307,19 @@ async function getHistoryItem({ userId, historyItemId, timeZone }) {
     });
   }
 
+  const watchItems =
+    historyItem.watchItems.length === 0
+      ? historyItem.episodeHistory
+      : historyItem.watchItems;
+
+  delete historyItem.episodeHistory;
+
   return {
     message: "Successfully retrieved history item",
     data: {
       historyItem: {
         ...historyItem,
-        watchItems:
-          historyItem.watchItems.length === 0
-            ? historyItem.episodeHistory
-            : historyItem.watchItems,
+        watchItems,
       },
     },
   };

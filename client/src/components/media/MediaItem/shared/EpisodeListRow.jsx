@@ -19,13 +19,15 @@ export default function EpisodeListRow({
   setHistorySidebarTarget,
   watchedEpisodesSet,
 }) {
+  const hasScrolledToNextUpRef = useRef(false);
+  const hasScrolledToNextUp = hasScrolledToNextUpRef.current ?? false;
   const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress || {};
 
   const startingEpisodeRef = useRef(null);
   const hasUserSelectedSeason = useRef(null);
 
   const [selectedSeason, setSelectedSeason] = useState(
-    seasonNumber || nextEpisodeSeasonNumber || 1,
+    (!hasScrolledToNextUp ? nextEpisodeSeasonNumber : seasonNumber) ?? 1,
   );
 
   const {
@@ -38,9 +40,7 @@ export default function EpisodeListRow({
     (s) => s.seasonNumber === selectedSeason,
   );
   const targetEpisodeNumber =
-    hasUserSelectedSeason.current || seasonNumber != null
-      ? (episodeNumber ?? 1)
-      : nextEpisodeNumber;
+    (!hasScrolledToNextUp ? nextEpisodeNumber : episodeNumber) ?? 1;
 
   return (
     <section className="flex flex-col gap-2 group/row ">
@@ -84,6 +84,7 @@ export default function EpisodeListRow({
             type={"episode"}
             scrollToRef={startingEpisodeRef}
             scrollTargetKey={`${selectedSeason}-${targetEpisodeNumber}`}
+            hasScrolledRef={hasScrolledToNextUpRef}
           >
             {seasonData.episodes.map((e) => (
               <div
