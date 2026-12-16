@@ -1,6 +1,6 @@
 export default function FormErrors({ error }) {
   return (
-    <div className="bg-auth-error text-auth-error-surface text-sm sm:text-base font-content py-5 pl-6 rounded-2xl">
+    <div className="bg-auth-error text-auth-error-surface text-sm sm:text-base font-content py-5 px-4 rounded-2xl">
       {error.issues && error.issues.length > 0 ? (
         <>
           {error.issues.length === 1 ? (

@@ -75,7 +75,7 @@ export default function MediaCard({
 
       {showTooltip && (
         <MediaCardTooltip cardElem={cardRef}>
-          <p className="text-sm text-center text-content font-content">{`${title} ${releaseDate ? `(${new Date(releaseDate).getFullYear()})` : ""}`}</p>
+          <p className="text-sm text-center text-overlay-content font-content">{`${title} ${releaseDate ? `(${new Date(releaseDate).getFullYear()})` : ""}`}</p>
         </MediaCardTooltip>
       )}
     </div>

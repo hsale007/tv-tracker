@@ -46,7 +46,7 @@ export default function UserListsPage() {
   const localStorageKey = user ? `userListRowPrefs_${user.id}` : undefined;
 
   return (
-    <div className="flex flex-col pb-2">
+    <div className="flex flex-col w-full max-w-list-rows pb-2">
       <PageTitle title={"My Lists"} />
       {!nextUp.isError && (
         <HistoryListRow

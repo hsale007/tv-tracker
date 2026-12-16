@@ -50,7 +50,7 @@ export default function SeasonDropdown({
         {seasons.map((seasonNumber) => (
           <div
             key={seasonNumber}
-            className="w-max flex items-center gap-5 px-2"
+            className="w-max flex items-center gap-5 px-2 text-overlay-content"
           >
             <button
               className=" text-sm md:text-base cursor-pointer hover:text-branding"

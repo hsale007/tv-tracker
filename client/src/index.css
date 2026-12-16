@@ -88,6 +88,11 @@
   --color-overlay-button-hover: #795055;
   --color-overlay-button-active: #523236;
 
+  --color-scrollbar-track: #1e1619;
+  --color-scrollbar-thumb: #654044;
+  --color-scrollbar-hover: #795055;
+  --color-scrollbar-active: #95666d;
+
   --font-heading: "Poppins", sans-serif;
   --font-content: "Inter", sans-serif;
   --font-branding: "Monoton", sans-serif;
@@ -152,6 +157,7 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar {
+    height: 6px;
     width: 6px;
   }
 
@@ -160,13 +166,13 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    scrollbar-color: rgba(255, 255, 255, 0.3);
+    background-color: rgba(255, 255, 255, 0.3);
     border-radius: 100%;
     transition: background-color 0.2s ease;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    scrollbar-color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(255, 255, 255, 0.6);
   }
 
   .hide-scrollbar {
@@ -185,4 +191,33 @@
 
 @utility auto-cols-media {
   grid-auto-columns: 200px;
+}
+
+.dark ::-webkit-scrollbar,
+html.dark::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dark ::-webkit-scrollbar-track,
+html.dark::-webkit-scrollbar-track {
+  background: var(--color-scrollbar-track);
+}
+
+.dark ::-webkit-scrollbar-thumb,
+html.dark::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar-thumb);
+  border-radius: 999px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover,
+html.dark::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .dark {
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+  }
 }
