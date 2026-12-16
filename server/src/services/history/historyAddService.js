@@ -429,33 +429,42 @@ async function addEpisodesThroughToHistory(
 
   getUserSelectedEpisode({ seasonNumber, episodeNumber, showData });
 
-  const results = await prisma.$transaction(async (tx) =>
-    processAddingEpisodesToHistory({
-      episodesList,
-      targetEpisodes: getAiredEpisodesList({
-        episodesList: episodesList.filter(
-          (episode) =>
-            episode.seasonNumber < seasonNumber ||
-            (episode.seasonNumber === seasonNumber &&
-              episode.episodeNumber <= episodeNumber),
-        ),
-        timeZone: dateInfo.timeZone,
+  try {
+    const results = await prisma.$transaction(async (tx) =>
+      processAddingEpisodesToHistory({
+        episodesList,
+        targetEpisodes: getAiredEpisodesList({
+          episodesList: episodesList.filter(
+            (episode) =>
+              episode.seasonNumber < seasonNumber ||
+              (episode.seasonNumber === seasonNumber &&
+                episode.episodeNumber <= episodeNumber),
+          ),
+          timeZone: dateInfo.timeZone,
+        }),
+        dateInfo,
+        userId,
+        seasonNumber,
+        episodeNumber,
+        showStatus: mediaItem.status,
+        mediaId: mediaItem.id,
+        additionType: "episodes-through",
+        tx,
       }),
-      dateInfo,
-      userId,
-      seasonNumber,
-      episodeNumber,
-      showStatus: mediaItem.status,
-      mediaId: mediaItem.id,
-      additionType: "episodes-through",
-      tx,
-    }),
-  );
-
-  return {
-    message: "Successfully added media item to history",
-    data: results,
-  };
+    );
+    return {
+      message: "Successfully added media item to history",
+      data: results,
+    };
+  } catch (error) {
+    if (error.code === "P2002")
+      throw new AppError(
+        "Already marked watched at this time",
+        409,
+        "WATCH_DATE_CONFLICT",
+      );
+    throw error;
+  }
 }
 
 export {

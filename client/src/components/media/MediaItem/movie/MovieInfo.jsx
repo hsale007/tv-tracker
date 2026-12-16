@@ -40,8 +40,6 @@ export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
     tmdbId,
   });
 
-  console.log({ mediaLibrary });
-
   const listState = {
     isInWatchlist: mediaLibrary?.watchlist?.isInList ?? false,
     isInFavorites: mediaLibrary?.favorites?.isInList ?? false,
@@ -56,8 +54,6 @@ export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
     ?.filter((cast) => cast.job && cast.job.toLowerCase() === "director")
     ?.map((d) => d.name)
     .join(", ");
-
-  console.log("in here", { historyState });
 
   return (
     <MediaInfo>

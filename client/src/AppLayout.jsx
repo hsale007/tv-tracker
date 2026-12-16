@@ -19,7 +19,9 @@ export default function AppLayout() {
 
   return (
     <>
-      <div className={`relative flex flex-col min-h-screen bg-background app`}>
+      <div
+        className={`relative flex flex-col min-h-screen bg-background app pb-[calc(var(--mobile-nav-height)+1rem)] md:pb-0`}
+      >
         <div className="hidden md:block sticky top-0 z-40 bg-background">
           <DesktopHeader />
         </div>

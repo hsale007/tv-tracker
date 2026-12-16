@@ -34,7 +34,6 @@ export default function MediaItemActions({
       historyActions,
       historyState,
     });
-  console.log({ areListActionsDisabled });
 
   return (
     <div

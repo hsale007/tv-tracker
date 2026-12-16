@@ -4,9 +4,9 @@ export default function Toggle({ label, checked, handleOnChange }) {
   const [isChecked, setIsChecked] = useState(checked);
 
   return (
-    <div className="text-overlay-content flex gap-4 w-full text-lg justify-between">
+    <div className="text-overlay-content flex gap-4 w-full justify-between">
       <div className="whitespace-nowrap">
-        <span className="text-sm md:text-base">{label}</span>
+        <span className="text-xs md:text-[15px]">{label}</span>
       </div>
       <label className="relative flex items-center cursor-pointer">
         <input

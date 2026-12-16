@@ -52,7 +52,7 @@ export default function EpisodeCard({
       <div className="flex justify-between items-center">
         <div className="flex justify-between items-center min-w-0 flex-1">
           <Link
-            className="flex flex-col min-w-0"
+            className="flex flex-col gap-0.5 min-w-0"
             state={{ scrollToTop: true }}
             to={`/${type}/${generateSlug(title, tmdbId)}/season/${episodeItem.seasonNumber}/episode/${episodeItem.episodeNumber}`}
           >

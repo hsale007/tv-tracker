@@ -27,7 +27,7 @@ export default function MediaCardTooltip({ children, cardElem }) {
         left: rect.left + rect.width / 2 - tooltipSize.width / 2,
         maxWidth: rect.width,
       }}
-      className="z-10 fixed bg-overlay px-3 py-0.5 rounded-2xl transition-all duration-200 text-content font-content"
+      className="z-20 absolute bg-overlay px-3 py-0.5 rounded-2xl transition-all duration-200 text-content font-content"
     >
       {children}
     </div>,

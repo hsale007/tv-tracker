@@ -19,7 +19,6 @@ export default function MediaItemComponent({
     mediaType: mediaData.type,
   });
 
-  const historyItemId = mediaLibrary?.history?.id;
   const userSettings = userAuth.data?.data?.user?.userSettings ?? {};
 
   return (
@@ -33,7 +32,7 @@ export default function MediaItemComponent({
           mediaData={mediaData}
           slug={slug}
           userSettings={userSettings}
-          historyItemId={historyItemId}
+          mediaLibrary={mediaLibrary}
         />
       )}
       {type === "show" && seasonNumber && episodeNumber && (
@@ -42,7 +41,7 @@ export default function MediaItemComponent({
           seasonNumber={seasonNumber}
           episodeNumber={episodeNumber}
           userSettings={userSettings}
-          historyItemId={historyItemId}
+          mediaLibrary={mediaLibrary}
         />
       )}
       {type === "show" &&

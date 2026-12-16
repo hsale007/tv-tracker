@@ -1,8 +1,6 @@
 import { requestFromApi } from "./apiClient";
 
 async function getUserLists() {
-  // throw new Error();
-  // await new Promise((resolve) => setTimeout(resolve, 2000));
   const url = "/api/lists";
   return requestFromApi(url);
 }

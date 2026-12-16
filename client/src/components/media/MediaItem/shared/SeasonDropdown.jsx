@@ -26,7 +26,6 @@ export default function SeasonDropdown({
         <button
           className="text-content flex gap-1.5 items-center hover:opacity-70 cursor-pointer"
           onClick={() => {
-            console.log({ expandContainer });
             expandContainer();
             toggleDropdown();
           }}

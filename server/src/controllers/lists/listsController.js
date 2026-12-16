@@ -26,8 +26,6 @@ async function getList(req, res) {
     code: "INVALID_LIST_SLUG",
   });
 
-  console.log({ id, listSlug });
-
   const limit = 24;
   const cursorToken = req.query.cursor;
   const userCursor = cursorToken
@@ -36,8 +34,6 @@ async function getList(req, res) {
 
   const { list, totalItems, totalPages, listItems, lastItem, hasMore } =
     await listsService.getList(id, listSlug, limit, userCursor);
-
-  console.log({ list, totalItems, totalPages, listItems, lastItem, hasMore });
 
   return res.status(200).json({
     message: "Successfully retrived list",

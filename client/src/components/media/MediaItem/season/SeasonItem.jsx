@@ -2,6 +2,7 @@ import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
+  getFinalShowProgress,
   getSeasonWatches,
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
@@ -19,11 +20,12 @@ import { isMediaReleased } from "../../../../utils/mediaUtils";
 export default function SeasonItem({
   seasonNumber,
   mediaData,
-  historyItemId,
+  mediaLibrary,
   slug,
   userSettings,
 }) {
   const { toggleBlur, isUnblurred } = useIsUnblurred();
+  const historyItemId = mediaLibrary?.history?.id;
   const mediaHistory = useGetHistoryItem(historyItemId);
   const seasonData = mediaData.seasons?.find(
     (season) => season.seasonNumber === parseInt(seasonNumber),
@@ -48,14 +50,18 @@ export default function SeasonItem({
   const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
 
   const historyState = {
+    ...getFinalShowProgress({
+      airedEpisodesCount: airedEpisodes.length,
+      watchedEpisodesCount: uniqueWatchedEpisodesCount,
+      totalEpisodesCount: seasonEpisodeList.length,
+      showStatus:
+        airedEpisodes.length === seasonEpisodeList.lenght
+          ? "completed"
+          : "returning",
+    }),
     isWatched: seasonWatchedItems.length > 0,
-    isCompleted:
-      uniqueWatchedEpisodesCount === airedEpisodes.length &&
-      airedEpisodes.length === seasonEpisodeList.length,
-    isCaughtUp:
-      uniqueWatchedEpisodesCount === airedEpisodes.length &&
-      airedEpisodes.length < seasonEpisodeList.length,
     isReleased: isMediaReleased(seasonData.airDate ?? mediaData.releaseDate),
+    areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary.history,
   };
 
   return (
@@ -84,7 +90,6 @@ export default function SeasonItem({
           mediaData={mediaData}
           seasonData={seasonData}
           historyItemId={historyItemId}
-          showProgress
           historyState={historyState}
           slug={slug}
         />

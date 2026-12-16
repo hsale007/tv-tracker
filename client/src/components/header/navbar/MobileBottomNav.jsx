@@ -8,7 +8,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="flex fixed inset-x-0 bottom-0 [&>*]:min-w-0 gap-5 bg-background  z-40 border-t border-overlay-border pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
+      className="flex fixed inset-x-0 bottom-0 [&>*]:min-w-0 gap-5 bg-background z-40 border-t border-overlay-border h-(--mobile-nav-height) "
     >
       <NavOption to={`/search/?type=media`}>
         <FaSearch className="size-4" />

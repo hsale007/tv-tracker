@@ -19,8 +19,6 @@ function HorizontalScrollableContainer({
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
 
-  console.log({ scrollTargetKey });
-
   // create spacer if needed
   useLayoutEffect(() => {
     const container = scrollContainer.current;

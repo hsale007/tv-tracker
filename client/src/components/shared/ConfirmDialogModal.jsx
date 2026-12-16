@@ -17,7 +17,6 @@ export default function ConfirmDialogModal({
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    console.log({ isOpen, dialog, open: dialog?.open });
     if (isOpen && !dialog.open) {
       dialog.showModal();
       dialog.querySelector("[data-initial-focus]")?.focus();

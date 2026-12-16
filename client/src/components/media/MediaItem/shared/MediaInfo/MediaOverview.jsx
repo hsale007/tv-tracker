@@ -23,7 +23,7 @@ export default function MediaOverview({
           </button>
         )}
         <p
-          className={`text-secondary text-sm lg:text-base transition-all duration-300
+          className={`text-secondary text-sm lg:text-base transition duration-300
             ${hideOverview && !isUnredacted && "bg-black py-3 text-transparent rounded-2xl cursor-pointer h-12 overflow-hidden select-none"}`}
         >
           {overview}

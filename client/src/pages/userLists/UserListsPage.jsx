@@ -10,14 +10,13 @@ import {
 import PageTitle from "../../components/shared/PageTitle";
 import OfflinePage from "../OfflinePage";
 import ErrorPage from "../ErrorPage";
-import { onlineManager } from "@tanstack/react-query";
 
 export default function UserListsPage() {
-  onlineManager.setOnline(true);
   const userLists = useUserLists();
   const recentlyWatched = useGetRecentlyWatched();
   const nextUp = useGetUpNextEpisodes();
   const userAuth = useUserAuth();
+
   const areAllQueriesPending =
     userLists.isPending && recentlyWatched.isPending && nextUp.isPending;
   const isQueryData = userLists.data && recentlyWatched.data && nextUp.data;
@@ -47,9 +46,9 @@ export default function UserListsPage() {
   const localStorageKey = user ? `userListRowPrefs_${user.id}` : undefined;
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col pb-2">
       <PageTitle title={"My Lists"} />
-      {!nextUp.isError && !nextUp.isPending && (
+      {!nextUp.isError && (
         <HistoryListRow
           historyItems={nextUp.data?.pages[0]?.data.nextUpItems ?? []}
           historyKey={"nextUp"}
@@ -57,14 +56,14 @@ export default function UserListsPage() {
           localStorageKey={localStorageKey}
         />
       )}
-      {!userLists.isError && !userLists.isPending && (
+      {!userLists.isError && (
         <MediaListsContainer
           localStorageKey={localStorageKey}
           lists={userLists.data?.data?.userLists ?? []}
           getLink={(list) => `/lists/me/${list.slug}`}
         />
       )}
-      {!recentlyWatched.isError && !recentlyWatched.isPending && (
+      {!recentlyWatched.isError && (
         <HistoryListRow
           historyItems={
             recentlyWatched.data?.pages[0].data.recentlyWatchedItems ?? []

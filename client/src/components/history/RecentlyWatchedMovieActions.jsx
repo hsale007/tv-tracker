@@ -3,7 +3,7 @@ import { useMovieHistoryActions } from "../../hooks/history/useHistoryActions";
 import MoreOptionsDropdown from "../shared/MoreOptionsDropdown";
 import getHistoryActionConfig from "./historyActionConfig";
 import HistoryConfirmDialog from "./HistoryConfirmDialog";
-import { FaCheck } from "react-icons/fa6";
+import { FaCheck } from "react-icons/fa";
 import MediaActionButton from "../media/shared/MediaActionButton";
 
 export default function RecentlyWatchedMovieActions({ item, historyItemId }) {
@@ -34,14 +34,15 @@ export default function RecentlyWatchedMovieActions({ item, historyItemId }) {
           requireAuth={historyActions.requireAuth}
         />
       </div>
-      <div className="max-w-max shrink-0">
+      <div className="size-6 lg:size-8">
         <MediaActionButton
           mutatePending={historyActions.isRemoving}
           onClickFunc={() => setWaitingForConfirmation(true)}
         >
-          <FaCheck size={20} className={"fill-branding"} />
+          <FaCheck className={"fill-branding shrink-0 size-4 lg:size-5"} />
         </MediaActionButton>
       </div>
+
       {waitingForConfirmation && (
         <HistoryConfirmDialog
           title={confirmation.title}

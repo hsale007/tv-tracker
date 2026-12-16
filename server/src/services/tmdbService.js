@@ -95,8 +95,6 @@ const fetchTmdb = async (url) => {
     throw new AppError("Could not reach TMDB", 503, "TMDB_NETWORK_ERROR");
   }
 
-  console.log({ response });
-
   if (!response.ok) throw new AppError("Could not get data", response.status);
 
   let data;
@@ -127,10 +125,6 @@ async function getLists() {
   const listResults = results
     .filter((result) => result.status === "fulfilled")
     .map((result) => result.value);
-
-  console.log(
-    listResults.map((result) => console.log(result?.listItems?.length)),
-  );
 
   if (!listResults.length) {
     const allTimedOut = results.every(

@@ -343,7 +343,14 @@ function useAddEpisodeThroughToHistory() {
         watchlistItemId: response?.data.watchlistItemId,
       });
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      console.error(error);
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not add to history" });
+    },
   });
   return { mutate, isPending, isError, error };
 }

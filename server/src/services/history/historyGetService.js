@@ -238,9 +238,7 @@ async function getNextUp(userId, cursor) {
         historyItem: {
           select: {
             media: {
-              select: {
-                ...mediaItemSelect,
-              },
+              select: mediaItemSelect,
             },
           },
         },
@@ -317,11 +315,6 @@ async function getHistoryItem({ userId, historyItemId, timeZone }) {
       timeZone,
     });
   }
-
-  // if (historyItem.media?.status == null) {
-  //   console.log("need to update media status");
-  //   console.log(historyItem.media);
-  // }
 
   return {
     message: "Successfully retrieved history item",

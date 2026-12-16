@@ -112,6 +112,7 @@ export default function getHistoryActionConfig({
       options = getSeasonMoreOptions({
         isWatched,
         isCompleted,
+        isReleased,
         displayTitle,
         onAdd: handleAdd,
         onRemove: handleRemove,
@@ -138,6 +139,7 @@ export default function getHistoryActionConfig({
       }
       options = getEpisodeMoreOptions({
         isWatched,
+        isReleased,
         isCompleted,
         isWatchedUntilHere,
         includeWatchedUntilHere,

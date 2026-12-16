@@ -4,6 +4,7 @@ const updateNextUpCache = ({
   mediaItem,
   historyItemId,
 }) => {
+  console.log({ showProgress, mediaItem });
   queryClient.setQueryData(["next-up"], (oldData) => {
     if (!oldData?.pages?.length) return oldData;
     const pages = oldData.pages.map((page) => ({

@@ -6,8 +6,8 @@ export default function Tooltip({ label, elem }) {
   return createPortal(
     <span
       style={{
-        top: rect.bottom + 5,
-        left: rect.left - 5,
+        top: rect.bottom,
+        left: rect.left,
       }}
       className={`z-100 fixed block whitespace-nowrap text-content px-2 py-1 text-sm 
      bg-overlay rounded-lg transition-all duration-75`}

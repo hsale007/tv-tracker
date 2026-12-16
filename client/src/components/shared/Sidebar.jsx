@@ -20,7 +20,12 @@ export default function Sidebar({
       if (e.key === "Escape") onClose();
     }
 
-    return () => (document.body.style.overflow = "");
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
   }, [isOpen]);
 
   const finalSide = side === "right" ? "right-0" : "left-0";
@@ -41,10 +46,10 @@ export default function Sidebar({
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
-        className={`${finalSide} ${position} flex flex-col absolute top-0 bottom-0 w-full max-w-md bg-surface transform transition-transform shadow-2xl duration-300 ease-out rounded-2xl`}
+        className={`${finalSide} ${position} flex flex-col absolute top-0 bottom-0 w-full max-w-[80vw] sm:max-w-md bg-surface transform transition-transform shadow-2xl duration-300 ease-out rounded-2xl`}
       >
         <div className="flex items-center justify-between py-4 px-4 shrink-0">
-          <h2 className="text-xl font-semibold text-overlay-content tracking-widest">
+          <h2 className="text-lg sm:text-xl font-semibold text-overlay-content tracking-widest">
             {displayTitle}
           </h2>
           <button
@@ -52,7 +57,7 @@ export default function Sidebar({
             onClick={onClose}
             aria-label="Close Sidebar"
           >
-            <MdClose className="text-overlay-content size-4 md:size-6 hover:text-btn-danger" />
+            <MdClose className="text-overlay-content size-5 md:size-6 hover:text-btn-danger" />
           </button>
         </div>
         <div className="shrink-0 py-2 px-4 ">{stickyContent}</div>

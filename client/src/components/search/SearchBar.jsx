@@ -47,7 +47,6 @@ export default function SearchBar({
     clearTimeout(timeoutRef.current);
 
     timeoutRef.current = setTimeout(() => {
-      console.log("in here");
       if (newValue && newValue.length < queryMinLength)
         return errorToast({
           message: `Please enter at least ${queryMinLength} characters`,

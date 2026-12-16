@@ -17,6 +17,8 @@
   --episode-width: 275px;
   --history-width: 375px;
 
+  --mobile-nav-height: 64px;
+
   --animate-rotate: rotate 5s linear forwards infinite;
 
   @keyframes rotate {

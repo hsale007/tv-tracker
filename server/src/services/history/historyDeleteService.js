@@ -14,6 +14,7 @@ const shouldUpdateNextEpisode = ({
   seasonNumber,
   episodeNumber,
 }) => {
+  console.log(showProgress, isSeason, isEpisode, seasonNumber, episodeNumber);
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
   if (nextEpisodeNumber == null || nextEpisodeSeasonNumber == null) return true;
 
@@ -321,6 +322,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
         mediaItem: updatedShowProgress.historyItem.media,
       }),
       historyItemId,
+      needToUpdateShowProgress,
     };
   });
 

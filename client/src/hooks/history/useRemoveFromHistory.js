@@ -126,7 +126,7 @@ const syncRemoveFromHistoryCache = ({
     return;
   }
 
-  if (type !== "movie" || needToUpdateNextUp) {
+  if (needToUpdateNextUp) {
     updateNextUpCache({ queryClient, mediaItem, showProgress, historyItemId });
   }
 };
@@ -233,11 +233,11 @@ function useRemoveEpisodeWatchEvent() {
       const {
         historyItemId,
         historyItemDeleted,
-        episodeBecameUnwatched,
+        needToUpdateShowProgress,
         showProgress,
         mediaItem,
       } = response.data;
-
+      console.log({ needToUpdateShowProgress });
       syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
@@ -246,7 +246,7 @@ function useRemoveEpisodeWatchEvent() {
         type: "episode",
         showProgress,
         mediaItem,
-        needToUpdateNextUp: episodeBecameUnwatched,
+        needToUpdateNextUp: needToUpdateShowProgress,
       });
     },
     onError: (error) => {

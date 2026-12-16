@@ -11,7 +11,7 @@ export default function MediaCardActions({
 
   return (
     <div
-      className="absolute py-1.5 max-[40rem]:py-1 sm:py-0.5 bottom-0 w-full px-8 gap-8 bg-black/85 rounded-b-xl [@media(hover:hover)_and_(pointer:fine)]:opacity-0 
+      className="absolute z-10 py-1.5 max-[40rem]:py-1 sm:py-0.5 bottom-0 w-full px-8 gap-8 bg-black/85 rounded-b-xl [@media(hover:hover)_and_(pointer:fine)]:opacity-0 
     flex justify-around group-hover/card:opacity-100 group-focus-within/card:opacity-100"
     >
       <MediaActionButton

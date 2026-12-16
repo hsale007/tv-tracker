@@ -8,7 +8,7 @@ export default function MediaItemLayout({
   aspectRatio = "portrait",
 }) {
   const POSTER_WIDTHS = {
-    portrait: "clamp(220px,24vw,320px)",
+    portrait: "clamp(280px,26vw,360px)",
     landscape: "clamp(360px,32vw,460px)",
   };
 

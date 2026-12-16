@@ -33,14 +33,14 @@ export default function HistorySidebar() {
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
   const episodeList = isShow
-    ? mediaData.seasons?.flatMap((season) => season.episodes)
+    ? mediaData?.seasons?.flatMap((season) => season.episodes)
     : isSeason
-      ? mediaData.seasons.find(
+      ? mediaData?.seasons.find(
           (season) =>
             season.seasonNumber === historySidebarTarget?.seasonNumber,
         )?.episodes
       : isEpisode
-        ? mediaData.seasons
+        ? mediaData?.seasons
             .find(
               (season) =>
                 season.seasonNumber === historySidebarTarget?.seasonNumber,
@@ -65,8 +65,6 @@ export default function HistorySidebar() {
           )
         : watchItems;
 
-  console.log({ historyItem, mediaData });
-
   return (
     <>
       <Sidebar
@@ -87,7 +85,7 @@ export default function HistorySidebar() {
           )) ||
             (isMovie && (
               <MovieStats
-                movieRuntime={mediaData.runtime}
+                movieRuntime={mediaData?.runtime}
                 watchItems={sidebarWatchItems}
               />
             )) ||
@@ -131,7 +129,6 @@ export default function HistorySidebar() {
                   <button
                     className="cursor-pointer hover:opacity-80"
                     onClick={() => {
-                      console.log("in here", historySidebarTarget);
                       if (historySidebarTarget?.requiresConfirmation) {
                         setPendingConfirmation({
                           ...historySidebarTarget.confirmation,

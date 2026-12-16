@@ -1,25 +1,21 @@
 import { requestFromApi } from "./apiClient";
 
 async function getHistory() {
-  // // await new Promise((resolve) => setTimeout(resolve, 2000));
   const url = "/api/history";
   return requestFromApi(url);
 }
 
 async function getRecentlyWatched() {
-  // throw new Error();
   const url = "/api/history/recently-watched";
   return requestFromApi(url);
 }
 
 async function getUpNextEpisodes(token) {
-  // throw new Error();
   const url = "/api/history/next-up";
   return requestFromApi(url);
 }
 
 async function addMediaToHistory({ type, tmdbId, dateInfo }) {
-  // await new Promise((resolve) => setTimeout(resolve, 2000));
   let response;
   try {
     response = await fetch(`/api/history/${type}/${tmdbId}`, {
@@ -44,8 +40,6 @@ async function addMediaToHistory({ type, tmdbId, dateInfo }) {
 }
 
 async function removeMediaFromHistory({ type, tmdbId }) {
-  // await new Promise((resolve) => setTimeout(resolve, 4000));
-
   let response;
   try {
     response = await fetch(`/api/history/${type}/${tmdbId}`, {
@@ -121,7 +115,6 @@ async function addEpisodeToHistory({
   episodeNumber,
   dateInfo,
 }) {
-  // // await new Promise((resolve) => setTimeout(resolve, 2000));
   let response;
   try {
     response = await fetch(
@@ -154,7 +147,6 @@ async function addEpisodeThroughToHistory({
   episodeNumber,
   dateInfo,
 }) {
-  // // await new Promise((resolve) => setTimeout(resolve, 2000));
   let response;
   try {
     response = await fetch(
@@ -186,7 +178,6 @@ async function removeEpisodeFromHistory({
   seasonNumber,
   episodeNumber,
 }) {
-  // // await new Promise((resolve) => setTimeout(resolve, 2000));
   let response;
   try {
     response = await fetch(
@@ -250,7 +241,6 @@ async function removeMovieWatchEvent({ watchItemId }) {
 }
 
 async function getWatchedEpisodes(historyItemId) {
-  // // await new Promise((resolve) => setTimeout(resolve, 2000));
   const url = `/api/history/watched-episodes/${historyItemId}`;
   return requestFromApi(url);
 }
