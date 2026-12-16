@@ -25,6 +25,15 @@ export default function useScrollContainer(scrollContainer, id, data) {
     const scrollElem = scrollContainer.current;
     if (!scrollElem) return;
 
+    // reset scroll position to prev scroll position
+    if (id) {
+      const scrollPosition = getScrollPosition(id);
+      scrollRow(scrollPosition);
+      setScrollStatus({
+        left: scrollPosition > 10,
+        right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
+      });
+    }
     const observer = new ResizeObserver(([entry]) => {
       const elem = entry.target;
       const isScrollable = elem.scrollWidth > elem.clientWidth;

@@ -83,6 +83,7 @@ export default function MediaListsContainer({
                   up: index === 0,
                   down: index === lists.length - 1,
                 }}
+                scrollMode="reset"
               />
             ),
         )}

@@ -14,6 +14,7 @@ export default function ListRow({
   updateRowOrder = null,
   disabled,
   localStorageKey,
+  scrollMode = "none",
 }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     localStorageKey,
@@ -64,13 +65,13 @@ export default function ListRow({
           isCollapsed={isCollapsed}
           id={list.slug}
           data={list}
-          // scrollToRef={scrollToRef}
-          // scrollTargetKey={list.listItems[0].id}
+          scrollToRef={scrollToRef}
+          scrollTargetKey={list.listItems[0].id}
         >
           {list.listItems.slice(0, 24).map((item, index) => (
             <div
               key={`${item.media.tmdbId}-${item.media.type}`}
-              ref={index === 0 ? scrollToRef : null}
+              ref={index === 0 && scrollMode === "reset" ? scrollToRef : null}
             >
               <MediaCard
                 listItem={item}
