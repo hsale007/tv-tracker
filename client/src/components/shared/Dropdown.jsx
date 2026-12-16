@@ -63,7 +63,8 @@ export default function Dropdown({
       dropdownRef.current.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const padding = 20;
-    let left = align === "start" ? rect.left : rect.left - dropdownWidth + 20;
+    let left =
+      align === "start" ? rect.left - 10 : rect.left - dropdownWidth + 20;
     left =
       align === "start"
         ? Math.min(viewportWidth - dropdownWidth - padding, left)

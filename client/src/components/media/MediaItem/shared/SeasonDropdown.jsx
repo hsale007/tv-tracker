@@ -46,7 +46,7 @@ export default function SeasonDropdown({
         otherClassNames={"max-h-[200px] overflow-y-auto custom-scrollbar"}
         isOpen={isOpen}
         onClose={closeDropdown}
-        align="end"
+        align="start"
       >
         {seasons.map((seasonNumber) => (
           <div

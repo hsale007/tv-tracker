@@ -19,6 +19,8 @@ function HorizontalScrollableContainer({
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
 
+  console.log({ scrollTargetKey });
+
   // create spacer if needed
   useLayoutEffect(() => {
     const container = scrollContainer.current;
@@ -69,10 +71,10 @@ function HorizontalScrollableContainer({
       width: "clamp(90px, 23vw, 150px)",
     },
     episode: {
-      width: "clamp(240px, 31vw, 380px)",
+      width: "clamp(240px, 37vw, 380px)",
     },
     history: {
-      width: "clamp(240px, 31vw, 380px)",
+      width: "clamp(240px, 37vw, 380px)",
     },
   };
 

@@ -78,21 +78,22 @@ export default function ShowItem({
       details={<ShowDetails mediaData={mediaData} />}
       secondaryContent={<CastList cast={mediaData.cast} slug={slug} />}
       episodes={
-        <EpisodeListRow
-          mediaData={mediaData}
-          slug={slug}
-          spoilerControls={{
-            isUnblurred: (episodeId) => isUnblurred(episodeId),
-            hideSpoilers: hideSpoilers,
-            setIsUnblurred: (episodeId) => toggleBlur(episodeId),
-          }}
-          isUnblurred={(episodeId) => isUnblurred(episodeId)}
-          hideSpoilers={hideSpoilers}
-          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-          historyItemId={historyItemId}
-          showProgress={showProgress}
-          watchedEpisodesSet={uniqueWatchedEpisodesSet}
-        />
+        <>
+          {!mediaHistory.isPending && (
+            <EpisodeListRow
+              mediaData={mediaData}
+              slug={slug}
+              spoilerControls={{
+                isUnblurred: (episodeId) => isUnblurred(episodeId),
+                hideSpoilers: hideSpoilers,
+                setIsUnblurred: (episodeId) => toggleBlur(episodeId),
+              }}
+              historyItemId={historyItemId}
+              showProgress={showProgress}
+              watchedEpisodesSet={uniqueWatchedEpisodesSet}
+            />
+          )}
+        </>
       }
     ></MediaItemLayout>
   );

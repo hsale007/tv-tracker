@@ -32,12 +32,15 @@ export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
     isWatched: mediaLibrary?.history?.isInHistory ?? false,
     isCompleted: mediaLibrary?.history?.isInHistory ?? false,
     isReleased: isMediaReleased(releaseDate),
+    areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary?.history,
   };
 
   const listActions = useListItemToggleHandler({
     mediaType,
     tmdbId,
   });
+
+  console.log({ mediaLibrary });
 
   const listState = {
     isInWatchlist: mediaLibrary?.watchlist?.isInList ?? false,

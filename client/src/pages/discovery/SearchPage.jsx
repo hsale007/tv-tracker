@@ -10,12 +10,9 @@ import PageTitle from "../../components/shared/PageTitle.jsx";
 import TrendingSearches from "../../components/search/TrendingSearches.jsx";
 import MultiPageListItemsContainer from "../../components/lists/MultiPageListItemsContainer.jsx";
 import OfflinePage from "../OfflinePage.jsx";
-import LoadingSpinnerPage from "../LoadingSpinnerPage.jsx";
 import ErrorPage from "../ErrorPage.jsx";
-import { onlineManager } from "@tanstack/react-query";
 
 export default function SearchPage() {
-  onlineManager.setOnline(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const QUERY_MIN_LENGTH = 2;
 
@@ -69,12 +66,13 @@ export default function SearchPage() {
             setSearchParams={setSearchParams}
             isPending={
               (searchResults.isPending || searchResults.isFetching) &&
-              isValidSearchQuery
+              isValidSearchQuery &&
+              !searchResults.isPaused
             }
             queryMinLength={QUERY_MIN_LENGTH}
           />
         </SearchBarBlock>
-        <div className="flex-1 flex flex-col items-center justify-center">
+        <div className="flex-1 flex flex-col">
           {!isValidSearchQuery && (
             <TrendingSearches
               isEnabled={!Boolean(searchQuery)}
@@ -83,7 +81,7 @@ export default function SearchPage() {
           )}
 
           {isValidSearchQuery && !searchResults.data && (
-            <div className="mb-30">
+            <div className="mt-30">
               {searchResults.isPaused ? (
                 <OfflinePage />
               ) : searchResults.isError || searchResults.isFetched ? (
@@ -95,7 +93,6 @@ export default function SearchPage() {
               ) : null}
             </div>
           )}
-
           {searchResults.data && isValidSearchQuery && (
             <MultiPageListItemsContainer>
               <MultiPageListItems
@@ -105,17 +102,18 @@ export default function SearchPage() {
               />
             </MultiPageListItemsContainer>
           )}
-
-          {!searchResults.isPending &&
-            searchResults.data &&
-            searchQuery.length >= QUERY_MIN_LENGTH &&
-            searchItems.length === 0 && (
-              <div className="mb-auto">
-                <p className="text-content font-content text-[14px] md:text-base">
-                  No search results for query "{searchQuery}"
-                </p>
-              </div>
-            )}
+          <div className="mx-auto">
+            {!searchResults.isPending &&
+              searchResults.data &&
+              searchQuery.length >= QUERY_MIN_LENGTH &&
+              searchItems.length === 0 && (
+                <div className="mb-auto">
+                  <p className="text-content font-content text-[14px] md:text-base">
+                    No search results for query "{searchQuery}"
+                  </p>
+                </div>
+              )}
+          </div>
         </div>
       </div>
     </>

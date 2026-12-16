@@ -59,13 +59,14 @@ export default function EpisodeItem({
   };
 
   const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);
-  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
-  const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
+  const hideSpoilers = userSettings?.spoilerSettings?.hideEpisodeImage;
+  const hideOverview = userSettings?.spoilerSettings?.hideEpisodeOverview;
 
   const isWatched = episodeWatches.length > 0;
 
   return (
     <MediaItemLayout
+      aspectRatio="landscape"
       poster={
         <div className="my-auto">
           <MediaPoster
@@ -103,9 +104,11 @@ export default function EpisodeItem({
           seasonNumber={seasonNumber}
           episodeNumber={episodeNumber}
           slug={slug}
-          hideSpoilers={hideSpoilers}
-          isUnblurred={(episodeId) => isUnblurred(episodeId)}
-          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          spoilerControls={{
+            isUnblurred: (episodeId) => isUnblurred(episodeId),
+            hideSpoilers: hideSpoilers,
+            setIsUnblurred: (episodeId) => toggleBlur(episodeId),
+          }}
           watchedEpisodesSet={uniqueWatchedEpisodesSet}
           showProgress={showProgress}
         />

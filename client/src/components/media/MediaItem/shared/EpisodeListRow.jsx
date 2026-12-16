@@ -21,6 +21,12 @@ export default function EpisodeListRow({
 }) {
   const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress || {};
 
+  console.log({
+    showProgress,
+    seasonNumber,
+    nextEpisodeSeasonNumber: seasonNumber || nextEpisodeSeasonNumber,
+  });
+
   const startingEpisodeRef = useRef(null);
   const hasUserSelectedSeason = useRef(null);
 
@@ -41,6 +47,13 @@ export default function EpisodeListRow({
     hasUserSelectedSeason.current || seasonNumber != null
       ? (episodeNumber ?? 1)
       : nextEpisodeNumber;
+
+  console.log({
+    showProgress,
+    seasonNumber,
+    nextEpisodeSeasonNumber: seasonNumber || nextEpisodeSeasonNumber,
+    selectedSeason,
+  });
 
   return (
     <section className="flex flex-col gap-2 group/row ">
@@ -83,7 +96,7 @@ export default function EpisodeListRow({
             data={seasonData}
             type={"episode"}
             scrollToRef={startingEpisodeRef}
-            scrollTargetKey={`${selectedSeason}-${episodeNumber}`}
+            scrollTargetKey={`${selectedSeason}-${targetEpisodeNumber}`}
           >
             {seasonData.episodes.map((e) => (
               <div

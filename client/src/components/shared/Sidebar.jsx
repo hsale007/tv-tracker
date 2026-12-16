@@ -52,7 +52,7 @@ export default function Sidebar({
             onClick={onClose}
             aria-label="Close Sidebar"
           >
-            <MdClose className="text-overlay-content size-4 md:size-6 hover:text-overlay-btn-danger" />
+            <MdClose className="text-overlay-content size-4 md:size-6 hover:text-btn-danger" />
           </button>
         </div>
         <div className="shrink-0 py-2 px-4 ">{stickyContent}</div>

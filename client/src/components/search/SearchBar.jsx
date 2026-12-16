@@ -4,6 +4,7 @@ import { BiSearch } from "react-icons/bi";
 import { MdClose } from "react-icons/md";
 import useDebounce from "../../hooks/useDebounce";
 import { errorToast } from "../../helpers/toast";
+import { useRef } from "react";
 
 export default function SearchBar({
   isPending,
@@ -11,31 +12,25 @@ export default function SearchBar({
   setSearchParams,
   queryMinLength,
 }) {
-  const [searchQuery, setSearchQuery] = useState(
-    searchParams.get("query") ?? "",
-  );
+  const urlQuery = searchParams.get("query") ?? "";
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
+  const timeoutRef = useRef(null);
   const debouncedQuery = useDebounce(searchQuery.trim(), 300);
 
-  useEffect(() => {
-    if (debouncedQuery !== searchQuery) return;
-    if (debouncedQuery && debouncedQuery.length < queryMinLength)
-      return errorToast({
-        message: `Please enter at least ${queryMinLength} characters`,
-      });
-    const handleQueryChange = (newQuery) => {
-      setSearchParams(
-        (prevParams) => {
-          const nextParams = new URLSearchParams(prevParams);
-          nextParams.set("query", newQuery);
-          return nextParams;
-        },
-        {
-          replace: Boolean(searchQuery) && searchQuery !== debouncedQuery,
-        },
-      );
-    };
-    handleQueryChange(debouncedQuery);
-  }, [debouncedQuery, queryMinLength, searchQuery, setSearchParams]);
+  // useEffect(() => {
+  //   if (debouncedQuery && debouncedQuery.length < queryMinLength)
+  //     return errorToast({
+  //       message: `Please enter at least ${queryMinLength} characters`,
+  //     });
+  //   const handleQueryChange = (newQuery) => {
+  //     setSearchParams((prevParams) => {
+  //       const nextParams = new URLSearchParams(prevParams);
+  //       nextParams.set("query", newQuery);
+  //       return nextParams;
+  //     });
+  //   };
+  //   handleQueryChange(debouncedQuery);
+  // }, [debouncedQuery, queryMinLength, searchQuery, setSearchParams]);
 
   const searchType = searchParams.get("type");
   const placeHolderLabel =
@@ -46,6 +41,24 @@ export default function SearchBar({
         : searchType === "movie"
           ? "Search movies"
           : "Search...";
+
+  function handleQueryChange(newValue) {
+    setSearchQuery(newValue);
+    clearTimeout(timeoutRef.current);
+
+    timeoutRef.current = setTimeout(() => {
+      console.log("in here");
+      if (newValue && newValue.length < queryMinLength)
+        return errorToast({
+          message: `Please enter at least ${queryMinLength} characters`,
+        });
+      setSearchParams((prevParams) => {
+        const nextParams = new URLSearchParams(prevParams);
+        nextParams.set("query", newValue);
+        return nextParams;
+      });
+    }, 300);
+  }
 
   return (
     <div className="group flex items-center relative w-full">
@@ -62,7 +75,7 @@ export default function SearchBar({
         value={searchQuery}
         placeholder={placeHolderLabel}
         autoFocus
-        onChange={(e) => setSearchQuery(e.target.value)}
+        onChange={(e) => handleQueryChange(e.target.value)}
       />
       {isPending && (
         <span className="absolute top-[50%] translate-y-[-50%] right-4">

@@ -10,7 +10,7 @@ export default function DesktopNav() {
       aria-label="Desktop Navigation"
       className="flex text-xl font-heading text-content pb-2 w-full max-w-md lg:max-w-lg [&>*]:min-w-0 items-end"
     >
-      <NavOption to={`/search`}>
+      <NavOption to={`/search/?type=media`}>
         <FaSearch className="size-4.5 lg:size-5.5" />
         <span className="text-[14px] lg:text-base">Search</span>
       </NavOption>
@@ -19,7 +19,7 @@ export default function DesktopNav() {
         <span className="text-[14px] lg:text-base">Discover</span>
       </NavOption>
       <NavOption to={`/lists/me/lists`}>
-        <VscListSelection className="size-4.5 lg:size-5.5" />
+        <VscListSelection className="size-4.5 lg:size-6" />
         <span className="text-[14px] lg:text-base">Lists</span>
       </NavOption>
       <ProfileNavOption />

@@ -34,8 +34,7 @@ export default function SeasonItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
-  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
-
+  const hideSpoilers = userSettings?.spoilerSettings?.hideEpisodeImage;
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
   const showProgress = historyItem?.showProgress;
@@ -97,9 +96,11 @@ export default function SeasonItem({
           mediaData={mediaData}
           slug={slug}
           seasonNumber={seasonNumber}
-          isUnblurred={(episodeId) => isUnblurred(episodeId)}
-          hideSpoilers={hideSpoilers}
-          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          spoilerControls={{
+            isUnblurred: (episodeId) => isUnblurred(episodeId),
+            hideSpoilers: hideSpoilers,
+            setIsUnblurred: (episodeId) => toggleBlur(episodeId),
+          }}
           historyItemId={historyItemId}
           watchedEpisodesSet={getUniqueWatchedEpisodesSet(watchItems)}
           showProgress={showProgress}

@@ -10,6 +10,15 @@ export default function HistoryConfirmDialog({
   action,
   isOpen,
 }) {
+  console.log({
+    closeModal,
+    title,
+    message,
+    onConfirm,
+    action,
+    isOpen,
+  });
+
   const [step, setStep] = useState(
     action !== "add" ? "confirm" : "date-options",
   );

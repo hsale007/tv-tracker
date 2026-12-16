@@ -19,7 +19,7 @@ export default function MediaItemActions({
   const isMedia = actionType === "show" || actionType === "movie";
 
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
-  const { isReleased, isWatched, isCompleted } = historyState;
+  const { isReleased, isWatched, areHistoryActionsDisabled } = historyState;
   const {
     isInFavorites,
     isInWatchlist,
@@ -34,6 +34,7 @@ export default function MediaItemActions({
       historyActions,
       historyState,
     });
+  console.log({ areListActionsDisabled });
 
   return (
     <div
@@ -41,7 +42,7 @@ export default function MediaItemActions({
   [&>button]:w-full [&>button]:max-w-12 [&>button]:aspect-square [&>button]:justify-self-center [&>button]:rounded-full 
   [&>button]:transition [&>button]:flex [&>button]:items-center [&>button]:justify-center"
     >
-      {waitingForConfirmaiton && (
+      {waitingForConfirmaiton && !areHistoryActionsDisabled && (
         <HistoryConfirmDialog
           closeModal={() => setWaitingForConfirmation(false)}
           title={confirmation.title}
@@ -53,7 +54,7 @@ export default function MediaItemActions({
       )}
 
       <MediaActionButton
-        disabled={!isReleased}
+        disabled={!isReleased || areHistoryActionsDisabled}
         mutatePending={isAdding || isRemoving}
         toolTip={historyTooltip}
         onClickFunc={() => {
@@ -109,6 +110,7 @@ export default function MediaItemActions({
         iconSize={36}
         options={options}
         requireAuth={historyActions.requireAuth}
+        areHistoryActionsDisabled={areHistoryActionsDisabled}
       />
     </div>
   );

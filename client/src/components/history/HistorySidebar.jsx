@@ -63,6 +63,8 @@ export default function HistorySidebar() {
           )
         : watchItems;
 
+  console.log({ historyItem, mediaData });
+
   return (
     <>
       <Sidebar
@@ -83,7 +85,7 @@ export default function HistorySidebar() {
           )) ||
             (isMovie && (
               <MovieStats
-                movieRuntime={mediaData?.data.runtime}
+                movieRuntime={mediaData?.data?.item?.runtime}
                 watchItems={sidebarWatchItems}
               />
             )) ||
@@ -127,6 +129,7 @@ export default function HistorySidebar() {
                   <button
                     className="cursor-pointer hover:opacity-80"
                     onClick={() => {
+                      console.log("in here", historySidebarTarget);
                       if (historySidebarTarget?.requiresConfirmation) {
                         setPendingConfirmation({
                           ...historySidebarTarget.confirmation,
@@ -165,6 +168,7 @@ export default function HistorySidebar() {
             });
             setPendingConfirmation(null);
           }}
+          isOpen={pendingConfirmation !== null}
         />
       )}
     </>
