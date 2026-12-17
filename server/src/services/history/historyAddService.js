@@ -90,6 +90,8 @@ const addEpisodesToHistory = async ({
       ? mappedTargetEpisodes.map((e) => episodesWatchedAtMapping(e, dateInfo))
       : unWatchedEpisodes.map((e) => episodesWatchedAtMapping(e, dateInfo));
 
+  console.log({ watchItems, targetEpisodes });
+
   const addedEpisodes = await tx.episodeWatch.createManyAndReturn({
     data: watchItems,
     select: episodeWatchItemSelect,

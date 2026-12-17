@@ -46,6 +46,8 @@ export default function HistoryCard({ item, type }) {
 
   const historyItemId = mediaLibrary?.history?.id;
 
+  console.log({ item });
+
   const actions =
     type === "nextUp" ? (
       <EpisodeHistoryAction
@@ -53,7 +55,7 @@ export default function HistoryCard({ item, type }) {
         episodeItem={{
           episodeNumber: item.nextEpisodeNumber,
           seasonNumber: item.nextEpisodeSeasonNumber,
-          episodeTitle: item.nextEpisodeTitle,
+          title: item.nextEpisodeTitle,
           episodeId: item.nextEpisodeId,
         }}
         includeWatchedUntilHere={false}

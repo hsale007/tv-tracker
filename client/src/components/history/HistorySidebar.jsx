@@ -21,6 +21,8 @@ export default function HistorySidebar() {
   const isSeason = type === "season";
   const isEpisode = type === "episode";
 
+  console.log(historySidebarTarget);
+
   const mediaHistory = useGetHistoryItem(historySidebarTarget?.historyItemId);
 
   const { data } = useMediaItem(

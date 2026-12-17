@@ -109,6 +109,7 @@ model EpisodeWatch {
   episodeNumber Int @map("episode_number")
   title String?
   stillPath String? @map("still_path")
+  runtime Int?
   watchedAt DateTime @default(now()) @map("watched_at")
   createdAt DateTime @default(now()) @map("created_at")
 

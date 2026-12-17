@@ -14,13 +14,6 @@ const shouldUpdateNextEpisode = ({
   seasonNumber,
   episodeNumber,
 }) => {
-  console.log({
-    showProgress,
-    isSeason,
-    isEpisode,
-    seasonNumber,
-    episodeNumber,
-  });
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
   if (nextEpisodeNumber == null || nextEpisodeSeasonNumber == null) return true;
 
@@ -103,6 +96,8 @@ const deleteWatchItems = async ({
     };
   }
 
+  console.log({ firstEpisode });
+
   const updatedShowProgress = firstEpisode
     ? await tx.showProgress.update({
         where: { historyItemId },
@@ -112,6 +107,7 @@ const deleteWatchItems = async ({
           nextEpisodeNumber: firstEpisode.episodeNumber,
           nextEpisodeTitle: firstEpisode.title,
           nextEpisodeStillPath: firstEpisode.stillPath,
+          nextEpisodeRuntime: firstEpisode.runtime,
           nextProgressCheckAt: null,
           caughtUp: false,
         },
@@ -315,6 +311,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
             nextEpisodeNumber: episodeWatch.episodeNumber,
             nextEpisodeTitle: episodeWatch.title,
             nextEpisodeStillPath: episodeWatch.stillPath,
+            nextEpisodeRuntime: episodeWatch.runtime,
             nextProgressCheckAt: null,
             caughtUp: false,
           },

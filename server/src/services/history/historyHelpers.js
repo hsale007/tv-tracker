@@ -20,6 +20,7 @@ const episodeWatchItemSelect = {
   title: true,
   stillPath: true,
   watchedAt: true,
+  runtime: true,
 };
 
 const watchItemSelect = {
@@ -42,8 +43,15 @@ const showProgessSelect = {
 };
 
 const mapTmdbEpisodeToEpisodeWatch = (episode, historyItemId) => {
-  const { tmdbId, seasonNumber, episodeNumber, title, stillPath, airDate } =
-    episode;
+  const {
+    tmdbId,
+    seasonNumber,
+    episodeNumber,
+    title,
+    stillPath,
+    airDate,
+    runtime,
+  } = episode;
   if (!tmdbId || !seasonNumber || !episodeNumber)
     throw new AppError("Incomplete Data, Action Aborted", 404, "TMDB_BAD_DATA");
   return {
@@ -54,6 +62,7 @@ const mapTmdbEpisodeToEpisodeWatch = (episode, historyItemId) => {
     title,
     stillPath,
     airDate,
+    runtime,
   };
 };
 
