@@ -1,6 +1,6 @@
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../utils/AppError.js";
-import { showProgessSelect } from "./historyHelpers.js";
+import { episodeWatchItemSelect, showProgessSelect } from "./historyHelpers.js";
 import {
   validateHistoryItemOwnership,
   getHistoryItemByMedia,
@@ -14,7 +14,13 @@ const shouldUpdateNextEpisode = ({
   seasonNumber,
   episodeNumber,
 }) => {
-  console.log(showProgress, isSeason, isEpisode, seasonNumber, episodeNumber);
+  console.log({
+    showProgress,
+    isSeason,
+    isEpisode,
+    seasonNumber,
+    episodeNumber,
+  });
   const { nextEpisodeNumber, nextEpisodeSeasonNumber } = showProgress || {};
   if (nextEpisodeNumber == null || nextEpisodeSeasonNumber == null) return true;
 
@@ -249,6 +255,7 @@ async function deleteMovieWatchItem(userId, watchItemId) {
 async function deleteEpisodeWatchItem(userId, watchItemId) {
   const episodeWatch = await prisma.episodeWatch.findUnique({
     where: { id: watchItemId },
+    select: episodeWatchItemSelect,
   });
   if (!episodeWatch)
     throw new AppError("Watch item not found", 404, "WATCH_ITEM_NOT_FOUND");
@@ -267,11 +274,19 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
       },
     });
 
-    const sameEpisodeWatchCount = await tx.episodeWatch.count({
-      where: { episodeId: episodeWatch.episodeId },
+    const { seasonNumber, episodeNumber } = episodeWatch;
+
+    const findAnotherWatch = await tx.episodeWatch.findFirst({
+      where: {
+        seasonNumber,
+        episodeNumber,
+        historyItemId,
+        id: { not: watchItemId },
+      },
     });
 
-    if (sameEpisodeWatchCount === 1 && !findFirstDifferentEpisode) {
+    // no more watches of show remove from history
+    if (!findAnotherWatch && !findFirstDifferentEpisode) {
       await tx.historyItem.delete({ where: { id: historyItemId } });
       return { isHistoryItemDeleted: true, historyItemId };
     }
@@ -281,13 +296,15 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
     });
 
     const needToUpdateShowProgress =
-      sameEpisodeWatchCount === 1 &&
+      !findAnotherWatch &&
       shouldUpdateNextEpisode({
         showProgress,
         isEpisode: true,
         seasonNumber: episodeWatch.seasonNumber,
         episodeNumber: episodeWatch.episodeNumber,
       });
+
+    console.log({ needToUpdateShowProgress, findAnotherWatch, watchItemId });
 
     const updatedShowProgress = needToUpdateShowProgress
       ? await tx.showProgress.update({
@@ -317,7 +334,7 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
     return {
       deletedEpisodesCount: 1,
       showProgress: updatedShowProgress,
-      episodeBecameUnwatched: sameEpisodeWatchCount === 1,
+      episodeBecameUnwatched: findAnotherWatch == null,
       ...(needToUpdateShowProgress && {
         mediaItem: updatedShowProgress.historyItem.media,
       }),

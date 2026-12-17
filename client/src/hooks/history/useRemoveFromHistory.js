@@ -108,6 +108,7 @@ const syncRemoveFromHistoryCache = ({
   showProgress,
   mediaItem,
   needToUpdateNextUp,
+  type,
 }) => {
   if (!isHistoryItemDeleted)
     removeWatchesFromHistory({
@@ -124,6 +125,7 @@ const syncRemoveFromHistoryCache = ({
 
   if (isHistoryItemDeleted) {
     removeHistoryItemFromCache({ queryClient, historyItemId });
+    if (type !== "movie") updateNextUpCache({ queryClient, historyItemId });
     return;
   }
 

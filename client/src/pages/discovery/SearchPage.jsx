@@ -20,11 +20,13 @@ export default function SearchPage() {
   const searchQuery = searchParams.get("query") ?? "";
   const isValidSearchQuery = searchQuery.trim().length >= QUERY_MIN_LENGTH;
   const searchResults = useSearch(type, searchQuery, isValidSearchQuery);
-
+  console.log({ searchResults });
   const searchItems =
     searchResults.data?.pages.flatMap((page) =>
       sortByPopularity(page.data.results.listItems),
     ) ?? [];
+
+  console.log({ searchItems });
 
   const changeFilter = (filter) => {
     switch (filter) {
