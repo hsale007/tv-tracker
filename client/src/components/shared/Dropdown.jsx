@@ -17,6 +17,29 @@ export default function Dropdown({
 
   useEffect(() => {
     if (!isOpen) return;
+
+    const updatePosition = () => {
+      const rect = headerRef?.current?.getBoundingClientRect();
+      if (!rect) return;
+      const { width: dropdownWidth, height: dropdownHeight } =
+        dropdownRef.current.getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const padding = 20;
+      let left =
+        align === "start" ? rect.left - 10 : rect.left - dropdownWidth + 20;
+      left =
+        align === "start"
+          ? Math.min(viewportWidth - dropdownWidth - padding, left)
+          : Math.max(padding, left - dropdownWidth);
+      setDropdownPosition({
+        top:
+          direction === "down"
+            ? rect.bottom + window.scrollY + 5
+            : rect.top - dropdownHeight - 5,
+        left,
+      });
+    };
+
     updatePosition();
 
     window.addEventListener("resize", updatePosition);
@@ -24,7 +47,7 @@ export default function Dropdown({
     return () => {
       window.removeEventListener("resize", updatePosition);
     };
-  }, [isOpen, updatePosition]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -55,28 +78,6 @@ export default function Dropdown({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose, headerRef]);
-
-  function updatePosition() {
-    const rect = headerRef?.current?.getBoundingClientRect();
-    if (!rect) return;
-    const { width: dropdownWidth, height: dropdownHeight } =
-      dropdownRef.current.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    const padding = 20;
-    let left =
-      align === "start" ? rect.left - 10 : rect.left - dropdownWidth + 20;
-    left =
-      align === "start"
-        ? Math.min(viewportWidth - dropdownWidth - padding, left)
-        : Math.max(padding, left - dropdownWidth);
-    setDropdownPosition({
-      top:
-        direction === "down"
-          ? rect.bottom + window.scrollY + 5
-          : rect.top - dropdownHeight - 5,
-      left,
-    });
-  }
 
   return createPortal(
     <div

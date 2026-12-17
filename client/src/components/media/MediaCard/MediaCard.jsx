@@ -41,7 +41,7 @@ export default function MediaCard({
   return (
     <div
       ref={cardRef}
-      onMouseLeave={() => setShowTooltip(false)}
+      onMouseLeave={(e) => setShowTooltip(false)}
       onMouseEnter={() => setShowTooltip(true)}
       onFocus={() => setShowTooltip(true)}
       onBlur={() => setShowTooltip(false)}
