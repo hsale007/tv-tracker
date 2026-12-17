@@ -39,7 +39,6 @@ export default function ProfileDropdownOptions({
       }
       case "spoilerSettings": {
         const spoilers = userSettings.spoilerSettings.spoilerLevel;
-        console.log({ spoilers });
         if (spoilers === "full" || spoilers === "custom") return true;
         return false;
       }

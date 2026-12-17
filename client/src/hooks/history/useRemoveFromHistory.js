@@ -28,41 +28,46 @@ const removeHistoryItemFromCache = ({ queryClient, historyItemId }) => {
 };
 
 const removeRecentlyWatchedItemsFromCache = ({ queryClient, shouldRemove }) => {
-  const updatedData = queryClient.setQueryData(
-    ["recently-watched"],
-    (oldData) => {
-      if (!oldData?.pages.length) return oldData;
-      const pages = [...oldData.pages].map((page) => ({
-        ...page,
-        data: {
-          ...page.data,
-          recentlyWatchedItems: page.data.recentlyWatchedItems.filter(
-            (item) => !shouldRemove(item),
-          ),
-        },
-      }));
-      return {
-        ...oldData,
-        pages,
-      };
-    },
-  );
+  // const updatedData = queryClient.setQueryData(
+  //   ["recently-watched"],
+  //   (oldData) => {
+  //     if (!oldData?.pages.length) return oldData;
+  //     const pages = [...oldData.pages].map((page) => ({
+  //       ...page,
+  //       data: {
+  //         ...page.data,
+  //         recentlyWatchedItems: page.data.recentlyWatchedItems.filter(
+  //           (item) => !shouldRemove(item),
+  //         ),
+  //       },
+  //     }));
+  //     return {
+  //       ...oldData,
+  //       pages,
+  //     };
+  //   },
+  // );
 
-  const firstPage = updatedData?.pages[0];
-  const lastPage = updatedData?.pages.at(-1);
+  // const firstPage = updatedData?.pages[0];
+  // const lastPage = updatedData?.pages.at(-1);
 
-  if (
-    firstPage &&
-    firstPage.data.recentlyWatchedItems.length === 0 &&
-    (updatedData.pages.some(
-      (page) => page.data.recentlyWatchedItems.length > 0,
-    ) ||
-      lastPage.data.nextCursor != null)
-  )
-    queryClient.invalidateQueries({
-      queryKey: ["recently-watched"],
-      exact: true,
-    });
+  // if (
+  //   firstPage &&
+  //   firstPage.data.recentlyWatchedItems.length === 0 &&
+  //   (updatedData.pages.some(
+  //     (page) => page.data.recentlyWatchedItems.length > 0,
+  //   ) ||
+  //     lastPage.data.nextCursor != null)
+  // )
+  //   queryClient.invalidateQueries({
+  //     queryKey: ["recently-watched"],
+  //     exact: true,
+  //   });
+
+  queryClient.invalidateQueries({
+    queryKey: ["recently-watched"],
+    exact: true,
+  });
 };
 
 // removes full watches (not plays)

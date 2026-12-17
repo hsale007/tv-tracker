@@ -38,7 +38,7 @@ export default function HistoryListRow({
         ) : (
           <HorizontalScrollableContainer
             isCollapsed={isCollapsed}
-            data={history}
+            data={historyItems}
             type={"history"}
             scrollToRef={scrollToRef}
             scrollTargetKey={historyItems[0].id}

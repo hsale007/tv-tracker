@@ -28,8 +28,8 @@ export default function useScrollContainer(scrollContainer, id, data) {
     });
   }
 
+  // console.log("here i am in my scroll container");
   useLayoutEffect(() => {
-    console.log("in here", { data });
     const scrollElem = scrollContainer.current;
     if (!scrollElem) return;
 
@@ -42,10 +42,19 @@ export default function useScrollContainer(scrollContainer, id, data) {
         right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
       });
     }
+
+    console.log(
+      "outside observer",
+      scrollElem.clientWidth,
+      scrollElem.offsetWidth,
+    );
+
     const observer = new ResizeObserver(([entry]) => {
       const elem = entry.target;
       const isScrollable = elem.scrollWidth > elem.clientWidth;
+      console.log(elem.scrollWidth, elem.clientWidth);
       setScrollStatus((prev) => {
+        console.log({ prev });
         if ((prev.left || prev.right) === isScrollable) return prev;
         return { left: false, right: isScrollable };
       });
