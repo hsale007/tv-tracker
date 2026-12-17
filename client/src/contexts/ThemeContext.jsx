@@ -21,7 +21,7 @@ export function ThemeProvider({ children }) {
 
     root.classList.toggle("dark", theme === "dark");
     root.classList.toggle("light", theme === "light");
-  });
+  }, [theme]);
 
   function handleThemeToggle() {
     const newTheme = theme === "dark" ? "light" : "dark";

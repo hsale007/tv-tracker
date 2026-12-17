@@ -38,30 +38,28 @@ export default function ProfileDropdownOptions({
         return userSettings.theme === "dark";
       }
       case "spoilerSettings": {
-        let spoilers = userSettings.spoilerSettings.spoilerLevel;
+        const spoilers = userSettings.spoilerSettings.spoilerLevel;
+        console.log({ spoilers });
         if (spoilers === "full" || spoilers === "custom") return true;
         return false;
       }
     }
   };
 
-  const handleValueUpdate = (key, value) => {
+  const handleValueUpdate = (key) => {
     switch (key) {
       case "theme":
         handleThemeToggle();
         break;
       case "spoilerSettings":
         {
-          let spoilerLevel = value === true ? "full" : "none";
-          const newSpoilerSettings = Object.keys(
-            userSettings.spoilerSettings,
-          ).map((setting) => ({
-            [setting]: value,
-          }));
+          const oldSpoilerLevel = userSettings.spoilerSettings.spoilerLevel;
+          const newSpoilerLevel = oldSpoilerLevel === "full" ? "none" : "full";
           updateUserSettings({
             spoilerSettings: {
-              ...Object.assign({}, ...newSpoilerSettings),
-              spoilerLevel,
+              hideEpisodeImage: newSpoilerLevel === "full" ? true : false,
+              hideEpisodeOverview: newSpoilerLevel === "full" ? true : false,
+              spoilerLevel: newSpoilerLevel,
             },
           });
         }
@@ -78,29 +76,20 @@ export default function ProfileDropdownOptions({
       closeOnMouseLeave={true}
       direction={dropdownDirection}
     >
-      <div className="pr-4">
-        {dropDownItems.map((item) => {
-          let children;
-          if (item.type === "toggle") {
-            children = (
+      <div className="pr-4 flex flex-col gap-5">
+        {dropDownItems.map((item) => (
+          <div key={item.key}>
+            {item.type === "toggle" ? (
               <Toggle
                 label={item.label}
                 checked={getSettingValue(item.key)}
                 handleOnChange={(value) => handleValueUpdate(item.key, value)}
               />
-            );
-          } else if (item.type === "logout") {
-            children = (
+            ) : (
               <LogoutButton username={user.username} logout={logout} />
-            );
-          }
-
-          return (
-            <div key={item.key} className="w-full py-3">
-              {children}
-            </div>
-          );
-        })}
+            )}
+          </div>
+        ))}
       </div>
     </Dropdown>
   );
