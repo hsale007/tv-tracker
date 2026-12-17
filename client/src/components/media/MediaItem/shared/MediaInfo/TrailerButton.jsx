@@ -25,7 +25,7 @@ export default function TrailerButton({ trailer }) {
         id={trailer.key}
         onClose={() => setIsOpen(false)}
       />
-      {isHovered && <Tooltip label={"Play Trailer"} elem={buttonRef.current} />}
+      {isHovered && <Tooltip label={"Play Trailer"} targetRef={buttonRef} />}
     </>
   );
 }

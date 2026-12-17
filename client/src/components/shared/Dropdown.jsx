@@ -24,7 +24,7 @@ export default function Dropdown({
     return () => {
       window.removeEventListener("resize", updatePosition);
     };
-  }, [isOpen]);
+  }, [isOpen, updatePosition]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -54,7 +54,7 @@ export default function Dropdown({
       document.removeEventListener("click", handleClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, headerRef]);
 
   function updatePosition() {
     const rect = headerRef?.current?.getBoundingClientRect();

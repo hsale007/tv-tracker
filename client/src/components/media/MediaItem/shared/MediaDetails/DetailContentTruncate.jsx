@@ -51,10 +51,7 @@ export default function DetailContentTruncate({ title, details, tooltip }) {
                   {detail}
                 </p>
                 {hoveredIndex === index && (tooltip || isTruncated) && (
-                  <Tooltip
-                    label={tooltip || detail}
-                    elem={hoveredRef.current}
-                  />
+                  <Tooltip label={tooltip || detail} targetRef={hoveredRef} />
                 )}
               </div>
             );

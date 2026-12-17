@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 
-export default function Tooltip({ label, elem }) {
+export default function Tooltip({ label, targetRef, targetElem }) {
+  const elem = targetRef?.current ?? targetElem;
   if (!elem) return null;
   const rect = elem.getBoundingClientRect();
   return createPortal(

@@ -40,7 +40,15 @@ export default function MultiPageListItems({ listItems, query, mediaType }) {
     observer.observe(sentinel);
 
     return () => observer.disconnect();
-  }, [isFetchingNextPage, fetchNextPage, hasNextPage]);
+  }, [
+    isFetchingNextPage,
+    fetchNextPage,
+    hasNextPage,
+    isFetchNextPageError,
+    isFetching,
+    isPaused,
+    isRefetching,
+  ]);
 
   return (
     <>

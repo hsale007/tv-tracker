@@ -95,7 +95,7 @@ export default function MoreOptionsDropdown({
                   </p>
                   {hoveredElem && (
                     <Tooltip
-                      elem={hoveredElem.elem}
+                      targetElem={hoveredElem.elem}
                       label={hoveredElem.tooltip}
                     />
                   )}

@@ -27,7 +27,7 @@ export default function MediaActionButton({
         {children}
       </button>
       {isHovered && toolTip && (
-        <Tooltip elem={buttonRef.current} label={toolTip} />
+        <Tooltip targetRef={buttonRef} label={toolTip} />
       )}
     </>
   );

@@ -10,7 +10,7 @@ async function getRecentlyWatched() {
   return requestFromApi(url);
 }
 
-async function getUpNextEpisodes(token) {
+async function getUpNextEpisodes() {
   const url = "/api/history/next-up";
   return requestFromApi(url);
 }

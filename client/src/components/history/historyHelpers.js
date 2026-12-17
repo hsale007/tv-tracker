@@ -1,5 +1,4 @@
 import { format } from "date-fns";
-import { isMediaReleased } from "../../utils/mediaUtils";
 
 function getUniqueWatchedEpisodesSet(watchItems = []) {
   return new Set(watchItems?.map((watch) => watch.episodeId));

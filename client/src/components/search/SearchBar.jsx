@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import LoadingSpinner from "../LoadingSpinner";
 import { BiSearch } from "react-icons/bi";
 import { MdClose } from "react-icons/md";
-import useDebounce from "../../hooks/useDebounce";
 import { errorToast } from "../../helpers/toast";
 import { useRef } from "react";
 
@@ -15,24 +14,9 @@ export default function SearchBar({
   const urlQuery = searchParams.get("query") ?? "";
   const [searchQuery, setSearchQuery] = useState(urlQuery);
   const timeoutRef = useRef(null);
-  const debouncedQuery = useDebounce(searchQuery.trim(), 300);
-
-  // useEffect(() => {
-  //   if (debouncedQuery && debouncedQuery.length < queryMinLength)
-  //     return errorToast({
-  //       message: `Please enter at least ${queryMinLength} characters`,
-  //     });
-  //   const handleQueryChange = (newQuery) => {
-  //     setSearchParams((prevParams) => {
-  //       const nextParams = new URLSearchParams(prevParams);
-  //       nextParams.set("query", newQuery);
-  //       return nextParams;
-  //     });
-  //   };
-  //   handleQueryChange(debouncedQuery);
-  // }, [debouncedQuery, queryMinLength, searchQuery, setSearchParams]);
 
   const searchType = searchParams.get("type");
+
   const placeHolderLabel =
     searchType === "media"
       ? "Search shows/movies"

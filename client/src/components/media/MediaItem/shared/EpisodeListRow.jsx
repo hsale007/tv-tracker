@@ -14,7 +14,6 @@ export default function EpisodeListRow({
   spoilerControls,
   showProgress,
   seasonNumber,
-  episodeNumber,
   historyItemId,
   setHistorySidebarTarget,
   watchedEpisodesSet,

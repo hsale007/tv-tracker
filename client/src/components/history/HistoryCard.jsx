@@ -99,7 +99,7 @@ export default function HistoryCard({ item, type }) {
               <>
                 {isTruncated && (
                   <Tooltip
-                    elem={cardTitleRef.current}
+                    targetRef={cardTitleRef}
                     label={
                       type === "nextUp" ? item.nextEpisodeTitle : item.title
                     }

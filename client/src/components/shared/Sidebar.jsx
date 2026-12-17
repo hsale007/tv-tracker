@@ -26,7 +26,7 @@ export default function Sidebar({
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   const finalSide = side === "right" ? "right-0" : "left-0";
   const position = isOpen

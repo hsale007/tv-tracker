@@ -68,7 +68,7 @@ export default function EpisodeCard({
               {episodeItem.episodeNumber}. {episodeItem.title}
             </h3>
             {isTruncatedAndHovered && (
-              <Tooltip elem={cardTitleRef.current} label={episodeItem.title} />
+              <Tooltip targetRef={cardTitleRef} label={episodeItem.title} />
             )}
             <p className="text-muted text-xs lg:text-sm truncate -mt-1">
               {convertDate(episodeItem.airDate)}

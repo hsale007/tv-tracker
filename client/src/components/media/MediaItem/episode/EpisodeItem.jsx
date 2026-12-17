@@ -32,7 +32,7 @@ export default function EpisodeItem({
   );
 
   if (!episodeNumber || !episodeData)
-    return <Navigate to={`/show/${slug}/season/${season}`} replace />;
+    return <Navigate to={`/show/${slug}/season/${seasonNumber}`} replace />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const showProgress = historyItem?.showProgress;

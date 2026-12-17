@@ -19,7 +19,6 @@ import {
 import { useRequireAuth } from "../useUserAuth.js";
 import { useHistorySidebar } from "../../contexts/HistorySidebarContext.jsx";
 import { generateSlug } from "../../utils/generateSlug.js";
-import { successToast } from "../../helpers/toast.jsx";
 
 const clearHistorySidebar = (setHistorySidebarTarget) => {
   setHistorySidebarTarget(null);
