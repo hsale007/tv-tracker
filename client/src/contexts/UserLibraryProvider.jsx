@@ -20,7 +20,7 @@ export function UserLibraryProvider({ children }) {
       hasHistoryData: userHistory.data?.data?.historyItems != null,
       isGuest: user === null,
     }),
-    [userLibraryMap, userHistory.data, userLists.data],
+    [user, userLibraryMap, userHistory.data, userLists.data],
   );
 
   return (

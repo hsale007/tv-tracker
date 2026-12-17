@@ -73,12 +73,7 @@ export default function SearchPage() {
           />
         </SearchBarBlock>
         <div className="flex-1 flex flex-col">
-          {!isValidSearchQuery && (
-            <TrendingSearches
-              isEnabled={!Boolean(searchQuery)}
-              mediaType={type}
-            />
-          )}
+          {!isValidSearchQuery && <TrendingSearches mediaType={type} />}
 
           {isValidSearchQuery && !searchResults.data && (
             <div className="mt-30">

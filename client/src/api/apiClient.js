@@ -10,7 +10,8 @@ export async function requestFromApi(url, options = {}) {
 
   const data = await response.json();
 
-  if (!response.ok || !data)
+  if (!response.ok || !data) {
+    console.log(response.status, data.code);
     throw new ApiError(
       (data?.code && data?.message) ||
         "Something went wrong. Please try again later",
@@ -18,6 +19,7 @@ export async function requestFromApi(url, options = {}) {
       data?.code,
       data?.errors ?? [],
     );
+  }
 
   return data;
 }

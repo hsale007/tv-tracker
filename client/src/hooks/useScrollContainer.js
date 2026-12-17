@@ -20,6 +20,14 @@ export default function useScrollContainer(scrollContainer, id, data) {
     };
   });
 
+  function scrollRow(scrollPosition) {
+    if (!scrollContainer?.current) return;
+    scrollContainer.current.scrollBy({
+      left: scrollPosition,
+      behavior: "smooth",
+    });
+  }
+
   useLayoutEffect(() => {
     const scrollElem = scrollContainer.current;
     if (!scrollElem) return;
@@ -83,14 +91,6 @@ export default function useScrollContainer(scrollContainer, id, data) {
     if (!scrollContainer?.current || !id) return;
     const container = scrollContainer.current;
     saveScrollPosition(id, container.scrollLeft);
-  }
-
-  function scrollRow(scrollPosition) {
-    if (!scrollContainer?.current) return;
-    scrollContainer.current.scrollBy({
-      left: scrollPosition,
-      behavior: "smooth",
-    });
   }
 
   function resetScrollPosition() {

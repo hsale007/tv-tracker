@@ -9,22 +9,25 @@ import MultiPageListItemsContainer from "../../components/lists/MultiPageListIte
 
 export default function UserList() {
   const results = userListSchema.safeParse(useParams());
-  if (!results.success) return <ErrorPage />;
-  const { listName } = results.data;
-
+  const { listName } = results?.data || {};
   const userList = useUserList(listName);
+  if (!results.success) return <ErrorPage />;
+
   const pages = userList.data?.pages;
 
   if (userList.isPaused && !pages) return <OfflinePage />;
   if (userList.isPending && !pages) return <LoadingSpinnerPage />;
-  if ((userList.isError || userList.isFetched) && !pages?.length)
-    return (
-      <ErrorPage
-        message="Unable to load list"
-        onRetry={userList.refetch}
-        isRetrying={userList.isFetching}
-      />
-    );
+  if ((userList.isError || userList.isFetched) && !pages?.length) {
+    if (userList.error?.status === 404) return <ErrorPage />;
+    else
+      return (
+        <ErrorPage
+          message="Unable to load list"
+          onRetry={userList.refetch}
+          isRetrying={userList.isFetching}
+        />
+      );
+  }
   const title = pages[0].data.list.title;
   return (
     <MultiPageListItemsContainer title={title}>

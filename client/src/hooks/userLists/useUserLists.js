@@ -25,7 +25,8 @@ function useUserList(slug) {
     initialPageParam: "",
     getNextPageParam: (lastPage) =>
       lastPage.data.list.hasMore ? lastPage.data.nextCursor : undefined,
-    retry: (failureCount, error) => error.status !== 401 && failureCount < 3,
+    enabled: slug != null,
+    retry: (failureCount, error) => error.status < 500 && failureCount < 3,
   });
 }
 

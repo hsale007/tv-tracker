@@ -7,13 +7,8 @@ import MultiPageListItems from "../lists/MultiPageListItems";
 import MultiPageListItemsContainer from "../lists/MultiPageListItemsContainer";
 import ListRowHeader from "../shared/ListRowHeader";
 
-export default function TrendingSearches({ mediaType, isEnabled }) {
-  const trendingSearches = useDiscoverList(
-    mediaType,
-    "trending",
-    "week",
-    isEnabled,
-  );
+export default function TrendingSearches({ mediaType }) {
+  const trendingSearches = useDiscoverList(mediaType, "trending", "week");
 
   const pages = trendingSearches.data?.pages;
 

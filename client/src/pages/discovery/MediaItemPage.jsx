@@ -4,28 +4,25 @@ import LoadingSpinnerPage from "../LoadingSpinnerPage";
 import MediaItemComponent from "../../components/media/MediaItem/MediaItemComponent";
 import { generateSlug } from "../../utils/generateSlug.js";
 import ErrorPage from "../ErrorPage.jsx";
-import { onlineManager } from "@tanstack/react-query";
 import OfflinePage from "../OfflinePage.jsx";
 import { mediaItemSchema } from "../../schemas/mediaItemSchema.js";
 import PageTitle from "../../components/shared/PageTitle.jsx";
 
 export default function MediaItemPage() {
-  onlineManager.setOnline(true);
   const { tmdbIdSlug: userSlug, type: userType } = useParams();
-
   const results = mediaItemSchema.safeParse(useParams());
-  if (!results.success)
-    return <ErrorPage message="This media item does not seem to exist" />;
-
   const {
     type,
     tmdbIdSlug: tmdbId,
     seasonNumber,
     episodeNumber,
-  } = results.data;
+  } = results?.data || {};
   const mediaItem = useMediaItem(type, tmdbId);
-  const mediaData = mediaItem.data?.data?.item;
 
+  if (!results.success)
+    return <ErrorPage message="This media item does not seem to exist" />;
+
+  const mediaData = mediaItem.data?.data?.item;
   if (mediaItem.isPaused && !mediaData) return <OfflinePage />;
   if (mediaItem.isPending && !mediaItem.isFetched)
     return <LoadingSpinnerPage />;
