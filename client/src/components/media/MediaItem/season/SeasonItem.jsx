@@ -55,7 +55,7 @@ export default function SeasonItem({
       watchedEpisodesCount: uniqueWatchedEpisodesCount,
       totalEpisodesCount: seasonEpisodeList.length,
       showStatus:
-        airedEpisodes.length === seasonEpisodeList.lenght
+        airedEpisodes.length === seasonEpisodeList.length
           ? "completed"
           : "returning",
     }),

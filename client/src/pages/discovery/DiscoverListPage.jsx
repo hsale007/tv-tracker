@@ -14,8 +14,6 @@ export default function DiscoverListPage() {
 
   const pages = discoverList.data?.pages;
 
-  console.log({ discoverList });
-
   if (discoverList.isPaused && !pages) return <OfflinePage />;
   if (discoverList.isPending && !discoverList.isFetched)
     return <LoadingSpinnerPage />;

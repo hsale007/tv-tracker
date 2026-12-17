@@ -73,7 +73,6 @@ const removeWatchesFromHistory = ({
   shouldRemove,
 }) => {
   queryClient.setQueryData(["history-item", historyItemId], (prevResponse) => {
-    console.log({ prevResponse });
     if (!prevResponse?.data) {
       queryClient.invalidateQueries({
         queryKey: ["history-item", historyItemId],
@@ -91,7 +90,6 @@ const removeWatchesFromHistory = ({
           ...historyItem,
           ...(showProgress && { showProgress }),
           watchItems: oldWatchItems.filter((watchItem) => {
-            console.log({ watchItem, isRemove: shouldRemove(watchItem) });
             return !shouldRemove(watchItem);
           }),
         },
@@ -185,6 +183,7 @@ function useRemoveSeasonFromHistory() {
         seasonNumber: variables.seasonNumber,
         showProgress,
         mediaItem,
+        needToUpdateNextUp: true,
       });
     },
     onError: (error) => {
@@ -209,7 +208,6 @@ function useRemoveEpisodeFromHistory() {
 
       if (!historyItemId) return;
 
-      console.log({ variables });
       syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,
@@ -242,7 +240,7 @@ function useRemoveEpisodeWatchEvent() {
         showProgress,
         mediaItem,
       } = response.data;
-      console.log({ needToUpdateShowProgress });
+
       syncRemoveFromHistoryCache({
         queryClient,
         historyItemId,

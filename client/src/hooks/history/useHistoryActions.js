@@ -21,13 +21,7 @@ import { useHistorySidebar } from "../../contexts/HistorySidebarContext.jsx";
 import { generateSlug } from "../../utils/generateSlug.js";
 
 const clearHistorySidebar = (setHistorySidebarTarget) => {
-  setHistorySidebarTarget((prev) => {
-    if (prev === null) return null;
-    return {
-      ...prev,
-      historyItemId: undefined,
-    };
-  });
+  setHistorySidebarTarget(null);
 };
 
 function useEpisodeHistoryActions({
@@ -307,7 +301,14 @@ function useMovieHistoryActions({ tmdbId, historyItemId, title }) {
 
   function handleRemove(confirmData) {
     if (requireAuth()) return;
-    removeMovie({ tmdbId, type: "movie", title, ...confirmData });
+    removeMovie(
+      { tmdbId, type: "movie", title, ...confirmData },
+      {
+        onSuccess: () => {
+          setHistorySidebarTarget(null);
+        },
+      },
+    );
   }
 
   function handleRemoveWatch({ watchItemId, confirmData }) {

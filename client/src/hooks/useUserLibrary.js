@@ -31,7 +31,6 @@ const addToUserLibrary = ({
 export default function useUserLibraryMap(userLists, userHistory) {
   const userLibraryMap = useMemo(() => {
     const map = new Map();
-    console.log("we need to update the map");
     const lists = userLists.data?.data?.userLists;
     if (lists && lists.length > 0)
       lists.forEach((list) =>

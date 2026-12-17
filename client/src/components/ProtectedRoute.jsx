@@ -18,8 +18,6 @@ export default function ProtectedRoute({ children }) {
     }
   }, [user]);
 
-  console.log({ userAuth });
-
   if (userAuth.isPaused && !userAuth.data) return <OfflinePage />;
   if (userAuth.isPending && !userAuth.isFetched) return <LoadingSpinnerPage />;
   if (userAuth.isError && !userAuth.data)

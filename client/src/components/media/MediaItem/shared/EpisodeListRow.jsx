@@ -20,14 +20,13 @@ export default function EpisodeListRow({
   watchedEpisodesSet,
 }) {
   const hasScrolledToNextUpRef = useRef(false);
-  const hasScrolledToNextUp = hasScrolledToNextUpRef.current ?? false;
   const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress || {};
 
   const startingEpisodeRef = useRef(null);
   const hasUserSelectedSeason = useRef(null);
 
   const [selectedSeason, setSelectedSeason] = useState(
-    (!hasScrolledToNextUp ? nextEpisodeSeasonNumber : seasonNumber) ?? 1,
+    seasonNumber ?? nextEpisodeSeasonNumber ?? 1,
   );
 
   const {
@@ -40,7 +39,7 @@ export default function EpisodeListRow({
     (s) => s.seasonNumber === selectedSeason,
   );
   const targetEpisodeNumber =
-    (!hasScrolledToNextUp ? nextEpisodeNumber : episodeNumber) ?? 1;
+    seasonNumber != null ? 1 : (nextEpisodeNumber ?? 1);
 
   return (
     <section className="flex flex-col gap-2 group/row ">
@@ -61,7 +60,6 @@ export default function EpisodeListRow({
           expandContainer={expandContainer}
         />
         <Link
-          className={`${selectedSeason === seasonNumber ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
           to={`/${mediaData.type}/${slug}/season/${selectedSeason}`}
         >
