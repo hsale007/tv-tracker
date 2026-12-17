@@ -29,6 +29,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
   }
 
   useLayoutEffect(() => {
+    console.log("in here", { data });
     const scrollElem = scrollContainer.current;
     if (!scrollElem) return;
 

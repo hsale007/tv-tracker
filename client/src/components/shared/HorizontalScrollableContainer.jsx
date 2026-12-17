@@ -38,7 +38,7 @@ function HorizontalScrollableContainer({
     }
     scrollTo(scrollToElem.offsetLeft);
     if (hasScrolledRef) hasScrolledRef.current = true;
-  }, [data, scrollTargetKey, scrollToRef, scrollTo]);
+  }, [scrollTargetKey, scrollToRef, scrollTo]);
 
   // remove spacer once user scrolls away from it
   useEffect(() => {
