@@ -21,8 +21,6 @@ export default function HistorySidebar() {
   const isSeason = type === "season";
   const isEpisode = type === "episode";
 
-  console.log(historySidebarTarget);
-
   const mediaHistory = useGetHistoryItem(historySidebarTarget?.historyItemId);
 
   const { data } = useMediaItem(
@@ -163,8 +161,8 @@ export default function HistorySidebar() {
           title={pendingConfirmation.title}
           message={pendingConfirmation.message}
           action={pendingConfirmation.action}
-          onConfirm={() => {
-            pendingConfirmation.onConfirm({
+          onConfirm={async () => {
+            await pendingConfirmation.onConfirm({
               watchItemId: pendingConfirmation.watchItemId,
             });
             setPendingConfirmation(null);

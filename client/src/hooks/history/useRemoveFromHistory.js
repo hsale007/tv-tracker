@@ -28,46 +28,41 @@ const removeHistoryItemFromCache = ({ queryClient, historyItemId }) => {
 };
 
 const removeRecentlyWatchedItemsFromCache = ({ queryClient, shouldRemove }) => {
-  // const updatedData = queryClient.setQueryData(
-  //   ["recently-watched"],
-  //   (oldData) => {
-  //     if (!oldData?.pages.length) return oldData;
-  //     const pages = [...oldData.pages].map((page) => ({
-  //       ...page,
-  //       data: {
-  //         ...page.data,
-  //         recentlyWatchedItems: page.data.recentlyWatchedItems.filter(
-  //           (item) => !shouldRemove(item),
-  //         ),
-  //       },
-  //     }));
-  //     return {
-  //       ...oldData,
-  //       pages,
-  //     };
-  //   },
-  // );
+  const updatedData = queryClient.setQueryData(
+    ["recently-watched"],
+    (oldData) => {
+      if (!oldData?.pages.length) return oldData;
+      const pages = [...oldData.pages].map((page) => ({
+        ...page,
+        data: {
+          ...page.data,
+          recentlyWatchedItems: page.data.recentlyWatchedItems.filter(
+            (item) => !shouldRemove(item),
+          ),
+        },
+      }));
+      return {
+        ...oldData,
+        pages,
+      };
+    },
+  );
 
-  // const firstPage = updatedData?.pages[0];
-  // const lastPage = updatedData?.pages.at(-1);
+  const firstPage = updatedData?.pages[0];
+  const lastPage = updatedData?.pages.at(-1);
 
-  // if (
-  //   firstPage &&
-  //   firstPage.data.recentlyWatchedItems.length === 0 &&
-  //   (updatedData.pages.some(
-  //     (page) => page.data.recentlyWatchedItems.length > 0,
-  //   ) ||
-  //     lastPage.data.nextCursor != null)
-  // )
-  //   queryClient.invalidateQueries({
-  //     queryKey: ["recently-watched"],
-  //     exact: true,
-  //   });
-
-  queryClient.invalidateQueries({
-    queryKey: ["recently-watched"],
-    exact: true,
-  });
+  if (
+    firstPage &&
+    firstPage.data.recentlyWatchedItems.length === 0 &&
+    (updatedData.pages.some(
+      (page) => page.data.recentlyWatchedItems.length > 0,
+    ) ||
+      lastPage.data.nextCursor != null)
+  )
+    queryClient.invalidateQueries({
+      queryKey: ["recently-watched"],
+      exact: true,
+    });
 };
 
 // removes full watches (not plays)
@@ -139,7 +134,7 @@ const syncRemoveFromHistoryCache = ({
 
 function useRemoveMediaFromHistory() {
   const queryClient = useQueryClient();
-  const { mutate, isPending, error, isError } = useMutation({
+  return useMutation({
     mutationFn: removeMediaFromHistory,
     onSuccess: (response, variables) => {
       const { historyItemId } = response?.data || {};
@@ -159,14 +154,19 @@ function useRemoveMediaFromHistory() {
         type: variables.type,
       });
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not add episode to history" });
+    },
   });
-  return { mutate, isPending, error, isError };
 }
 
 function useRemoveSeasonFromHistory() {
   const queryClient = useQueryClient();
-  const { mutate, isPending, isError, error } = useMutation({
+  return useMutation({
     mutationFn: removeSeasonFromHistory,
     onSuccess: (response, variables) => {
       const { historyItemId, isHistoryItemDeleted, showProgress, mediaItem } =
@@ -200,12 +200,11 @@ function useRemoveSeasonFromHistory() {
       errorToast({ message: "Could not remove season from history" });
     },
   });
-  return { mutate, isPending, isError, error };
 }
 
 function useRemoveEpisodeFromHistory() {
   const queryClient = useQueryClient();
-  const { mutate, isPending, isError, error } = useMutation({
+  return useMutation({
     mutationFn: removeEpisodeFromHistory,
     onSuccess: (response, variables) => {
       const { historyItemId, isHistoryItemDeleted, showProgress, mediaItem } =
@@ -227,14 +226,19 @@ function useRemoveEpisodeFromHistory() {
         needToUpdateNextUp: true,
       });
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not add episode to history" });
+    },
   });
-  return { mutate, isPending, isError, error };
 }
 
 function useRemoveEpisodeWatchEvent() {
   const queryClient = useQueryClient();
-  const { mutate, isPending, error, isError } = useMutation({
+  return useMutation({
     mutationFn: removeEpisodeWatchEvent,
     onSuccess: (response, variables) => {
       if (!response) return;
@@ -261,12 +265,11 @@ function useRemoveEpisodeWatchEvent() {
       console.error(error);
     },
   });
-  return { mutate, isPending, error, isError };
 }
 
 function useRemoveMovieWatchEvent() {
   const queryClient = useQueryClient();
-  const { mutate, isPending, isError, error } = useMutation({
+  return useMutation({
     mutationFn: removeMovieWatchEvent,
     onSuccess: (response, variables) => {
       const { deletedWatchItemId, isHistoryItemDeleted, historyItemId } =
@@ -282,9 +285,14 @@ function useRemoveMovieWatchEvent() {
         type: "movie",
       });
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not add episode to history" });
+    },
   });
-  return { mutate, isPending, isError, error };
 }
 
 export {

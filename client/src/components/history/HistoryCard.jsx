@@ -46,8 +46,6 @@ export default function HistoryCard({ item, type }) {
 
   const historyItemId = mediaLibrary?.history?.id;
 
-  console.log({ item });
-
   const actions =
     type === "nextUp" ? (
       <EpisodeHistoryAction

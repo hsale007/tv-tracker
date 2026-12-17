@@ -96,8 +96,6 @@ const deleteWatchItems = async ({
     };
   }
 
-  console.log({ firstEpisode });
-
   const updatedShowProgress = firstEpisode
     ? await tx.showProgress.update({
         where: { historyItemId },
@@ -328,10 +326,15 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
 
     await tx.episodeWatch.delete({ where: { id: watchItemId } });
 
+    console.log({
+      findAnotherWatch,
+      hasEpisodeBecameUnwatched: findAnotherWatch == null,
+    });
+
     return {
       deletedEpisodesCount: 1,
       showProgress: updatedShowProgress,
-      episodeBecameUnwatched: findAnotherWatch == null,
+      hasEpisodeBecameUnwatched: findAnotherWatch == null,
       ...(needToUpdateShowProgress && {
         mediaItem: updatedShowProgress.historyItem.media,
       }),

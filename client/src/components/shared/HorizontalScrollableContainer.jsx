@@ -16,11 +16,8 @@ function HorizontalScrollableContainer({
   const scrollTimeoutRef = useRef(null);
   //  used if row starts at inital card that is torwards the end and there is not enough space for it to be left aligned (i.e next up)
   const spacerRef = useRef(null);
-  console.log({ data });
   const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
     useScrollContainer(scrollContainer, id, data);
-
-  // console.log("here i am in my horizaontal container");
 
   // scroll to selected card / create spacer if needed
   useLayoutEffect(() => {

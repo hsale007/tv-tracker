@@ -307,12 +307,10 @@ function useAddEpisodeToHistory() {
       });
     },
     onError: (error) => {
-      console.error(error);
       if (error.code && error.message) {
         errorToast({ message: error.message });
         return;
       }
-      console.error(error);
       errorToast({ message: "Could not add episode to history" });
     },
   });
