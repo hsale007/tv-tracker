@@ -1,6 +1,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
+import cors from "cors";
 import "dotenv/config";
 
 // ROUTERS
@@ -11,6 +12,7 @@ import searchRouter from "./routes/searchRoutes.js";
 import userSettingRouter from "./routes/userSettingsRoutes.js";
 import historyRouter from "./routes/historyRoutes.js";
 import { AppError } from "./utils/AppError.js";
+import { appLimiter } from "./middleware/rateLimiters.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,6 +20,15 @@ const PORT = process.env.PORT || 3001;
 app.use(express.json());
 app.use(cookieParser());
 app.use(morgan("dev"));
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true,
+  }),
+);
+
+app.use("/api", appLimiter);
+
 app.use("/api/auth", authRouter);
 app.use("/api/lists", listRouter);
 app.use("/api/history", historyRouter);

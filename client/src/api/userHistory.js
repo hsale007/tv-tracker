@@ -1,112 +1,50 @@
 import { requestFromApi } from "./apiClient";
 
 async function getHistory() {
-  const url = "/api/history";
+  const url = "/history";
   return requestFromApi(url);
 }
 
 async function getRecentlyWatched() {
-  const url = "/api/history/recently-watched";
+  const url = "/history/recently-watched";
   return requestFromApi(url);
 }
 
 async function getUpNextEpisodes() {
-  const url = "/api/history/next-up";
+  const url = "/history/next-up";
   return requestFromApi(url);
 }
 
 async function addMediaToHistory({ type, tmdbId, dateInfo }) {
-  let response;
-  try {
-    response = await fetch(`/api/history/${type}/${tmdbId}`, {
-      method: "POST",
-      headers: {
-        "Content-type": "application/json",
-      },
-      body: JSON.stringify(dateInfo),
-    });
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+  return requestFromApi(`/history/${type}/${tmdbId}`, {
+    method: "POST",
+    headers: {
+      "Content-type": "application/json",
+    },
+    body: JSON.stringify(dateInfo),
+  });
 }
 
 async function removeMediaFromHistory({ type, tmdbId }) {
-  let response;
-  try {
-    response = await fetch(`/api/history/${type}/${tmdbId}`, {
-      method: "DELETE",
-    });
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+  return requestFromApi(`/history/${type}/${tmdbId}`, {
+    method: "DELETE",
+  });
 }
 
 async function addSeasonToHistory({ tmdbId, seasonNumber, dateInfo }) {
-  let response;
-  try {
-    response = await fetch(
-      `/api/history/show/${tmdbId}/season/${seasonNumber}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-type": "application/json",
-        },
-        body: JSON.stringify(dateInfo),
-      },
-    );
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+  return requestFromApi(`/history/show/${tmdbId}/season/${seasonNumber}`, {
+    method: "POST",
+    headers: {
+      "Content-type": "application/json",
+    },
+    body: JSON.stringify(dateInfo),
+  });
 }
 
 async function removeSeasonFromHistory({ tmdbId, seasonNumber }) {
-  let response;
-  try {
-    response = await fetch(
-      `/api/history/show/${tmdbId}/season/${seasonNumber}`,
-      {
-        method: "DELETE",
-      },
-    );
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+  return requestFromApi(`/history/show/${tmdbId}/season/${seasonNumber}`, {
+    method: "DELETE",
+  });
 }
 
 async function addEpisodeToHistory({
@@ -115,30 +53,16 @@ async function addEpisodeToHistory({
   episodeNumber,
   dateInfo,
 }) {
-  let response;
-  try {
-    response = await fetch(
-      `/api/history/show/${tmdbId}/season/${seasonNumber}/episode/${episodeNumber}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-type": "application/json",
-        },
-        body: JSON.stringify(dateInfo),
+  return requestFromApi(
+    `/history/show/${tmdbId}/season/${seasonNumber}/episode/${episodeNumber}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json",
       },
-    );
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+      body: JSON.stringify(dateInfo),
+    },
+  );
 }
 
 async function addEpisodeThroughToHistory({
@@ -147,30 +71,16 @@ async function addEpisodeThroughToHistory({
   episodeNumber,
   dateInfo,
 }) {
-  let response;
-  try {
-    response = await fetch(
-      `/api/history/show/${tmdbId}/episodes/through/season/${seasonNumber}/episode/${episodeNumber}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-type": "application/json",
-        },
-        body: JSON.stringify(dateInfo),
+  return requestFromApi(
+    `/history/show/${tmdbId}/episodes/through/season/${seasonNumber}/episode/${episodeNumber}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json",
       },
-    );
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+      body: JSON.stringify(dateInfo),
+    },
+  );
 }
 
 async function removeEpisodeFromHistory({
@@ -178,86 +88,44 @@ async function removeEpisodeFromHistory({
   seasonNumber,
   episodeNumber,
 }) {
-  let response;
-  try {
-    response = await fetch(
-      `/api/history/show/${tmdbId}/season/${seasonNumber}/episode/${episodeNumber}`,
-      {
-        method: "DELETE",
-      },
-    );
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+  return requestFromApi(
+    `/history/show/${tmdbId}/season/${seasonNumber}/episode/${episodeNumber}`,
+    {
+      method: "DELETE",
+    },
+  );
 }
 
 async function removeEpisodeWatchEvent({ watchItemId }) {
-  let response;
-  try {
-    response = await fetch(`/api/history/show/episode-watches/${watchItemId}`, {
-      method: "DELETE",
-    });
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+  return requestFromApi(`/history/show/episode-watches/${watchItemId}`, {
+    method: "DELETE",
+  });
 }
 
 async function removeMovieWatchEvent({ watchItemId }) {
-  let response;
-  try {
-    response = await fetch(`/api/history/movie/watches/${watchItemId}`, {
-      method: "DELETE",
-    });
-  } catch {
-    const error = new Error("Unable to reach API");
-    error.code = "NETWORK_ERROR";
-    throw error;
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.message);
-    error.code = data.code;
-    throw error;
-  }
-  return data;
+  return requestFromApi(`/history/movie/watches/${watchItemId}`, {
+    method: "DELETE",
+  });
 }
 
 async function getWatchedEpisodes(historyItemId) {
-  const url = `/api/history/watched-episodes/${historyItemId}`;
+  const url = `/history/watched-episodes/${historyItemId}`;
   return requestFromApi(url);
 }
 
 async function getWatchedEpisodesForSeason(seasonNumber) {
-  const url = `/api/history/episode-watches/season/${seasonNumber}`;
+  const url = `/history/episode-watches/season/${seasonNumber}`;
   return requestFromApi(url);
 }
 
 async function getHistoryItem(historyItemId) {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const url = `/api/history/items/${historyItemId}?timeZone=${timeZone}`;
+  const url = `/history/items/${historyItemId}?timeZone=${timeZone}`;
   return requestFromApi(url);
 }
 
 async function getEpisodeWatches(episodeId) {
-  const url = `/api/history/episode-watches/${episodeId}`;
+  const url = `/history/episode-watches/${episodeId}`;
   return requestFromApi(url);
 }
 

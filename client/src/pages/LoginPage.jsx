@@ -7,7 +7,6 @@ import OfflinePage from "./OfflinePage";
 import ErrorPage from "./ErrorPage";
 
 export default function LoginPage() {
-  onlineManager.setOnline(true);
   const userAuth = useAuthRedirect();
 
   if (userAuth.isPaused) return <OfflinePage />;
@@ -16,7 +15,7 @@ export default function LoginPage() {
     return (
       <div className="[&>div]:absolute [&>div]:inset-0 h-full">
         <ErrorPage
-          message="Something went wrong. Please try again."
+          message={"Something went wrong. Please try again."}
           onRetry={userAuth.refetch}
           isRetrying={userAuth.isFetching}
         />

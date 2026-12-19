@@ -1,9 +1,12 @@
 import { ApiError } from "../utils/ApiError";
 
-export async function requestFromApi(url, options = {}) {
+export async function requestFromApi(path, options = {}) {
   let response;
   try {
-    response = await fetch(url, options);
+    response = await fetch(`${import.meta.env.VITE_API_URL}${path}`, {
+      ...options,
+      credentials: "include",
+    });
   } catch {
     throw new ApiError("Unable to reach API", undefined, "NETWORK_ERROR");
   }

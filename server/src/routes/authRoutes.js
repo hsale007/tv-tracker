@@ -8,6 +8,7 @@ import {
 import { validateRequest } from "../middleware/validateRequests.js";
 import "../strategies/google.js";
 import passport from "passport";
+import { loginLimiter, registerLimiter } from "../middleware/rateLimiters.js";
 
 const router = express.Router();
 
@@ -15,10 +16,16 @@ router.get("/whoami", authMiddleware, authController.whoami);
 
 router.post(
   "/register",
+  registerLimiter,
   validateRequest(userRegistrationSchema),
   authController.register,
 );
-router.post("/login", validateRequest(userLoginSchema), authController.login);
+router.post(
+  "/login",
+  loginLimiter,
+  validateRequest(userLoginSchema),
+  authController.login,
+);
 router.post("/logout", authController.logout);
 
 // router.post("/delete", authMiddleware, authController.deleteUser);

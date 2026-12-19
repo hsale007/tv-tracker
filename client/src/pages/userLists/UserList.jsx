@@ -22,7 +22,10 @@ export default function UserList() {
     else
       return (
         <ErrorPage
-          message="Unable to load list"
+          message={
+            (userList.error.code && userList.error.message) ??
+            "Unable to load list"
+          }
           onRetry={userList.refetch}
           isRetrying={userList.isFetching}
         />

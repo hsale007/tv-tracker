@@ -32,7 +32,10 @@ export default function UserListsPage() {
   if (areAllQueriesError && !isQueryData)
     return (
       <ErrorPage
-        message="Unable to load your lists"
+        message={
+          (nextUp.error.code && nextUp.error.message) ??
+          "Unable to load your lists"
+        }
         onRetry={() => {
           nextUp.refetch();
           recentlyWatched.refetch();

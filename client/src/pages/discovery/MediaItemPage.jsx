@@ -29,7 +29,10 @@ export default function MediaItemPage() {
   if (!mediaItem.isPending && (mediaItem.isError || !mediaData))
     return (
       <ErrorPage
-        message="Unable to load media item"
+        message={
+          (mediaItem.error.code && mediaItem.error.message) ??
+          "Unable to load media item"
+        }
         onRetry={mediaItem.refetch}
         isRetrying={mediaItem.isFetching}
       />

@@ -81,7 +81,10 @@ export default function SearchPage() {
                 <OfflinePage />
               ) : searchResults.isError || searchResults.isFetched ? (
                 <ErrorPage
-                  message="Unable to load search results"
+                  message={
+                    (searchResults.error.code && searchResults.error.message) ??
+                    "Unable to load search results"
+                  }
                   onRetry={searchResults.refetch}
                   isRetrying={searchResults.isFetching}
                 />

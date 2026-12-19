@@ -22,7 +22,10 @@ export default function TrendingSearches({ mediaType }) {
   if ((trendingSearches.isError || trendingSearches.isFetched) && !pages)
     return layoutFix(
       <ErrorPage
-        message="Unable to load trending searches"
+        message={
+          (trendingSearches.error.code && trendingSearches.error.message) ??
+          "Unable to load trending searches"
+        }
         onRetry={trendingSearches.refetch}
         isRetrying={trendingSearches.isFetching}
       />,

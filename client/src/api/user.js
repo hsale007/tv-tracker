@@ -3,7 +3,7 @@ import { requestFromApi } from "./apiClient";
 
 async function getUser() {
   try {
-    return await requestFromApi("/api/auth/whoami");
+    return await requestFromApi("/auth/whoami");
   } catch (error) {
     if (error instanceof ApiError && error.status === 401)
       return { data: { user: null } };
@@ -11,7 +11,7 @@ async function getUser() {
 }
 
 async function loginUser(formData) {
-  return requestFromApi("/api/auth/login", {
+  return requestFromApi("/auth/login", {
     method: "POST",
     headers: {
       "Content-type": "application/json",
@@ -21,7 +21,7 @@ async function loginUser(formData) {
 }
 
 async function registerUser(formData) {
-  return requestFromApi("/api/auth/register", {
+  return requestFromApi("/auth/register", {
     method: "POST",
     headers: {
       "Content-type": "application/json",
@@ -31,11 +31,11 @@ async function registerUser(formData) {
 }
 
 async function logoutUser() {
-  return requestFromApi("/api/auth/logout", { method: "POST" });
+  return requestFromApi("/auth/logout", { method: "POST" });
 }
 
 async function updateSettings(updatedSettings) {
-  return requestFromApi("/api/user/settings", {
+  return requestFromApi("/user/settings", {
     method: "PATCH",
     headers: {
       "Content-type": "application/json",

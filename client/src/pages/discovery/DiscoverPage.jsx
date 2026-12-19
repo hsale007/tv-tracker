@@ -23,7 +23,10 @@ export default function DiscoverPage() {
   if ((discoverLists.isError || discoverLists.isFetched) && !lists)
     return (
       <ErrorPage
-        message="Unable to load discover lists"
+        message={
+          (discoverLists.error.code && discoverLists.error.message) ??
+          "Unable to load discover lists"
+        }
         onRetry={discoverLists.refetch}
         isRetrying={discoverLists.isFetching}
       />

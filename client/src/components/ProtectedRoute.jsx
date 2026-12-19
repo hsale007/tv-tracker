@@ -20,8 +20,7 @@ export default function ProtectedRoute({ children }) {
 
   if (userAuth.isPaused && !userAuth.data) return <OfflinePage />;
   if (userAuth.isPending && !userAuth.isFetched) return <LoadingSpinnerPage />;
-  if (userAuth.isError && !userAuth.data)
-    return <ErrorPage message="Could not do this" />;
+  if (userAuth.isError && !userAuth.data) return <ErrorPage />;
 
   if (user === null) {
     return <Navigate to="/login" state={{ from: location }} replace />;
