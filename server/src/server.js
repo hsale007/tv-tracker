@@ -22,10 +22,14 @@ const clientDist = fileURLToPath(
   new URL("../../client/dist/", import.meta.url),
 );
 
+const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction) app.set("trust proxy", 1);
+
 app.use(express.json());
 app.use(cookieParser());
 morgan.token("url", (req) => req.originalUrl.split("?")[0]);
-app.use(morgan(process.env.NODE_ENV === "production" ? "tiny" : "dev"));
+app.use(morgan(isProduction ? "tiny" : "dev"));
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
@@ -46,7 +50,7 @@ app.use("/api", (_, res) => {
   res.status(404).json({ message: "Route Not Found" });
 });
 
-if (process.env.NODE_ENV === "production") {
+if (isProduction) {
   app.use(express.static(clientDist));
 
   app.get("/{*splat}", (req, res, next) => {
