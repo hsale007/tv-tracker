@@ -7,7 +7,7 @@ RUN npm ci --include=dev
 
 COPY client/ ./
 
-ENV VITE_API_URL=/VITE_API_URL
+ENV VITE_API_URL=/api
 
 RUN npm run build
 
