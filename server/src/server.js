@@ -2,6 +2,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import cors from "cors";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import "dotenv/config";
 
 // ROUTERS
@@ -16,6 +18,9 @@ import { appLimiter } from "./middleware/rateLimiters.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const clientDist = fileURLToPath(
+  new URL("../../client/dist/", import.meta.url),
+);
 
 app.use(express.json());
 app.use(cookieParser());
@@ -36,6 +41,20 @@ app.use("/api/history", historyRouter);
 app.use("/api/discovery", discoveryRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/user/settings", userSettingRouter);
+
+app.use("/api", (_, res) => {
+  res.status(404).json({ message: "Route Not Found" });
+});
+
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(clientDist));
+
+  app.get("/{*splat}", (req, res, next) => {
+    if (!req.accepts("html") || req.path.startsWith("/assets")) return next();
+
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
 
 app.use((_, res) => {
   res.status(404).json({ message: "Route Not Found" });
