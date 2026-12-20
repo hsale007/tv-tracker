@@ -69,7 +69,11 @@ export default function MediaCard({
             mutatePending={isPending}
           />
         )}
-        {posterOverlay}
+        {posterOverlay && (
+          <div className="absolute bottom-1 left-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[9.5px] sm:text-[11.5px] tracking-wide">
+            {posterOverlay}
+          </div>
+        )}
       </div>
       {info}
 

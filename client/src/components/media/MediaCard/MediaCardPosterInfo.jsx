@@ -22,7 +22,7 @@ export default function MediaCardPosterInfo({
       }
       to={`/${type}/${generateSlug(title, tmdbId)}`}
     >
-      <div className="flex gap-1 items-center justify-center text-muted text-xs sm:text-sm">
+      <div className="flex gap-1 items-center justify-center">
         {type === "movie" && <PiFilmReel />}
         {type === "show" && <PiTelevisionBold />}
         <p className="font-content">{`${releaseDate ? new Date(releaseDate).getFullYear() : ""}`}</p>

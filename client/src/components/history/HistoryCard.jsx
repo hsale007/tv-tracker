@@ -78,7 +78,7 @@ export default function HistoryCard({ item, type }) {
       type={"history"}
       posterOverlay={
         needPosterDetailOverlay && (
-          <p className="absolute bottom-0 ml-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1">
+          <p>
             {type === "recentlyWatched"
               ? getFinalDateForHistory(item.watchedAt)
               : timeConverter(item.nextEpisodeRuntime)}
@@ -93,7 +93,7 @@ export default function HistoryCard({ item, type }) {
         >
           <div
             ref={cardTitleRef}
-            className="flex items-center gap-2 justify-center w-64 text-muted text-sm"
+            className="flex items-center gap-0.5 sm:gap-1 justify-center"
           >
             {type === "nextUp" || finalItem.media.type === "show" ? (
               <>
@@ -105,7 +105,7 @@ export default function HistoryCard({ item, type }) {
                     }
                   />
                 )}
-                <div className="flex justify-center items-center gap-0.5">
+                <div className="flex justify-center items-center gap-[1px]">
                   <span>S{seasonNumber}</span>
                   <GoDotFill className="size-1 sm:size-1.5" />
                   <span>E{episodeNumber}</span>

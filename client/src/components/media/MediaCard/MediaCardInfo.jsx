@@ -7,10 +7,12 @@ export default function MediaCardInfo({ to, title, actions, children }) {
     >
       {actions && <div className="w-4" />}
       <Link className="min-w-0" to={to}>
-        <h3 className="truncate text-content font-heading text-xs sm:text-[14.5px] -mb-0.5">
+        <h3 className="truncate text-content font-heading text-[12px] sm:text-[14px] -mb-1">
           {title}
         </h3>
-        {children}
+        <div className="text-muted text-[10.5px] sm:text-[12.5px]">
+          {children}
+        </div>
       </Link>
       <div className="justify-self-end">{actions}</div>
     </div>
