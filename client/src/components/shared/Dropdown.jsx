@@ -47,7 +47,7 @@ export default function Dropdown({
     return () => {
       window.removeEventListener("resize", updatePosition);
     };
-  }, [isOpen]);
+  }, [align, direction, headerRef, isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;

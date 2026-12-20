@@ -39,7 +39,6 @@ function useLogout() {
       successToast(`Successfully logged out`);
     },
     onError: (error) => {
-      console.error(error);
       errorToast({ message: `Error while logging out` });
     },
     retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
@@ -62,7 +61,9 @@ function useUpdateUserSettings() {
         };
       });
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      errorToast({ message: `Error while updating settings` });
+    },
     retry: (failureCount, error) => error.status >= 500 && failureCount < 3,
   });
   return { mutate, error, isPending };

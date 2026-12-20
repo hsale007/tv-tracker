@@ -10,7 +10,7 @@ import HistoryConfirmDialog from "./HistoryConfirmDialog";
 import { useGetHistoryItem } from "../../hooks/history/useGetHistory";
 import { useMediaItem } from "../../hooks/useDiscover";
 import { getAiredEpisodes, getEpisodeRuntimeMap } from "./historyHelpers";
-import { useHistorySidebar } from "../../contexts/HistorySidebarContext";
+import { useHistorySidebar } from "../../contexts/historySidebar/useHistorySidebar";
 
 export default function HistorySidebar() {
   const { historySidebarTarget, setHistorySidebarTarget } = useHistorySidebar();

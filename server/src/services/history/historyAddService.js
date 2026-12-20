@@ -9,6 +9,7 @@ import {
   getAiredEpisodesList,
   showProgessSelect,
   episodeWatchItemSelect,
+  watchItemSelect,
 } from "./historyHelpers.js";
 import {
   errorStatus,
@@ -89,8 +90,6 @@ const addEpisodesToHistory = async ({
     unWatchedEpisodes.length === 0
       ? mappedTargetEpisodes.map((e) => episodesWatchedAtMapping(e, dateInfo))
       : unWatchedEpisodes.map((e) => episodesWatchedAtMapping(e, dateInfo));
-
-  console.log({ watchItems, targetEpisodes });
 
   const addedEpisodes = await tx.episodeWatch.createManyAndReturn({
     data: watchItems,
@@ -263,10 +262,7 @@ async function addMovieToHistory(userId, tmdbId, dateInfo) {
           historyItemId: historyItem.id,
           watchedAt,
         },
-        select: {
-          id: true,
-          watchedAt: true,
-        },
+        select: watchItemSelect,
       });
       const removeFromWatchlistInfo = await removeFromWatchlist({
         userId,

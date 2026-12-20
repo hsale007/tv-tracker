@@ -1,7 +1,7 @@
 import { Outlet, ScrollRestoration } from "react-router";
-import { HistorySidebarProvider } from "./contexts/HistorySidebarContext.jsx";
+import { HistorySidebarProvider } from "./contexts/historySidebar/HistorySidebarProvider.jsx";
 import HistorySidebar from "./components/history/HistorySidebar.jsx";
-import { UserLibraryProvider } from "./contexts/UserLibraryProvider.jsx";
+import { UserLibraryProvider } from "./contexts/userLibrary/UserLibraryProvider.jsx";
 import DesktopHeader from "./components/header/DesktopHeader.jsx";
 import MobileHeader from "./components/header/MobileHeader.jsx";
 import MobileBottomNav from "./components/header/navbar/MobileBottomNav.jsx";

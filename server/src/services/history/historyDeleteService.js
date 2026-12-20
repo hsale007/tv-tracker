@@ -298,8 +298,6 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
         episodeNumber: episodeWatch.episodeNumber,
       });
 
-    console.log({ needToUpdateShowProgress, findAnotherWatch, watchItemId });
-
     const updatedShowProgress = needToUpdateShowProgress
       ? await tx.showProgress.update({
           where: { historyItemId },
@@ -325,11 +323,6 @@ async function deleteEpisodeWatchItem(userId, watchItemId) {
       : showProgress;
 
     await tx.episodeWatch.delete({ where: { id: watchItemId } });
-
-    console.log({
-      findAnotherWatch,
-      hasEpisodeBecameUnwatched: findAnotherWatch == null,
-    });
 
     return {
       deletedEpisodesCount: 1,

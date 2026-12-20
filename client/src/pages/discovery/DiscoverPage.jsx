@@ -39,6 +39,7 @@ export default function DiscoverPage() {
         localStorageKey={localStorageKey}
         lists={lists}
         getLink={(list) => `/discover/${list.slug}`}
+        scrollMode={"none"}
       />
     </>
   );

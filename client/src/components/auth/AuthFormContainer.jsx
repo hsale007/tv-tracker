@@ -16,6 +16,9 @@ export default function AuthFormContainer({
   const errorMessages = {
     server_error: "Something went wrong. Please try again later",
     google_denied: "Google sign-in was cancelled.",
+    email_already_exists:
+      "An account with this email already exists. Please login to your registered account",
+    testing: "This is a trest",
   };
   const [params] = useSearchParams({});
   const [formError, setFormError] = useState(

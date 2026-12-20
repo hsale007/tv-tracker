@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useUserLibrary } from "../contexts/UserLibraryProvider";
+import { useUserLibrary } from "../contexts/userLibrary/useUserLibrary";
 
 const mediaLibraryKey = ({ mediaType, tmdbId }) => {
   return `${mediaType}-${tmdbId}`;

@@ -64,6 +64,7 @@ export default function UserListsPage() {
           localStorageKey={localStorageKey}
           lists={userLists.data?.data?.userLists ?? []}
           getLink={(list) => `/lists/me/${list.slug}`}
+          scrollMode={"reset"}
         />
       )}
       {!recentlyWatched.isError && (

@@ -45,7 +45,13 @@ function useAddListItem() {
       successToast(`Added to ${listTitle.toLowerCase()}`);
       // queryClient.invalidateQueries(["user", "list", selectedItem.listSlug]);
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not add to list" });
+    },
     meta: { errorMessage: "Error modifying list" },
   });
 
@@ -105,7 +111,13 @@ function useRemoveListItem() {
 
       successToast(`Removed from ${listTitle.toLowerCase()}`, FaTrash);
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not remove from list" });
+    },
     meta: { errorMessage: "Error modifying list" },
   });
 }

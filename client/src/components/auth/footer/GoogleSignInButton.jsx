@@ -2,7 +2,9 @@ export default function GoogleSignInButton() {
   return (
     <button
       type="button"
-      onClick={() => (window.location.href = "/api/auth/google")}
+      onClick={() =>
+        (window.location.href = `${import.meta.env.VITE_API_URL}/auth/google`)
+      }
       className="flex justify-center items-center gap-3 w-full p-4 text-auth-content tracking-wide rounded-lg text-base sm:text-lg font-bold border border-auth-border hover:border-primary hover:shadow-md hover:shadow-primary/40 cursor-pointer"
     >
       <span>

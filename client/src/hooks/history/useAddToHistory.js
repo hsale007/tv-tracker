@@ -234,7 +234,6 @@ function useAddMediaToHistory() {
       });
     },
     onError: (error) => {
-      console.error(error);
       if (error.code && error.message) {
         errorToast({ message: error.message });
         return;
@@ -271,12 +270,10 @@ function useAddSeasonToHistory() {
       });
     },
     onError: (error) => {
-      console.error(error);
       if (error.code && error.message) {
         errorToast({ message: error.message });
         return;
       }
-      console.error(error);
       errorToast({ message: "Could not add season to history" });
     },
   });
@@ -342,7 +339,6 @@ function useAddEpisodeThroughToHistory() {
       });
     },
     onError: (error) => {
-      console.error(error);
       if (error.code && error.message) {
         errorToast({ message: error.message });
         return;

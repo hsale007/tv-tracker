@@ -16,7 +16,7 @@ function HorizontalScrollableContainer({
   const scrollTimeoutRef = useRef(null);
   //  used if row starts at inital card that is torwards the end and there is not enough space for it to be left aligned (i.e next up)
   const spacerRef = useRef(null);
-  const { handleScroll, scrollLeft, scrollRight, scrollStatus, scrollTo } =
+  const { handleScroll, scrollLeft, scrollRight, scrollStatus } =
     useScrollContainer(scrollContainer, id, data);
 
   // scroll to selected card / create spacer if needed
@@ -35,9 +35,12 @@ function HorizontalScrollableContainer({
         container.clientWidth - scrollToElem.offsetWidth - gap;
       spacerRef.current.style.width = `${spacerWidth}px`;
     }
-    scrollTo(scrollToElem.offsetLeft);
+    container.scrollTo({
+      behavior: "auto",
+      left: scrollToElem.offsetLeft,
+    });
     if (hasScrolledRef) hasScrolledRef.current = true;
-  }, [scrollTargetKey, scrollToRef, scrollTo, hasScrolledRef]);
+  }, [scrollTargetKey, scrollToRef, hasScrolledRef]);
 
   // remove spacer once user scrolls away from it
   useEffect(() => {

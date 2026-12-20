@@ -3,7 +3,6 @@ import {
   getScrollPosition,
   saveScrollPosition,
 } from "../utils/scrollMemory.js";
-import { useCallback } from "react";
 
 export default function useScrollContainer(scrollContainer, id, data) {
   const [scrollStatus, setScrollStatus] = useState(() => {
@@ -20,25 +19,15 @@ export default function useScrollContainer(scrollContainer, id, data) {
     };
   });
 
-  function scrollRow(scrollPosition) {
-    if (!scrollContainer?.current) return;
-    scrollContainer.current.scrollBy({
-      left: scrollPosition,
-      behavior: "smooth",
-    });
-  }
-
   useLayoutEffect(() => {
     const scrollElem = scrollContainer.current;
     if (!scrollElem) return;
 
-    // reset scroll position to prev scroll position
     if (id) {
       const scrollPosition = getScrollPosition(id);
-      scrollRow(scrollPosition);
-      setScrollStatus({
-        left: scrollPosition > 10,
-        right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
+      scrollElem.scrollTo({
+        left: scrollPosition,
+        behavior: "smooth",
       });
     }
 
@@ -54,7 +43,15 @@ export default function useScrollContainer(scrollContainer, id, data) {
     observer.observe(scrollElem);
 
     return () => observer.disconnect();
-  }, [data, scrollContainer]);
+  }, [data, scrollContainer, id]);
+
+  function scrollRow(scrollPosition) {
+    if (!scrollContainer?.current) return;
+    scrollContainer.current.scrollBy({
+      left: scrollPosition,
+      behavior: "smooth",
+    });
+  }
 
   function scrollRight() {
     if (!scrollContainer?.current) return;
@@ -102,24 +99,11 @@ export default function useScrollContainer(scrollContainer, id, data) {
     });
   }
 
-  const scrollTo = useCallback(
-    (left) => {
-      if (!scrollContainer?.current) return;
-      setScrollStatus((prevStatus) => ({ ...prevStatus, left: left > 10 }));
-      scrollContainer.current.scrollTo({
-        behavior: "auto",
-        left,
-      });
-    },
-    [scrollContainer],
-  );
-
   return {
     handleScroll,
     resetScrollPosition,
     scrollLeft,
     scrollRight,
     scrollStatus,
-    scrollTo,
   };
 }

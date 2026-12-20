@@ -5,22 +5,20 @@ import { errorToast } from "../helpers/toast";
 export default function useCollapsibleState(localStorageKey, id) {
   const [isCollapsed, setIsCollapsed] = useState(undefined);
 
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!localStorageKey || !id) return;
     try {
       const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
       const collapsedState = storage[id]?.isCollapsed;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (collapsedState != undefined) return setIsCollapsed(collapsedState);
       const updatedStorage = { ...storage, [id]: { isCollapsed: false } };
       localStorage.setItem(localStorageKey, JSON.stringify(updatedStorage));
       setIsCollapsed(false);
     } catch (error) {
-      console.error("Failed to save items to local storage: ", error);
       errorToast("Failed to get collapsed state");
     }
   }, [localStorageKey, id]);
-  /* eslint-disable react-hooks/set-state-in-effect */
 
   const toggleCollapsed = () => {
     setIsCollapsed((prevState) => !prevState);

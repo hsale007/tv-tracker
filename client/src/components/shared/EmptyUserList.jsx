@@ -37,11 +37,13 @@ export default function EmptyUserList({ type, isCollapsed }) {
 
   return (
     <EmptyListRow isCollapsed={isCollapsed}>
-      <div className="flex flex-col gap-4 ml-20 h-full justify-center tracking-wider ">
-        <h3 className="text-content font-heading ">{messages[type].h}</h3>
-        <p className="text-content font-heading ">{messages[type].p}</p>
+      <div className="flex flex-col gap-2 sm:gap-4 sm:ml-20 sm:items-start h-full items-center justify-center tracking-wider px-5">
+        <h3 className="text-content font-heading text-sm sm:text-base ">
+          {messages[type].h}
+        </h3>
+        <p className="text-content text-sm sm:text-base ">{messages[type].p}</p>
         <Link to={messages[type].l}>
-          <button className="bg-primary py-2 px-4 rounded-2xl text-content font-content self-start mt-2.5 cursor-pointer flex gap-3 items-center hover:opacity-60">
+          <button className="bg-primary py-2 px-4 rounded-2xl text-content font-content self-start mt-2.5 cursor-pointer flex gap-3 items-center hover:opacity-60 text-sm md:text-base">
             {messages[type].i} {messages[type].b}
           </button>
         </Link>

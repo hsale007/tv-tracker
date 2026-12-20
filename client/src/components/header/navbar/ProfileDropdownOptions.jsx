@@ -1,6 +1,6 @@
 import Toggle from "./Toggle";
 import { useLogout, useUpdateUserSettings } from "../../../hooks/useMutateUser";
-import { useTheme } from "../../../contexts/ThemeContext";
+import { useTheme } from "../../../contexts/theme/useTheme.js";
 import Dropdown from "../../shared/Dropdown";
 import LogoutButton from "./LogoutButton";
 

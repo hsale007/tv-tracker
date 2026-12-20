@@ -10,7 +10,6 @@ function decodeCursor(token) {
   try {
     return JSON.parse(Buffer.from(token, "base64url").toString("utf-8"));
   } catch (error) {
-    console.error(error);
     throw new AppError("Was unable to decode cursor", 400, "INVALID_CURSOR");
   }
 }

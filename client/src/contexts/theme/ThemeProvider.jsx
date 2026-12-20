@@ -1,9 +1,8 @@
-import { createContext, useContext, useState } from "react";
-import useUserAuth from "../hooks/useUserAuth";
-import { useUpdateUserSettings } from "../hooks/useMutateUser";
+import useUserAuth from "../../hooks/useUserAuth";
+import { useUpdateUserSettings } from "../../hooks/useMutateUser";
 import { useLayoutEffect } from "react";
-
-export const ThemeContext = createContext();
+import { useState } from "react";
+import { ThemeContext } from "./ThemeContext.js";
 
 export function ThemeProvider({ children }) {
   const userAuth = useUserAuth();
@@ -39,13 +38,4 @@ export function ThemeProvider({ children }) {
       {children}
     </ThemeContext.Provider>
   );
-}
-
-export function useTheme() {
-  const context = useContext(ThemeContext);
-
-  if (context === null) {
-    throw new Error("this is not supposed to be happening");
-  }
-  return context;
 }

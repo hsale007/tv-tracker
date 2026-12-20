@@ -49,7 +49,7 @@ export default function Sidebar({
         className={`${finalSide} ${position} flex flex-col absolute top-0 bottom-0 w-full max-w-[80vw] sm:max-w-md bg-surface transform transition-transform shadow-2xl duration-300 ease-out rounded-2xl`}
       >
         <div className="flex items-center justify-between py-4 px-4 shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-overlay-content tracking-widest">
+          <h2 className="text-lg sm:text-xl font-semibold text-content tracking-widest">
             {displayTitle}
           </h2>
           <button
@@ -57,7 +57,7 @@ export default function Sidebar({
             onClick={onClose}
             aria-label="Close Sidebar"
           >
-            <MdClose className="text-overlay-content size-5 md:size-6 hover:text-btn-danger" />
+            <MdClose className="text-content size-5 md:size-6 hover:text-btn-danger" />
           </button>
         </div>
         <div className="shrink-0 py-2 px-4 ">{stickyContent}</div>

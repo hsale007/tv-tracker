@@ -1,6 +1,6 @@
 export default function LoadingSpinner({
   size = "size-12",
-  color = "text-white",
+  color = "text-content",
 }) {
   return (
     <div

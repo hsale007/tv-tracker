@@ -6,7 +6,7 @@ import {
   userSettingsSelect,
 } from "../services/auth/authSelectors.js";
 import * as authService from "../services/auth/authService.js";
-import { setAuthCookie } from "../services/auth/authHelpers.js";
+import { generateToken, setAuthCookie } from "../services/auth/authHelpers.js";
 
 async function register(req, res) {
   const { username, email, password } = req.body;
@@ -79,7 +79,8 @@ async function deleteUser(req, res) {
 
 function oauthLogin(req, res) {
   const { id } = req.user;
-  setAuthCookie(id, res);
+  const token = generateToken(id);
+  setAuthCookie(token, res);
   return res.redirect(`${process.env.CLIENT_URL}/login/success`);
 }
 

@@ -1,9 +1,19 @@
+import { useLayoutEffect } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 
 export default function Tooltip({ label, targetRef, targetElem }) {
-  const elem = targetRef?.current ?? targetElem;
-  if (!elem) return null;
-  const rect = elem.getBoundingClientRect();
+  const [rect, setRect] = useState(null);
+
+  useLayoutEffect(() => {
+    const elem = targetRef?.current ?? targetElem;
+    if (!elem) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRect(elem.getBoundingClientRect());
+  }, [targetElem, targetRef]);
+
+  if (!rect) return null;
+
   return createPortal(
     <span
       style={{

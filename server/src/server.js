@@ -15,11 +15,12 @@ import { AppError } from "./utils/AppError.js";
 import { appLimiter } from "./middleware/rateLimiters.js";
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(cookieParser());
-app.use(morgan("dev"));
+morgan.token("url", (req) => req.originalUrl.split("?")[0]);
+app.use(morgan(process.env.NODE_ENV === "production" ? "tiny" : "dev"));
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
@@ -41,7 +42,16 @@ app.use((_, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (process.env.NODE_ENV !== "production") {
+    console.error(err);
+  } else if (!(err instanceof AppError) || err.status >= 500) {
+    console.error({
+      name: err.name,
+      method: req.method,
+      route: req.route?.path,
+      status: err instanceof AppError ? err.status : 500,
+    });
+  }
 
   if (err instanceof AppError)
     return res

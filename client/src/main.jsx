@@ -23,7 +23,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import UserListsPage from "./pages/userLists/UserListsPage.jsx";
 import UserList from "./pages/userLists/UserList.jsx";
 import LoginSuccess from "./pages/LoginSuccess.jsx";
-import { ThemeProvider } from "./contexts/ThemeContext.jsx";
+import { ThemeProvider } from "./contexts/theme/ThemeProvider.jsx";
 import AuthLayout from "./AuthLayout.jsx";
 import { Toaster } from "react-hot-toast";
 import { errorToast } from "./helpers/toast.jsx";
@@ -137,7 +137,8 @@ const router = createBrowserRouter([
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
-      console.error(error);
+      if (import.meta.env.DEV) console.error(error);
+
       if (query.meta?.errorMessage) {
         errorToast({ message: query.meta.errorMessage, id: query.queryHash });
       }

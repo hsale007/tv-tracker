@@ -2,7 +2,8 @@ import { toast } from "react-hot-toast";
 import { FaCheckCircle } from "react-icons/fa";
 import { Link } from "react-router";
 
-function successToast(message, Icon = FaCheckCircle) {
+function successToast(message, icon = FaCheckCircle) {
+  const Icon = icon;
   toast(message, {
     icon: (
       <span className="text-success mb-0.5">

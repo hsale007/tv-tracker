@@ -1,9 +1,9 @@
-import { useTheme } from "../../contexts/ThemeContext";
 import Logo from "./Logo";
 import { MdOutlineLightMode } from "react-icons/md";
 import { MdDarkMode } from "react-icons/md";
 import DesktopNav from "./navbar/DesktopNav";
 import Header from "./Header";
+import { useTheme } from "../../contexts/theme/useTheme.js";
 
 export default function DesktopHeader() {
   const { theme, handleThemeToggle } = useTheme();

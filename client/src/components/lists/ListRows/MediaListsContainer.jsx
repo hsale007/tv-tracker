@@ -8,6 +8,7 @@ export default function MediaListsContainer({
   localStorageKey,
   lists,
   getLink,
+  scrollMode,
 }) {
   const [listOrder, setListOrder] = useState(() =>
     lists.map((list) => list.slug),
@@ -17,7 +18,6 @@ export default function MediaListsContainer({
     return new Map(lists.map((list) => [list.slug, list]));
   }, [lists]);
 
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!localStorageKey) return;
     try {
@@ -30,14 +30,13 @@ export default function MediaListsContainer({
         localStorageKey,
         JSON.stringify({ ...storage, order: savedOrder }),
       );
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setListOrder(savedOrder);
     } catch (error) {
-      console.error("Failed to save items to local storage: ", error);
       errorToast("Failed to save list order locally");
       setListOrder([...map.keys()]);
     }
   }, [localStorageKey, lists, map]);
-  /* eslint-disable react-hooks/set-state-in-effect */
 
   function updateRowOrder(action, updateSlug) {
     const newOrder = [...listOrder];
@@ -83,7 +82,7 @@ export default function MediaListsContainer({
                   up: index === 0,
                   down: index === lists.length - 1,
                 }}
-                scrollMode="reset"
+                scrollMode={scrollMode}
               />
             ),
         )}

@@ -17,7 +17,7 @@ import {
   useAddSeasonToHistory,
 } from "./useAddToHistory";
 import { useRequireAuth } from "../useUserAuth.js";
-import { useHistorySidebar } from "../../contexts/HistorySidebarContext.jsx";
+import { useHistorySidebar } from "../../contexts/historySidebar/useHistorySidebar.js";
 import { generateSlug } from "../../utils/generateSlug.js";
 
 const clearHistorySidebar = (setHistorySidebarTarget) => {

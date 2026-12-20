@@ -14,7 +14,6 @@ export async function requestFromApi(path, options = {}) {
   const data = await response.json();
 
   if (!response.ok || !data) {
-    console.log(response.status, data.code);
     throw new ApiError(
       (data?.code && data?.message) ||
         "Something went wrong. Please try again later",

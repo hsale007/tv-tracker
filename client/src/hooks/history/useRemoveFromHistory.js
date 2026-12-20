@@ -192,7 +192,6 @@ function useRemoveSeasonFromHistory() {
       });
     },
     onError: (error) => {
-      console.error(error);
       if (error.code && error.message) {
         errorToast({ message: error.message });
         return;
@@ -262,7 +261,11 @@ function useRemoveEpisodeWatchEvent() {
       });
     },
     onError: (error) => {
-      console.error(error);
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not add episode to history" });
     },
   });
 }

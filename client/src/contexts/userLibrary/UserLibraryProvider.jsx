@@ -1,10 +1,9 @@
-import { createContext, useContext, useMemo } from "react";
-import { useUserLists } from "../hooks/userLists/useUserLists";
-import { useGetHistory } from "../hooks/history/useGetHistory";
-import useUserLibraryMap from "../hooks/useUserLibrary";
-import useUserAuth from "../hooks/useUserAuth";
-
-export const UserLibraryContext = createContext();
+import { useMemo } from "react";
+import { useUserLists } from "../../hooks/userLists/useUserLists";
+import { useGetHistory } from "../../hooks/history/useGetHistory";
+import useUserLibraryMap from "../../hooks/useUserLibrary";
+import useUserAuth from "../../hooks/useUserAuth";
+import { UserLibraryContext } from "./UserLibraryContext";
 
 export function UserLibraryProvider({ children }) {
   const userLists = useUserLists();
@@ -28,12 +27,4 @@ export function UserLibraryProvider({ children }) {
       {children}
     </UserLibraryContext.Provider>
   );
-}
-
-export function useUserLibrary() {
-  const context = useContext(UserLibraryContext);
-  if (context == null) {
-    throw new Error("this is not supposed to be happening");
-  }
-  return context;
 }
