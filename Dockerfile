@@ -11,7 +11,7 @@ ENV VITE_API_URL=/VITE_API_URL
 
 RUN npm build
 
-FROM node:22-bookwork-slim AS backend
+FROM node:22-bookworm-slim AS backend
 
 RUN apt-get update && apt-get install -y openssl \ && rm -rf /var/lib/apt/lists/*
 
