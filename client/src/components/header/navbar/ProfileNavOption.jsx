@@ -15,6 +15,8 @@ export default function ProfileNavOption({ dropdownDirection }) {
     return () => clearTimeout(closeTimeoutRef.current);
   }, []);
 
+  if (userAuth.isPending && !user) return null;
+
   if (!user)
     return (
       <div className="flex-1 px-2 flex self-center">
