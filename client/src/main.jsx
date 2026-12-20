@@ -29,6 +29,7 @@ import { Toaster } from "react-hot-toast";
 import { errorToast } from "./helpers/toast.jsx";
 import { handleMutationError } from "./utils/errorHandlers.js";
 import RootErrorPage from "./pages/RootErrorPage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
 
 const router = createBrowserRouter([
   {
@@ -106,6 +107,10 @@ const router = createBrowserRouter([
           {
             path: "/:type/:tmdbIdSlug/season/:seasonNumber/episode/:episodeNumber",
             element: <MediaItemPage />,
+          },
+          {
+            path: "/about",
+            element: <AboutPage />,
           },
         ],
       },

@@ -6,7 +6,7 @@ export default function Logo() {
     <Link to={"/"}>
       <div className="logo-section flex gap-3 items-center h-full">
         <PiTelevisionBold className="text-content size-6 sm:size-8" />
-        <h1 className="text-3xl lg:text-4xl font-bold text-branding font-branding">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-branding font-branding">
           Tracker
         </h1>
         <PiFilmReel className="text-content size-6 sm:size-8" />
