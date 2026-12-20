@@ -9,7 +9,7 @@ COPY client/ ./
 
 ENV VITE_API_URL=/VITE_API_URL
 
-RUN npm build
+RUN npm run build
 
 FROM node:22-bookworm-slim AS backend
 
