@@ -4,4 +4,6 @@ A full-stack TV and movie tracking application that allows users to discover new
 
 Built with React, Node.js, Express PostgreSQL and Prisma featuring Google Oauth, personalized media libraries and responsive layouts for desktop and mobile devices.
 
-[Live Demo] (https://tracker-production-app.up.railway.app/) [Screenshots] (#screenshots)
+[Live Demo](https://tracker-production-app.up.railway.app/) · [Screenshots] (#screenshots)
+
+![Discovery](./screenshots/discover-page.png)
