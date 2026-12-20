@@ -6,4 +6,4 @@ Built with React, Node.js, Express PostgreSQL and Prisma featuring Google Oauth,
 
 [Live Demo](https://tracker-production-app.up.railway.app/) · [Screenshots](#screenshots)
 
-![Discovery](./screenshots/discover.png)
+![Discovery](./screenshots/discover-2.png)
