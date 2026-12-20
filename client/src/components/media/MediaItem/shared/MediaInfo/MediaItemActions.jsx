@@ -19,8 +19,14 @@ export default function MediaItemActions({
   const isMedia = actionType === "show" || actionType === "movie";
 
   const [waitingForConfirmaiton, setWaitingForConfirmation] = useState(false);
-  const { isReleased, isWatched, isCompleted } = historyState;
-  const { isInFavorites, isInWatchlist } = listState || {};
+  const { isReleased, isWatched, areHistoryActionsDisabled } = historyState;
+  const {
+    isInFavorites,
+    isInWatchlist,
+    areListActionsDisabled,
+    watchlistId,
+    favoritesId,
+  } = listState || {};
   const { confirmation, options, isAdding, isRemoving, historyTooltip } =
     getHistoryActionConfig({
       actionType,
@@ -30,19 +36,24 @@ export default function MediaItemActions({
     });
 
   return (
-    <div className="bg-black/50 max-w-max flex py-4 gap-6 px-6 rounded-3xl mt-auto">
-      {waitingForConfirmaiton && (
+    <div
+      className="bg-black/50 w-full max-w-sm py-1.5 rounded-full grid grid-flow-col auto-cols-fr items-center mt-auto
+  [&>button]:w-full [&>button]:max-w-12 [&>button]:aspect-square [&>button]:justify-self-center [&>button]:rounded-full 
+  [&>button]:transition [&>button]:flex [&>button]:items-center [&>button]:justify-center"
+    >
+      {waitingForConfirmaiton && !areHistoryActionsDisabled && (
         <HistoryConfirmDialog
           closeModal={() => setWaitingForConfirmation(false)}
           title={confirmation.title}
           message={confirmation.message}
           action={confirmation.action}
           onConfirm={confirmation.onConfirm}
+          isOpen={waitingForConfirmaiton}
         />
       )}
 
       <MediaActionButton
-        disabled={!isReleased}
+        disabled={!isReleased || areHistoryActionsDisabled}
         mutatePending={isAdding || isRemoving}
         toolTip={historyTooltip}
         onClickFunc={() => {
@@ -51,42 +62,43 @@ export default function MediaItemActions({
         }}
       >
         <FaCheck
-          size={36}
-          className={`${isWatched ? "fill-branding" : "fill-white"}`}
+          className={`${isWatched ? "fill-branding" : "fill-white"} shrink-0 size-8`}
         />
       </MediaActionButton>
 
       {isMedia && (
         <MediaActionButton
+          disabled={areListActionsDisabled}
           mutatePending={listActions.listItemToggleIsPending}
           toolTip={`${isInWatchlist ? `Remove ${displayTitle} from watchlist` : `Add ${displayTitle} to watchlist`}`}
           onClickFunc={() =>
             listActions.handleListItemToggle({
-              inList: isInWatchlist,
-              slug: "watchlist",
+              isInList: isInWatchlist,
+              listSlug: "watchlist",
+              listItemId: watchlistId,
             })
           }
         >
           <FaBookmark
-            size={28}
-            className={`${isInWatchlist ? "fill-branding" : "fill-white"}`}
+            className={`${isInWatchlist ? "fill-branding" : "fill-white"} shrink-0 size-6`}
           />
         </MediaActionButton>
       )}
       {isMedia && (
         <MediaActionButton
+          disabled={areListActionsDisabled}
           mutatePending={listActions.listItemToggleIsPending}
           toolTip={`${isInFavorites ? `Remove ${displayTitle} from favorites` : `Add ${displayTitle} to favorites`}`}
           onClickFunc={() =>
             listActions.handleListItemToggle({
-              inList: isInFavorites,
-              slug: "favorites",
+              isInList: isInFavorites,
+              listSlug: "favorites",
+              listItemId: favoritesId,
             })
           }
         >
           <FaHeart
-            size={30}
-            className={`${isInFavorites ? "fill-branding" : "fill-white"}`}
+            className={`${isInFavorites ? "fill-branding" : "fill-white"} shrink-0 size-6`}
           />
         </MediaActionButton>
       )}
@@ -94,9 +106,10 @@ export default function MediaItemActions({
       {trailer && <TrailerButton trailer={trailer} />}
 
       <MoreOptionsDropdown
-        iconSize={40}
+        iconSize={36}
         options={options}
         requireAuth={historyActions.requireAuth}
+        areHistoryActionsDisabled={areHistoryActionsDisabled}
       />
     </div>
   );

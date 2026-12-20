@@ -1,88 +1,83 @@
 import { useMemo } from "react";
-import { useGetHistory } from "./history/useGetHistory";
-import { useUserLists } from "./useUserLists";
-import { useRef } from "react";
+import { useUserLibrary } from "../contexts/userLibrary/useUserLibrary";
 
-const mediaLibraryKey = (tmdbId, type) => {
-  return `${tmdbId}-${type}`;
+const mediaLibraryKey = ({ mediaType, tmdbId }) => {
+  return `${mediaType}-${tmdbId}`;
 };
 
-const addToUserLibrary = (
+const addToUserLibrary = ({
   tmdbId,
-  type,
-  slug,
+  mediaType,
+  listSlug,
   library,
   status = null,
-  historyItemId,
-) => {
-  const key = mediaLibraryKey(tmdbId, type);
+  itemId,
+}) => {
+  const key = mediaLibraryKey({ mediaType, tmdbId });
   if (!library.has(key)) library.set(key, {});
-  if (slug === "history" || status !== null) {
-    library.get(key)[slug] = {
+  if (listSlug === "history") {
+    library.get(key)[listSlug] = {
       isInHistory: true,
       status: status ? "completed" : "partial",
-      id: historyItemId,
+      id: itemId,
     };
-  } else library.get(key)[slug] = true;
+  } else
+    library.get(key)[listSlug] = {
+      isInList: true,
+      id: itemId,
+    };
 };
 
-export default function useUserLibrary() {
-  const userLists = useUserLists();
-  const userHistory = useGetHistory();
-
-  // console.log("creating map for the first time");
-
-  // const previousLists = useRef(userHistory);
-
-  // console.log(
-  //   "same lists?",
-  //   previousLists.current === userHistory,
-  //   previousLists.current,
-  //   userHistory,
-  // );
-
-  // previousLists.current = userHistory;
-
-  const userLibraryMap = new Map();
-  if (!userLists.isLoading && !userLists.isError)
-    userLists.data.data.userLists.forEach((list) =>
-      list.listItems.forEach((item) =>
-        addToUserLibrary(
-          item.media.tmdbId,
-          item.media.type,
-          list.slug,
-          userLibraryMap,
+export default function useUserLibraryMap(userLists, userHistory) {
+  const userLibraryMap = useMemo(() => {
+    const map = new Map();
+    const lists = userLists.data?.data?.userLists;
+    if (lists && lists.length > 0)
+      lists.forEach((list) =>
+        list.listItems.forEach((item) =>
+          addToUserLibrary({
+            tmdbId: item.media.tmdbId,
+            mediaType: item.media.type,
+            listSlug: list.slug,
+            library: map,
+            itemId: item.id,
+          }),
         ),
-      ),
-    );
+      );
 
-  if (!userHistory.isLoading && !userHistory.isError)
-    userHistory.data.data.historyItems.forEach((item) =>
-      addToUserLibrary(
-        item.media.tmdbId,
-        item.media.type,
-        "history",
-        userLibraryMap,
-        item.media.type === "movie" ? true : item.showProgress?.caughtUp,
-        item.id,
-      ),
-    );
+    if (userHistory.data)
+      userHistory.data.data.historyItems.forEach((item) =>
+        addToUserLibrary({
+          tmdbId: item.media.tmdbId,
+          mediaType: item.media.type,
+          listSlug: "history",
+          library: map,
+          status:
+            item.media.type === "movie" ? true : item.showProgress?.caughtUp,
+          itemId: item.id,
+        }),
+      );
+    return map;
+  }, [userHistory.data, userLists.data]);
 
-  return {
-    userLibraryMap,
-    isLoading: userLists.isLoading || userHistory.isLoading,
-    isError: userLists.isError || userHistory.isError,
-    error: userLists.error ?? userHistory.error,
-  };
+  return userLibraryMap;
 }
 
-export function useGetMediaLists(tmdbId, type) {
-  const userLibrary = useUserLibrary();
+export function useGetMediaLibrary({ mediaType, tmdbId }) {
+  const { userLibraryMap, hasListsData, hasHistoryData, isGuest } =
+    useUserLibrary();
+  if (isGuest) return null;
   const foundLists =
-    userLibrary.userLibraryMap?.get(mediaLibraryKey(tmdbId, type)) ?? {};
+    userLibraryMap?.get(mediaLibraryKey({ mediaType, tmdbId })) ?? {};
   return {
-    watchlist: foundLists.watchlist ?? false,
-    favorites: foundLists.favorites ?? false,
-    history: foundLists.history ?? { isInHistory: false },
+    watchlist: hasListsData
+      ? (foundLists.watchlist ?? { isInList: false })
+      : null,
+    favorites: hasListsData
+      ? (foundLists.favorites ?? { isInList: false })
+      : null,
+    history: hasHistoryData
+      ? (foundLists.history ?? { isInList: false })
+      : null,
   };
 }

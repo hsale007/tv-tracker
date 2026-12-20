@@ -9,26 +9,22 @@ import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
-  getHistoryState,
+  getFinalShowProgress,
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
 import MediaItemLayout from "../MediaItemLayout";
-import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
+import { isMediaReleased } from "../../../../utils/mediaUtils";
 
 export default function ShowItem({
   mediaData,
-  mediaLists,
+  mediaLibrary,
   slug,
   userSettings,
 }) {
   const { toggleBlur, isUnblurred } = useIsUnblurred();
-  const historyItemId = mediaLists["history"].id;
-
-  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
-
+  const historyItemId = mediaLibrary?.history?.id;
+  const hideSpoilers = userSettings?.spoilerSettings?.hideEpisodeImage;
   const mediaHistory = useGetHistoryItem(historyItemId);
-
-  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
@@ -41,14 +37,17 @@ export default function ShowItem({
   const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);
   const uniqueWatchedEpisodesCount = uniqueWatchedEpisodesSet.size;
 
-  const historyState = getHistoryState({
-    isWatched: mediaLists?.["history"].isInHistory,
-    airedEpisodesCount: airedEpisodes.length,
-    watchedEpisodesCount: uniqueWatchedEpisodesCount,
-    totalEpisodesCount: episodeList.length,
-    showStatus,
-    releaseDate: mediaData.releaseDate,
-  });
+  const historyState = {
+    ...getFinalShowProgress({
+      airedEpisodesCount: airedEpisodes.length,
+      watchedEpisodesCount: uniqueWatchedEpisodesCount,
+      totalEpisodesCount: episodeList.length,
+      showStatus,
+    }),
+    isWatched: mediaLibrary?.history?.isInHistory ?? false,
+    isReleased: isMediaReleased(mediaData.releaseDate),
+    areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary.history,
+  };
 
   return (
     <MediaItemLayout
@@ -74,7 +73,7 @@ export default function ShowItem({
       info={
         <ShowInfo
           mediaData={mediaData}
-          mediaLists={mediaLists}
+          mediaLibrary={mediaLibrary}
           historyItemId={historyItemId}
           historyState={historyState}
           showProgress={showProgress}
@@ -83,16 +82,22 @@ export default function ShowItem({
       details={<ShowDetails mediaData={mediaData} />}
       secondaryContent={<CastList cast={mediaData.cast} slug={slug} />}
       episodes={
-        <EpisodeListRow
-          mediaData={mediaData}
-          slug={slug}
-          isUnblurred={(episodeId) => isUnblurred(episodeId)}
-          hideSpoilers={hideSpoilers}
-          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
-          historyItemId={historyItemId}
-          showProgress={showProgress}
-          watchedEpisodesSet={uniqueWatchedEpisodesSet}
-        />
+        <>
+          {(!mediaHistory.isFetching || mediaHistory.data) && (
+            <EpisodeListRow
+              mediaData={mediaData}
+              slug={slug}
+              spoilerControls={{
+                isUnblurred: (episodeId) => isUnblurred(episodeId),
+                hideSpoilers: hideSpoilers,
+                setIsUnblurred: (episodeId) => toggleBlur(episodeId),
+              }}
+              historyItemId={historyItemId}
+              showProgress={showProgress}
+              watchedEpisodesSet={uniqueWatchedEpisodesSet}
+            />
+          )}
+        </>
       }
     ></MediaItemLayout>
   );

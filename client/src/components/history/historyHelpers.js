@@ -1,5 +1,4 @@
 import { format } from "date-fns";
-import { isMediaReleased } from "../../utils/mediaUtils";
 
 function getUniqueWatchedEpisodesSet(watchItems = []) {
   return new Set(watchItems?.map((watch) => watch.episodeId));
@@ -33,13 +32,11 @@ function getAiredEpisodes(episodeList) {
   return episodeList.filter((episode) => episode.airDate <= userDate);
 }
 
-function getHistoryState({
-  isWatched,
+function getFinalShowProgress({
   airedEpisodesCount,
   watchedEpisodesCount,
   totalEpisodesCount,
   showStatus,
-  releaseDate,
 }) {
   const isCompleted =
     (showStatus === "completed" || showStatus === "ended") &&
@@ -51,8 +48,6 @@ function getHistoryState({
   return {
     isCompleted,
     isCaughtUp,
-    isWatched,
-    isReleased: isMediaReleased(releaseDate),
   };
 }
 
@@ -61,12 +56,12 @@ function getWatchItemsforTarget({ watchItems, target }) {
 
   if (target.type === "show") return [];
 
-  if (type.target === "season")
+  if (target.type === "season")
     return watchItems.filter(
       (watchItem) => watchItem.seasonNumber === target.seasonNumber,
     );
 
-  if (type.target === "episode")
+  if (target.type === "episode")
     return watchItems.filter(
       (watchItem) =>
         watchItem.seasonNumber === target.seasonNumber &&
@@ -82,6 +77,6 @@ export {
   getSeasonWatches,
   getAiredEpisodes,
   getEpisodeWatches,
-  getHistoryState,
   getWatchItemsforTarget,
+  getFinalShowProgress,
 };

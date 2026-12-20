@@ -5,7 +5,7 @@ const defaultSpoilerSettings = {
 };
 
 const defaultUserSettings = {
-  theme: "system",
+  theme: "dark",
   spoilerSettings: defaultSpoilerSettings,
 };
 

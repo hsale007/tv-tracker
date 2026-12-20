@@ -1,7 +1,7 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { prisma } from "../lib/prisma.js";
-import geneateDisplayName from "../utils/generateDisplayName.js";
+import { findOrCreateOAuthUser } from "../services/auth/authService.js";
+import { AppError } from "../utils/AppError.js";
 
 passport.use(
   new GoogleStrategy(
@@ -9,75 +9,28 @@ passport.use(
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       callbackURL: process.env.GOOGLE_CALLBACK_URL,
+      state: true,
     },
-    async function verify(accessToken, refreshToken, profile, done) {
-      const { provider, id: providerId, displayName } = profile;
-      const providerEmail = profile.emails[0].value;
+    async function verify(_accessToken, _refreshToken, profile, done) {
       try {
-        const findUser = await prisma.userOauthAccounts.findUnique({
-          where: {
-            provider_providerUserId: {
-              provider: provider,
-              providerUserId: providerId,
-            },
-          },
-          include: {
-            user: true,
-          },
+        const { provider, id: providerId, displayName } = profile;
+        const providerEmail = profile.emails?.[0];
+
+        if (!providerEmail?.value || providerEmail.verified !== true)
+          return done(null, false, { errorCode: "verified_email_required" });
+
+        const user = await findOrCreateOAuthUser({
+          provider,
+          providerId,
+          email: providerEmail.value,
+          displayName,
         });
-        if (findUser) {
-          const { id, username, email } = findUser.user;
-          return done(null, { id, username, email });
-        }
-        const MAX_RETIRES = 5;
-        let retry = 0;
-        let genDisplayName = displayName;
-        while (retry < MAX_RETIRES) {
-          try {
-            const newUser = await prisma.userOauthAccounts.create({
-              data: {
-                provider: provider,
-                providerUserId: providerId,
-                user: {
-                  create: {
-                    username: genDisplayName,
-                    email: providerEmail,
-                    lists: {
-                      create: [
-                        {
-                          type: "watchlist",
-                          slug: "watchlist",
-                          title: "Watchlist",
-                        },
-                        {
-                          type: "favorites",
-                          slug: "favorites",
-                          title: "Favorites",
-                        },
-                      ],
-                    },
-                  },
-                },
-              },
-              include: {
-                user: true,
-              },
-            });
-            const { id, username, email } = newUser.user;
-            return done(null, { id, username, email });
-          } catch (error) {
-            if (error.code === "P2002") {
-              retry++;
-              genDisplayName = geneateDisplayName(displayName);
-            } else throw error;
-          }
-        }
-        throw new Error(
-          "You could not generate unique display name for some reason",
-        );
+
+        return done(null, { id: user.userId });
       } catch (error) {
-        // console.error(error);
-        return done(null, false, { message: "server_error" });
+        if (error instanceof AppError && error.code)
+          return done(null, false, { errorCode: error.code });
+        return done(error);
       }
     },
   ),

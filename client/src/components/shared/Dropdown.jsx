@@ -6,17 +6,48 @@ export default function Dropdown({
   isOpen,
   onClose,
   otherClassNames,
-  align,
+  align = "start",
+  direction = "down",
   children,
   dropdownId,
   closeOnMouseLeave = false,
 }) {
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef(null);
+
   useEffect(() => {
     if (!isOpen) return;
+
+    const updatePosition = () => {
+      const rect = headerRef?.current?.getBoundingClientRect();
+      if (!rect) return;
+      const { width: dropdownWidth, height: dropdownHeight } =
+        dropdownRef.current.getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const padding = 20;
+      let left =
+        align === "start" ? rect.left - 10 : rect.left - dropdownWidth + 20;
+      left =
+        align === "start"
+          ? Math.min(viewportWidth - dropdownWidth - padding, left)
+          : Math.max(padding, left - dropdownWidth);
+      setDropdownPosition({
+        top:
+          direction === "down"
+            ? rect.bottom + window.scrollY + 5
+            : rect.top - dropdownHeight - 5,
+        left,
+      });
+    };
+
     updatePosition();
-  }, [isOpen]);
+
+    window.addEventListener("resize", updatePosition);
+
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [align, direction, headerRef, isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -46,23 +77,7 @@ export default function Dropdown({
       document.removeEventListener("click", handleClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
-
-  function updatePosition() {
-    const rect = headerRef?.current?.getBoundingClientRect();
-    if (!rect) return;
-    const positionStyle =
-      align === "end"
-        ? {
-            left: rect?.right + window.scrollX,
-            transform: "translateX(-100%)",
-          }
-        : { left: rect?.left + window.scrollX - 20 };
-    setDropdownPosition({
-      top: rect?.bottom + window.scrollY + 5,
-      ...positionStyle,
-    });
-  }
+  }, [isOpen, onClose, headerRef]);
 
   return createPortal(
     <div
@@ -70,7 +85,7 @@ export default function Dropdown({
       id={dropdownId}
       ref={dropdownRef}
       style={dropdownPosition}
-      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl text-offset font-content custom-scrollbar 
+      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl custom-scrollbar 
               ${otherClassNames} ${isOpen ? "opacity-100 pointer-events-auto left-0" : "opacity-0 pointer-events-none left-99999"} transition-opacity duration-300`}
     >
       {children}

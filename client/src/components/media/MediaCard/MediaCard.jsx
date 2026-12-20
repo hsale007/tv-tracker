@@ -2,11 +2,10 @@ import MediaCardActions from "./MediaCardActions.jsx";
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router";
 import MediaCardTooltip from "./MediaCardTooltip";
-import { PiFilmReelFill, PiTelevisionBold } from "react-icons/pi";
 import { generateSlug } from "../../../utils/generateSlug.js";
 import MediaPoster from "../shared/MediaPoster.jsx";
-import useListItemToggleHandler from "../../../hooks/useToggleUserListItem.js";
-import { useGetMediaLists } from "../../../hooks/useUserLibrary.js";
+import useListItemToggleHandler from "../../../hooks/userLists/useToggleUserListItem.js";
+import { useGetMediaLibrary } from "../../../hooks/useUserLibrary.js";
 
 export default function MediaCard({
   listItem,
@@ -16,58 +15,57 @@ export default function MediaCard({
   info,
 }) {
   const [showTooltip, setShowTooltip] = useState(false);
-  const card = useRef(null);
+  const cardRef = useRef(null);
   const mediaItem = listItem.media;
-  const tmdbId = mediaItem.tmdbId;
-  const mediaLists = useGetMediaLists(mediaItem.tmdbId, mediaItem.type);
+  const { tmdbId, type: mediaType, title, releaseDate, posterPath } = mediaItem;
+
+  const mediaLibrary = useGetMediaLibrary({
+    mediaType,
+    tmdbId,
+  });
   const { handleListItemToggle, isPending } = useListItemToggleHandler({
-    mediaLists,
-    type: mediaItem.type,
+    mediaType,
     tmdbId,
   });
 
   useEffect(() => {
     if (!showTooltip) return;
+    const hideTooltipOnScroll = () => setShowTooltip(false);
 
-    const handleScroll = () => setShowTooltip(false);
+    window.addEventListener("scroll", hideTooltipOnScroll, true);
 
-    window.addEventListener("scroll", handleScroll, true);
-
-    return () => window.removeEventListener("scroll", handleScroll, true);
+    return () =>
+      window.removeEventListener("scroll", hideTooltipOnScroll, true);
   }, [showTooltip]);
 
   return (
     <div
-      ref={card}
+      ref={cardRef}
       onMouseLeave={() => setShowTooltip(false)}
       onMouseEnter={() => setShowTooltip(true)}
       onFocus={() => setShowTooltip(true)}
       onBlur={() => setShowTooltip(false)}
-      className="group/card relative rounded-2xl cursor-pointer items-center snap-start"
+      className="group/card relative rounded-2xl cursor-pointer items-center snap-start "
     >
       <div className="relative">
-        <Link
-          to={
-            to ?? `/${mediaItem.type}/${generateSlug(mediaItem.title, tmdbId)}`
-          }
-        >
+        <Link to={to ?? `/${mediaType}/${generateSlug(title, tmdbId)}`}>
           <MediaPoster
-            id={tmdbId}
-            posterUrl={mediaItem.posterPath}
-            title={mediaItem.title}
-            type={type}
+            posterUrl={posterPath}
+            title={title}
+            type={type ?? mediaType}
           />
         </Link>
 
-        {(type === "card" || mediaItem.type === "movie") && (
+        {(type === "card" || mediaType === "movie") && (
           <MediaCardActions
             handleToggle={(listSlug) =>
               handleListItemToggle({
-                inList: mediaLists?.[listSlug],
-                slug: listSlug,
+                isInList: mediaLibrary?.[listSlug]?.isInList,
+                listItemId: mediaLibrary?.[listSlug]?.id,
+                listSlug,
               })
             }
-            mediaLists={mediaLists}
+            mediaLibrary={mediaLibrary}
             mutatePending={isPending}
           />
         )}
@@ -76,8 +74,8 @@ export default function MediaCard({
       {info}
 
       {showTooltip && (
-        <MediaCardTooltip card={card}>
-          <p className="text-sm text-center dark text-content font-content">{`${mediaItem.title} ${mediaItem.releaseDate ? `(${new Date(mediaItem.releaseDate).getFullYear()})` : ""}`}</p>
+        <MediaCardTooltip cardElem={cardRef}>
+          <p className="text-sm text-center text-overlay-content font-content">{`${title} ${releaseDate ? `(${new Date(releaseDate).getFullYear()})` : ""}`}</p>
         </MediaCardTooltip>
       )}
     </div>

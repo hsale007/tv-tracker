@@ -1,44 +1,57 @@
-import { useState, useEffect, useLayoutEffect } from "react";
+import { useState, useLayoutEffect } from "react";
 import {
   getScrollPosition,
   saveScrollPosition,
 } from "../utils/scrollMemory.js";
 
 export default function useScrollContainer(scrollContainer, id, data) {
-  const [scrollStatus, setScrollStatus] = useState({
-    left: scrollContainer.current?.scrollLeft > 0 || false,
-    right: true,
+  const [scrollStatus, setScrollStatus] = useState(() => {
+    const scrollElem = scrollContainer.current;
+    if (!id || !scrollElem)
+      return {
+        left: (scrollContainer.current?.scrollLeft ?? 0) > 10,
+        right: true,
+      };
+    const scrollPosition = getScrollPosition(id);
+    return {
+      left: scrollPosition > 10,
+      right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
+    };
   });
 
   useLayoutEffect(() => {
     const scrollElem = scrollContainer.current;
     if (!scrollElem) return;
-    // reset scroll position to prev scroll position
+
     if (id) {
       const scrollPosition = getScrollPosition(id);
-      scrollRow(scrollPosition);
-      setScrollStatus({
-        left: scrollPosition > 0,
-        right: scrollElem.scrollWidth > scrollPosition + scrollElem.clientWidth,
+      scrollElem.scrollTo({
+        left: scrollPosition,
+        behavior: "smooth",
       });
     }
 
-    const observer = new ResizeObserver((entries) => {
-      entries.forEach((entry) => {
-        const elem = entry.target;
-        const isScrollable = elem.scrollWidth > elem.clientWidth;
-        setScrollStatus((prev) => {
-          if ((prev.left || prev.right) === isScrollable) return prev;
-          // //
-          return { left: false, right: isScrollable };
-        });
+    const observer = new ResizeObserver(([entry]) => {
+      const elem = entry.target;
+      const isScrollable = elem.scrollWidth > elem.clientWidth;
+      setScrollStatus((prev) => {
+        if ((prev.left || prev.right) === isScrollable) return prev;
+        return { left: false, right: isScrollable };
       });
     });
 
     observer.observe(scrollElem);
 
     return () => observer.disconnect();
-  }, [data]);
+  }, [data, scrollContainer, id]);
+
+  function scrollRow(scrollPosition) {
+    if (!scrollContainer?.current) return;
+    scrollContainer.current.scrollBy({
+      left: scrollPosition,
+      behavior: "smooth",
+    });
+  }
 
   function scrollRight() {
     if (!scrollContainer?.current) return;
@@ -53,6 +66,7 @@ export default function useScrollContainer(scrollContainer, id, data) {
         (cardStart < rightEdge && cardEnd > rightEdge) || cardStart >= rightEdge
       );
     });
+    if (!nextCard) return;
     scrollRow(nextCard.offsetLeft - container.scrollLeft);
     setScrollStatus({
       left: true,
@@ -77,28 +91,11 @@ export default function useScrollContainer(scrollContainer, id, data) {
     saveScrollPosition(id, container.scrollLeft);
   }
 
-  function scrollRow(scrollPosition) {
-    if (!scrollContainer?.current) return;
-    scrollContainer.current.scrollBy({
-      left: scrollPosition,
-      behavior: "smooth",
-    });
-  }
-
   function resetScrollPosition() {
     if (!scrollContainer?.current) return;
     scrollContainer.current.scrollTo({
       left: 0,
       behavior: "instant",
-    });
-  }
-
-  function scrollTo(left) {
-    if (!scrollContainer?.current) return;
-    setScrollStatus((prevStatus) => ({ ...prevStatus, left: true }));
-    scrollContainer.current.scrollTo({
-      behavior: "auto",
-      left,
     });
   }
 
@@ -108,6 +105,5 @@ export default function useScrollContainer(scrollContainer, id, data) {
     scrollLeft,
     scrollRight,
     scrollStatus,
-    scrollTo,
   };
 }

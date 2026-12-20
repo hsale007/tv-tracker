@@ -7,8 +7,7 @@ export default function SeasonDropdown({
   seasons,
   selectedSeason,
   setSelectedSeason,
-  isCollapsed,
-  toggleCollapsed,
+  expandContainer,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const headerRef = useRef(null);
@@ -27,34 +26,34 @@ export default function SeasonDropdown({
         <button
           className="text-content flex gap-1.5 items-center hover:opacity-70 cursor-pointer"
           onClick={() => {
-            if (isCollapsed) toggleCollapsed();
+            expandContainer();
             toggleDropdown();
           }}
           aria-expanded={isOpen}
         >
-          <h2 className="text-2xl text-primary font-heading font-bold">
+          <h2 className="text-lg sm:text-xl lg:text-2xl text-primary font-bold">
             Season {selectedSeason}
           </h2>
 
           <TiArrowSortedDown
-            size={24}
-            className={`${!isOpen ? "rotate-0" : "rotate-180"} transition-transform duration-250`}
+            className={`${!isOpen ? "rotate-0" : "rotate-180"} size-4 sm:size-5 transition-transform duration-250`}
           />
         </button>
       </div>
       <Dropdown
         headerRef={headerRef}
-        otherClassNames={"max-h-[200px] overflow-y-auto"}
+        otherClassNames={"max-h-[200px] overflow-y-auto custom-scrollbar"}
         isOpen={isOpen}
         onClose={closeDropdown}
+        align="start"
       >
         {seasons.map((seasonNumber) => (
           <div
             key={seasonNumber}
-            className="w-max flex items-center gap-5 px-2"
+            className="w-max flex items-center gap-5 px-2 text-overlay-content"
           >
             <button
-              className=" text-lg  cursor-pointer hover:text-branding"
+              className=" text-sm md:text-base cursor-pointer hover:text-branding"
               onClick={() => {
                 setSelectedSeason(seasonNumber);
                 closeDropdown();

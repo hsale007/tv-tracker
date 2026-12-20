@@ -13,7 +13,7 @@ export default function TrailerModalComp({ id, isOpen, onClose }) {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   return createPortal(
     <div

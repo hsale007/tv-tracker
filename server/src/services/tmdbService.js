@@ -1,14 +1,17 @@
 import {
   normalizeTMDBMediaCard,
-  normalizeTMDBType,
-  normalizeType,
+  normalizeFromTMDBType,
+  normalizeToTMDBType,
   normalizeTMDBMovieDetails,
   normalizeTMDBMediaCast,
   normalizeTMDBShowDetails,
   normalizeEpisodeInfo,
+  getMediaCards,
 } from "../utils/normalizeMedia.js";
+import { AppError } from "../utils/AppError.js";
 
 const BASE_URL = process.env.TMDB_API_URL;
+
 const options = {
   method: "GET",
   headers: {
@@ -23,37 +26,37 @@ const discoveryEndpoints = {
     endpoint: "trending/movie/week",
     title: "Trending Movies",
     type: "movie",
-    slug: "movie/trending",
+    slug: "movies/trending",
   },
   trending_shows: {
     endpoint: "trending/tv/week",
     title: "Trending Shows",
     type: "tv",
-    slug: "show/trending",
+    slug: "shows/trending",
   },
   popular_movies: {
     endpoint: "movie/popular",
     title: "Popular Movies",
     type: "movie",
-    slug: "movie/popular",
+    slug: "movies/popular",
   },
   popular_shows: {
     endpoint: "tv/popular",
     title: "Popular Shows",
     type: "tv",
-    slug: "show/popular",
+    slug: "shows/popular",
   },
   top_rated_shows: {
     endpoint: "tv/top_rated",
     title: "Top Rated Shows",
     type: "tv",
-    slug: "show/top_rated",
+    slug: "shows/top_rated",
   },
   now_playing_movies: {
     endpoint: "movie/now_playing",
     title: "Movies Playing Now",
     type: "movie",
-    slug: "movie/now_playing",
+    slug: "movies/now_playing",
   },
 };
 
@@ -66,262 +69,178 @@ const topSearchEndpoints = {
   },
   trending_movies_week: {
     endpoint: "trending/movie/week",
-    title: "Trending Searches",
+    title: "Trending Movie Searches",
     type: "movie",
     slug: "search/trending",
   },
   trending_shows_week: {
     endpoint: "trending/tv/week",
-    title: "Trending Searches",
+    title: "Trending Show Searches",
     type: "tv",
     slug: "search/trending",
   },
 };
 
-const errorStatus = (responseStatus) => {
-  const error = new Error();
-
-  switch (responseStatus) {
-    case 401:
-      error.message = "TMDB API Access Not Allowed";
-      error.status = 401;
-      break;
-    case 404:
-      error.message = "Can't find anything by that query";
-      error.status = 404;
-      break;
-    case 429:
-      error.message = "Too many requests";
-      error.status = 429;
-      break;
-    default:
-      error.message = "Something went wrong";
-      error.status = 500;
-  }
-  throw error;
-};
-
-async function search(query, page = 1, type = "multi") {
+const fetchTmdb = async (url) => {
+  const signal = AbortSignal.timeout(10000);
   let response;
   try {
-    response = await fetch(
-      `${BASE_URL}/search/${type}?query=${query}&page=${page}`,
-      options,
-    );
-  } catch {
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
+    response = await fetch(url, {
+      ...options,
+      signal,
+    });
+  } catch (error) {
+    if (signal.aborted && signal.reason?.name === "TimeoutError")
+      throw new AppError("TMDB request timed out", 504, "TMDB_TIMEOUT");
+    throw new AppError("Could not reach TMDB", 503, "TMDB_NETWORK_ERROR");
   }
 
-  if (!response.ok) {
-    errorStatus(response.status);
+  if (!response.ok) throw new AppError("Could not get data", response.status);
+
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    if (signal.aborted && signal.reason?.name === "TimeoutError")
+      throw new AppError("TMDB request timed out", 504, "TMDB_TIMEOUT");
+    throw new AppError("Unable to read TMDB response", 502);
   }
-  const data = await response.json();
+
+  return data;
+};
+
+async function getLists() {
+  const promises = Object.values(discoveryEndpoints).map(async (list) => {
+    const data = await fetchTmdb(`${BASE_URL}/${list.endpoint}`);
+    return {
+      title: list.title,
+      type: list.type,
+      slug: list.slug,
+      listItems: getMediaCards(data.results, normalizeFromTMDBType(list.type)),
+    };
+  });
+
+  const results = await Promise.allSettled(promises);
+
+  const listResults = results
+    .filter((result) => result.status === "fulfilled")
+    .map((result) => result.value);
+
+  if (!listResults.length) {
+    const allTimedOut = results.every(
+      (result) => result.status === "rejected" && result.reason?.status === 504,
+    );
+
+    if (allTimedOut) throw new AppError("TMDB request timed out", 504);
+    throw new AppError("Unable to retrieve discovery lists", 502);
+  }
+
+  return listResults;
+}
+
+async function getList(key, page = 1) {
+  const endpoint = discoveryEndpoints[key] || topSearchEndpoints[key];
+  if (!endpoint)
+    throw new AppError(
+      "Could not find this list",
+      404,
+      "DISCOVERY_LIST_NOT_FOUND",
+    );
+
+  const data = await fetchTmdb(`${BASE_URL}/${endpoint.endpoint}?page=${page}`);
+
   return {
-    listItems: normalizeTMDBMediaCard(data.results, type),
+    title: endpoint.title,
+    type: normalizeFromTMDBType(endpoint.type),
+    slug: endpoint.slug,
+    listItems: getMediaCards(
+      data.results,
+      normalizeFromTMDBType(endpoint.type),
+    ),
+    hasMore: data.total_pages > page,
+  };
+}
+
+async function getCollection(collectionId) {
+  const data = await fetchTmdb(
+    `${BASE_URL}/collection/${parseInt(collectionId)}`,
+  );
+
+  return {
+    title: data.name,
+    id: data.id,
+    listItems: getMediaCards(data.parts),
+  };
+}
+
+async function search(query, page = 1, type = "media") {
+  const finalType = normalizeToTMDBType(type);
+  const data = await fetchTmdb(
+    `${BASE_URL}/search/${finalType}?query=${query}&page=${page}`,
+  );
+
+  return {
+    listItems: getMediaCards(data.results, type),
     hasMore: data.total_pages ? data.total_pages > page : false,
   };
 }
 
 async function getEpisodeInfo(showId, episodeNumber, seasonNumber) {
-  let response;
-  try {
-    response = await fetch(
-      `${BASE_URL}/tv/${showId}/season/${seasonNumber}/episode/${episodeNumber}`,
-      options,
-    );
-  } catch {
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
-  }
-
-  if (!response.ok) {
-    errorStatus(response.status);
-  }
-  const data = await response.json();
+  const data = await fetchTmdb(
+    `${BASE_URL}/tv/${showId}/season/${seasonNumber}/episode/${episodeNumber}`,
+  );
   return {
     ...normalizeEpisodeInfo(data),
   };
 }
 
 const getAllShowEpisodes = async (id, type, seasons) => {
-  if (!seasons)
-    throw new Error("Internal Server Error. Please try again later");
-  const responses = await Promise.allSettled(
-    seasons.map((season) =>
-      fetch(
-        `${BASE_URL}/${type}/${id}/season/${season.season_number}`,
-        options,
-      ),
+  if (!seasons) throw new AppError("Couldn't get the needed info", 400);
+  const promises = seasons.map((season) =>
+    fetchTmdb(
+      `${BASE_URL}/${type}/${id}/season/${season.season_number}`,
+      options,
     ),
   );
-  const validResponses = responses.filter(
-    (res) => res.status === "fulfilled" && res.value.ok,
-  );
-  if (validResponses.length === 0) {
-    const httpError = responses.find((res) => res.status === "fulfilled");
-    if (httpError) {
-      errorStatus(httpError.value.status);
-    }
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
+
+  const results = await Promise.allSettled(promises);
+
+  const seasonResults = results
+    .filter((result) => result.status === "fulfilled")
+    .map((result) => result.value);
+
+  if (!seasonResults.length) {
+    const allTimedOut = results.every(
+      (result) => result.status === "rejected" && result.reason?.status === 504,
+    );
+
+    if (allTimedOut) throw new AppError("TMDB request timed out", 504);
+    throw new AppError("Unable to retrieve show epiosdes", 502);
   }
-  const data = await Promise.all(
-    validResponses
-      .filter((res) => res.status === "fulfilled")
-      .map((res) => res.value.json()),
-  );
-  return data;
+  return seasonResults;
 };
 
-async function getMediaItem(id, type) {
-  const finalType = normalizeTMDBType(type);
-  let response;
-  try {
-    // TMDB stores age ratings in content_ratings for shows and release_dates for movies
-    response = await fetch(
-      `${BASE_URL}/${finalType}/${id}?append_to_response=${finalType === "tv" ? "content_ratings" : finalType === "movie" ? "release_dates" : ""},videos`,
-      options,
-    );
-  } catch {
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
-  }
-  if (!response.ok) {
-    errorStatus(response.status);
-  }
-
-  const data = await response.json();
-  return {
-    ...(finalType === "movie"
-      ? normalizeTMDBMovieDetails([data], normalizeType(finalType))
-      : finalType === "tv"
-        ? normalizeTMDBShowDetails(
-            [data],
-            normalizeType(finalType),
-            await getAllShowEpisodes(id, finalType, data?.seasons),
-          )
-        : [])[0],
-  };
-}
-
-async function getMediaItemCast(id, type) {
-  let finalType = normalizeTMDBType(type);
-  let response;
-  try {
-    response = await fetch(`${BASE_URL}/${finalType}/${id}/credits`, options);
-  } catch {
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
-  }
-  if (!response.ok) {
-    errorStatus(response.status);
-  }
-
-  const data = await response.json();
-  const cast = normalizeTMDBMediaCast([...data.cast, ...data.crew]);
-  return cast;
-}
-
-async function getLists() {
-  const responses = await Promise.allSettled(
-    Object.values(discoveryEndpoints).map((list) =>
-      fetch(`${BASE_URL}/${list.endpoint}`, options),
-    ),
+async function getMediaItem(tmdbId, mediaType) {
+  const tmdbType = normalizeToTMDBType(mediaType);
+  const data = await fetchTmdb(
+    `${BASE_URL}/${tmdbType}/${tmdbId}?append_to_response=${tmdbType === "tv" ? "content_ratings" : tmdbType === "movie" ? "release_dates" : ""},videos`,
   );
 
-  const validResponses = Object.keys(discoveryEndpoints)
-    .map((key, i) => [key, responses[i]])
-    .filter(
-      (endPoint) => endPoint[1].status === "fulfilled" && endPoint[1].value.ok,
-    );
-  if (!validResponses.length) {
-    const httpError = responses.find((res) => res.status === "fulfilled");
-    if (httpError) errorStatus(httpError.value.status);
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
-  }
-  const data = (
-    await Promise.all(
-      validResponses.map((endPoint) => endPoint[1].value.json()),
-    )
-  ).map((data, i) => [validResponses[i][0], data]);
+  if (!data) throw new AppError("Could not get media item", 400);
 
-  const listResults = data.map(([key, data]) => ({
-    title: discoveryEndpoints[key].title,
-    type: discoveryEndpoints[key].type,
-    slug: discoveryEndpoints[key].slug,
-    listItems: normalizeTMDBMediaCard(
-      data?.results,
-      discoveryEndpoints[key].type,
-    ),
-  }));
-  return listResults;
+  if (mediaType === "movie") return normalizeTMDBMovieDetails(data, mediaType);
+  if (mediaType === "show") {
+    const episodes = await getAllShowEpisodes(tmdbId, tmdbType, data.seasons);
+    if (!episodes) throw new AppError("Could not get episodes", 400);
+    return normalizeTMDBShowDetails(data, mediaType, episodes);
+  }
 }
 
-async function getList(key, page = 1) {
-  const endpoint = discoveryEndpoints[key] || topSearchEndpoints[key];
-  if (!endpoint) {
-    const error = new Error("Could not find this list");
-    error.status = 404;
-    throw error;
-  }
-
-  let response;
-  try {
-    response = await fetch(
-      `${BASE_URL}/${endpoint.endpoint}?page=${page}`,
-      options,
-    );
-  } catch {
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
-  }
-  if (!response.ok) {
-    errorStatus(response.status);
-  }
-  const data = await response.json();
-  // // // //
-  return {
-    title: endpoint.title,
-    type: endpoint.type,
-    slug: endpoint.slug,
-    listItems: normalizeTMDBMediaCard(data.results, endpoint.type),
-    hasMore: data.total_pages > page,
-  };
-}
-
-async function getCollection(collectionId) {
-  if (!collectionId || isNaN(collectionId)) {
-    const error = new Error("Need to provide a valid collection id");
-    error.status = 404;
-    throw error;
-  }
-  const id = parseInt(collectionId);
-  let response;
-  try {
-    response = await fetch(`${BASE_URL}/collection/${id}`, options);
-  } catch {
-    const error = new Error("Could not reach TMDB");
-    error.status = 502;
-    throw error;
-  }
-  if (!response.ok) {
-    errorStatus(response.status);
-  }
-  const data = await response.json();
-  return {
-    title: data.name,
-    id: data.id,
-    listItems: normalizeTMDBMediaCard(data.parts),
-  };
+async function getMediaItemCast(tmdbId, mediaType) {
+  const tmdbType = normalizeToTMDBType(mediaType);
+  const data = await fetchTmdb(`${BASE_URL}/${tmdbType}/${tmdbId}/credits`);
+  const cast = normalizeTMDBMediaCast([...data.cast, ...data.crew]);
+  return cast;
 }
 
 export {

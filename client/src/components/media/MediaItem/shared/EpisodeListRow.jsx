@@ -10,50 +10,44 @@ import EmptyListRow from "../../../shared/EmptyListRow";
 
 export default function EpisodeListRow({
   mediaData,
-  seasonNumber,
-  episodeNumber,
   slug,
-  isUnblurred,
-  setIsUnblurred,
-  hideSpoilers,
+  spoilerControls,
+  showProgress,
+  seasonNumber,
   historyItemId,
   setHistorySidebarTarget,
-  showProgress,
   watchedEpisodesSet,
 }) {
-  const { nextEpisodeSeasonNumber, nextEpisodeNumber, nextEpisodeId } =
-    showProgress || {};
+  const hasScrolledToNextUpRef = useRef(false);
+  const { nextEpisodeSeasonNumber, nextEpisodeNumber } = showProgress || {};
 
   const startingEpisodeRef = useRef(null);
   const hasUserSelectedSeason = useRef(null);
 
   const [selectedSeason, setSelectedSeason] = useState(
-    seasonNumber || nextEpisodeSeasonNumber || 1,
+    seasonNumber ?? nextEpisodeSeasonNumber ?? 1,
   );
 
-  const { isCollapsed, toggleCollapsed } = useCollapsibleState(
-    slug,
-    "episodes",
-  );
-
-  if (isCollapsed === null) return null;
+  const {
+    isCollapsed,
+    toggleCollapsed,
+    expand: expandContainer,
+  } = useCollapsibleState(slug, "episodes");
 
   const seasonData = mediaData.seasons.find(
     (s) => s.seasonNumber === selectedSeason,
   );
   const targetEpisodeNumber =
-    hasUserSelectedSeason.current || seasonNumber != null
-      ? (episodeNumber ?? 1)
-      : nextEpisodeNumber;
+    seasonNumber != null ? 1 : (nextEpisodeNumber ?? 1);
 
   return (
     <section className="flex flex-col gap-2 group/row ">
-      <div className="flex gap-3 w-full items-center ml-5">
+      <div className="flex gap-3 lg:ml-2 items-center">
         <button
           onClick={toggleCollapsed}
-          className={`text-content font-heading text-2xl transition-all ease-in-out cursor-pointer ${isCollapsed ? "rotate-0" : "rotate-180"}`}
+          className={`text-content font-heading text-2xl transition-transform duration-250 ease-in-out cursor-pointer shrink-0 ${isCollapsed ? "rotate-0" : "rotate-180"}`}
         >
-          <FaChevronCircleDown size={20} />
+          <FaChevronCircleDown className="size-3.5 sm:size-4.5" />
         </button>
         <SeasonDropdown
           seasons={mediaData.seasons.map(({ seasonNumber }) => seasonNumber)}
@@ -62,17 +56,14 @@ export default function EpisodeListRow({
             setSelectedSeason(seasonNumber);
             hasUserSelectedSeason.current = true;
           }}
-          isCollapsed={isCollapsed}
-          toggleCollapsed={toggleCollapsed}
+          expandContainer={expandContainer}
         />
         <Link
-          className={`${selectedSeason === seasonNumber ? "pointer-events-none" : "cursor-pointer"}`}
           state={{ scrollToTop: true }}
           to={`/${mediaData.type}/${slug}/season/${selectedSeason}`}
         >
           <FaChevronCircleRight
-            size={20}
-            className={`${selectedSeason === seasonNumber ? "cursor-not-allowed opacity-55" : "cursor-pointer opacity-100"} text-content`}
+            className={`className="size-4 sm:size-5" text-content hover:opacity-65 transition`}
           />
         </Link>
       </div>
@@ -89,7 +80,8 @@ export default function EpisodeListRow({
             data={seasonData}
             type={"episode"}
             scrollToRef={startingEpisodeRef}
-            scrollTargetKey={`${selectedSeason}-${episodeNumber}`}
+            scrollTargetKey={`${selectedSeason}-${targetEpisodeNumber}`}
+            hasScrolledRef={hasScrolledToNextUpRef}
           >
             {seasonData.episodes.map((e) => (
               <div
@@ -105,14 +97,10 @@ export default function EpisodeListRow({
                   mediaData={mediaData}
                   episodeItem={e}
                   historyItemId={historyItemId}
-                  isUnblurred={isUnblurred}
-                  setIsUnblurred={setIsUnblurred}
-                  hideSpoilers={hideSpoilers}
+                  spoilerControls={spoilerControls}
                   isWatched={watchedEpisodesSet?.has(e.tmdbId)}
                   setHistorySidebarTarget={setHistorySidebarTarget}
-                  nextEpisodeId={nextEpisodeId}
-                  nextEpisodeNumber={nextEpisodeNumber}
-                  nextEpisodeSeasonNumber={nextEpisodeSeasonNumber}
+                  showProgress={showProgress}
                 />
               </div>
             ))}

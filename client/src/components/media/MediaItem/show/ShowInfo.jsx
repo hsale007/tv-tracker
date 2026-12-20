@@ -5,11 +5,11 @@ import MediaHeaderBlock from "../shared/MediaHeader/MediaHeaderBlock";
 import MediaAttribution from "../shared/MediaInfo/MediaAttribution";
 import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import { useShowHistoryActions } from "../../../../hooks/history/useHistoryActions";
-import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
+import useListItemToggleHandler from "../../../../hooks/userLists/useToggleUserListItem";
 
 export default function ShowInfo({
   mediaData,
-  mediaLists,
+  mediaLibrary,
   historyItemId,
   historyState,
   showProgress,
@@ -25,14 +25,18 @@ export default function ShowInfo({
   });
 
   const listActions = useListItemToggleHandler({
-    mediaLists,
-    type: "show",
+    mediaType: "show",
     tmdbId: mediaData.tmdbId,
   });
 
   const listState = {
-    isInWatchlist: mediaLists.watchlist,
-    isInFavorites: mediaLists.favorites,
+    isInWatchlist: mediaLibrary?.watchlist?.isInList ?? false,
+    isInFavorites: mediaLibrary?.favorites?.isInList ?? false,
+    watchlistId: mediaLibrary?.watchlist?.id,
+    favoritesId: mediaLibrary?.favorites?.id,
+    areListActionsDisabled:
+      mediaLibrary !== null &&
+      (!mediaLibrary?.watchlist || !mediaLibrary?.favorites),
   };
 
   const totalRuntime = getTotalLength(mediaData.seasons);

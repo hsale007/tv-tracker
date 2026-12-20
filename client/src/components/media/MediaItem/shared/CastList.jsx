@@ -78,7 +78,7 @@ export default function CastList({ cast, slug }) {
               {hoveredElem?.field === "actor" &&
                 hoveredElem?.index === index &&
                 isTruncated && (
-                  <Tooltip label={c.name} elem={hoveredRef.current} />
+                  <Tooltip label={c.name} targetRef={hoveredRef} />
                 )}
               <p
                 className="text-muted font-content font-offset truncate -mt-1"
@@ -91,7 +91,7 @@ export default function CastList({ cast, slug }) {
               {hoveredElem?.field === "character" &&
                 hoveredElem?.index === index &&
                 isTruncated && (
-                  <Tooltip label={c.character} elem={hoveredRef.current} />
+                  <Tooltip label={c.character} targetRef={hoveredRef} />
                 )}
             </div>
           </div>

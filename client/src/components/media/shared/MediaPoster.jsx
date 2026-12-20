@@ -19,23 +19,12 @@ export default function MediaPoster({
     episodeCard: "aspect-[16/9]",
   };
 
-  const widthMap = {
-    episode: "max-w-[500px]",
-    show: "max-w-[350px]",
-    movie: "max-w-[350px]",
-    history: "max-w-[500px]",
-    placeHolderPortrait: "max-w-[350px]",
-    placeHolderLandscape: "max-w-[500px]",
-    card: "w-full",
-    episodeCard: "w-full",
-  };
-
   return (
-    <div className="relative my-auto">
+    <div className="my-auto">
       {posterUrl ? (
         <div className="min-w-0">
           <figure
-            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl ${aspectMap[type]} ${widthMap[type]} min-w-0`}
+            className={`my-auto overflow-hidden bg-gray-950 rounded-2xl min-w-0 ${aspectMap[type]}`}
           >
             <img
               src={`https://image.tmdb.org/t/p/w500/${posterUrl}`}
@@ -45,7 +34,8 @@ export default function MediaPoster({
           </figure>
           {hideSpoilers && (
             <button
-              className="absolute bottom-0 right-0 mr-1 mb-1 bg-background rounded-xl px-2 py-1 font-content text-content truncate text-[0.7rem] -mt-1 cursor-pointer hover:opacity-70"
+              className="absolute bottom-1 right-1 bg-background rounded-xl px-2 py-1 
+              text-content text-[10px] lg:text-xs cursor-pointer hover:opacity-70"
               title="Episode Image hidden to avoid spoilers"
               onClick={(e) => {
                 e.preventDefault();

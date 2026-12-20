@@ -11,21 +11,21 @@ export default function TrailerButton({ trailer }) {
     <>
       <button
         ref={buttonRef}
-        className="hover:bg-white/20 p-3 rounded-full text-content cursor-pointer flex-1 flex justify-center items-center"
+        className="hover:bg-button-secondary p-3 rounded-full text-content cursor-pointer flex-1 flex min-w-0 justify-center items-center"
         onClick={() => setIsOpen(true)}
         onMouseOver={() => setIsHovered(true)}
         onFocus={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onBlur={() => setIsHovered(false)}
       >
-        <GoVideo size={36} />
+        <GoVideo className="shrink-0 size-7.5" />
       </button>
       <TrailerModal
         isOpen={isOpen}
         id={trailer.key}
         onClose={() => setIsOpen(false)}
       />
-      {isHovered && <Tooltip label={"Play Trailer"} elem={buttonRef.current} />}
+      {isHovered && <Tooltip label={"Play Trailer"} targetRef={buttonRef} />}
     </>
   );
 }

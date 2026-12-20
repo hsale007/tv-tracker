@@ -1,14 +1,24 @@
+import { useEffect } from "react";
 import { useState } from "react";
+import { errorToast } from "../helpers/toast";
 
 export default function useCollapsibleState(localStorageKey, id) {
-  const [isCollapsed, setIsCollapsed] = useState(() => {
-    if (!id) return false;
-    const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
-    if (storage[id]?.isCollapsed !== undefined) return storage[id].isCollapsed;
-    const updatedStorage = { ...storage, [id]: { isCollapsed: false } };
-    localStorage.setItem(localStorageKey, JSON.stringify(updatedStorage));
-    return false;
-  });
+  const [isCollapsed, setIsCollapsed] = useState(undefined);
+
+  useEffect(() => {
+    if (!localStorageKey || !id) return;
+    try {
+      const storage = JSON.parse(localStorage.getItem(localStorageKey)) || {};
+      const collapsedState = storage[id]?.isCollapsed;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (collapsedState != undefined) return setIsCollapsed(collapsedState);
+      const updatedStorage = { ...storage, [id]: { isCollapsed: false } };
+      localStorage.setItem(localStorageKey, JSON.stringify(updatedStorage));
+      setIsCollapsed(false);
+    } catch (error) {
+      errorToast("Failed to get collapsed state");
+    }
+  }, [localStorageKey, id]);
 
   const toggleCollapsed = () => {
     setIsCollapsed((prevState) => !prevState);
@@ -22,8 +32,8 @@ export default function useCollapsibleState(localStorageKey, id) {
       );
     }
   };
-  const expand = () => setIsCollapsed(true);
-  const collapse = () => setIsCollapsed(false);
+  const expand = () => setIsCollapsed(false);
+  const collapse = () => setIsCollapsed(true);
 
   return { isCollapsed, toggleCollapsed, expand, collapse };
 }

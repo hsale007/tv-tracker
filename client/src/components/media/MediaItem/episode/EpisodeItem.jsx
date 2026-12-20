@@ -8,7 +8,6 @@ import { generateSlug } from "../../../../utils/generateSlug";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import { useGetHistoryItem } from "../../../../hooks/history/useGetHistory";
 import MediaItemLayout from "../MediaItemLayout";
-import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
 import { getUniqueWatchedEpisodesSet } from "../../../history/historyHelpers";
 import { isMediaReleased } from "../../../../utils/mediaUtils";
 
@@ -17,12 +16,11 @@ export default function EpisodeItem({
   seasonNumber,
   episodeNumber,
   userSettings,
-  historyItemId,
+  mediaLibrary,
 }) {
+  const historyItemId = mediaLibrary?.history?.id;
   const { isUnblurred, toggleBlur } = useIsUnblurred();
   const mediaHistory = useGetHistoryItem(historyItemId);
-
-  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
   const slug = generateSlug(mediaData.title, mediaData.tmdbId);
   const currSeasonItems = mediaData.seasons.find(
@@ -34,9 +32,7 @@ export default function EpisodeItem({
   );
 
   if (!episodeNumber || !episodeData)
-    return <Navigate to={`/show/${slug}/season/${season}`} replace />;
-
-  if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
+    return <Navigate to={`/show/${slug}/season/${seasonNumber}`} replace />;
 
   const historyItem = mediaHistory.data?.data?.historyItem;
   const showProgress = historyItem?.showProgress;
@@ -56,16 +52,18 @@ export default function EpisodeItem({
       nextEpisodeSeasonNumber > seasonNumber ||
       (nextEpisodeSeasonNumber === seasonNumber &&
         nextEpisodeNumber > episodeNumber),
+    areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary.history,
   };
 
   const uniqueWatchedEpisodesSet = getUniqueWatchedEpisodesSet(watchItems);
-  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
-  const hideOverview = userSettings?.spoilerSettings.hideEpisodeOverview;
+  const hideSpoilers = userSettings?.spoilerSettings?.hideEpisodeImage;
+  const hideOverview = userSettings?.spoilerSettings?.hideEpisodeOverview;
 
   const isWatched = episodeWatches.length > 0;
 
   return (
     <MediaItemLayout
+      aspectRatio="landscape"
       poster={
         <div className="my-auto">
           <MediaPoster
@@ -103,9 +101,11 @@ export default function EpisodeItem({
           seasonNumber={seasonNumber}
           episodeNumber={episodeNumber}
           slug={slug}
-          hideSpoilers={hideSpoilers}
-          isUnblurred={(episodeId) => isUnblurred(episodeId)}
-          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          spoilerControls={{
+            isUnblurred: (episodeId) => isUnblurred(episodeId),
+            hideSpoilers: hideSpoilers,
+            setIsUnblurred: (episodeId) => toggleBlur(episodeId),
+          }}
           watchedEpisodesSet={uniqueWatchedEpisodesSet}
           showProgress={showProgress}
         />

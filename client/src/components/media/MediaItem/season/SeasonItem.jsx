@@ -1,8 +1,8 @@
-import { useState } from "react";
 import useIsUnblurred from "../../../../hooks/useIsUnblurred";
 import {
   getAiredEpisodes,
   getEpisodeRuntimeMap,
+  getFinalShowProgress,
   getSeasonWatches,
   getUniqueWatchedEpisodesSet,
 } from "../../../history/historyHelpers";
@@ -11,7 +11,6 @@ import CastList from "../shared/CastList";
 import EpisodeListRow from "../shared/EpisodeListRow";
 import MediaPoster from "../../shared/MediaPoster";
 import LoadingSpinnerPage from "../../../../pages/LoadingSpinnerPage";
-import HistorySidebar from "../../../history/HistorySidebar";
 import ShowProgressBar from "../../../history/ShowProgressBar";
 import SeasonInfo from "./SeasonInfo";
 import SeasonDetails from "./SeasonDetails";
@@ -21,11 +20,12 @@ import { isMediaReleased } from "../../../../utils/mediaUtils";
 export default function SeasonItem({
   seasonNumber,
   mediaData,
-  historyItemId,
+  mediaLibrary,
   slug,
   userSettings,
 }) {
   const { toggleBlur, isUnblurred } = useIsUnblurred();
+  const historyItemId = mediaLibrary?.history?.id;
   const mediaHistory = useGetHistoryItem(historyItemId);
   const seasonData = mediaData.seasons?.find(
     (season) => season.seasonNumber === parseInt(seasonNumber),
@@ -36,8 +36,7 @@ export default function SeasonItem({
 
   if (mediaHistory.isLoading) return <LoadingSpinnerPage />;
 
-  const hideSpoilers = userSettings?.spoilerSettings.hideEpisodeImage;
-
+  const hideSpoilers = userSettings?.spoilerSettings?.hideEpisodeImage;
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
   const showProgress = historyItem?.showProgress;
@@ -51,14 +50,18 @@ export default function SeasonItem({
   const seasonEpisodeRuntimeMap = getEpisodeRuntimeMap(airedEpisodes);
 
   const historyState = {
+    ...getFinalShowProgress({
+      airedEpisodesCount: airedEpisodes.length,
+      watchedEpisodesCount: uniqueWatchedEpisodesCount,
+      totalEpisodesCount: seasonEpisodeList.length,
+      showStatus:
+        airedEpisodes.length === seasonEpisodeList.length
+          ? "completed"
+          : "returning",
+    }),
     isWatched: seasonWatchedItems.length > 0,
-    isCompleted:
-      uniqueWatchedEpisodesCount === airedEpisodes.length &&
-      airedEpisodes.length === seasonEpisodeList.length,
-    isCaughtUp:
-      uniqueWatchedEpisodesCount === airedEpisodes.length &&
-      airedEpisodes.length < seasonEpisodeList.length,
     isReleased: isMediaReleased(seasonData.airDate ?? mediaData.releaseDate),
+    areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary.history,
   };
 
   return (
@@ -87,7 +90,6 @@ export default function SeasonItem({
           mediaData={mediaData}
           seasonData={seasonData}
           historyItemId={historyItemId}
-          showProgress
           historyState={historyState}
           slug={slug}
         />
@@ -99,9 +101,11 @@ export default function SeasonItem({
           mediaData={mediaData}
           slug={slug}
           seasonNumber={seasonNumber}
-          isUnblurred={(episodeId) => isUnblurred(episodeId)}
-          hideSpoilers={hideSpoilers}
-          setIsUnblurred={(episodeId) => toggleBlur(episodeId)}
+          spoilerControls={{
+            isUnblurred: (episodeId) => isUnblurred(episodeId),
+            hideSpoilers: hideSpoilers,
+            setIsUnblurred: (episodeId) => toggleBlur(episodeId),
+          }}
           historyItemId={historyItemId}
           watchedEpisodesSet={getUniqueWatchedEpisodesSet(watchItems)}
           showProgress={showProgress}

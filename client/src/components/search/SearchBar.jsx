@@ -1,14 +1,22 @@
+import { useState } from "react";
 import LoadingSpinner from "../LoadingSpinner";
 import { BiSearch } from "react-icons/bi";
 import { MdClose } from "react-icons/md";
+import { errorToast } from "../../helpers/toast";
+import { useRef } from "react";
 
 export default function SearchBar({
-  isLoading,
+  isPending,
   searchParams,
   setSearchParams,
-  debouncedQuery,
+  queryMinLength,
 }) {
-  const { type: searchType, query: searchQuery } = searchParams;
+  const urlQuery = searchParams.get("query") ?? "";
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
+  const timeoutRef = useRef(null);
+
+  const searchType = searchParams.get("type");
+
   const placeHolderLabel =
     searchType === "media"
       ? "Search shows/movies"
@@ -18,54 +26,52 @@ export default function SearchBar({
           ? "Search movies"
           : "Search...";
 
-  const handleQueryChange = (newQuery) => {
-    setSearchParams(
-      (prevParams) => {
+  function handleQueryChange(newValue) {
+    setSearchQuery(newValue);
+    clearTimeout(timeoutRef.current);
+
+    timeoutRef.current = setTimeout(() => {
+      if (newValue && newValue.length < queryMinLength)
+        return errorToast({
+          message: `Please enter at least ${queryMinLength} characters`,
+        });
+      setSearchParams((prevParams) => {
         const nextParams = new URLSearchParams(prevParams);
-        nextParams.set("query", newQuery);
+        nextParams.set("query", newValue);
         return nextParams;
-      },
-      {
-        replace:
-          searchQuery !== "" &&
-          searchQuery !== null &&
-          searchQuery !== debouncedQuery,
-      },
-    );
-  };
+      });
+    }, 300);
+  }
 
   return (
     <div className="group flex items-center relative w-full">
       <span className="absolute top-[50%] translate-y-[-50%] left-3">
-        <BiSearch
-          className="text-muted group-focus-within:text-primary transition-colors duration-150"
-          size={22}
-        />
+        <BiSearch className="text-muted group-focus-within:text-primary transition-colors duration-150 size-5 md:size-7" />
       </span>
       <label htmlFor="query"></label>
       <input
-        className="rounded-2xl w-full bg-surface py-2 px-10 text-content text-lg border-2 border-border
+        className="rounded-2xl w-full bg-surface py-2 px-10 text-content border-2 border-border text-[14px] md:text-base
         focus:outline-3 transition-colors duration-150 focus:-outline-offset-2 focus:outline-solid focus:outline-primary placeholder:text-placeholder/70"
         type="text"
         name="query"
         id="query"
-        value={searchQuery || ""}
+        value={searchQuery}
         placeholder={placeHolderLabel}
         autoFocus
         onChange={(e) => handleQueryChange(e.target.value)}
       />
-      {isLoading && (
-        <span className="absolute top-[50%] translate-y-[-50%] right-2">
-          <LoadingSpinner color="text-content" size={24} />
+      {isPending && (
+        <span className="absolute top-[50%] translate-y-[-50%] right-4">
+          <LoadingSpinner color="text-content" size={`size-5 md:size-6`} />
         </span>
       )}
 
-      {!isLoading && searchQuery && searchQuery !== "" && (
+      {!isPending && Boolean(searchQuery) && (
         <button
-          className="absolute top-[50%] translate-y-[-50%] right-2 cursor-pointer"
-          onClick={() => handleQueryChange("")}
+          className="absolute top-[50%] translate-y-[-50%] right-4 cursor-pointer"
+          onClick={() => setSearchQuery("")}
         >
-          <MdClose color="red" size={32} />
+          <MdClose className="size-6 md:size-8 text-btn-danger" />
         </button>
       )}
     </div>

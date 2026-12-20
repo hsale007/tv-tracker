@@ -8,6 +8,7 @@ export default function MoreOptionsDropdown({
   options,
   iconSize = 28,
   requireAuth,
+  areHistoryActionsDisabled,
 }) {
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -23,8 +24,8 @@ export default function MoreOptionsDropdown({
     <>
       <button
         ref={headerRef}
-        className={`cursor-pointer group/button hover:bg-white/80 rounded-full p-2 transition-transform duration-300
-             ${isOpen ? "rotate-90" : ""}`}
+        className={`cursor-pointer group/button hover:bg-button-secondary duration-300 rounded-full flex items-center justify-center size-8 md:size-10
+             ${isOpen ? "rotate-90" : "rotate-0"}`}
         aria-expanded={isOpen}
         aria-label="More options"
         aria-controls={optionsId}
@@ -39,7 +40,7 @@ export default function MoreOptionsDropdown({
       <Dropdown
         dropdownId={optionsId}
         headerRef={headerRef}
-        align={"end"}
+        align={"start"}
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
       >
@@ -62,8 +63,8 @@ export default function MoreOptionsDropdown({
                 onMouseLeave={() => setHoveredElem(null)}
               >
                 <button
-                  disabled={option.isDisabled ?? false}
-                  className={`flex flex-start whitespace-nowrap ${option.isDisabled ? "cursor-not-allowed" : "cursor-pointer"} `}
+                  disabled={option.isDisabled || areHistoryActionsDisabled}
+                  className={`flex flex-start whitespace-nowrap cursor-pointer disabled:cursor-not-allowed text-overlay-content ${variantClasses[option.variant]}`}
                   onClick={() => {
                     if (requireAuth()) {
                       setIsOpen(false);
@@ -82,19 +83,19 @@ export default function MoreOptionsDropdown({
                     }
                   }}
                 >
-                  <p
-                    className={`flex items-center gap-3 tracking-wide ${variantClasses[option.variant]}`}
-                  >
+                  <p className={`flex items-center gap-3 tracking-wide `}>
                     {Icon && (
-                      <span className="flex w-5 shrink-0 justify-center">
-                        <Icon size={option.icon?.size} />
+                      <span className="flex size-3.5 md:size-5 shrink-0 justify-center items-center">
+                        <Icon />
                       </span>
                     )}
-                    <span>{option.actionText}</span>
+                    <span className=" text-sm md:text-base">
+                      {option.actionText}
+                    </span>
                   </p>
                   {hoveredElem && (
                     <Tooltip
-                      elem={hoveredElem.elem}
+                      targetElem={hoveredElem.elem}
                       label={hoveredElem.tooltip}
                     />
                   )}
@@ -113,6 +114,7 @@ export default function MoreOptionsDropdown({
             pendingConfirmation.onConfirm(dateInfo);
             setIsOpen(false);
           }}
+          isOpen={isOpen}
         />
       )}
     </>

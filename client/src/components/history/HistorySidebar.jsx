@@ -10,7 +10,7 @@ import HistoryConfirmDialog from "./HistoryConfirmDialog";
 import { useGetHistoryItem } from "../../hooks/history/useGetHistory";
 import { useMediaItem } from "../../hooks/useDiscover";
 import { getAiredEpisodes, getEpisodeRuntimeMap } from "./historyHelpers";
-import { useHistorySidebar } from "../../contexts/HistorySidebarContext";
+import { useHistorySidebar } from "../../contexts/historySidebar/useHistorySidebar";
 
 export default function HistorySidebar() {
   const { historySidebarTarget, setHistorySidebarTarget } = useHistorySidebar();
@@ -23,22 +23,24 @@ export default function HistorySidebar() {
 
   const mediaHistory = useGetHistoryItem(historySidebarTarget?.historyItemId);
 
-  const { data: mediaData } = useMediaItem(
+  const { data } = useMediaItem(
     isMovie ? "movie" : "show",
     historySidebarTarget?.tmdbId,
   );
 
+  const mediaData = data?.data?.item;
+
   const historyItem = mediaHistory.data?.data?.historyItem;
   const watchItems = historyItem?.watchItems;
   const episodeList = isShow
-    ? mediaData?.data.seasons?.flatMap((season) => season.episodes)
+    ? mediaData?.seasons?.flatMap((season) => season.episodes)
     : isSeason
-      ? mediaData?.data.seasons.find(
+      ? mediaData?.seasons.find(
           (season) =>
             season.seasonNumber === historySidebarTarget?.seasonNumber,
         )?.episodes
       : isEpisode
-        ? mediaData?.data.seasons
+        ? mediaData?.seasons
             .find(
               (season) =>
                 season.seasonNumber === historySidebarTarget?.seasonNumber,
@@ -83,7 +85,7 @@ export default function HistorySidebar() {
           )) ||
             (isMovie && (
               <MovieStats
-                movieRuntime={mediaData?.data.runtime}
+                movieRuntime={mediaData?.runtime}
                 watchItems={sidebarWatchItems}
               />
             )) ||
@@ -111,14 +113,16 @@ export default function HistorySidebar() {
                 className="flex items-center justify-between border-b-[0.5px] border-muted/80"
               >
                 <>
-                  <div className="flex flex-col py-4">
+                  <div className="flex flex-col py-4 ">
                     {!isMovie && (
-                      <p className="text-offset">
+                      <p className="text-content text-sm lg:text-base">
                         {`S${watch.seasonNumber}`} &middot;{" "}
                         {`E${watch.episodeNumber}`} - {`${watch.title}`}
                       </p>
                     )}
-                    <p className={`${isMovie ? "text-offset" : "text-muted"}`}>
+                    <p
+                      className={`text-xs lg:text-[14px] ${isMovie ? "text-content" : "text-muted"}`}
+                    >
                       {getFinalDateForHistorySidebar(watch.watchedAt)}
                     </p>
                   </div>
@@ -133,17 +137,14 @@ export default function HistorySidebar() {
                       } else historySidebarTarget?.handleClick();
                     }}
                   >
-                    <MdOutlineDelete
-                      size={28}
-                      className="fill-[#ef3340]/80 "
-                    ></MdOutlineDelete>
+                    <MdOutlineDelete className=" text-btn-danger size-4 lg:size-6 hover:opacity-70 transition"></MdOutlineDelete>
                   </button>
                 </>
               </div>
             ))
           ) : (
             <div className="flex justify-center">
-              <p className="text-offset">
+              <p className="text-overlay-content">
                 You have not watched{" "}
                 <span className="italic font-medium">
                   {historySidebarTarget?.displayTitle}
@@ -160,12 +161,13 @@ export default function HistorySidebar() {
           title={pendingConfirmation.title}
           message={pendingConfirmation.message}
           action={pendingConfirmation.action}
-          onConfirm={() => {
-            pendingConfirmation.onConfirm({
+          onConfirm={async () => {
+            await pendingConfirmation.onConfirm({
               watchItemId: pendingConfirmation.watchItemId,
             });
             setPendingConfirmation(null);
           }}
+          isOpen={pendingConfirmation !== null}
         />
       )}
     </>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export default function useDebounce(query, delay = 300) {
-  const [debouncedQuery, setDebouncedQuery] = useState(query);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
 
   useEffect(() => {
     const timeout = setTimeout(() => {

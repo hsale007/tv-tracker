@@ -39,6 +39,15 @@ model UserOauthAccounts {
   @@map("user_oauth_accounts")
 }
 
+model OAuthSession {
+  sid String @id
+  sess Json @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire])
+  @@map("oauth_sessions")
+}
+
 model UserSettings {
   id String @id @default(uuid())
   userId String @unique
@@ -109,6 +118,7 @@ model EpisodeWatch {
   episodeNumber Int @map("episode_number")
   title String?
   stillPath String? @map("still_path")
+  runtime Int?
   watchedAt DateTime @default(now()) @map("watched_at")
   createdAt DateTime @default(now()) @map("created_at")
 

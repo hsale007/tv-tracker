@@ -1,22 +1,28 @@
 import { prisma } from "../lib/prisma.js";
 import { getMediaItem as getMediaItemFromTMDB } from "./tmdbService.js";
 import { generateSlug } from "../utils/generateSlug.js";
-import { normalizeShowStatus, normalizeType } from "../utils/normalizeMedia.js";
+import {
+  normalizeFromTMDBType,
+  normalizeShowStatus,
+  normalizeToTMDBType,
+} from "../utils/normalizeMedia.js";
 import { AppError } from "../utils/AppError.js";
-import { mediaItemSelect } from "./historyHelpers.js";
+import { mediaItemSelect } from "./mediaItemSelectors.js";
 
 async function getOrCreateMediaItem(tmdbId, type) {
   const foundMediaItem = await prisma.mediaItems.findUnique({
     where: {
       tmdbId_type: {
         tmdbId: parseInt(tmdbId),
-        type: normalizeType(type),
+        type: normalizeFromTMDBType(type),
       },
     },
+    select: mediaItemSelect,
   });
   if (foundMediaItem) return foundMediaItem;
 
   const mediaData = await getMediaItemFromTMDB(tmdbId, type);
+
   if (!mediaData) {
     throw new AppError("Media item not found", 404, "MEDIA_NOT_FOUND");
   }
@@ -44,6 +50,7 @@ async function getOrCreateMediaItem(tmdbId, type) {
       status: finalType === "show" ? normalizeShowStatus(status) : null,
       tmdbLastCheckedAt: new Date(),
     },
+    select: mediaItemSelect,
   });
   return mediaItem;
 }

@@ -1,25 +1,30 @@
-import LoginForm from "../components/forms/LoginForm";
+import LoginForm from "../components/auth/LoginForm";
+import PageTitle from "../components/shared/PageTitle";
+import { useAuthRedirect } from "../hooks/useUserAuth";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import useAuthRedirect from "../hooks/useAuthRedirect";
-import { useLogin } from "../hooks/useMutateUser";
+import OfflinePage from "./OfflinePage";
+import ErrorPage from "./ErrorPage";
 
 export default function LoginPage() {
-  const { mutate: loginUser, error, isPending } = useLogin();
   const userAuth = useAuthRedirect();
 
-  if (userAuth.isLoading) return <LoadingSpinnerPage />;
+  if (userAuth.isPaused) return <OfflinePage />;
+  if (userAuth.isPending) return <LoadingSpinnerPage />;
+  if (userAuth.isError)
+    return (
+      <div className="[&>div]:absolute [&>div]:inset-0 h-full">
+        <ErrorPage
+          message={"Something went wrong. Please try again."}
+          onRetry={userAuth.refetch}
+          isRetrying={userAuth.isFetching}
+        />
+      </div>
+    );
 
   return (
     <>
-      {userAuth.isLoading ? (
-        <LoadingSpinnerPage />
-      ) : (
-        <LoginForm
-          loginUser={(data) => loginUser(data)}
-          isPending={isPending}
-          serverError={error}
-        />
-      )}
+      <PageTitle title={"Sign In"} />
+      <LoginForm />
     </>
   );
 }

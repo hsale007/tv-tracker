@@ -5,10 +5,10 @@ import MediaOverview from "../shared/MediaInfo/MediaOverview";
 import MediaInfo from "../shared/MediaInfo/MediaInfo";
 import { timeConverter } from "../../../../utils/converters";
 import { useMovieHistoryActions } from "../../../../hooks/history/useHistoryActions";
-import useListItemToggleHandler from "../../../../hooks/useToggleUserListItem";
+import useListItemToggleHandler from "../../../../hooks/userLists/useToggleUserListItem";
 import { isMediaReleased } from "../../../../utils/mediaUtils";
 
-export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
+export default function MovieInfo({ mediaData, mediaLibrary, historyItemId }) {
   const {
     title,
     releaseDate,
@@ -19,7 +19,7 @@ export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
     overview,
     trailer,
     tmdbId,
-    type,
+    type: mediaType,
   } = mediaData;
 
   const historyActions = useMovieHistoryActions({
@@ -29,19 +29,25 @@ export default function MovieInfo({ mediaData, mediaLists, historyItemId }) {
   });
 
   const historyState = {
-    isWatched: mediaLists["history"].isInHistory,
-    isCompleted: mediaLists["history"].isInHistory,
+    isWatched: mediaLibrary?.history?.isInHistory ?? false,
+    isCompleted: mediaLibrary?.history?.isInHistory ?? false,
     isReleased: isMediaReleased(releaseDate),
+    areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary?.history,
   };
 
   const listActions = useListItemToggleHandler({
-    type,
+    mediaType,
     tmdbId,
   });
 
   const listState = {
-    isInWatchlist: mediaLists["watchlist"],
-    isInFavorites: mediaLists["favorites"],
+    isInWatchlist: mediaLibrary?.watchlist?.isInList ?? false,
+    isInFavorites: mediaLibrary?.favorites?.isInList ?? false,
+    watchlistId: mediaLibrary?.watchlist?.id,
+    favoritesId: mediaLibrary?.favorites?.id,
+    areListActionsDisabled:
+      mediaLibrary !== null &&
+      (!mediaLibrary?.watchlist || !mediaLibrary?.favorites),
   };
 
   const director = cast

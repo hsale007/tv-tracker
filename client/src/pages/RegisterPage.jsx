@@ -1,21 +1,30 @@
-import RegisterForm from "../components/forms/RegisterForm";
+import RegisterForm from "../components/auth/RegisterForm";
 import LoadingSpinnerPage from "./LoadingSpinnerPage";
-import { useRegister } from "../hooks/useMutateUser";
-import useAuthRedirect from "../hooks/useAuthRedirect";
+import { useAuthRedirect } from "../hooks/useUserAuth";
+import PageTitle from "../components/shared/PageTitle";
+import OfflinePage from "./OfflinePage";
+import ErrorPage from "./ErrorPage";
 
 export default function RegisterPage() {
-  const { mutate: registerUser, isPending, error } = useRegister();
   const userAuth = useAuthRedirect();
 
-  if (userAuth.isLoading) return <LoadingSpinnerPage />;
+  if (userAuth.isPaused) return <OfflinePage />;
+  if (userAuth.isPending) return <LoadingSpinnerPage />;
+  if (userAuth.isError)
+    return (
+      <div className="[&>div]:absolute [&>div]:inset-0 h-full">
+        <ErrorPage
+          message="Something went wrong. Please try again."
+          onRetry={userAuth.refetch}
+          isRetrying={userAuth.isFetching}
+        />
+      </div>
+    );
 
   return (
     <>
-      <RegisterForm
-        registerUser={(formData) => registerUser(formData)}
-        serverError={error}
-        isPending={isPending}
-      />
+      <PageTitle title={"Create Account"} />
+      <RegisterForm />
     </>
   );
 }

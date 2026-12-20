@@ -1,7 +1,7 @@
 function sortByPopularity(listItems) {
   if (!listItems) return;
   return listItems.toSorted(
-    (itemA, itemB) => itemB.popularity - itemA.popularity,
+    (itemA, itemB) => itemB.media.popularity - itemA.media.popularity,
   );
 }
 

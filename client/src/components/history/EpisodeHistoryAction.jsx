@@ -6,7 +6,6 @@ import HistoryConfirmDialog from "./HistoryConfirmDialog";
 import { useState } from "react";
 import { useIsEpisodePending } from "../../hooks/history/useAddToHistory";
 import getHistoryActionConfig from "./historyActionConfig";
-import { getHistoryState } from "./historyHelpers";
 
 export default function EpisodeHistoryAction({
   tmdbId,
@@ -14,14 +13,13 @@ export default function EpisodeHistoryAction({
   setHistorySidebarTarget,
   historyItemId,
   historyState,
-  includeWatchedUntilHere,
+  includeWatchedUntilHere = true,
 }) {
   const {
     tmdbId: episodeId,
     seasonNumber,
     episodeNumber,
     title: episodeTitle,
-    airDate,
     watchId,
   } = episodeItem;
 
@@ -55,18 +53,18 @@ export default function EpisodeHistoryAction({
           requireAuth={episodeActions.requireAuth}
         />
       </div>
-      <div className="max-w-max shrink-0">
+      <div className="size-6 lg:size-8">
         <MediaActionButton
           disabled={!historyState.isReleased}
           mutatePending={isPending}
           onClickFunc={() => setWaitingForConfirmation(true)}
         >
           <FaCheck
-            size={20}
-            className={`${historyState.isWatched ? "fill-branding" : "fill-white"}`}
+            className={`${historyState.isWatched ? "fill-branding" : "fill-white"} shrink-0 size-4 lg:size-5`}
           />
         </MediaActionButton>
       </div>
+
       {waitingForConfirmation && (
         <HistoryConfirmDialog
           title={confirmation.title}
@@ -78,6 +76,7 @@ export default function EpisodeHistoryAction({
               ? () => confirmation.onConfirm({ watchItemId: watchId })
               : confirmation.onConfirm
           }
+          isOpen={waitingForConfirmation}
         />
       )}
     </>

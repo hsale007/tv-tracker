@@ -3,12 +3,11 @@ import useCollapsibleState from "../../../../hooks/useCollapsibleState.js";
 import HorizontalScrollableContainer from "../../../shared/HorizontalScrollableContainer.jsx";
 import ListRowHeader from "../../../shared/ListRowHeader.jsx";
 
-export default function CollectionListRow({ list, userLists, slug }) {
+export default function CollectionListRow({ list, mediaLibrary, slug }) {
   const { isCollapsed, toggleCollapsed } = useCollapsibleState(
     slug,
     "collection",
   );
-  if (isCollapsed === null) return null;
 
   return (
     <div className="flex flex-col gap-2 group/row w-full">
@@ -25,11 +24,11 @@ export default function CollectionListRow({ list, userLists, slug }) {
         data={list}
         type={"media"}
       >
-        {list.listItems.map((item) => (
+        {list.listItems.map((listItem) => (
           <MediaCard
-            key={`${list.title}-${item.tmdbId}`}
-            item={item}
-            userLists={userLists}
+            key={`${list.title}-${listItem.media.tmdbId}`}
+            listItem={listItem}
+            mediaLibrary={mediaLibrary}
           />
         ))}
       </HorizontalScrollableContainer>

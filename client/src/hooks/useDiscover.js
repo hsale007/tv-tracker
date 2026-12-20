@@ -8,98 +8,56 @@ import {
 } from "../api/discover";
 
 function useDiscoverLists() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["discover lists"],
+  return useQuery({
+    queryKey: ["discover-lists"],
     queryFn: discoverLists,
-    staleTime: 1000 * 10,
-    retry: (failureCount) => failureCount < 3,
+    staleTime: 0,
   });
-
-  return { data, isLoading, error };
 }
 
 function useDiscoverList(type, listName, time = "", enabled = true) {
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    fetchNextPage,
-    isFetchingNextPage,
-    hasNextPage,
-  } = useInfiniteQuery({
+  return useInfiniteQuery({
     queryKey: ["discover-lists", listName, type, time],
     queryFn: ({ pageParam }) => discoverList(type, listName, time, pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) =>
-      lastPage.data.hasMore ? allPages.length + 1 : undefined,
+      lastPage.data.list.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
-    retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
+    retry: (failureCount, error) => error.status < 500 && failureCount < 3,
     enabled: enabled,
   });
-
-  return {
-    data,
-    isLoading,
-    isError,
-    error,
-    fetchNextPage,
-    isFetchingNextPage,
-    hasNextPage,
-  };
 }
 
-function useSearch(type, query) {
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    fetchNextPage,
-    isFetchingNextPage,
-    hasNextPage,
-  } = useInfiniteQuery({
+function useSearch(type, query, isEnabled = true) {
+  return useInfiniteQuery({
     queryKey: ["search", type, query],
     queryFn: ({ pageParam }) => search(type, query, pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) =>
-      lastPage.data.hasMore ? allPages.length + 1 : undefined,
+      lastPage.data.results.hasMore ? allPages.length + 1 : undefined,
     staleTime: 1000 * 60 * 60 * 60,
     retry: (failureCount, error) => error.status !== 404 && failureCount < 3,
-    enabled: query.length >= 4,
+    enabled: isEnabled,
   });
-  return {
-    data,
-    isLoading,
-    isError,
-    error,
-    fetchNextPage,
-    isFetchingNextPage,
-    hasNextPage,
-  };
 }
 
 function useMediaItem(type, id) {
-  const { data, isLoading, error, isError } = useQuery({
+  return useQuery({
     queryKey: ["media-item", type, id],
     queryFn: () => mediaItem(type, id),
     staleTime: 1000 * 60 * 60 * 60 * 24,
     enabled: type != null && id != null,
     retry: (failureCount) => failureCount < 3,
   });
-
-  return { data, isLoading, error, isError };
 }
 
 function useCollectionList(id) {
-  const { data, isLoading, error } = useQuery({
+  return useQuery({
     queryKey: ["collection", id],
     queryFn: () => collectionList(id),
     staleTime: 1000 * 60 * 60 * 60 * 24,
     retry: (failureCount) => failureCount < 3,
   });
-
-  return { data, isLoading, error };
 }
 
 export {

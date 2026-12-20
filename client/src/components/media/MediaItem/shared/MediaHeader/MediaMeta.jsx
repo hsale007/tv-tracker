@@ -10,7 +10,7 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
   const elemRef = useRef(null);
   const ageRatingRef = useRef(null);
   return (
-    <p className="text-muted text-[.95rem] -mb-5 mt-0.5 flex gap-1 items-center flex-wrap">
+    <p className="text-muted text-[12px] sm:text-sm -mb-5 mt-0.5 flex gap-1 items-center flex-wrap">
       {ageRating && (
         <>
           <span
@@ -25,7 +25,7 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
           >
             <span className="font-bold">{ageRating}</span>
             {isHoveredElem.ageRating && (
-              <Tooltip label={"Age Rating"} elem={ageRatingRef?.current} />
+              <Tooltip label={"Age Rating"} targetRef={ageRatingRef} />
             )}
           </span>
           <span className="font-bold text-lg">·</span>
@@ -51,7 +51,7 @@ export default function MediaMeta({ ageRating, releaseDate, runtime, genres }) {
           >
             <span>{runtime?.runtime}</span>
             {runtime?.label && isHoveredElem.runtime && (
-              <Tooltip label={runtime?.label} elem={elemRef?.current} />
+              <Tooltip label={runtime?.label} targetRef={elemRef} />
             )}
           </span>
 

@@ -186,7 +186,6 @@ const syncAddToHistoryCache = ({
     queryClient,
     historyItem,
     newWatchItems,
-    historyItem,
     showProgress,
     type,
   });
@@ -228,7 +227,6 @@ function useAddMediaToHistory() {
         queryClient,
         historyItem,
         newWatchItems,
-        historyItem,
         showProgress,
         type,
         removedFromWatchlist: response.data?.removedFromWatchlist,
@@ -236,12 +234,11 @@ function useAddMediaToHistory() {
       });
     },
     onError: (error) => {
-      console.error(error);
       if (error.code && error.message) {
-        errorToast(error.message);
+        errorToast({ message: error.message });
         return;
       }
-      errorToast("Could not add to history");
+      errorToast({ message: "Could not add to history" });
     },
   });
 
@@ -258,7 +255,6 @@ function useAddSeasonToHistory() {
         showProgress,
         watchItems: newWatchItems,
       } = response?.data || {};
-      const mediaItem = historyItem?.media;
       if (!historyItem || !newWatchItems) return;
       successToast(
         `Marked all aired episodes of Season ${variables.seasonNumber} as watched`,
@@ -267,7 +263,6 @@ function useAddSeasonToHistory() {
         queryClient,
         historyItem,
         newWatchItems,
-        historyItem,
         showProgress,
         type: "season",
         removedFromWatchlist: response.data?.removedFromWatchlist,
@@ -275,13 +270,11 @@ function useAddSeasonToHistory() {
       });
     },
     onError: (error) => {
-      console.error(error);
       if (error.code && error.message) {
-        errorToast(error.message);
+        errorToast({ message: error.message });
         return;
       }
-      console.error(error);
-      errorToast("Could not add season to history");
+      errorToast({ message: "Could not add season to history" });
     },
   });
   return { mutate, isPending, error, isError };
@@ -304,21 +297,18 @@ function useAddEpisodeToHistory() {
         queryClient,
         historyItem,
         newWatchItems,
-        historyItem,
         showProgress,
         type: "episode",
         removedFromWatchlist: response.data?.removedFromWatchlist,
         watchlistItemId: response.data?.watchlistItemId,
       });
     },
-    onError: (error, variables) => {
-      console.error(error);
+    onError: (error) => {
       if (error.code && error.message) {
-        errorToast(error.message);
+        errorToast({ message: error.message });
         return;
       }
-      console.error(error);
-      errorToast("Could not add episode to history");
+      errorToast({ message: "Could not add episode to history" });
     },
   });
   return { mutate, isPending, error, isError };
@@ -328,7 +318,7 @@ function useAddEpisodeThroughToHistory() {
   const queryClient = useQueryClient();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: addEpisodeThroughToHistory,
-    onSuccess: (response, variables) => {
+    onSuccess: (response) => {
       const {
         historyItem,
         watchItems: newWatchItems,
@@ -348,7 +338,13 @@ function useAddEpisodeThroughToHistory() {
         watchlistItemId: response?.data.watchlistItemId,
       });
     },
-    onError: (error) => console.error(error),
+    onError: (error) => {
+      if (error.code && error.message) {
+        errorToast({ message: error.message });
+        return;
+      }
+      errorToast({ message: "Could not add to history" });
+    },
   });
   return { mutate, isPending, isError, error };
 }

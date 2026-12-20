@@ -3,7 +3,8 @@ function getAddShowConfirm({ displayTitle, onConfirm }) {
     title: "Mark show as watched?",
     message: (
       <>
-        Are you sure you want to mark all unwatched episodes of{" "}
+        Select a watch date to mark all{" "}
+        <span className="italic font-medium">unwatched</span> episodes of{" "}
         <span className="italic font-medium">{displayTitle}</span> as watched?
       </>
     ),
@@ -17,9 +18,9 @@ function getRewatchShowConfirm({ displayTitle, onConfirm }) {
     title: "Mark show as rewatched?",
     message: (
       <>
-        Are you sure you want to mark all episodes of{" "}
-        <span className="italic font-medium">{displayTitle}</span> as watched
-        again?
+        Record another watch of all aired episodes of{" "}
+        <span className="italic font-medium">{displayTitle}</span>. Your
+        existing watch history will remain unchanged.
       </>
     ),
     action: "add",
@@ -32,7 +33,7 @@ function getRemoveShowConfirm({ displayTitle, onConfirm }) {
     title: "Remove show from history?",
     message: (
       <>
-        All episode watche of{" "}
+        All recorded watches of{" "}
         <span className="italic font-medium">{displayTitle}</span> will be
         removed. This action can't be undone.
       </>
@@ -47,7 +48,7 @@ function getAddSeasonConfirm({ displayTitle, onConfirm }) {
     title: "Mark season as watched?",
     message: (
       <>
-        Are you sure you want to mark all unwatched episodes of{" "}
+        Select a watch date to mark all unwatched episodes of{" "}
         <span className="italic font-medium">{displayTitle}</span> as watched?
       </>
     ),
@@ -61,7 +62,7 @@ function getRemoveSeasonConfirm({ displayTitle, onConfirm }) {
     title: "Remove season from history?",
     message: (
       <>
-        All episodes watches of{" "}
+        All recorded watches of{" "}
         <span className="italic font-medium">{displayTitle}</span> will be
         removed. This action can't be undone.
       </>
@@ -76,9 +77,9 @@ function getRewatchSeasonConfirm({ displayTitle, onConfirm }) {
     title: "Mark season as rewatched?",
     message: (
       <>
-        Are you sure you want to mark all episodes of{" "}
-        <span className="italic font-medium">{displayTitle}</span> as watched
-        again?
+        Record another watch of all aired episodes of{" "}
+        <span className="italic font-medium">{displayTitle}</span>. Your
+        existing watch history will remain unchanged.
       </>
     ),
     action: "add",
@@ -91,8 +92,9 @@ function getAddEpisodeConfirm({ displayTitle, onConfirm }) {
     title: "Mark episode as watched?",
     message: (
       <>
-        Are you sure you want to mark{" "}
-        <span className="italic font-medium">{displayTitle}</span> as watched?
+        Select the date you watched{" "}
+        <span className="italic font-medium">{displayTitle}</span> to add it to
+        your watch history.
       </>
     ),
     action: "add",
@@ -105,8 +107,9 @@ function getRewatchEpisodeConfirm({ displayTitle, onConfirm }) {
     title: "Mark episode as rewatched?",
     message: (
       <>
-        Are you sure you want to mark{" "}
-        <span className="italic font-medium">{displayTitle}</span> as rewatched?
+        Select a watch date to record another watch of{" "}
+        <span className="italic font-medium">{displayTitle}</span>. Your
+        existing watch history will be preserved.
       </>
     ),
     action: "add",
@@ -119,9 +122,9 @@ function getRemoveEpisodeConfirm({ displayTitle, onConfirm }) {
     title: "Remove episode from history?",
     message: (
       <>
-        All watches of{" "}
+        All recorded watches of{" "}
         <span className="italic font-medium">{displayTitle}</span> will be
-        removed. This action can't be undone.
+        permanently removed. This action can't be undone.
       </>
     ),
     action: "remove",
@@ -134,8 +137,9 @@ function getRemoveEpisodeWatchConfirm({ displayTitle, onConfirm }) {
     title: "Remove this watch?",
     message: (
       <>
-        "Are you sure you want to remove this watch event? This action can't be
-        undone."
+        This watch of <span className="italic font-medium">{displayTitle}</span>{" "}
+        will be permanently removed from your watch history. This action can't
+        be undone.
       </>
     ),
     action: "remove",
@@ -148,9 +152,9 @@ function getAddEpisodesThroughConfirm({ displayTitle, onConfirm }) {
     title: "Mark all episodes until here as watched?",
     message: (
       <>
-        Are you sure you want to mark all{" "}
+        Select a watch date to mark all{" "}
         <span className="font-bold">unwatched</span> episodes until{" "}
-        <span className="italic font-medium">{displayTitle}</span> as watched?
+        <span className="italic font-medium">{displayTitle}</span>.
       </>
     ),
     action: "add",
@@ -163,9 +167,8 @@ function getAddEpisodesThroughRewatchConfirm({ displayTitle, onConfirm }) {
     title: "Mark all episodes until here as rewatched?",
     message: (
       <>
-        Are you sure you want to mark all episodes until{" "}
-        <span className="italic font-medium">{displayTitle}</span> as watched
-        again?
+        Select a watch date to record another watch of all episodes until{" "}
+        <span className="italic font-medium">{displayTitle}</span>.
       </>
     ),
     action: "add",
@@ -178,8 +181,9 @@ function getAddMovieConfirm({ displayTitle, onConfirm }) {
     title: "Mark movie as watched?",
     message: (
       <>
-        Are you sure you want to mark{" "}
-        <span className="italic font-medium">{displayTitle}</span> as watched?
+        Select the date you watched{" "}
+        <span className="italic font-medium">{displayTitle}</span> to add it to
+        your watch history.
       </>
     ),
     action: "add",
@@ -189,12 +193,12 @@ function getAddMovieConfirm({ displayTitle, onConfirm }) {
 
 function getRewatchMovieConfirm({ displayTitle, onConfirm }) {
   return {
-    title: "Mark movie as rewatched?",
+    title: "Rewatch movie?",
     message: (
       <>
-        Are you sure you want to mark{" "}
-        <span className="italic font-medium">{displayTitle}</span> as watched
-        again?
+        Select a watch date to record another watch of{" "}
+        <span className="italic font-medium">{displayTitle}</span>. Your
+        existing watch history will be preserved.
       </>
     ),
     action: "add",
@@ -207,10 +211,9 @@ function getRemoveMovieConfirm({ displayTitle, onConfirm }) {
     title: "Remove movie from history?",
     message: (
       <>
-        {" "}
         All watches of{" "}
         <span className="italic font-medium">{displayTitle}</span> will be
-        remove. This action can't be undone.
+        permanently removed. This action can't be undone.
       </>
     ),
     action: "remove",
@@ -223,9 +226,9 @@ function getRemoveMovieWatchConfirm({ displayTitle, onConfirm }) {
     title: "Remove this watch?",
     message: (
       <>
-        Are you sure you want to remove this watch of{" "}
-        <span className="italic font-medium">{displayTitle}</span>? This action
-        can't be undone.
+        This watch of <span className="italic font-medium">{displayTitle}</span>{" "}
+        will be permanently removed from your watch history. This action can't
+        be undone.
       </>
     ),
     action: "remove",

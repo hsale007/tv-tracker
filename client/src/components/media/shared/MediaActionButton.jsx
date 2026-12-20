@@ -14,11 +14,12 @@ export default function MediaActionButton({
   return (
     <>
       <button
+        disabled={disabled}
         ref={buttonRef}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         aria-disabled={disabled || mutatePending}
-        className={`hover:bg-surface p-3 rounded-full ${mutatePending || disabled ? "cursor-not-allowed" : "cursor-pointer"} w-full flex-1 flex justify-center items-center`}
+        className={`hover:bg-button-secondary w-full max-w-10 aspect-square justify-self-center flex items-center justify-center cursor-pointer rounded-full disabled:cursor-not-allowed media-action-button`}
         onClick={() => {
           if (!disabled && !mutatePending) onClickFunc();
         }}
@@ -26,7 +27,7 @@ export default function MediaActionButton({
         {children}
       </button>
       {isHovered && toolTip && (
-        <Tooltip elem={buttonRef.current} label={toolTip} />
+        <Tooltip targetRef={buttonRef} label={toolTip} />
       )}
     </>
   );
