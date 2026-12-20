@@ -48,10 +48,11 @@ export default function EpisodeItem({
     isWatched: episodeWatches.length > 0,
     isReleased: isMediaReleased(episodeData.airDate),
     isWatchedUntilHere:
-      caughtUp === true ||
-      nextEpisodeSeasonNumber > seasonNumber ||
-      (nextEpisodeSeasonNumber === seasonNumber &&
-        nextEpisodeNumber > episodeNumber),
+      showProgress &&
+      (caughtUp === true ||
+        nextEpisodeSeasonNumber > seasonNumber ||
+        (nextEpisodeSeasonNumber === seasonNumber &&
+          nextEpisodeNumber > episodeNumber)),
     areHistoryActionsDisabled: mediaLibrary !== null && !mediaLibrary.history,
   };
 

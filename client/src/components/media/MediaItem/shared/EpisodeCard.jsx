@@ -83,10 +83,11 @@ export default function EpisodeCard({
           historyState={{
             isWatched,
             isWatchedUntilHere:
-              nextEpisodeId == null ||
-              nextEpisodeSeasonNumber > episodeItem.seasonNumber ||
-              (nextEpisodeSeasonNumber === episodeItem.seasonNumber &&
-                nextEpisodeNumber > episodeItem.episodeNumber),
+              showProgress &&
+              (nextEpisodeId == null ||
+                nextEpisodeSeasonNumber > episodeItem.seasonNumber ||
+                (nextEpisodeSeasonNumber === episodeItem.seasonNumber &&
+                  nextEpisodeNumber > episodeItem.episodeNumber)),
             isReleased: isMediaReleased(episodeItem.airDate),
           }}
           isWatched={isWatched}
