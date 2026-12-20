@@ -57,7 +57,7 @@ export default function ProfileNavOption({ dropdownDirection }) {
         onClick={() => setIsProfileOpen((prev) => !prev)}
       >
         <div className="flex flex-col gap-2 justify-end items-center h-full text-content group-hover/profile:text-primary">
-          <CgProfile className="size-4 lg:size-5" />
+          <CgProfile className="size-4.5 lg:size-6" />
           <span className="text-[14px] lg:text-base">Profile</span>
         </div>
       </button>
