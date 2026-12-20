@@ -69,7 +69,10 @@ export default function SearchBar({
       {!isPending && Boolean(searchQuery) && (
         <button
           className="absolute top-[50%] translate-y-[-50%] right-4 cursor-pointer"
-          onClick={() => setSearchQuery("")}
+          onClick={() => {
+            setSearchQuery("");
+            handleQueryChange("");
+          }}
         >
           <MdClose className="size-6 md:size-8 text-btn-danger" />
         </button>
