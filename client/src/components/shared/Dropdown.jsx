@@ -34,7 +34,7 @@ export default function Dropdown({
       setDropdownPosition({
         top:
           direction === "down"
-            ? rect.bottom + window.scrollY + 5
+            ? rect.bottom + 5
             : rect.top - dropdownHeight - 5,
         left,
       });
@@ -85,7 +85,7 @@ export default function Dropdown({
       id={dropdownId}
       ref={dropdownRef}
       style={dropdownPosition}
-      className={`z-99 absolute flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl custom-scrollbar 
+      className={`z-99 fixed flex flex-col gap-4 bg-overlay px-5 py-3 rounded-2xl custom-scrollbar 
               ${otherClassNames} ${isOpen ? "opacity-100 pointer-events-auto left-0" : "opacity-0 pointer-events-none left-99999"} transition-opacity duration-300`}
     >
       {children}

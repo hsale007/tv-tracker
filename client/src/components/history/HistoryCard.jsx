@@ -93,7 +93,7 @@ export default function HistoryCard({ item, type }) {
         >
           <div
             ref={cardTitleRef}
-            className="flex items-center gap-0.5 sm:gap-1 justify-center"
+            className="flex items-center gap-1 sm:gap-1 justify-center"
           >
             {type === "nextUp" || finalItem.media.type === "show" ? (
               <>
