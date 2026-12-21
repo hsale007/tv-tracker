@@ -46,7 +46,7 @@ Browse and search without an account. Sign in with email and password or Google 
 <details>
 <summary>Mobile View</summary>
 
-![Discovery](./screenshots/media-page-spoilers-hidden.png)
+![Discovery](./screenshots/mobile-view.png)
 
 </details>
 
